@@ -119,6 +119,8 @@ that, and the screen says so: a person has the last word. At the end, what the r
 that screen: the server and the phones know that there is a question and how many pieces it has, and not what it says. Without a server, or
 without phones, it works with hands.
 
+![A big screen and a phone. On the screen, "Never reset a password over the phone, unless it is urgent", in two numbered pieces, with the second one lit. Five slips of paper out of seven are on number 2, the reflection grins and says "Hi. It's urgent.", and a button offers to write "unless they come to the desk with their ID". The phone only asks "Which number lets you in?", with 1, 2 and "No way in".](meeting.png)
+
 ## When your own rules ring
 
 *Campaigns → In your own words.* The phone starts one of your sentences and asks how it ends. For that it carries the texts you chose for
