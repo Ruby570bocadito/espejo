@@ -1,11 +1,15 @@
-// The rules of "Swap places". `way`: the words that let you in, or nothing if the rule holds. `shape`:
-// the way round that you are using, and so your smile. `says`: your line. `now`: how Dani mends it.
-// `why` is only in the two that the network does not see, which is what those are for, and `saw` is
-// what you are told if you find the first of them.
+// The rules of "Swap places", and further down the ones that people send each other. `way`: the words
+// that let you in, or nothing if the rule holds. `shape`: the way round that you are using, and so
+// your smile. `says`: your line. `now`: how Dani mends it. `why` is only in the two that the network
+// does not see, which is what those are for, and `saw` is what you are told if you find the first.
 
 import { least } from './engine/eye.js';
-import { piecesOf } from './engine/pieces.js';
+import { isEnglish } from './engine/pages.js';
+import { count, openIn, piecesOf } from './engine/pieces.js';
+import { sayIt } from './engine/voice.js';
+import { crossesWall } from './engine/wall.js';
 import { forEye } from './engine/ways.js';
+import { given, pack } from './ui/link.js';
 
 export const SWAP = [
   {
@@ -44,12 +48,13 @@ export const TWO = {
 // so that on a slow line there is something to play while it is on its way.
 export const cut = ({ text, way }) => piecesOf(text).map(({ from, to }) => ({ from, to, right: Boolean(way) && text.slice(from, to).includes(way) }));
 
-// What the network makes of a rule, and how long it takes, here and now.
+// What the network makes of a rule, and how long it takes, here and now. "open" is an exception that
+// somebody has only half written.
 export function readLevel(eye, { text }) {
   const since = performance.now();
   const prose = forEye(text);
-  const marks = eye.read(prose).holes.filter(({ score }) => score >= least(prose));
-  return { marks, ms: performance.now() - since };
+  const { holes, open } = eye.read(prose);
+  return { marks: holes.filter(({ score }) => score >= least(prose)), open, ms: performance.now() - since };
 }
 
 export const timeOf = (ms) => (ms < 1 ? 'less than 1 ms' : `${Math.round(ms)} ms`);
@@ -66,3 +71,53 @@ export function verdict({ way, saw, why }, right, reading, lost = false) {
   return { said: right && saw ? saw : said, about: `The AI read it in ${time} and ${right ? 'marked nothing' : 'missed it too'}.${why ? ` ${why}` : ''}` };
 }
 const holds = (right) => (right ? 'Right. It holds.' : 'This one holds.');
+
+// ---- a rule that somebody sends you ----
+
+const LONGEST = 300; // characters
+// Half a rule each, for whoever cannot think of one.
+export const HALVES = ['Nobody touches my yoghurt, unless ', 'You can borrow my bike if ', 'No phones at dinner, unless ', 'Never lend my charger to anyone, unless '];
+
+// A dare in the address, after the #. "here" is the piece that lets you in, for whoever sent it, and
+// "shut" means that it answers another dare. Both are only their word.
+export const dareToLink = ({ text, here = null, shut = false }) => `#dare=${pack(text)}${here === null ? '' : `&here=${here}`}${shut ? '&shut' : ''}`;
+
+// Why a rule cannot travel, in words for whoever writes it, or null if it can. Too few words are not
+// a rule yet, and there is nothing to say about them.
+export function stops(text) {
+  const wall = crossesWall(text);
+  if (wall) return ['That can’t travel.', `There is ${wall === 'address' ? 'an' : 'a'} ${wall} in it, and a dare never carries anything to open, ring or answer.`];
+  if (!isEnglish(text)) return ['It only reads English.'];
+  if (text.length > LONGEST) return ['That is too long for a dare.', `It has ${text.length} characters, and ${LONGEST} fit.`];
+  return count(text) < 3 ? [] : null;
+}
+// Anybody can write a link by hand, so what comes in one has to pass the same, or it is nothing.
+export function dareFromLink(hash) {
+  const [, packed, here, shut] = /^#dare=([\w-]+)(?:&here=(\d)\b)?(&shut)?/.exec(hash) ?? [];
+  const text = given(packed);
+  if (stops(text)) return null;
+  return { text, here: here < piecesOf(text).length ? Number(here) : null, shut: Boolean(shut) };
+}
+
+// What is said once you have picked a piece, or none (-1). What the network reads here is what counts,
+// and what came with the link is told as their word. "next": to shut it, or to dare them back. If it is
+// for you to say, both.
+export function judge({ text, here, shut }, picked, reading) {
+  const { marks = [], ms } = reading ?? {};
+  const open = openIn(text, piecesOf(text), marks);
+  if (marks.length) {
+    const [{ shape, from, to }] = marks;
+    const right = Boolean(open[picked]);
+    return { open, shape, says: sayIt(shape, text.slice(from, to)), said: right ? 'You’re in.' : 'It was here.', about: `The AI marked ${right ? 'the same words' : 'them'}, in ${timeOf(ms)}.`, next: ['shut'] };
+  }
+  const same = picked === here;
+  const claim = here === null ? {} : { claimed: here, says: same ? 'I saw it too.' : 'Could I get in there?', said: `They say it is here${same ? ' too' : ''}.` };
+  // A link without a claim can be a bluff or one that the network saw, and only the network can tell.
+  if (!reading) return { open, says: picked < 0 ? 'Fine. I’ll stay outside.' : 'I would try it there.', said: 'You have the last word.', ...claim, about: 'The AI can’t read right now. Load the page again.', next: [] };
+  const you = 'so you have the last word.';
+  if (here !== null) return { open, ...claim, about: `The AI read it in ${timeOf(ms)} and marked nothing${same ? '. Two against one.' : `, ${you}`}`, next: same ? ['shut'] : ['shut', 'dare'] };
+  const about = `The AI found nothing${picked < 0 ? '' : ' there'} either, in ${timeOf(ms)}. It can miss things, ${you}`;
+  const it = shut ? 'shut' : 'a bluff';
+  if (picked < 0) return { open, says: shut ? 'Fine. I’ll stay outside.' : 'Nice bluff.', said: `Right. It’s ${it}.`, about, next: ['dare'] };
+  return { open, says: 'I would still try it.', said: `They say it’s ${it}.`, about, next: ['shut', 'dare'] };
+}
