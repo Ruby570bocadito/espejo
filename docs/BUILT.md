@@ -23,8 +23,10 @@ something they may not see, because whoever has seen the answer stops being a go
 | **A burglar.** Looks for holes in the code | Why anything was done the way it was | 15 faults, 3 of them serious, each with a way to repeat it | One has no cure without names, and [we say it](COMPANY.md#what-to-know-before-you-say-yes): whoever runs the console could make up four answers to learn the fifth |
 | **Three strangers.** A judge, somebody who runs computers in a company, and an employee who reads Spanish and uses no mouse | That there was anything to be proud of | About 45 faults, 38 points out of 50, and "not yet" from the company | Our own repairs broke sentences, or left the rule more open than before. That part was written again |
 | **Five planners.** A judge, a company, the game, the motion, the engine | Each other's plans | Five plans, with sketches that ran on the real network, joined into one path | Two of them drew the same table. One found a fault in its own work an hour after handing it in |
-| **Nine builders.** One copy of the repository and one list of files each | Each other's half-finished code | Swapping places, the exam in front of you, the company at night, its own rules on its phones, the meeting with slips of paper, a new key | Two files called two things "cloth", so for one evening Dani and the reflection had no shirt. Another builder saw it |
+| **Ten builders.** One copy of the repository and one list of files each | Each other's half-finished code | Swapping places, the exam in front of you, the company at night, its own rules on its phones, the meeting with slips of paper, a new key, a dare in a link, who answers for each text, four reflections at once | Two files called two things "cloth", so for one evening Dani and the reflection had no shirt. Another builder saw it |
 | **A blind test for an idea.** One agent writes 80 cases, and another idea has to find what is in them | The idea | "Your own texts give away the answers" sounded the best of all. It found 12 of the 40 that were there, and 5 that were not | It isn't in Espejo. The one who had thought of it had tried it on their own twelve cases, and there it got eleven |
+| **Six for one question: is it right when it is sure?** Four write new rules, two judge them | The network, the exam, and for the two judges what each writer had meant | 240 rules, and 215 where all three agree. A whole smile was right in 58 of 59 and half a smile in 25 of 31 | They were harder than our exam. On one rule at a time Espejo made 23 mistakes and counting words 18. Inside a page it was 29 against 77 |
+| **One who believes nothing.** Takes each thing that these pages promise about what is kept, sent and shown, and writes the test that would catch us | Nothing. This one had to see it all | 13 tests, which run with the others | Some of our sentences promised more than the code did, and were written again. And what a company deleted stayed in a second file of the database until it tidied itself. Now it goes at once |
 
 ## What we would tell somebody who wants to do the same
 
@@ -36,6 +38,12 @@ something they may not see, because whoever has seen the answer stops being a go
 - **Try it on a slow line.** Beside the server everything is fast. At 4 Mbps nothing happened for nine seconds, and whoever wrote something in the meantime was told
   that there was nothing in it, before anybody had read it. A page has to say that it isn't ready.
 - **Start from a stranger's computer.** We cloned the repository as a judge would, and a test failed only there: Windows had changed the end of every line.
+- **Test what you promise, and not only what you built.** "Nothing leaves your computer" is a function that nobody runs. We gave each sentence like that one a test.
 - **Write down what went wrong on the same day.** Nobody remembers it on the last one.
+
+## What nobody has done yet
+
+The burglar read an earlier version. Nobody from outside has looked for holes in the code as it is now, and somebody should before a company
+trusts it with its texts. And no company has used it for a month, so we don't know whether people let fewer strangers in.
 
 The rules that the agents follow are in [AGENTS.md](../AGENTS.md). Espejo reads them on every pull request.
