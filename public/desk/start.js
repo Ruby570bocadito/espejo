@@ -1,12 +1,12 @@
 // The way in: a new space, a key you already have, or a company to look around in.
 
 import { newCompany } from '../engine/company.js';
-import { waysIn } from '../engine/graph.js';
+import { sampleCompany } from '../engine/sample.js';
 import { isSecret, newSecret } from '../engine/vault.js';
+import { fromOutside, lookAt, nameIt } from './building.js';
 import { ctx } from './ctx.js';
 import { printKey } from './papers.js';
-import { count } from './overview.js';
-import { actions, big, button, copy, face, field, h2, head, input, make, p, plain, say, small } from './parts.js';
+import { $, actions, big, button, copy, face, field, h2, head, input, make, p, plain, say, small } from './parts.js';
 import { enter, openSample } from './app.js';
 
 export const readKey = (text) => {
@@ -22,49 +22,91 @@ const WHY = {
 };
 export const reason = (error) => WHY[error.message] ?? error.message;
 
-export function start(problem = '') {
-  say('I read your page before you did.', 'awake');
-  const all = waysIn(ctx.map, { clues: ['partner'], habits: [] }).length; // the sample's page
-  const name = input({ maxLength: 60, autocomplete: 'organization' });
-  const call = input({ maxLength: 30, inputMode: 'tel', autocomplete: 'off' });
-  const wrong = p(problem, 'problem');
-  wrong.setAttribute('role', 'alert');
-  const go = button('Open a space', 'answer', async () => {
-    if (!name.value.trim()) { wrong.textContent = 'What is your company called?'; name.focus(); return; }
+// A space of their own: all it needs is a name, and from then on it has a key.
+function opener(name, call, tell) {
+  const go = small('Open a space', async () => {
+    const theirs = name.value.trim();
+    tell(theirs ? '' : 'What is your company called?');
+    if (!theirs) { name.focus(); return; }
     go.disabled = true;
-    wrong.textContent = '';
     try {
-      const secret = newSecret();
-      await enter(secret, newCompany({ name: name.value.trim(), call: call.value.trim() }));
+      await enter(newSecret(), newCompany({ name: theirs, call: call.value.trim() }));
+      face.gaze(null);
       keep();
     } catch (error) {
       go.disabled = false;
-      wrong.textContent = reason(error);
+      tell(reason(error));
     }
   });
-  const form = make('div', 'opening',
-    field('Your company', name), field('Your help desk’s number', call, 'If you like. People find it on their card, one tap away.'),
-    wrong, actions(go));
-  form.addEventListener('keydown', ({ key, target }) => { if (key === 'Enter' && target.matches('input')) go.click(); });
+  return go;
+}
 
-  const key = plain('I already have a key', () => {
+function askKey(tell) {
+  const node = plain('I already have a key', () => {
     const box = input({ placeholder: 'https://…/desk/#k=…' });
     const open = async () => {
       const secret = readKey(box.value);
-      if (!secret) { wrong.textContent = 'That is not a whole key.'; return; }
-      await enter(secret).then(() => ctx.go('today'), (error) => { wrong.textContent = reason(error); });
+      tell(secret ? '' : 'That is not a whole key.');
+      if (secret) await enter(secret).then(() => ctx.go('today'), (error) => tell(reason(error)));
     };
-    box.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.stopPropagation(); open(); } });
-    key.replaceWith(make('div', 'opening', field('Your key', box), actions(small('Open it', open))));
+    box.addEventListener('keydown', ({ key }) => { if (key === 'Enter') open(); });
+    node.replaceWith(make('div', 'opening', field('Your key', box), actions(small('Open it', open))));
     box.focus();
   });
+  return node;
+}
+
+// The street at night. The building is the sample's until somebody writes the name of theirs.
+export function start(problem = '') {
+  const back = $('main').querySelector('.sample') !== null; // they were in the sample, and asked for this
+  const own = sampleCompany(ctx.map, ctx.pages, ctx.day);
+  const goIn = () => openSample(null, own);
+  const name = input({ maxLength: 60, autocomplete: 'organization' });
+  const call = input({ maxLength: 30, inputMode: 'tel' });
+  const typed = () => name.value.trim();
+  const wrong = p(problem, 'problem');
+  wrong.setAttribute('role', 'alert');
+  const tell = (words) => { wrong.textContent = words; if (words) wrong.scrollIntoView({ block: 'nearest' }); };
+
+  // Its eyes are on the building, or on the name that somebody is writing on it.
+  const rest = () => {
+    if (typed()) say('Nice name. I’ll say I work there.', 'amused');
+    else if (house.querySelector('.lit')) say('They left the lights on for me.', 'grin');
+    else say('Wait for it.', 'watching');
+    lookAt(typed() ? house.querySelector('.sign') : house);
+  };
+  const house = fromOutside(own, goIn, rest, () => { if (!house.querySelector('.lit:is(:hover, :focus)')) rest(); });
+  house.querySelector('.block').prepend(head('Every light is a way round a rule.', 'Put in the texts your people follow, and put out the lights. Then the rules ring on everybody’s phone, three minutes a week. You see which ones hold, never who let one slip.'));
+
+  const sample = big('Open the sample', goIn);
+  const go = opener(name, call, tell);
+  const form = make('div', 'form',
+    field('Your company', name), field('Your help desk’s number', call, 'If you like. People find it on their card, one tap away.'),
+    actions(go), wrong);
+  form.addEventListener('keydown', ({ key, target }) => { if (key === 'Enter' && target.matches('input')) go.click(); });
+  // The dark button is the one that opens the building that is on the street. On a small screen
+  // an empty one is lower, and the box stays where it was under somebody's finger.
+  name.addEventListener('input', () => {
+    const theirs = typed() !== '';
+    const { top } = name.getBoundingClientRect();
+    tell('');
+    nameIt(house, typed() || own.name, theirs);
+    sample.classList.toggle('big', !theirs);
+    go.classList.toggle('big', theirs);
+    scrollBy({ top: name.getBoundingClientRect().top - top, behavior: 'instant' });
+    rest();
+  });
+
+  queueMicrotask(() => {
+    rest();
+    if (back) name.focus();
+    else if (problem) wrong.scrollIntoView({ block: 'center' });
+  });
   return [
-    head('A written rule is not yet a followed rule.', 'Put in the texts your people follow. It finds the sentences that somebody could get round, you close them, and they ring on everybody’s phone, three minutes a week. You see which rules hold, and never who let one slip.'),
+    house,
     make('div', 'doorway',
-      make('div', 'opening', h2('Open your own'), form, key, p('There is no account and no password. Everything you write is locked in this browser, with a key that only you have. The server keeps the locked box.', 'fine')),
-      make('section', 'sheet', h2('Or look around first'), p('Ostrel Bank fixed its page. Then 812 people started to practise it.'),
-        count('On the page they practise', 0, all, 'If everybody does what it says.'), count('In practice', 4, all, 'Counting only the rules that nine in ten people keep.'),
-        actions(big('Open the sample', () => openSample())), p('The page and the counting are real. The people and their numbers are invented.', 'fine'))),
+      make('div', 'around', actions(sample), p('The lights are real: a small AI reads the texts in your browser. The people and their numbers are invented.', 'fine')),
+      make('div', 'opening', h2('Open your own'), form, askKey(tell), p('There is no account and no password. Everything you write is locked in this browser, with a key that only you have. The server keeps the locked box.', 'fine'))),
   ];
 }
 
