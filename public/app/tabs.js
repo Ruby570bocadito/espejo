@@ -178,6 +178,7 @@ function strange() {
   const more = Object.assign(make('textarea'), { maxLength: 800, rows: 3, spellcheck: false }); // some browsers send what they check
   const reach = Object.assign(make('input'), { type: 'text', maxLength: 120, autocomplete: 'tel' });
   const wrong = problem();
+  happened.addEventListener('change', () => { wrong.textContent = ''; });
   const chosen = (group) => [...group.querySelectorAll(':checked')].map(({ value }) => value);
 
   const send = big(t('strangeSend'), async () => {
