@@ -5,7 +5,6 @@ import { readFileSync } from 'node:fs';
 
 const root = new URL('../public/', import.meta.url);
 const HOME = 'http://localhost/';
-const { fetch } = globalThis;
 
 // A page never stops blinking, and a test has to end.
 for (const name of ['setTimeout', 'setInterval']) {
@@ -21,6 +20,7 @@ class Piece {
   get textContent() { return this.children.map((one) => one.textContent ?? one).join(''); }
   set textContent(words) { this.children = [words]; }
   get lastChild() { return this.children.at(-1); }
+  get parentElement() { return this.querySelector('..'); }
   append(...more) { this.children.push(...more); }
   prepend(...more) { this.children.unshift(...more); }
   replaceChildren(...more) { this.children = more; }
@@ -29,12 +29,14 @@ class Piece {
   // The drawing looks for its own parts, each by its name.
   querySelectorAll() { return [...this.innerHTML.matchAll(/data-p="(\w+)"/g)].map(([, p]) => Object.assign(new Piece(), { dataset: { p } })); }
   getBoundingClientRect() { return {}; }
+  cloneNode() { return new Piece(this.tag); }
+  closest() { return this.parentElement; }
 }
-for (const name of ['setAttribute', 'getAttribute', 'insertBefore', 'insertAdjacentHTML', 'remove', 'focus', 'click', 'contains', 'closest', 'matches', 'cloneNode']) Piece.prototype[name] = () => {};
+for (const name of ['setAttribute', 'getAttribute', 'removeAttribute', 'insertBefore', 'insertAdjacentHTML', 'remove', 'focus', 'click', 'contains', 'matches']) Piece.prototype[name] = () => {};
 class Watch { observe() {} }
 
-// What a page asks for comes from the files, and what it says to a server goes to a real one.
-export async function openPage(script, address = '', server = undefined) {
+// What a page asks for comes from its files, and what it says to the server goes to `server`, if there is one.
+export async function openPage(script, address = '', server = () => { throw new TypeError('no server'); }) {
   const pieces = new Map();
   const $ = (id) => pieces.get(id) ?? pieces.set(id, new Piece(id)).get(id);
   const sent = [];
@@ -48,7 +50,7 @@ export async function openPage(script, address = '', server = undefined) {
     async fetch(url, options = {}) {
       const path = new URL(url, location).href.replace(root.href, '').replace(HOME, '');
       sent.push({ method: options.method ?? 'GET', path, body: options.body });
-      return path.startsWith('api/') ? fetch(new URL(path, server), options) : new Response(readFileSync(new URL(path, root)));
+      return path.startsWith('api/') ? server(path, options) : new Response(readFileSync(new URL(path, root)));
     },
   });
   await import(new URL(script, root));

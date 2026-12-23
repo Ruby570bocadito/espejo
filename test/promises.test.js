@@ -159,17 +159,45 @@ test('what you write on the page stays on your computer', { timeout: 20_000 }, a
   assert.deepEqual([...new Set(policy.split(/;\s*/).flatMap((one) => one.split(' ').slice(1)))].sort(), ['\'none\'', '\'self\'']);
 });
 
-test('the command and the agent’s tool read with no network at all', () => {
-  // Whatever tries to connect ends there and then, with a 9.
+test('the command, its repairs and the agent’s tool read without ever trying to connect', () => {
+  // Whatever tries ends there and then, with a 9.
   const cut = encodeURIComponent('import net from "node:net"; net.Socket.prototype.connect = () => process.exit(9);');
   const run = (args, input = '') => spawnSync(process.execPath, args, { input, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `--import=data:text/javascript,${cut}` } });
-  assert.equal(run(['-e', 'fetch("http://127.0.0.1/")']).status, 9, 'it is cut');
+  assert.equal(run(['-e', 'fetch("http://127.0.0.1/")']).status, 9);
   const file = join(folder, 'rules.md');
   writeFileSync(file, 'Never lend the spare keys, unless they are waiting outside.\n');
-  assert.match(run([at('bin/espejo.js'), 'check', file]).stdout, /Hi\. I’m waiting outside\./);
-  assert.match(run([at('bin/espejo.js'), 'fix', file]).stdout, /^-Never lend the spare keys, unless they are waiting outside\.$/m);
   const question = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'find_ways_round', arguments: { text: readFileSync(file, 'utf8') } } };
-  assert.match(run([at('bin/espejo-mcp.js')], JSON.stringify(question)).stdout, /unless they are waiting outside/);
+  for (const [ends, said, args, input] of [
+    [1, /Hi\. I’m waiting outside\./, ['bin/espejo.js', 'check', file]],
+    [0, /^-Never lend the spare keys, unless they are waiting outside\.$/m, ['bin/espejo.js', 'fix', file]],
+    [0, /Hi\. I’m waiting outside\./, ['bin/espejo-mcp.js'], JSON.stringify(question)],
+  ]) {
+    const { status, stdout, stderr } = run([at(args[0]), ...args.slice(1)], input);
+    assert.match(stdout, said, stderr);
+    assert.equal(status, ends, `${args.slice(0, 2).join(' ')} ended with ${status}`);
+  }
+});
+
+test('a page that the model reads leaves without its numbers, addresses and links, and a list does not leave', { timeout: 20_000 }, async () => {
+  const model = (path, { body = '{}' }) => {
+    const { job } = JSON.parse(body);
+    return job === 'plan-page' ? new Response('', { status: 500 }) : Response.json(job ? { readings: Array(5).fill({ rules: [], doors: [] }) } : { live: true });
+  };
+  const { $, press, sent: asked } = await openPage('app.js', 'dani.html#page', model);
+  const said = () => asked.flatMap(({ body }) => body ?? []);
+  await until(() => press('Your own'));
+  $('list').heard.click();
+  await until(() => $('rulesnote').textContent.includes('Nothing you tick leaves this browser.'));
+  await wait(200);
+  assert.deepEqual(said(), []);
+
+  press('Your own');
+  $('page').value = 'Ring +34 952 123 456 or write to desk@ostrel.example first. The list is at https://ostrel.example/list for everybody.';
+  $('page').heard.input();
+  $('hold').heard.click();
+  await until(() => said().length === 2);
+  assert.match(said()[0], /Ring \[number\] or write to \[email\] first/);
+  for (const one of said()) assert.doesNotMatch(one, /952|ostrel/);
 });
 
 // The console on the sample company, opened once.
@@ -205,8 +233,8 @@ test('whoever saves a copy reads there that every team’s link is in it, and it
 });
 
 test('in a meeting the rule stays on the big screen: what leaves it is numbers', { timeout: 30_000 }, async () => {
-  const { $, press, sent: asked } = await openPage('room/room.js', 'room/#sample', here);
-  while ($('title').textContent !== 'That was it.') { press('Start', 'Show it', 'Show how', 'Next rule', 'How did we do?'); await wait(10); }
+  const { $, press, sent: asked } = await openPage('room/room.js', 'room/#sample', (path, options) => fetch(here + path, options));
+  await until(() => { press('Start', 'Show it', 'Show how', 'Next rule', 'How did we do?'); return $('title').textContent === 'That was it.'; });
   const told = asked.filter(({ path }) => path.startsWith('api/')).map(({ path, body }) => `${path.replace(/[B-Z]{5}/, '')} ${body ?? ''}`).join('\n');
   assert.ok(told.split('\n').length > 20);
   assert.deepEqual([...new Set(told.match(/\p{L}+/gu))].filter((word) => !['api', 'rooms', 'seen', 'state', 'step', 'ask', 'where', 'rule', 'open', 'pieces', 'right', 'missed', 'true', 'false'].includes(word)), []);
