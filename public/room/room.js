@@ -169,6 +169,7 @@ function lobby() {
     make('div', '', p('Point your camera here, or open the app and type'), p(room.code, 'letters'), crowd),
   ] : [make('div', '', p('This copy of Espejo has no server behind it, so nobody can vote from a phone. It works just as well with hands.'))]));
   if (!eye) return;
+  clearTimeout(slow);
   say('Oh. An audience.');
   const local = room && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   help(make('div', 'fixes', main('Start', () => next())), local && p('Phones cannot reach this address: it only answers on this computer. Start the server with HOST=0.0.0.0 and open it by its address on your network.', 'quiet'));
@@ -191,10 +192,10 @@ function help(...parts) {
 const ready = (node) => { requestAnimationFrame(() => { if (document.activeElement !== writer.box) node.focus({ preventScroll: true }); }); return node; };
 const main = (words, action) => ready(button(words, 'answer big', action));
 
-// A clicker turns pages, so that key presses whatever comes next. What goes into the texts at the end is
-// for a hand.
+// A clicker turns pages, so that key presses whatever comes next, once each time. What goes into the texts at
+// the end is for a hand.
 addEventListener('keydown', (event) => {
-  if (!['PageDown', 'ArrowRight'].includes(event.key) || document.activeElement === writer.box || stage === 'over') return;
+  if (!['PageDown', 'ArrowRight'].includes(event.key) || event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.activeElement === writer.box || stage === 'over') return;
   event.preventDefault();
   ($('help').querySelector('.big, .main') ?? $('help').querySelector('button'))?.click();
 });
@@ -222,7 +223,10 @@ function drawNumbers() {
   });
 }
 // The ones that let somebody in, while they do.
-const openNumbers = (open) => [...$('numbers').children].forEach((line, order) => line.classList.toggle('open', open && question.right.includes(order + 1)));
+const openNumbers = (open) => [...$('numbers').children].forEach((line, order) => line.classList.toggle('open', open.includes(order + 1)));
+// In the rule as it was asked they are the right answers. Once somebody has changed it, the lines with a way in.
+const lineOf = (place) => writer.text.slice(0, place).split('\n').length;
+const linesIn = (text, holes) => (text === rules[at].text ? question.right : holes.flatMap(({ from, to }) => [lineOf(from), lineOf(to - 1)]));
 
 const waiting = p('');
 const worth = p('');
@@ -287,7 +291,6 @@ async function show() {
   sawIt = [sawIt[0] + sumOf(votes, right), sawIt[1] + sumOf(votes, choices)];
   tell(asked(false, { right }));
   slips.tell();
-  openNumbers(true);
   writer.box.readOnly = false;
   long = writer.text.length;
   look();
@@ -311,19 +314,20 @@ function look(typing = false) {
   clearTimeout(pause);
   const text = inOne(writer.text);
   const { sound, open } = eye.read(text);
-  const holes = holesIn(eye, text, rules[at]);
+  const holes = holesIn(eye, text, rules[at]).map((mark) => ({ ...mark, from: mark.from + /^[\s,;:.]*/.exec(text.slice(mark.from, mark.to))[0].length }));
   drawNumbers();
   $('sheet').classList.toggle('alone', !typing && document.activeElement !== writer.box);
-  writer.mark([...holes.map((mark) => ({ ...mark, from: mark.from + /^[\s,;:.]*/.exec(text.slice(mark.from, mark.to))[0].length, kind: 'hole' })), ...sound.map((mark) => ({ ...mark, kind: 'firm' })), ...(open && holes.length === 0 ? [{ ...open, kind: 'near' }] : [])]);
+  writer.mark([...holes.map((mark) => ({ ...mark, kind: 'hole' })), ...sound.map((mark) => ({ ...mark, kind: 'firm' })), ...(open && holes.length === 0 ? [{ ...open, kind: 'near' }] : [])]);
   // Half a word can hide a way round for a letter or two: it has only lost when they stop.
   const grows = text.length > long;
   long = text.length;
   if (typing && hole && holes.length === 0 && grows) { pause = setTimeout(look, 420); return; }
   const was = hole;
   [hole = null] = holes;
-  openNumbers(hole !== null);
+  openNumbers(linesIn(text, holes));
   let rest = 0;
   if (hole) {
+    slips.again();
     worn = hole.shape;
     if (mood === 'grin') { mirror.it(worn); say(itsLine()); } else if (mood !== 'strike') { const hold = mood === 'still' ? 0 : 120; strike(hold); rest = hold + 200; }
   } else if (open) {
@@ -384,7 +388,7 @@ async function change(text) {
   say('');
   mirror.gaze(null);
   mirror.you('firm');
-  openNumbers(false);
+  openNumbers([]);
   if (holesIn(eye, text, rules[at]).length === 0) slips.back();
   const done = await writer.turnInto(keepLines(writer.text, text), {
     pace: 26,
@@ -408,13 +412,13 @@ function nothing() {
   face('stuck');
   say('Nothing for me here.');
   $('title').textContent = 'The AI found nothing. What did you find?';
-  help(...(total > 0 ? drawVotes('would get in') : [p('Who put their hand up? Tell the others how you get in.')]), make('div', 'fixes', main('Show how', explain)));
+  help(...(total > 0 ? drawVotes('would get in') : [p('Who found a way in? Tell the others.')]), make('div', 'fixes', main('Show how', explain)));
 }
 
 function explain() {
   tell(asked(false, { right: question.right, missed: true }));
   slips.tell();
-  openNumbers(true);
+  openNumbers(question.right);
   face('perk');
   mirror.gaze(0.55, -0.1);
   say('I walked right past it.');
@@ -509,13 +513,13 @@ async function ownBook() {
   return own.state.company.book ?? [];
 }
 
-// It is 4 MB, and on a slow line that takes a while.
-const slow = setTimeout(() => say('One moment. I’m still learning to read.'), 900);
+// The reader is 4 MB, and on a slow line that takes a while. The room can take its time too.
+const slow = setTimeout(() => say(eye ? 'One moment.' : 'One moment. I’m still learning to read.'), 900);
 const loading = Promise.all([fetchEye().catch(() => wait(1500).then(fetchEye)), ownBook().catch(() => [])]).then(([reader, book]) => {
   eye = reader;
   rules = [...roundFrom(eye, book), LAST];
 });
-loading.catch(() => say('I can’t read right now. Load the page again.')).finally(() => clearTimeout(slow));
+loading.catch(() => { clearTimeout(slow); say('I can’t read right now. Load the page again.'); });
 try { room = await ask('POST'); } catch { room = null; }
 lobby();
 if (room) follow();

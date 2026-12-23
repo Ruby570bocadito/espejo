@@ -53,11 +53,16 @@ export function createSlips(bench) {
     // Now that it has been told, the right one shows.
     tell() { all.classList.add('told'); },
 
-    // Only what has parted can go back.
+    // Only what has parted can go back, and it parts again if somebody opens the rule again.
     back() {
       if (!all.classList.contains('parted')) return;
       all.classList.remove('parted', 'told');
       all.classList.add('shut');
+    },
+    again() {
+      if (!all.classList.contains('shut')) return;
+      all.classList.remove('shut');
+      all.classList.add('parted', 'told');
     },
 
     clear() { all.className = 'slips'; all.replaceChildren(); },
