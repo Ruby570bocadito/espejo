@@ -419,7 +419,7 @@ function explain() {
   say('I walked right past it.');
   mirror.you('proud');
   $('title').textContent = 'Each one is fine. Together they open.';
-  help(p('Somebody puts in their own number with 2, and then with 1 you ring it.', 'votes'), p('The AI reads how each rule is written, not what they do together. So a person has the last word.'), make('div', 'fixes', main('How did we do?', next)));
+  help(p('Somebody puts in their own number with 2, and you ring it with 1.', 'votes'), p('The AI reads how each rule is written, not what they do together. So a person has the last word.'), make('div', 'fixes', main('How did we do?', next)));
 }
 
 /* ---- the end ---- */

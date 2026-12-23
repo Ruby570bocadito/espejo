@@ -11,7 +11,9 @@
 .room .plain { font-size: var(--small); }
 .answer.big { font-size: var(--title); }
 
-.room .help { padding-bottom: calc(var(--front) + 12px); }
+.room .help { padding-bottom: calc(var(--front) + 2.6svh); }
+/* What there is to press always fits, and the rule takes what is left. */
+.room:not(.lobby, .over) .day { grid-template-rows: auto auto auto minmax(0, 1fr) minmax(max(var(--who-high) - 26px, 40svh), auto); }
 .room .help p:empty { display: none; }
 /* Both desks are deeper than on the front page: the names of the piles go on their front. */
 .room .who { bottom: var(--front); }
@@ -70,7 +72,7 @@
 .join .many { margin-top: 1.4svh; font-size: var(--say); font-weight: 750; }
 
 /* ---- what the room said ---- */
-.votes { font-size: var(--say); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+.votes { font-size: min(var(--say), 3.6svh); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
 .room .help > .plain { justify-self: start; }
 /* The end has no rule on the screen, so what the room did takes all the room there is. */
 .room.over .day { grid-template-rows: auto auto minmax(0, 1fr); }
@@ -83,6 +85,11 @@
 .picks label { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: baseline; padding: 6px 0; line-height: 1.35; cursor: pointer; }
 .picks input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); transform: translateY(3px); }
 .problem:empty { display: none; }
+
+/* An old projector is nearly square: the two of them are smaller, and leave the width to the words. */
+@media (min-width: 900px) and (max-aspect-ratio: 3/2) {
+  .room:not(.lobby) :is(.day, .night) { --who-high: 36svh; }
+}
 
 @media (max-width: 899px) {
   .room.lobby { height: auto; min-height: 100dvh; grid-template: auto minmax(180px, 1fr) / minmax(0, 1fr); }
