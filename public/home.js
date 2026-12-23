@@ -311,23 +311,26 @@ async function change(next) {
 }
 let rubbed = false; // the smile was already off when the words began to change
 
+// Somebody let go too early, or there is nothing to write instead: the smile comes back.
+function comeBack() {
+  mirror.push(0);
+  bench.classList.remove('wiping');
+  bench.style.removeProperty('--left');
+  mirror.it(worn);
+  say('It’s not on my face. It’s in your rule.');
+  glance();
+}
+
 // By hand: rubbing its mouth takes the words out as well, and it is the first repair that gets written.
 const cloth = createWipe(document.querySelector('.bench .night'), $('reflection'), {
   all: CASES.length,
   ready: () => mood === 'grin' && bench.classList.contains('smiling'),
   rub(much, way) { beats.forEach(clearTimeout); beats = []; mirror.push(way); wipe(much); },
-  leave() {
-    mirror.push(0);
-    bench.classList.remove('wiping');
-    bench.style.removeProperty('--left');
-    mirror.it(worn);
-    say('It’s not on my face. It’s in your rule.');
-    glance();
-  },
+  leave: comeBack,
   done() {
     mirror.push(0);
     const [way] = hole ? mend(eye, writer.text, hole, rules[at].sound) : [];
-    if (!way) { cloth.clean(worn); return this.leave(); }
+    if (!way) { cloth.clean(worn); return comeBack(); }
     rubbed = true;
     change(way.text);
   },
