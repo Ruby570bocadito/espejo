@@ -3,7 +3,7 @@
 
 import { inPage, readers, tally } from './engine/exam.js';
 import { forEye } from './engine/ways.js';
-import { face, marked } from './reads.js';
+import { marked } from './reads.js';
 import { $, button, getJson, make, still } from './ui/dom.js';
 
 const WHO = [['espejo', 'Espejo'], ['counter', 'Counting words'], ['list', 'A list of 80 words']];
@@ -46,7 +46,7 @@ export async function sitExam(eye) {
 
   const walls = $('walls');
   const [open, sound] = walls.querySelectorAll('.wall');
-  const faces = rules.map((_, at) => Object.assign(face(), { id: `rule-${at}` }));
+  const faces = rules.map((_, at) => Object.assign(make('i', 'little'), { id: `rule-${at}` }));
   faces.forEach((one) => one.setAttribute('role', 'option'));
   open.append(...faces.slice(0, half));
   sound.append(...faces.slice(half));
@@ -171,7 +171,7 @@ export async function sitExam(eye) {
     $('around').textContent = page ? `Around it: ${around.filter((words) => words !== text).join(' ')}` : '';
   }
   walls.addEventListener('click', ({ target }) => {
-    const one = target.closest('.one');
+    const one = target.closest('.little');
     if (one) { pick(faces.indexOf(one)); reveal($('case')); }
   });
   walls.addEventListener('keydown', (event) => {
@@ -191,7 +191,7 @@ export async function sitExam(eye) {
     return nodes;
   };
   const names = tabs('exam-who', WHO, (value) => { who = value; });
-  names.forEach((node) => node.append(make('small')));
+  names.forEach((node) => node.append(' ', make('small')));
   tabs('exam-how', HOW, (value) => { page = value; });
 
   // It starts by itself with half of the wall in view, or when the wall fills half of the screen.
