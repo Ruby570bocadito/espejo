@@ -34,7 +34,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 /* ---- below ---- */
 .below h1 { font-size: clamp(1.625rem, 7.4vw, 2.125rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
 .below h2 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-.below p { text-wrap: pretty; }
+.below :is(p, small) { text-wrap: pretty; }
 .below :is([role="status"], [role="status"] + *) { scroll-margin-block: 16px; }
 .below :is(input[type="text"], textarea) { padding: 11px 14px; border: 2px solid var(--edge); }
 .below .switch input:not(:checked) { background: var(--edge); }
@@ -48,7 +48,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 .tel b { display: block; font-size: 1.625rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 
 /* ---- the four tabs ---- */
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 4px env(safe-area-inset-bottom); background: var(--day-2); }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 4px env(safe-area-inset-bottom); background: var(--day-2); box-shadow: 0 -1px var(--day-2); } /* or the night shows through where the halves meet */
 .tab { display: grid; justify-items: center; gap: 3px; min-height: 62px; padding: 9px 2px 8px; border: 0; background: none; font-size: 0.8125rem; font-weight: 500; line-height: 1.1; text-align: center; }
 .tab svg { width: 24px; height: 24px; fill: currentColor; opacity: 0.72; }
 .tab[aria-current="page"] { font-weight: 750; }
@@ -115,7 +115,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 
 .reading-text { font-size: 1.0625rem; line-height: 1.55; }
 .reading-text > * + * { margin-top: 10px; }
-.reading-text u { text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+:is(.reading-text, .suspect) :is(u, ins) { text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 
 /* ---- one kind exception ---- */
 .suspect { width: 100%; padding: 13px 18px; border: 0; border-radius: var(--soft); background: var(--paper); line-height: 1.45; text-align: left; }

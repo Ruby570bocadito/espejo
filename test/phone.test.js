@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createPhone, placeOf, readCode, readEntry, readLink, ruleWith, search } from '../public/app/phone.js';
+import { createPhone, linesOf, placeOf, placesOf, readCode, readEntry, readLink, ruleWith, search, spoilOwn, spoilRule } from '../public/app/phone.js';
 import { newText, SAMPLE } from '../public/engine/book.js';
 import { linkFor, newCampaign, newCompany, newTeam, packFor, readResults, sentenceFor, twoCounts } from '../public/engine/company.js';
 import { cutPage, mergeReadings } from '../public/engine/page.js';
 import { marksOf } from '../public/engine/practice.js';
 import { MINE, samplePack } from '../public/engine/sample.js';
 import { fingerprint, newSecret, unlock } from '../public/engine/vault.js';
+import { RULES as OURS } from '../public/learn/more.js';
 import { ownId, ownScenes } from '../public/learn/own.js';
 import { WORDS } from '../public/learn/words.js';
 import { createApi } from '../server/api.js';
@@ -282,6 +283,90 @@ test('a text taken away takes its calls with it, and when nothing is left to ask
   assert.equal(one.state.waiting.length, 0);
 });
 
+test('the rules that somebody finished last week are known the week after, and only then', async () => {
+  const { company, kept, one, phone, publish } = await ownWorld({ Keys: asking('k1', 'k2', 'k3'), Visitors: asking('v1') });
+  const lately = (day) => phone(day, kept).ownRules().filter((rule) => rule.lately).map(({ id }) => id.split(':').at(-1));
+  assert.deepEqual(one.ownRules().map(({ id }) => id.split(':').at(-1)), ['k1', 'k2', 'k3', 'v1']);
+  const { now: [round] } = one.round();
+  const answers = one.calls(round).scenes.map((scene) => said(scene));
+  one.practised(answers.slice(0, 1), round);
+  assert.deepEqual(lately('2027-01-12'), [], 'whoever leaves in the middle has not finished it');
+  one.practised(answers, round);
+  await one.finish(round, answers);
+  assert.deepEqual(lately('2027-01-10'), [], 'it is still the same week');
+  for (const day of ['2027-01-11', '2027-01-17']) assert.deepEqual(lately(day), ['k1', 'k2', 'v1'], 'not the one that has never rung');
+  assert.deepEqual(lately('2027-01-18'), [], 'that was two weeks ago');
+
+  company.book[0].asks = asking('k2', 'k4');
+  await publish();
+  await one.refresh();
+  assert.deepEqual(lately('2027-01-11'), ['k2', 'v1'], 'and a rule with other words is another one');
+  assert.deepEqual(phone().ownRules(), [], 'on your own there are none');
+});
+
+test('a rule spoilt with a few kind words still has the good one in it', () => {
+  const check = ({ rule, ways }) => {
+    assert.ok(ways.length > 0);
+    for (const { back, parts: [before, words, end, after], text } of ways) {
+      assert.ok(words && text.includes(words) && text !== rule, text);
+      assert.equal(end ? `${before}${end}${after}` : `${before.trimEnd()}${after}`, rule);
+      assert.equal(back.length, 2);
+    }
+  };
+  for (const { then } of Object.values(OURS)) then.forEach((rule, index) => check(spoilRule(rule, ['en', 'es'][index])));
+  const [first] = spoilRule('Hang up. Ring them back', 'en').ways;
+  assert.equal(first.text, 'Hang up, unless it is urgent. Ring them back');
+  assert.equal(spoilRule('Hang up', 'en').ways[0].text, 'Hang up, unless it is urgent');
+
+  for (const { asks = [], text } of SAMPLE) {
+    for (const scene of ownScenes({ [ownId('text')]: { asks } })) {
+      const spoilt = spoilOwn(scene);
+      check(spoilt);
+      assert.ok(text.replace(/\s+/g, ' ').includes(spoilt.rule), spoilt.rule);
+    }
+  }
+  const [visitors] = ownScenes({ [ownId('text')]: { asks: [{ id: 'v1', stem: 'Visitors wait', end: 'until their host comes', no: [0] }] } });
+  assert.deepEqual(spoilOwn(visitors).ways.map(({ parts, text }) => [text, parts]), [['Visitors wait, unless it is urgent.', ['Visitors wait ', 'unless it is urgent', 'until their host comes', '.']]]);
+});
+
+test('when the company changes a text, the phone knows what is new until its owner answers again', async () => {
+  const { company, kept, one, phone, publish, ids: [keys, visitors] } = await ownWorld({ Keys: asking('k1'), Visitors: asking('v1') });
+  const change = async (at, text) => { company.book[at].text = text; await publish(); await one.refresh(); };
+  await change(0, '# Keys\n\n- Keys are *not* lent. Never.\n- The last one out sets the alarm.');
+  assert.deepEqual(one.news(keys), [], 'nobody has asked about it here yet');
+  one.practised([said({ id: `${keys}:k1`, rule: keys })]);
+  assert.deepEqual(one.news(keys), []);
+  await change(0, '# Keys\n\n1. The last one out  sets the alarm.\n2. Keys are not lent.');
+  assert.deepEqual(one.news(keys), [], 'the same words in another order or another shape are not new');
+
+  await change(0, '# Keys\n\nKeys are not lent. They ring the bell. The last one out sets the alarm.\nKeys are signed for.');
+  assert.deepEqual(one.news(keys), ['They ring the bell.', 'Keys are signed for.']);
+  assert.deepEqual(phone('2027-01-05', kept).news(keys), one.news(keys), 'after closing the app too');
+  const lines = linesOf(company.book[0].text);
+  assert.deepEqual(placesOf(lines, one.news(keys)).map(({ line, from, to }) => [line, lines[line].slice(from, to)]), [[1, 'They ring the bell.'], [2, 'Keys are signed for.']]);
+  one.practised([said({ id: `${visitors}:v1`, rule: visitors })]);
+  await change(1, 'Visitors. They sign in.');
+  assert.deepEqual([one.news(visitors), one.news(keys).length], [['They sign in.'], 2], 'each text on its own');
+  assert.doesNotMatch(kept.get('espejo.phone'), /Never\./, 'and what a text used to say is not kept');
+  one.practised([said({ id: `${keys}:k1`, rule: keys }, false)]);
+  assert.deepEqual(one.news(keys), []);
+
+  // The rules of the help desk's page too, in the company's own words.
+  one.practised(answer(['check_the_desk', 'own_prompts'], true));
+  company.page = { ...company.page, text: TEXT.replace('hang up and ring us', 'hang up and ring 4400') };
+  await publish();
+  await one.refresh();
+  assert.deepEqual([one.news('check_the_desk'), one.news('own_prompts')], [['If somebody rings and says they are from IT, hang up and ring 4400.'], []]);
+
+  company.book.shift();
+  await publish();
+  await one.refresh();
+  assert.deepEqual(one.news(keys), [], 'a text that is gone has nothing new');
+  const [other] = company.teams;
+  await one.join(readLink(linkFor('https://espejo.example/', other)));
+  assert.deepEqual(one.news('check_the_desk'), [], 'nor does another team');
+});
+
 test('an older app does not ask a question whose endings it does not know', async () => {
   const [ask] = asking('k1');
   const { one, ids: [, visitors] } = await ownWorld({ Keys: [{ ...ask, no: [98, 99] }], Visitors: [{ ...ask, no: [0, 99] }] });
@@ -363,7 +448,7 @@ test('a link taken back takes the company’s texts off the phone, and a bad con
   assert.equal(await one.report({ happened: 'something' }), 'gone', 'it can find out while sending');
   assert.doesNotMatch([...kept.values()].join(), texts);
   assert.ok(!kept.get('espejo.phone').includes(link.secret), 'nor the key that opened them');
-  assert.deepEqual([one.state.team.gone, one.state.team.pack.company, one.state.waiting], [true, 'Ostrel Bank', []]);
+  assert.deepEqual([one.state.team.gone, one.state.team.pack.company, one.state.waiting, one.state.said], [true, 'Ostrel Bank', [], {}]);
   assert.equal(one.state.memory.rules.own_prompts.kept, 1, 'what you learnt is yours');
   assert.equal(await one.finish(round, answer(round.rules, true)), 'gone');
   await one.refresh();

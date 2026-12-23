@@ -126,6 +126,7 @@ export const WORDS = {
   doorOpen: ['still open', 'aún abierta'],
   doorShut: ['shut', 'cerrada'],
   doorNew: ['not tried yet', 'sin probar'],
+  doorChanged: ['changed since last time', 'ha cambiado desde la última vez'],
   ways: ['Ways to practise', 'Maneras de practicar'],
 
   prompts: ['Yours or not?', '¿Tuyo o no?'],
@@ -155,11 +156,12 @@ export const WORDS = {
 
   hole: ['One kind exception', 'Una excepción amable'],
   holeText: ['Find the words that spoil a good rule.', 'Encuentra las palabras que estropean una buena regla.'],
-  holeAskPage: ['These are your company’s own. I’ve slipped an exception into one. Which?', 'Son las de tu empresa. En una he colado una excepción. ¿En cuál?'],
+  holeAskPage: ['These are your company’s own. I’ve slipped a few words into one. Which?', 'Son las de tu empresa. En una he colado unas palabras. ¿En cuál?'],
   holeAsk: ['Good rules, all of them. I’ve slipped an exception into one. Which?', 'Todas son buenas reglas. En una he colado una excepción. ¿En cuál?'],
   holeWrong: ['That one is whole. Look again.', 'Esa está entera. Mira otra vez.'],
   holeEnd: ['A rule with an exception isn’t a rule: it’s a password that everybody knows.', 'Una regla con una excepción no es una regla: es una contraseña que se sabe todo el mundo.'],
   itHole: ['I only wanted to be nice.', 'Solo quería ser amable.'],
+  itHoleAgain: ['You finished one of these last week. Somebody has been kind to it.', 'Una de estas la terminaste la semana pasada. Alguien ha sido amable con ella.'],
 
   cases: ['It happened', 'Pasó de verdad'],
   casesText: ['Five true stories, two minutes each.', 'Cinco historias reales, de dos minutos.'],
@@ -218,6 +220,7 @@ export const WORDS = {
   changedGone: ['Now those words are gone.', 'Ahora esas palabras ya no están.'],
   itChanged: ['I miss how it was.', 'Echo de menos cómo era.'],
   itChangedFound: ['That’s how I got in.', 'Por ahí entraba yo.'],
+  itNews: ['What’s underlined is new. I miss how it was.', 'Lo subrayado es nuevo. Echo de menos cómo era.'],
 
   /* a strange call */
   itStrange: ['Who are you writing to?', '¿A quién le escribes?'],
