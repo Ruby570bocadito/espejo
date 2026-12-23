@@ -56,7 +56,7 @@ DATA_DIR=/var/lib/espejo SPACES=1 HOST=0.0.0.0 TRUST_PROXY=1 node server/index.j
 - **It needs HTTPS**, so put it behind the proxy you already have. Browsers will not lock a box, or install the app, on a page without it.
 - **Copy `espejo.db`** together with the files next to it, with the server stopped, or use SQLite's own backup.
 - **Keep the key.** It is made in the browser of whoever opens the space, and the server never has it. If you lose it, nobody can open the
-  space for you, including us. *Settings* has a button that saves everything in one file.
+  space for you, including us. *Settings* has a button that saves [a copy of everything](#a-copy-of-everything).
 - **Take a team's link back** and it opens nothing ever again, whoever has a copy.
 
 What is in that file: locked boxes, fingerprints and counters. There is no name, no address and no hour in it.
@@ -72,6 +72,35 @@ What is in that file: locked boxes, fingerprints and counters. There is no name,
    list of everybody's devices. The app offers to put the days in each person's own calendar.
 5. **Results** says which rules hold in real life. No figure appears until five people have answered, and there is no list of who.
 
+## When somebody leaves
+
+Whoever had the key still has it. *Settings → Change the key* makes another one in your browser, and the server moves everything to it in one
+step: the texts, the teams, their numbers and the calls that people told you about. From that moment the old key opens nothing, in any
+browser. A window that still has the space open closes the next time it looks, which is every twenty seconds while nobody is typing in it.
+
+- **The phones go on without noticing.** Whoever left has seen the teams' links too. Tick *New links for the teams too* and those stop as
+  well: then the numbers start again, and people have to join again.
+- **The space cannot get lost on the way.** The new key is written down in your browser before it is asked for. If the connection fails in
+  the middle, the browser tries both the next time and goes on with the one that opens.
+- **Everybody who runs this with you needs the new key.** Nobody tells them but you.
+
+What it does not do:
+
+- It cannot make anybody forget what they have read, or take back a copy they have saved.
+- An `espejo.db` from before still opens with the old key. If you ever have to put one back, change the key again.
+- It does not know who has the key. **There is no single sign-on, there are no roles and there is no record of who changed what**: whoever has
+  the key can do everything.
+
+## A copy of everything
+
+*Settings → Save a copy* writes one file with the whole space, and every team's link is in it: keep it like the key. *Put a copy back* checks
+the file from end to end, shows what there is now and what the file brings, and changes nothing until you say so. Then it does it in one step.
+
+- Teams that are still there keep their link and their numbers. Teams that come back get a new link, and their people have to join again. No
+  link is ever taken from the file, because whoever wrote it would know it.
+- The totals in the file are for you to read. They do not come back.
+- If you have lost the key, open another space and put the copy there. Every team gets a new link.
+
 ## Ten minutes in a meeting
 
 *Campaigns → Open the big screen.* One of your rules comes up. Everybody says on their phone whether it holds. The reflection answers, and
@@ -82,5 +111,7 @@ not what it says. Without a server, or without phones, it works with hands.
 
 - It misses things and it marks things that are fine. [How often](MODEL.md). A person decides.
 - It reads English. The phone app speaks English and Spanish.
+- Whoever has the console's key can do everything there. There is no single sign-on, and there are no roles. When somebody leaves,
+  [change it](#when-somebody-leaves).
 - Whoever holds the console's key could send made-up answers to work out a real one: the figure, not whose it was.
 - Nobody has measured yet whether a company that uses it is robbed less.
