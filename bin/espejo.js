@@ -1,22 +1,27 @@
 #!/usr/bin/env node
-// espejo check <files>: reads rules that are already written and says how to get round
-// them; espejo fix writes what closes them. For policies, runbooks and the instructions an AI agent follows (AGENTS.md,
-// CLAUDE.md, system prompts). It runs here; nothing is sent anywhere.
+// espejo check <files>: reads rules that are already written and says how to get round them;
+// espejo fix writes what closes them. For policies, runbooks and the instructions an AI agent
+// follows (AGENTS.md, CLAUDE.md, system prompts). It runs here; nothing is sent anywhere.
 
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { extname, join, relative } from 'node:path';
+import { readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { text as readAll } from 'node:stream/consumers';
+import { fileURLToPath } from 'node:url';
 import { createEye, DOUBT, SURE } from '../public/engine/eye.js';
+import { sentenceAt } from '../public/engine/fix.js';
 import { isEnglish, placeIn, proseOf } from '../public/engine/pages.js';
+import { thenSays } from '../public/engine/then.js';
 import { SHAPE } from '../public/engine/voice.js';
 import { closeAll, doubts, readsAs, waysRound } from '../public/engine/ways.js';
 import { isWord, wordText } from '../public/engine/word.js';
-import { patchOf } from './patch.js';
+import { added, commitAt, fileAt, plain } from './new.js';
+import { onlyAt, patchOf } from './patch.js';
 
 const HELP = `espejo check <file or folder> ...   say how to get round the rules in them
 espejo check -                      read them from standard input
 espejo fix <file or folder> ...     what to write instead, as a patch; it changes nothing
 
+  --new main     only the ways round that are not in main yet (any branch, tag or commit)
   --json         one JSON answer, for scripts
   --sarif        SARIF, for GitHub code scanning
   --github       comments on the lines of a pull request
@@ -41,12 +46,18 @@ export function loadEye() {
   return createEye(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
 }
 
-// Every way round in one document, with its place, its words and the sentence that would close it.
+// Every way round in one document: its place, its words, the rule they are in, what that rule says
+// once they are said, and the sentence that would close it.
 export function check(eye, source, { sure, agent = false } = {}) {
+  const prose = proseOf(source);
+  const ruleOf = (from, to) => { // it may run into the next sentence
+    const [start, end] = [sentenceAt(prose, from).from, sentenceAt(prose, to - 1).to];
+    return { rule: plain(prose.slice(start, end)), lines: [placeIn(source, start).line, placeIn(source, end).line] };
+  };
   return waysRound(eye, { text: source, who: agent ? 'agent' : 'people', sure })
     .map(({ from, to, score, ways: [best], words, shape, says, why, how, name }) => ({
       ...placeIn(source, from + /^[\s,;:]*/.exec(source.slice(from, to))[0].length),
-      words, shape, sure: Math.round(score * 100) / 100, says, why, how, name, instead: best ? readsAs(best) : null,
+      words, ...ruleOf(from + /^[\s,;:—–-]*/.exec(prose.slice(from, to))[0].length, to), shape, sure: Math.round(score * 100) / 100, says, then: thenSays(prose, { from, to, shape })?.does ?? null, why, how, name, instead: best ? readsAs(best) : null,
     }));
 }
 
@@ -57,8 +68,7 @@ export function mend(eye, source, { sure, agent = false } = {}) {
 
 const LARGEST = 1_000_000;
 // A file that is not UTF-8 would come back with its accents broken, so it is not touched.
-async function textOf(file) {
-  const bytes = readFileSync(file);
+async function textIn(bytes, file) {
   if (isWord(file)) {
     if (bytes.length > 20 * LARGEST) return { why: 'too large' };
     try { return { source: await wordText(new Uint8Array(bytes)), word: true }; } catch (error) { return { why: /too large/.test(error.message) ? 'too large' : 'not a Word document that can be read' }; }
@@ -83,12 +93,15 @@ function* filesIn(path) {
   }
 }
 
+// What a comment on a line says, one thing in each line.
+const comment = ({ words, why, says, then }) => [`“${tame(words)}” ${why}`, `An attacker would say: ${tame(says)}`, ...(then ? [`Then it says: ${tame(then)}`] : [])];
+
 export const sarif = (found) => ({
   $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
   version: '2.1.0',
   runs: [{
     tool: { driver: { name: 'Espejo', rules: Object.entries(SHAPE).map(([id, { name, why }]) => ({ id, name: name.replace(/\W+(\w)/g, (_, letter) => letter.toUpperCase()), shortDescription: { text: name }, fullDescription: { text: why } })) } },
-    results: found.map(({ file, line, column, words, shape, says, why }) => ({ ruleId: shape, level: 'warning', message: { text: `“${words}”: ${why} An attacker would say: ${says}` }, locations: [{ physicalLocation: { artifactLocation: { uri: file.replaceAll('\\', '/') }, region: { startLine: line, startColumn: column } } }] })),
+    results: found.map((hole) => ({ ruleId: hole.shape, level: 'warning', message: { text: comment(hole).join(' ') }, locations: [{ physicalLocation: { artifactLocation: { uri: hole.file.replaceAll('\\', '/') }, region: { startLine: hole.line, startColumn: hole.column } } }] })),
   }],
 });
 
@@ -98,50 +111,95 @@ const strong = colour('1');
 const faint = colour('2');
 const green = colour('38;5;79');
 
-async function main(args) {
-  const flags = new Set(args.filter((arg) => arg.startsWith('--')));
-  const at = args.indexOf('--sure');
-  const sure = at < 0 ? undefined : Number(args[at + 1]);
-  const paths = args.filter((arg, index) => !arg.startsWith('--') && (at < 0 || index !== at + 1));
-  const what = paths.shift();
-  if (!['check', 'fix'].includes(what) || paths.length === 0 || (at >= 0 && !(sure >= 0 && sure <= 1)) || (what === 'fix' && paths.includes('-'))) {
-    console.log(HELP);
-    return flags.has('--help') || args.length === 0 ? 0 : 2;
+const FLAGS = ['--new', '--sure', '--json', '--sarif', '--github', '--agent', '--quiet', '--write', '--help'];
+// "--sure 0.9" and "--sure=0.9" are the same.
+function read(args) {
+  const flags = new Map();
+  const paths = [];
+  for (let at = 0; at < args.length; at += 1) {
+    const [, flag, value] = /^(--[^=]*)(?:=([^]*))?$/.exec(args[at] === '-h' ? '--help' : args[at]) ?? [];
+    if (!flag) paths.push(args[at]);
+    else flags.set(flag, value ?? (flag === '--new' || flag === '--sure' ? args[(at += 1)] ?? '' : ''));
   }
+  return { flags, paths };
+}
+
+// What is wrong with an order, in one line, or nothing.
+function wrong(what, { flags, paths }) {
+  const odd = [...flags.keys()].find((flag) => !FLAGS.includes(flag));
+  if (odd) return `There is no ${odd}`;
+  if (!['check', 'fix'].includes(what)) return what ? `There is no "${what}": it is "check" or "fix"` : 'Say what to do: "check" or "fix"';
+  if (paths.length === 0) return `Say which files or folders: espejo ${what} AGENTS.md docs`;
+  const sure = flags.has('--sure') ? Number(flags.get('--sure') || NaN) : 1;
+  if (!(sure >= 0 && sure <= 1)) return '--sure takes a number from 0 to 1, such as 0.9';
+  if (flags.has('--new') && !flags.get('--new')) return '--new takes the branch, tag or commit to compare with: --new main';
+  if (paths.includes('-') && (what === 'fix' || flags.has('--new'))) return `What comes in by standard input has no ${what === 'fix' ? 'file to repair' : 'earlier version'}`;
+  return null;
+}
+
+async function main(args) {
+  const { flags, paths } = read(args);
+  const what = paths.shift();
+  if (flags.has('--help') || args.length === 0) { console.log(HELP); return 0; }
+  const fail = (why) => {
+    if (flags.has('--github')) console.log(`::error::${forGitHub(tame(why))}`);
+    else console.error(tame(why));
+    return 2;
+  };
+  const problem = wrong(what, { flags, paths });
+  if (problem) return fail(`${problem}. "espejo --help" lists what it can do.`);
+  const sure = flags.has('--sure') ? Number(flags.get('--sure')) : undefined;
+  // Whoever was listening may have had enough ("| head"). What is left is still done, and counted.
+  process.stdout.on('error', (error) => { if (!['EPIPE', 'ERR_STREAM_DESTROYED'].includes(error.code)) throw error; });
   const eye = loadEye();
+  const seen = new Set();
   const found = [];
   const left = []; // what was not read, and why
-  let read = 0;
+  let done = 0;
   let closed = 0;
   let doubtful = 0;
+  let known = 0; // with --new, how many were already there
   try {
     for (const path of paths) {
+      const commit = flags.has('--new') ? commitAt(flags.get('--new'), statSync(path).isDirectory() ? path : dirname(path)) : null;
+      // With --new, only what this change opens. In a file that was not there, everything.
+      const opened = async (file, holes, how) => {
+        const bytes = commit && holes.length > 0 ? fileAt(commit, file) : null;
+        const { source: was } = bytes ? await textIn(bytes, file) : {};
+        return was === undefined ? holes : added(holes, was, check(eye, was, how));
+      };
       for (const file of path === '-' ? ['-'] : filesIn(path)) {
-        const { source, why, word } = file === '-' ? { source: await readAll(process.stdin) } : await textOf(file);
+        if (seen.has(resolve(file))) continue;
+        seen.add(resolve(file));
+        const { source, why, word } = file === '-' ? { source: await readAll(process.stdin) } : await textIn(readFileSync(file), file);
         const name = file === '-' ? 'standard input' : relative('.', file) || file;
-        if (why || !isEnglish(proseOf(source))) { left.push(`${name} (${why ?? 'not in English'})`); continue; }
+        if (why || !source.trim() || !isEnglish(proseOf(source))) { left.push(`${name} (${why ?? (source.trim() ? 'not in English' : 'empty')})`); continue; }
         if (word && what === 'fix') { left.push(`${name} (a Word document: "check" says what to write, and you write it)`); continue; }
-        read += 1;
-        const agent = flags.has('--agent') || forAgents(name);
+        done += 1;
+        const how = { sure, agent: flags.has('--agent') || forAgents(name) };
+        const all = check(eye, source, how);
+        const holes = await opened(file, all, how);
+        known += all.length - holes.length;
         if (what === 'fix') {
-          const how = { sure, agent };
-          const better = mend(eye, source, how);
+          const mended = holes.length > 0 ? mend(eye, source, how) : source;
+          const lines = holes.flatMap(({ lines: [first, last] }) => Array.from({ length: last - first + 1 }, (_, at) => first + at));
+          const better = commit ? onlyAt(source, mended, new Set(lines)) : mended;
           if (better !== source) {
             closed += check(eye, source, how).length - check(eye, better, how).length;
             if (flags.has('--write')) writeFileSync(file, better);
             else process.stdout.write((process.stdout.isTTY ? tameLines : String)(patchOf(name, source, better)).replace(/^([-+]).*$/gm, (line, sign) => (/^(?:---|\+\+\+) /.test(line) ? strong(line) : sign === '-' ? orange(line) : green(line))));
           }
-          found.push(...check(eye, better, how).map((hole) => ({ file: name, ...hole })));
+          found.push(...(await opened(file, check(eye, better, how), how)).map((hole) => ({ file: name, ...hole })));
           continue;
         }
-        found.push(...check(eye, source, { sure, agent }).map((hole) => ({ file: name, ...hole })));
-        if (sure === undefined) doubtful += doubts(eye, { text: source }).length;
+        found.push(...holes.map((hole) => ({ file: name, ...hole })));
+        if (sure === undefined && !commit) doubtful += doubts(eye, { text: source }).length;
       }
     }
   } catch (error) {
-    console.error(`Could not read it: ${error.message}`);
-    return 2;
+    return fail(error.told ? error.message : error.code === 'ENOENT' ? `There is no ${relative('.', error.path)}` : `Could not read it: ${error.message}`);
   }
+  if (done === 0 && !flags.has('--json') && !flags.has('--sarif')) return fail(left.length > 0 ? `Nothing was read. Left out: ${left.join(', ')}` : 'There is nothing to read there. In a folder it looks for Markdown, plain text and Word.');
 
   // The patch goes out alone, so that it can be piped; what is left to say goes to the other channel.
   if (what === 'fix') {
@@ -149,27 +207,33 @@ async function main(args) {
     console.error(`${closed ? `${many(closed)} ${flags.has('--write') ? 'closed' : 'closed by this patch. Nothing was written: add --write'}.` : 'Nothing to close.'}${found.length ? ` ${many(found.length)} left for you:` : ''}`);
     for (const hole of found) console.error(`  ${tame(hole.file)}:${hole.line}:${hole.column}  ${tame(hole.words)}\n      ${hole.how}`);
     if (left.length > 0) console.error(`Left out: ${tame(left.join(', '))}`);
-    return found.length ? 1 : read ? 0 : 2;
+    return found.length ? 1 : done ? 0 : 2;
   }
 
-  if (flags.has('--json')) console.log(JSON.stringify({ read, left_out: left, less_sure: doubtful, found }, null, 2));
+  if (flags.has('--json')) console.log(JSON.stringify({ read: done, left_out: left, ...(flags.has('--new') ? { already_there: known } : { less_sure: doubtful }), found }, null, 2));
   else if (flags.has('--sarif')) console.log(JSON.stringify(sarif(found), null, 2));
   else {
     let last = '';
     for (const hole of flags.has('--quiet') ? [] : found) {
       if (flags.has('--github')) {
-        console.log(`::warning file=${forGitHubName(hole.file)},line=${hole.line},col=${hole.column},title=${forGitHubName(hole.name)}::${forGitHub(`“${hole.words}” ${hole.why} An attacker would say: ${hole.says}`)}`);
+        console.log(`::warning file=${forGitHubName(hole.file)},line=${hole.line},col=${hole.column},title=${forGitHubName(hole.name)}::${forGitHub(comment(hole).join('\n'))}`);
         continue;
       }
       if (hole.file !== last) console.log(`\n${strong(tame(hole.file))}`);
       last = hole.file;
-      console.log(`  ${faint(`${hole.line}:${hole.column}`.padEnd(7))} ${orange(tame(hole.words))}\n          “${tame(hole.says)}”  ${faint(hole.why)}\n          ${hole.instead ? `${faint('Write instead:')} ${tame(hole.instead)}` : faint(hole.how)}`);
+      const more = [`“${tame(hole.says)}”  ${faint(hole.why)}`, hole.then && `${faint('Then it says:')} ${tame(hole.then)}`, hole.instead ? `${faint('Write instead:')} ${tame(hole.instead)}` : faint(hole.how)];
+      console.log(`  ${faint(`${hole.line}:${hole.column}`.padEnd(7))} ${orange(tame(hole.words))}${more.filter(Boolean).map((line) => `\n          ${line}`).join('')}`);
     }
-    console.log(`${found.length && !flags.has('--quiet') ? '\n' : ''}${found.length === 0 ? 'No way round found' : found.length === 1 ? '1 way round' : `${found.length} ways round`} in ${read === 1 ? '1 file' : `${read} files`}.${process.stdout.isTTY ? `  ${found.length ? orange(':)') : ':|'}` : ''}`);
+    const kind = flags.has('--new') ? 'new ' : '';
+    const total = found.length === 0 ? `No ${kind}way round${kind ? '' : ' found'}` : found.length === 1 ? `1 ${kind}way round` : `${found.length} ${kind}ways round`;
+    const there = known === 0 ? '' : known === 1 ? ' 1 was already there.' : ` ${known} were already there.`;
+    console.log(`${found.length && !flags.has('--quiet') ? '\n' : ''}${total} in ${done === 1 ? '1 file' : `${done} files`}.${there}${process.stdout.isTTY ? `  ${found.length ? orange(':)') : ':|'}` : ''}`);
     if (doubtful > 0) console.log(faint(`It is less sure of ${doubtful === 1 ? 'one more' : `${doubtful} more`}: --sure ${DOUBT}`));
     if (left.length > 0) console.log(faint(`Left out: ${tame(left.join(', '))}`));
   }
-  return found.length ? 1 : read ? 0 : 2;
+  return found.length ? 1 : done ? 0 : 2;
 }
 
-if (import.meta.main ?? process.argv[1]?.endsWith('espejo.js')) process.exitCode = await main(process.argv.slice(2));
+// Called by its own name, or through the link that npm makes. The first Node 22 cannot say it by itself.
+const called = () => process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+if (import.meta.main ?? called()) process.exitCode = await main(process.argv.slice(2));

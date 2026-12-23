@@ -7,6 +7,7 @@ import { given, unpack } from '../ui/link.js';
 import { calls } from './calls.js';
 import { campaigns, forgetCampaign } from './campaigns.js';
 import { company, ctx } from './ctx.js';
+import { keyNews } from './key.js';
 import { overview } from './overview.js';
 import { forgetPage, page } from './page.js';
 import { $, actions, button, forgetDoors, head, make, p, plain, say } from './parts.js';
@@ -44,7 +45,7 @@ function draw() {
   menu();
   const nodes = VIEWS[view][1]().filter(Boolean);
   if (ctx.sample) nodes.unshift(make('p', 'sample', `A sample company. ${ctx.mine && view === 'rules' ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `, plain('Open your own', () => leave())));
-  $('main').replaceChildren(...nodes);
+  $('main').replaceChildren(...keyNews(), ...nodes);
   centre($('menu'), $('menu').querySelector('[aria-current]'));
   centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'), $('main').querySelector('.weeks .name')?.offsetWidth);
 }
@@ -84,7 +85,7 @@ export async function enter(secret, fresh = null) {
   if (fresh) await space.start(fresh);
   else await space.load();
   await space.refresh();
-  localStorage.setItem(KEY, secret);
+  localStorage.setItem(KEY, space.secret); // another one, if it was changing when this was closed
   Object.assign(ctx, { space, sample: false });
   $('console').dataset.open = 'yes';
   view = 'today';
@@ -168,12 +169,14 @@ else if (secret) {
 } else welcome();
 
 // People answer while this is open. Look again when somebody comes back to it.
-const busy = () => !ctx.space || ctx.sample || document.hidden || $('box').open || document.activeElement?.matches('input, textarea, select');
+const busy = () => !ctx.space || ctx.sample || document.hidden || $('box').open || $('main').querySelector('.keeping') || document.activeElement?.matches('input, textarea, select');
+const shown = ({ state, rekeyed }) => JSON.stringify([state.results, state.reports, rekeyed]);
 async function lookAgain() {
   if (busy()) return;
-  const before = JSON.stringify([ctx.space.state.results, ctx.space.state.reports]);
-  await ctx.space.refresh().catch(() => {});
-  if (JSON.stringify([ctx.space.state.results, ctx.space.state.reports]) !== before) draw();
+  const before = shown(ctx.space);
+  // Somebody has changed the key: what is on the screen goes too.
+  await ctx.space.refresh().catch((error) => { if (error.closed) location.reload(); });
+  if (!busy() && shown(ctx.space) !== before) draw();
 }
 setInterval(lookAgain, 20_000);
 document.addEventListener('visibilitychange', async () => {

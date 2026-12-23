@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { newText, reword, SAMPLE, takeIn } from '../public/engine/book.js';
 import { createEye } from '../public/engine/eye.js';
 import { closing } from '../public/engine/fix.js';
-import { CLEAR, EXAMPLES, right, roundFrom } from '../public/room/round.js';
+import { CLEAR, eachOf, EXAMPLES, inLines, inOne, keepLines, LAST, pilesOf, questionOf, roundFrom, sumOf } from '../public/room/round.js';
 
 const file = readFileSync(new URL('../public/engine/eye.bin', import.meta.url));
 const eye = createEye(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
@@ -13,10 +13,85 @@ test('the examples are what they say: some hold and the others have a way round 
   assert.ok(EXAMPLES.some(({ holds }) => holds) && EXAMPLES.some(({ holds }) => !holds));
   for (const one of EXAMPLES) {
     const { holes, sound } = eye.read(one.text);
-    assert.equal(holes.length > 0, right(one) === 1, one.text);
+    assert.equal(holes.length > 0, !questionOf(eye, one).right.includes(0), one.text);
     if (one.holds) assert.ok(sound.length > 0, one.text);
     else assert.ok(closing(eye, one.text, holes[0], one.sound).length > 0, one.text);
   }
+});
+
+test('whoever points at the words that let somebody in has seen it, and at what those words let happen too', () => {
+  const pointed = (text) => { const { pieces, right } = questionOf(eye, { text }); return right.map((one) => pieces[one - 1] && text.slice(pieces[one - 1].from, pieces[one - 1].to).trim()); };
+  assert.deepEqual(pointed('Never reset a password over the phone, unless it is urgent.'), ['unless it is urgent.']);
+  assert.deepEqual(pointed('Visitors wait until their host comes down. If nobody answers, let them in.'), ['If nobody answers,', 'let them in.']);
+  // "Before you pay" comes next as well, but it is not what the number in the email lets happen.
+  assert.deepEqual(pointed('If a supplier changes bank, ring them on the number in the email before you pay.'), ['ring them on the number in the email']);
+});
+
+test('the answers of a phone are the numbers and "no way in", or two buttons when there is nothing to point at', () => {
+  for (const one of EXAMPLES) {
+    const { pieces, right, choices } = questionOf(eye, one);
+    assert.deepEqual(choices, [...pieces.map((_, at) => at + 1), 0], one.text);
+    assert.ok(right.every((choice) => choices.includes(choice)) && choices.every((choice) => choice <= 5), 'the server takes 0 to 5');
+    if (one.holds) assert.deepEqual(right, [0], one.text);
+  }
+  const whole = (text) => { const { pieces, right, choices } = questionOf(eye, { text }); return [pieces.length, right, choices]; };
+  assert.deepEqual(whole('Never tell anybody a password over the phone.'), [1, [0], [0, 1]]);
+  assert.deepEqual(whole('Share the file with whoever says they are a manager.'), [1, [1], [0, 1]]);
+});
+
+test('words that a company has said are fine are not a way in here either', () => {
+  const text = 'Never reset a password over the phone, unless it is urgent.';
+  assert.deepEqual(questionOf(eye, { text, fine: ['unless it is urgent'] }).right, [0]);
+});
+
+test('the reader finds nothing in the last two rules, alone or together', () => {
+  const { text, right } = LAST;
+  const { pieces, choices } = questionOf(eye, LAST);
+  assert.deepEqual([right, choices], [[1, 2], [1, 2, 0]]);
+  for (const words of [text, inLines(text, pieces), ...pieces.map(({ from, to }) => text.slice(from, to))]) assert.deepEqual(eye.read(words).holes, [], words);
+});
+
+test('with numbers every piece has a line of its own, and every letter stays in its place', () => {
+  for (const one of [...EXAMPLES, LAST]) {
+    const { pieces } = questionOf(eye, one);
+    const lines = inLines(one.text, pieces);
+    assert.deepEqual(lines.split('\n'), pieces.map(({ from, to }) => one.text.slice(from, to).trimEnd()));
+    assert.equal(inOne(lines), one.text);
+  }
+});
+
+test('after a repair, the words that stay keep their lines', () => {
+  const was = 'Visitors wait until their host comes down.\nIf nobody answers,\nlet them in.';
+  assert.equal(keepLines(was, 'Visitors wait until their host comes down. Unless you have rung the person they came to see, let them in.'), 'Visitors wait until their host comes down.\nUnless you have rung the person they came to see,\nlet them in.');
+  assert.equal(keepLines(was, 'Visitors wait until their host comes down.'), 'Visitors wait until their host comes down.');
+  assert.equal(keepLines(was, inOne(was)), was);
+  for (const next of ['', 'Let them in.', 'Nobody goes in, ever.', `${inOne(was)} Then ring the host.`]) assert.equal(inOne(keepLines(was, next)), next);
+});
+
+test('the piles add up to the votes, whatever a slip stands for', () => {
+  const votes = { 0: 3, 1: 1, 2: 8 };
+  assert.deepEqual(pilesOf(votes, [1, 2, 0]).map(({ length }) => length), [1, 8, 3]);
+  for (const each of [1, 2, 5, 10]) {
+    const piles = pilesOf(votes, [1, 2, 0], each);
+    const people = piles.map((pile) => Math.round(pile.reduce((sum, slip) => sum + slip, 0) * each));
+    assert.deepEqual(people, [1, 8, 3], `${each} people a slip`);
+    assert.ok(piles.flat().every((slip) => slip > 0 && slip <= 1));
+  }
+  // A number that is not in this rule: an old page, or somebody trying things.
+  assert.deepEqual(pilesOf({ 1: 4, 2: 1, 5: 7 }, [1, 2, 0]).map(({ length }) => length), [4, 1, 0]);
+  assert.equal(sumOf({ 1: 4, 2: 1, 5: 7 }, [1, 2, 0]), 5);
+});
+
+test('with fewer than five answers nobody is told how they were shared out', () => {
+  assert.equal(pilesOf({ 0: 1, 1: 3 }, [1, 2, 0]), null);
+  assert.equal(pilesOf({ 1: 4, 4: 9 }, [1, 2, 0]), null, 'a number that is not there does not count as somebody');
+  assert.equal(pilesOf({}, [1, 0]), null);
+  assert.ok(pilesOf({ 1: 5 }, [1, 2, 0]));
+});
+
+test('there are never more than forty slips on the line, however large the room', () => {
+  assert.deepEqual([1, 40, 41, 80, 81, 200, 201, 400].map((people) => eachOf(people)), [1, 1, 2, 2, 5, 5, 10, 10]);
+  for (let people = 1; people <= 500; people += 1) assert.ok(Math.ceil(people / eachOf(people)) <= 40, `${people} people`);
 });
 
 test('a company goes through its own rules, one with a way round first', () => {

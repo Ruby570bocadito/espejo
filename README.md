@@ -46,7 +46,7 @@ US lost to one of these; each case is on the page, with its source.
 | A rule is… | Espejo is | |
 |---|---|---|
 | **written** | on [the page](public/) and in [your browser](extension/) | It sits on the corner of the box you are writing in: a wiki, a ticket, a prompt. It asks for no site in advance. |
-| **approved** | in [a terminal and a pull request](docs/COMPANY.md#2-every-pull-request) | `espejo check AGENTS.md docs/` gives the line, the words, what an attacker would say and what to write instead. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes a patch that `git apply` takes. |
+| **approved** | in [a terminal and a pull request](docs/COMPANY.md#2-every-pull-request) | `espejo check AGENTS.md docs/` gives the line, the words, what an attacker would say, what the rule says then and what to write instead. With `--new main`, a pull request answers only for the ways round that it adds. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes a patch that `git apply` takes. |
 | **kept and carried** | in [a company's console, its phones and its meetings](docs/COMPANY.md) | Every text that people and agents follow, Word files too, and how many ways round each one has left. People look a rule up while the stranger waits. Now and then their own rules ring, to see which ones hold. The company sees totals, never who slipped. |
 | **obeyed** | next to [your AI agent](bin/espejo-mcp.js) | Over MCP, an agent can check its own instructions, or a policy that somebody has pasted. |
 
@@ -78,6 +78,10 @@ it had learned from.
 
 The first version only drew with the word counter. What changed that is in [docs/MODEL.md](docs/MODEL.md).
 
+A rule is seldom alone. With ten harmless sentences around it, counting words falls to 65.1%, because it finds something in most pages. Espejo
+gets 88.2%: it has to be surer there, so it misses more. We made that trial knowing where the counter is weak, so it is
+[not as clean as the exam](docs/MODEL.md#inside-a-page).
+
 A whole document is harder. We gave it 50 real ones that it had not learned from, 39,000 words
 ([four times, and why](docs/MODEL.md#on-real-documents)). It left 28 of the 38 sound ones alone; the word counter, 5. In 5 of the 7 that had a
 way round it marked something, and in 2 it was the right place. So it tells you where to look, and a person decides.
@@ -96,8 +100,10 @@ way round it marked something, and in 2 it was the right place. So it tells you 
 ## What it is not
 
 - **It misses things.** The table says how often. No smile means that it found nothing, not that there is nothing.
-- It reads a few sentences at a time, so it doesn't see two rules that contradict each other. It knows whether a rule can be got round,
-  not whether it is a good rule.
+- **It reads how a rule is written, not what two of them do together.** "Ring suppliers on the number in our records." "Suppliers can change
+  that number online." Each one is fine, and together they open. The last round of a meeting is a pair like that, and the screen says that the
+  AI walked right past it.
+- It knows whether a rule can be got round, not whether it is a good rule.
 - It reads English only, and says so when a text is in another language.
 - The rules it learned from, and the ones in the exam, were written with the help of an AI. People write in stranger ways.
 - Nobody has measured yet whether a company that uses it is robbed less.

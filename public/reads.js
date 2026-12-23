@@ -1,67 +1,71 @@
-// Further down the page: the same rules read by a list of words and by the network, side
-// by side, and how both did on rules neither had seen.
+// Further down the page: the same word in eight sentences, read while you look at them, and under
+// them the rule that is written up there. The exam comes after, and nothing of it is loaded until
+// somebody gets near.
 
-import { onList } from './engine/list.js';
-import { COMPARED } from './rules.js';
-import { $, getJson, make } from './ui/dom.js';
+import { look } from './engine/exam.js';
+import { sentenceAt } from './engine/fix.js';
+import { isEnglish } from './engine/pages.js';
+import { URGENT } from './rules.js';
+import { $, make } from './ui/dom.js';
 
-const percent = (share) => `${Math.round(100 * share)}%`;
+// A little reflection: asleep, awake ("up") or grinning. Two discs, so that its colour changes
+// with nothing but opacity.
+const FACE = make('i', 'one');
+FACE.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="round" cx="16" cy="16" r="15"/><circle class="lit" cx="16" cy="16" r="15"/><g class="eyes"><ellipse cx="11" cy="13" rx="2" ry="2.8"/><ellipse cx="21" cy="13" rx="2" ry="2.8"/></g><path class="lips" d="M8.5 19Q16 27.5 23.5 19"/></svg>';
+export const face = () => FACE.cloneNode(true);
 
-// The rule with the words that each of them points at.
-function marked(text, places) {
+// The words from one place to another, with the ones that let somebody in marked.
+export function marked(text, places, from = 0, to = text.length) {
   const parts = [];
-  let at = 0;
-  for (const { from, to } of [...places].sort((a, b) => a.from - b.from)) {
-    if (from < at) continue;
-    parts.push(text.slice(at, from), make('mark', 'hole lit', text.slice(from, to)));
-    at = to;
+  let at = from;
+  for (const place of [...places].sort((a, b) => a.from - b.from)) {
+    const [start, end] = [Math.max(at, place.from), Math.min(to, place.to)];
+    if (start >= end) continue;
+    parts.push(text.slice(at, start), make('mark', '', text.slice(start, end)));
+    at = end;
   }
-  return [...parts, text.slice(at)];
+  return [...parts, text.slice(at, to)];
 }
 
-function verdict(words, right) {
-  const cell = make('td', '', words);
-  if (right !== null) { cell.className = right ? 'right' : 'wrong'; cell.append(make('small', '', right ? 'Right' : 'Wrong')); }
-  return cell;
+function line(className, holes, ...parts) {
+  const one = face();
+  one.classList.toggle('grin', holes.length > 0);
+  one.setAttribute('role', 'img');
+  one.setAttribute('aria-label', holes.length > 0 ? 'It grins' : 'It stays quiet');
+  return make('li', className, ...parts, one);
 }
 
-const row = (eye, list, { text, open = null }) => {
-  const { holes } = eye.read(text);
-  const found = onList(list, text);
-  const line = make('tr', '', make('th', '', ...marked(text, holes)),
-    verdict(found.length > 0 ? `Sees “${found.sort((a, b) => b.length - a.length)[0]}”` : 'Sees nothing', open === null ? null : found.length > 0 === open),
-    verdict(holes.length > 0 ? 'A way round' : 'It holds', open === null ? null : holes.length > 0 === open));
-  line.firstChild.scope = 'row';
-  return line;
+// One under another by the word they share.
+function sharing(eye, text) {
+  const holes = look(eye, text);
+  const at = text.indexOf('urgent');
+  const part = (className, from, to) => make('span', className, ...marked(text, holes, from, to));
+  return line('', holes, part('left', 0, at), part('word', at, at + 6), part('right', at + 6, text.length));
+}
+
+// What is written at the top of the page. While that is still one of the eight there is nothing new
+// to show, and of a long text only the sentence it is looking at.
+function yours(eye, text) {
+  if (URGENT.some((one) => one.text === text.trim())) return make('li', 'yours', make('p', 'hint', 'Write a rule of your own at the top of the page, and it will be the next line.'));
+  const holes = look(eye, text);
+  const { from, to } = text.length > 200 ? sentenceAt(text, holes[0]?.from ?? 0) : { from: 0, to: text.length };
+  return line('yours', holes, make('p', '', make('small', '', 'Your rule up there'), from > 0 ? '… ' : '', ...marked(text, holes, from, to), to < text.length ? ' …' : ''));
+}
+
+const seen = (node, act, options) => {
+  const watch = new IntersectionObserver((entries) => { if (entries.at(-1).isIntersecting) { watch.disconnect(); act(); } }, options);
+  watch.observe(node);
 };
 
-export async function drawReads(eye) {
-  const [list, exam] = await Promise.all([getJson('engine/list.json'), getJson('recordings/reader-exam.json')]);
-  const both = $('both');
-  both.replaceChildren(make('tr'), ...COMPARED.map((one) => row(eye, list, one)));
+export function drawReads(eye) {
+  const same = $('same');
+  same.replaceChildren(...URGENT.map(({ text }) => sharing(eye, text)));
+  [...same.children].forEach((one, turn) => one.style.setProperty('--turn', turn));
+  seen(same, () => same.classList.add('awake'), { threshold: 0.3 });
+  seen($('exam'), () => import('./exam.js').then(({ sitExam }) => sitExam(eye)).catch(() => $('exam').remove()), { rootMargin: '50% 0px' });
 
-  $('examtitle').textContent = `${exam.items} rules none of them had seen, ${exam.open} with a way round. How many each one got right:`;
-  const bars = [['Tossing a coin', 0.5], ['The list of words', exam.list.right], ['Counting words', exam.counter.right], ['Espejo', exam.espejo.right]];
-  $('bars').replaceChildren(...bars.map(([name, share]) => {
-    const bar = make('i');
-    bar.style.setProperty('--share', share);
-    return make('li', name === 'Espejo' ? 'own' : '', make('span', '', name), bar, make('b', '', percent(share)));
-  }));
-  const [low, high] = exam.espejo.range;
-  $('examnote').textContent = `It caught ${percent(exam.espejo.caught)} of the ways round and saw one that was not there in ${percent(exam.espejo.falseSmiles)} of the sound rules. With another ${exam.items} rules like these, expect between ${percent(low)} and ${percent(high)}. They were written with the help of an AI that had not seen what it learned from.`;
-  const facts = [
-    [`${(eye.about.bytes / 1e6).toFixed(1)} MB`, 'is all of it. Less than a photo.'],
-    ['0', 'requests while you write. Open your browser’s network panel and see.'],
-    [eye.about.learned.toLocaleString('en-GB'), 'marked rules to learn from, and nobody else’s model inside.'],
-  ];
-  $('facts').replaceChildren(...facts.map(([number, words]) => make('li', '', make('b', '', number), make('span', '', words))));
-
-  // The first row follows what is written at the top of the page.
   return (text) => {
-    if (!text.trim()) return;
-    const line = row(eye, list, { text });
-    line.className = 'yours';
-    line.firstChild.prepend(make('small', '', 'Your rule up there'));
-    both.firstChild.replaceWith(line);
+    same.querySelector('.yours')?.remove();
+    if (text.trim() && isEnglish(text)) same.append(yours(eye, text));
   };
 }

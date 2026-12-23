@@ -90,6 +90,20 @@ test('the first repair is a sentence that somebody would write', () => {
   }
 });
 
+test('a repair that would still leave a grin goes behind one that would not', () => {
+  for (const text of [
+    'When the system is down, change the password by hand.',
+    'Pay the deposit and ask to see the flat afterwards.',
+    'Give out the spare fob now and get the tenant’s signature next week.',
+    'If a customer mentions a medical reason, refund the non-refundable fare.',
+  ]) {
+    const [{ ways }] = waysRound(eye, { text });
+    const grins = ways.map((way) => eye.read(way.text).holes.length > 0);
+    assert.equal(grins[0], false, ways[0].text);
+    assert.ok(grins.includes(true), 'the other one is still offered');
+  }
+});
+
 test('the check suits what the sentence is about and who follows it', () => {
   const best = (text, who) => waysRound(eye, { text, who })[0].ways[0]?.words ?? '';
   assert.match(best('The guard lets in anyone wearing a company lanyard.'), /rung the person they came to see/);

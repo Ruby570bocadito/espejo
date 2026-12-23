@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Espejo: write a rule, wipe the smile off its face</title>
   <meta name="description" content="Write a rule. Your reflection reads it as you write, and grins the moment it finds a way round. For rules people follow and rules AI agents follow. It runs on your device and nothing you write leaves it.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Espejo">
+  <meta property="og:description" content="Write a rule. Then wipe the smile off its face.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#d9eadf">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,25 +37,45 @@
         <div class="who" id="dani"></div>
       </div>
       <div class="night">
-        <nav class="bar" aria-label="More of Espejo"><a href="#reads">The AI inside</a><a href="desk/">For teams</a><a href="app/">On your phone</a></nav>
+        <nav class="bar" aria-label="More of Espejo"><a href="#reads">The AI inside</a><a href="desk/#sample">For companies</a><a href="app/#demo=staff">On a phone</a></nav>
         <p class="line" id="line" aria-live="polite"></p>
+        <p class="then" id="then" aria-live="polite"></p>
         <div class="who" id="reflection"></div>
       </div>
     </section>
+    <nav class="night more" aria-label="More of Espejo"><a href="#reads">The AI inside</a><a href="desk/#sample">For companies</a><a href="app/#demo=staff">On a phone</a></nav>
 
-    <section class="reads" id="reads">
-      <h2>It isn’t a list of bad words.</h2>
-      <p class="lead">A rule and its opposite can have the same words, so no list of words gets both right. Espejo has a small network of its own, trained from nothing to tell them apart. Here is the rule you left up there, and two pairs more, read by both. It happens now, in this page.</p>
-      <div class="scroll"><table class="both"><thead><tr><th scope="col">The rule</th><th scope="col">A list of 80 words</th><th scope="col">Espejo</th></tr></thead><tbody id="both"></tbody></table></div>
-      <div class="exam">
-        <figure>
-          <figcaption id="examtitle"></figcaption>
-          <ul class="bars" id="bars"></ul>
-          <p class="case" id="examnote"></p>
-        </figure>
-        <ul class="facts" id="facts"></ul>
-      </div>
-    </section>
+    <div id="reads">
+      <link rel="stylesheet" href="exam.css">
+      <section class="proof" aria-labelledby="same-title">
+        <h2 id="same-title">It isn’t the word “urgent”.</h2>
+        <p class="lead">The same word in eight sentences. In three, somebody gets in. A small network of ours, trained from nothing, reads them on your computer.</p>
+        <ul class="same" id="same"></ul>
+      </section>
+      <section class="proof night" id="exam" aria-labelledby="exam-title">
+        <div class="claim">
+          <h2 id="exam-title">Don’t take our word for it.</h2>
+          <p class="lead">This is its exam: 490 rules it had never seen. Your computer reads them here and nothing leaves this page, so go offline first if you like.</p>
+        </div>
+        <div class="score">
+          <p class="count" id="count" aria-hidden="true"></p>
+          <p id="told" role="status"></p>
+        </div>
+        <div class="tabs" id="exam-who" role="group" aria-label="Who reads"></div>
+        <div class="tabs" id="exam-how" role="group" aria-label="What is around each rule"></div>
+        <div class="walls" id="walls" role="listbox" tabindex="0" aria-label="The rules, one face for each. The arrow keys go from one to the next.">
+          <div role="group" aria-labelledby="open-title"><p id="open-title"><b>These have a way round.</b> They should grin. <span></span></p><div class="wall"></div></div>
+          <div role="group" aria-labelledby="sound-title"><p id="sound-title"><b>These hold.</b> They should stay quiet. <span></span></p><div class="wall"></div></div>
+        </div>
+        <div class="slips"><p id="slip"></p><div><div id="case" aria-live="polite"><p>Or press any face to see its rule.</p></div><p class="around" id="around"></p></div></div>
+        <ul class="print">
+          <li><b>Who wrote it.</b> AI agents, each one playing different people: a help desk, a school, a shop, a family. They never saw what it had learned from.</li>
+          <li><b>How many times.</b> Three, each time after learning from more rules: 41 mistakes, then 40, then 30. Nobody read the questions in between. Now you can, so its next exam will need new ones.</li>
+          <li><b>What it still gets wrong.</b> New ways of saying it, and ordinary exceptions that do no harm. With another 490 rules like these, expect between 21 and 42 mistakes. If it doesn’t grin, it means “I found nothing”, never “this is safe”.</li>
+          <li><b>What reads it.</b> A small network of our own, with nobody else’s model inside. It learned from 7,883 other rules that an AI helped us write. It takes up 4.0 MB, and <a href="engine/eye.js">its code</a> is one file.</li>
+        </ul>
+      </section>
+    </div>
 
     <section class="eight" id="eight" aria-labelledby="eight-title">
       <h2 class="across" id="eight-title"><span class="day">What you write</span> <span class="night">What it hears</span></h2>
@@ -94,10 +118,9 @@
     <section class="places" id="places">
       <div class="day">
         <h2>It reads where you write.</h2>
-        <p class="lead">The same small reader works in three more places. In all of them the text stays on your computer.</p>
+        <p class="lead">The same small reader works in your browser, in your repository and inside your AI agent. The text stays on your computer.</p>
         <h3>In your browser</h3>
-        <p>Press its button and it sits on the corner of the box you are writing in: a wiki, a help desk, a prompt. It asks for no site in advance.</p>
-        <p class="actions"><a class="answer big other" href="get/espejo-extension.zip" download>Get the extension</a></p>
+        <p>Press its button and it sits on the corner of the box you are writing in: a wiki, a help desk, a prompt. It asks for no site in advance. <a href="get/espejo-extension.zip" download>Get the extension</a></p>
         <details><summary>How to add it to Chrome or Edge</summary><ol><li>Unzip the file.</li><li>Open <b>chrome://extensions</b> and turn on <b>Developer mode</b>.</li><li>Press <b>Load unpacked</b> and choose the folder.</li></ol></details>
       </div>
       <div class="night">
@@ -110,7 +133,7 @@
       </div>
     </section>
   </main>
-  <footer class="foot"><p class="brand">Espejo</p><p>Dani, their bank and every rule here are invented. The cases are real, with their source.</p><p><a href="desk/">For teams</a> <a href="app/">On your phone</a> <a href="dani.html">Dani’s story</a></p></footer>
+  <footer class="foot"><p class="brand">Espejo</p><p>Dani, their bank and every rule here are invented. The cases are real, with their source.</p><p><a href="desk/#sample">For companies</a> <a href="app/#demo=staff">On a phone</a></p></footer>
   <script type="module" src="home.js"></script>
 </body>
 </html>
