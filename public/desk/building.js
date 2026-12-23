@@ -2,7 +2,8 @@
 // window for each sentence. Where there is a light there is a way round, and somebody in it.
 
 import { plainWords, survey } from '../engine/book.js';
-import { isEnglish } from '../engine/pages.js';
+import { isEnglish, proseOf } from '../engine/pages.js';
+import { thenSays } from '../engine/then.js';
 import { floorsOf, HOUSE, isLit, kept, since, windowsOf } from '../engine/windows.js';
 import { POSES } from '../ui/mirror.js';
 import { person, REST, stand } from '../ui/person.js';
@@ -115,7 +116,7 @@ function open(floor, one, node) {
   box.replaceChildren(
     make('header', 'top', title, button('Close', 'plain', () => box.close())),
     quote(one),
-    make('ul', 'rules', ...one.ways.map((way) => wayRow(way, ({ text }) => save(floor, { text }, 'I was comfortable in there.', node), leave(way)))),
+    make('ul', 'rules', ...one.ways.map((way) => wayRow({ ...way, then: thenSays(proseOf(floor.one.text), way) }, ({ text }) => save(floor, { text }, 'I was comfortable in there.', node), leave(way)))),
     asis,
     make('footer', 'bottom', actions(plain('See the whole text', () => { box.close(); floor.open(); }))),
   );
