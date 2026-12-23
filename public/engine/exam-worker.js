@@ -1,8 +1,16 @@
-// One of the readers of the exam. It has a network to itself, so the page never waits for it.
+// The network in a worker of its own. First it is given the file, so that the page asks for it only
+// once, and then texts: it answers whether it grins at each.
 
 import { look } from './exam.js';
-import { fetchEye } from './eye.js';
+import { createEye } from './eye.js';
 
-const eye = await fetchEye();
-onmessage = ({ data }) => postMessage(data.map((text) => look(eye, text).length > 0));
-postMessage('ready');
+let eye = null;
+
+onmessage = ({ data }) => {
+  if (eye) {
+    postMessage(data.map((text) => look(eye, text).length > 0));
+    return;
+  }
+  eye = createEye(data);
+  postMessage('ready');
+};

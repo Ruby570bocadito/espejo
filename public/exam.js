@@ -26,12 +26,12 @@ function verdict(way, grins, saw) {
   return way ? `${what}. It should have grinned.` : `${what}. It should have stayed quiet, but it ${did}.`;
 }
 
-// A network in a worker of its own, to ask one thing after another. It says when it is ready.
-async function hire() {
+// A network in a worker of its own, to ask one thing after another. The first thing is its file.
+async function hire(file) {
   const worker = new Worker(new URL('engine/exam-worker.js', import.meta.url), { type: 'module' });
-  const answer = () => new Promise((ok, no) => { worker.onmessage = ({ data }) => ok(data); worker.onerror = no; });
-  await answer();
-  return (texts) => { worker.postMessage(texts); return answer(); };
+  const ask = (what) => new Promise((ok, no) => { worker.onmessage = ({ data }) => ok(data); worker.onerror = no; worker.postMessage(what); });
+  await ask(file);
+  return ask;
 }
 
 export async function sitExam(eye) {
@@ -42,7 +42,8 @@ export async function sitExam(eye) {
   const parts = (at, page) => (page ? inPage(rules[at][0], at, calm) : [rules[at][0]]);
 
   // Up to four, and one processor less than there are, so that the page keeps its own.
-  const team = Array.from({ length: Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1)) }, () => hire().catch(() => null));
+  const file = fetch('engine/eye.bin').then((answer) => answer.arrayBuffer());
+  const team = Array.from({ length: Math.max(1, Math.min(4, (navigator.hardwareConcurrency ?? 2) - 1)) }, () => file.then(hire).catch(() => null));
 
   const walls = $('walls');
   const [open, sound] = walls.querySelectorAll('.wall');
