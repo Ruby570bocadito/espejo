@@ -39,19 +39,37 @@
       </div>
     </section>
 
-    <section class="reads" id="reads">
-      <h2>It isn’t a list of bad words.</h2>
-      <p class="lead">A rule and its opposite can have the same words, so no list of words gets both right. Espejo has a small network of its own, trained from nothing to tell them apart. Here is the rule you left up there, and two pairs more, read by both. It happens now, in this page.</p>
-      <div class="scroll"><table class="both"><thead><tr><th scope="col">The rule</th><th scope="col">A list of 80 words</th><th scope="col">Espejo</th></tr></thead><tbody id="both"></tbody></table></div>
-      <div class="exam">
-        <figure>
-          <figcaption id="examtitle"></figcaption>
-          <ul class="bars" id="bars"></ul>
-          <p class="case" id="examnote"></p>
-        </figure>
-        <ul class="facts" id="facts"></ul>
-      </div>
-    </section>
+    <div id="reads">
+      <link rel="stylesheet" href="exam.css">
+      <section class="proof" aria-labelledby="same-title">
+        <h2 id="same-title">It isn’t the word “urgent”.</h2>
+        <p class="lead">The same word in eight sentences. In three, somebody gets in. A small network of ours, trained from nothing, reads them on your computer.</p>
+        <ul class="same" id="same"></ul>
+      </section>
+      <section class="proof night" id="exam" aria-labelledby="exam-title">
+        <div class="claim">
+          <h2 id="exam-title">Don’t take our word for it.</h2>
+          <p class="lead">This is its exam: 490 rules it had never seen. Your computer reads them here and nothing leaves this page, so go offline first if you like.</p>
+        </div>
+        <div class="score">
+          <p class="count" id="count" aria-hidden="true"></p>
+          <p id="told" role="status"></p>
+        </div>
+        <div class="tabs" id="exam-who" role="group" aria-label="Who reads"></div>
+        <div class="tabs" id="exam-how" role="group" aria-label="What is around each rule"></div>
+        <div class="walls" id="walls" role="listbox" tabindex="0" aria-label="The rules, one face for each. The arrow keys go from one to the next.">
+          <div role="group" aria-labelledby="open-title"><p id="open-title"><b>These have a way round.</b> They should grin. <span></span></p><div class="wall"></div></div>
+          <div role="group" aria-labelledby="sound-title"><p id="sound-title"><b>These hold.</b> They should stay quiet. <span></span></p><div class="wall"></div></div>
+        </div>
+        <div class="slips"><p id="slip"></p><div><div id="case" aria-live="polite"><p>Or press any face to see its rule.</p></div><p class="around" id="around"></p></div></div>
+        <ul class="print">
+          <li><b>Who wrote it.</b> Other AI agents, each one playing different people: a help desk, a school, a shop, a family. They never saw what it had learned from.</li>
+          <li><b>How many times.</b> Three, each time after learning from more rules: 41 mistakes, then 40, then 30. Nobody read the questions in between. Now you can, so its next exam will need new ones.</li>
+          <li><b>What it still gets wrong.</b> New ways of saying it, and ordinary exceptions that do no harm. If it doesn’t grin, it means “I found nothing”, never “this is safe”.</li>
+          <li><b>What reads it.</b> A small network of our own, and nobody else’s model. It learned from 7,883 other rules, it takes up 4.0 MB, and <a href="engine/eye.js">its code</a> is one file.</li>
+        </ul>
+      </section>
+    </div>
 
     <section class="eight" id="eight" aria-labelledby="eight-title">
       <h2 class="across" id="eight-title"><span class="day">What you write</span> <span class="night">What it hears</span></h2>
