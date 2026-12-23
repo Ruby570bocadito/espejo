@@ -77,6 +77,11 @@ What is in that file: locked boxes, fingerprints and counters. There is no name,
    list of everybody's devices. The app offers to put the days in each person's own calendar.
 5. **Results** says which rules hold in real life. No figure appears until five people have answered, and there is no list of who.
 
+Each text also says who answers for it (a role, never a person's name), when somebody last looked at it, and what it said before its last
+twenty changes. What you leave as it is has a reason and a day, and when that day passes its window lights again. A text that nobody has
+looked at for half a year comes up in *To do*. *Results → Print the report* puts all of it in one table: what was done and when, and not that
+anybody complies with anything.
+
 ## When somebody leaves
 
 Whoever had the key still has it. *Settings → Change the key* makes another one in your browser, and the server moves everything to it in one

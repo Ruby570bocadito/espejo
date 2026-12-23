@@ -258,9 +258,11 @@ function single(one) {
     const { day, past } = book().find(({ id }) => id === one.id);
     Object.assign(one, { day, past });
     const node = before(one, goBack);
+    const here = once.contains(document.activeElement);
     node.open = once.open;
     once.replaceWith(node);
     once = node;
+    if (here) node.firstChild.focus({ preventScroll: true });
   }
   const soonKept = () => { clearTimeout(timer); drafts.set(one.id, { base, text: writer.text }); kept.textContent = ''; timer = setTimeout(keep, 1200); };
 
