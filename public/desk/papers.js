@@ -6,7 +6,7 @@ import { KEPT, tally } from '../engine/practice.js';
 import { qr, qrPath } from '../engine/qr.js';
 import { changedSince } from '../engine/ring.js';
 import { DESK_RULES } from '../learn/more.js';
-import { ownId } from '../learn/own.js';
+import { isOwn, ownId } from '../learn/own.js';
 import { POSES } from '../ui/mirror.js';
 import { person, REST, stand } from '../ui/person.js';
 import { company, ctx } from './ctx.js';
@@ -67,7 +67,7 @@ export async function report() {
   const everybody = own.teams.reduce((sum, { people }) => sum + (people ?? 0), 0);
   const { habits } = pageState(ctx.map, own);
   const rules = DESK_RULES.filter((id) => habits.includes(id));
-  const texts = book().filter(({ id }) => counts[ownId(id)]);
+  const texts = Object.keys(counts).filter(isOwn).map((id) => ({ id, text: book().find((one) => ownId(one.id) === id) }));
   const kept = (id) => [first[id] ? `${share(first[id])}% of ${first[id].tried.toLocaleString('en-GB')}` : 'Not yet', counts[id] ? `${share(counts[id])}% of ${counts[id].tried.toLocaleString('en-GB')}` : 'Not yet'];
   const pending = Object.keys(questionsFor(ctx.map, own)).length;
   const written = leftIn() + leftInPage();
@@ -92,8 +92,8 @@ export async function report() {
       nameOf(own, id), ...kept(id), !counts[id] ? 'Has not come up yet' : counts[id].kept / counts[id].tried >= KEPT ? 'Kept' : 'Still open',
     ]))] : [],
 
-    ...texts.length > 0 ? [h2('Your own texts'), p('The phone starts a rule and asks how it ends.'), table(['Text', 'First time it rang', 'Last time', ''], texts.map((text) => [
-      text.name, ...kept(ownId(text.id)), `${counts[ownId(text.id)].kept / counts[ownId(text.id)].tried >= KEPT ? 'Known' : 'Not known yet'}${changedSince(text, results) ? '. The text has changed since' : ''}`,
+    ...texts.length > 0 ? [h2('Your own texts'), p('The phone starts a rule and asks how it ends.'), table(['Text', 'First time it rang', 'Last time', ''], texts.map(({ id, text }) => [
+      nameOf(own, id), ...kept(id), `${counts[id].kept / counts[id].tried >= KEPT ? 'Known' : 'Not known yet'}${!text ? '. The text is gone' : changedSince(text, results) ? '. The text has changed since' : ''}`,
     ]))] : [],
 
     ...own.page ? [h2('The page people follow'), p(`Last checked on ${date(own.page.day, YEAR)}.`), make('ol', '', ...cutPage(own.page.text).map(({ text }) => make('li', '', text)))] : [],

@@ -5,7 +5,7 @@ import { sampleCompany, samplePlace } from '../engine/sample.js';
 import { newSecret } from '../engine/vault.js';
 import { given, unpack } from '../ui/link.js';
 import { calls } from './calls.js';
-import { campaigns } from './campaigns.js';
+import { campaigns, forgetCampaign } from './campaigns.js';
 import { company, ctx } from './ctx.js';
 import { overview } from './overview.js';
 import { forgetPage, page } from './page.js';
@@ -111,7 +111,7 @@ export async function openSample(rule = null) {
 export function leave() {
   if (!ctx.sample) { localStorage.removeItem(KEY); forgetSent(); }
   Object.assign(ctx, { space: null, sample: false, mine: null });
-  forgetPage(); forgetRules(); forgetDoors();
+  forgetPage(); forgetRules(); forgetCampaign(); forgetDoors();
   history.replaceState(null, '', location.pathname);
   welcome();
 }

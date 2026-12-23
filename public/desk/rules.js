@@ -270,9 +270,10 @@ function single(one) {
       return;
     }
     trying.hide();
+    if (leftIn() === null) { readAll().then(onward); return; } // which one is next, it still has to read
     const [open] = book().filter((other) => other.id !== one.id && countOf(other) > 0).sort((a, b) => countOf(b) - countOf(a));
     const go = async (id) => { await keep(); shown = id; ctx.draw(); scrollTo({ top: 0 }); };
-    next.replaceChildren(...[open ? big(`Next: ${open.name}`, () => go(open.id)) : big('Back to all of them', () => go(null)),
+    next.replaceChildren(...[open ? big(`Next: ${open.name}`, () => go(open.id)) : big('Back to your rules', () => go(null)),
       text.who === 'people' && text.quiet?.length > 0 && text.asks.length > 0 ? plain('Ask its questions again', () => put(one.id, { quiet: [] }).then(onward)) : null].filter(Boolean));
   }
 

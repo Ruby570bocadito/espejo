@@ -22,6 +22,7 @@ export const TITLES = {
 let picked = null; // the kind being set up
 let asked = null; // and the text that somebody came with, if they did
 
+export const forgetCampaign = () => { picked = null; asked = null; };
 // To ring one text, from wherever it is on the screen.
 export function ringText(id) {
   picked = 'own';
@@ -134,8 +135,7 @@ function setUp() {
   const build = () => newCampaign(ctx.map, own, { kind: picked, name: name.value.trim() || TITLES[picked][0], start: start.value || mondayAfter(ctx.day), teams: chosen(), weak: picked === 'after' ? weak : [], texts: texts?.texts() });
   const go = big('Start it', () => {
     const campaign = build();
-    picked = null;
-    asked = null;
+    forgetCampaign();
     return change((all) => { all.campaigns.push(campaign); });
   });
   function preview() {
@@ -151,7 +151,7 @@ function setUp() {
   preview();
   return make('section', 'part sheet setup', make('h2', '', TITLES[picked][0]), p(TITLES[picked][1]),
     texts?.node ?? null, field('Its name', name), KINDS[picked].fromJoining ? null : field('It starts on', start), own.teams.length > 1 ? who : null, plan,
-    actions(go, button('Not now', 'plain', () => { picked = null; asked = null; ctx.draw(); })));
+    actions(go, button('Not now', 'plain', () => { forgetCampaign(); ctx.draw(); })));
 }
 
 export function campaigns() {

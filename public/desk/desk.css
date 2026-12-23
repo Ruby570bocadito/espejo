@@ -213,10 +213,10 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .reads .choices .answer:not(.now) { background: var(--day) !important; color: var(--ink); }
 .reads .choices .plain { text-align: left; }
 .reads > :is(.rules, .actions):empty { display: none; }
-.then s { opacity: 0.62; }
+.then s { opacity: 0.7; }
 
 /* ---- how does it end? ---- */
-.try { display: grid; gap: 12px; padding: 18px clamp(16px, 2vw, 22px) 12px; border-radius: 22px; background: var(--paper); }
+.try { display: grid; gap: 12px; padding: 18px clamp(16px, 2vw, 22px) 12px; border-radius: 22px; background: var(--paper); animation: rise 380ms var(--out); }
 .ends { display: grid; padding: 14px 0 12px; border-block: 1px solid var(--day-2); outline: none; }
 .ends > .quote { grid-area: 1 / 1; font-size: 1.375rem; font-weight: 650; line-height: 1.36; letter-spacing: -0.012em; text-wrap: wrap; }
 .ends > [aria-hidden] { visibility: hidden; }
@@ -230,7 +230,7 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .endings { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
 .main .endings .answer { background: var(--day); }
 .endings .answer[aria-disabled] { cursor: default; }
-.endings .answer.wrong { text-decoration: line-through; opacity: 0.55; }
+.endings .answer.wrong { text-decoration: line-through; opacity: 0.64; }
 .endings .answer.right { box-shadow: inset 0 0 0 2px #2e6557; }
 
 .dumbbells .name small { display: block; font-size: 0.8125rem; font-weight: 400; }

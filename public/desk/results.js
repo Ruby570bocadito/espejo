@@ -38,8 +38,10 @@ function chart(rules, first, last) {
   return make('ul', 'dumbbells', axis, ...rows);
 }
 
+const legend = () => make('p', 'key-line', make('span', '', make('i', 'dot was'), 'the first time'), make('span', '', make('i', 'dot is'), 'the last time'));
+
 // The company's own texts, whole: a figure for each question could rest on one person.
-function ownTexts(rules, first, last) {
+function ownTexts(rules, first, last, alone) {
   const open = rules.filter((id) => last[id].kept / last[id].tried < KEPT && textOf(id));
   const again = open.map((id) => {
     const text = textOf(id);
@@ -47,7 +49,7 @@ function ownTexts(rules, first, last) {
     const see = small('See the text', () => { showText(text.id); ctx.go('rules'); });
     return make('li', '', name, about(name, see), about(name, plain('Ring it again', () => ringText(text.id))));
   });
-  return make('section', 'part sheet', make('h2', '', 'Your own texts'), p('How many knew how the rules in each text end, at the first try.'), chart(rules, first, last),
+  return make('section', 'part sheet', make('h2', '', 'Your own texts'), p('How many knew how the rules in each text end, at the first try.'), alone ? legend() : null, chart(rules, first, last),
     open.length > 0 ? p('If people can’t tell how a rule ends, look at the rule first.', 'why') : null, open.length > 0 ? make('ul', 'again', ...again) : null);
 }
 
@@ -101,11 +103,11 @@ export function results() {
   const { weak, slips } = twoCounts(ctx.map, company(), all);
   const played = DESK_RULES.filter((id) => habits.includes(id) || last[id]);
   return [
-    head('What stuck, and what did not.', `How many kept each rule at the first try. A rule is shut when nine in ten keep it the last time it rings.${weak.length + slips.length === 0 ? ' Today, they all are.' : ''}`),
+    head('What stuck, and what did not.', `How many kept each rule at the first try. ${rules.length > 0 ? 'A rule is shut when nine in ten keep it' : 'People know a text when nine in ten get it right'} the last time it rings.${rules.length > 0 && weak.length + slips.length === 0 ? ' Today, they all are.' : ''}`),
     make('div', 'filters', who),
-    rules.length > 0 ? make('section', 'part sheet', make('p', 'key-line', make('span', '', make('i', 'dot was'), 'the first time'), make('span', '', make('i', 'dot is'), 'the last time')), chart(rules, first, last))
+    rules.length > 0 ? make('section', 'part sheet', legend(), chart(rules, first, last))
       : own.length === 0 ? p('This team has not reached five answers yet.') : null,
-    own.length > 0 ? ownTexts(own, first, last) : null,
+    own.length > 0 ? ownTexts(own, first, last, rules.length === 0) : null,
     chosen === 'all' && played.length > 0 ? section('Team by team', byTeam(all, played), p('Each figure is the last time that rule rang in that team. A dash means that it has not come up, or that fewer than five people have answered. Where there is nothing, that rule is not theirs to keep.', 'fine')) : null,
     section('To take with you', actions(big('Print the report', report), small('Everything as a table (CSV)', () => save('espejo-results.csv', 'text/csv', everything()))),
       p('The report says what was practised, what stuck, and what these numbers do not show. It can go with your NIS2, DORA, ENS or ISO 27001 papers. It does not make anybody compliant.', 'fine')),
