@@ -45,7 +45,8 @@
 /* ---- phones: the night on top ---- */
 @media (max-width: 899px) {
   .bench.swapped { grid-template: var(--below) minmax(min-content, 1fr) / minmax(0, 1fr); }
-  .bench.swapped .day { grid-template-rows: auto auto minmax(200px, 1fr) auto; padding-top: 14px; }
+  .bench.swapped .day { grid-template-rows: auto auto minmax(max(200px, var(--tall, 0px)), 1fr) auto; padding-top: 14px; }
+  .bench.dare .day { grid-template-rows: auto auto auto minmax(max(116px, var(--tall, 0px)), 1fr) auto; }
   .swapped .day .bar, .swapped .window { display: none; }
   .bench.swapped .night .bar { position: static; display: flex; }
   .bench.swapped .line { margin-top: 6px; }
@@ -60,7 +61,7 @@
 @media (max-width: 899px) and (max-height: 739px) {
   .bench.swapped { --below: max(28dvh, 178px); }
   .bench.swapped .night .who { width: min(48%, 24svh); }
-  .bench.swapped .day { grid-template-rows: auto auto minmax(194px, 1fr) auto; padding-top: 8px; }
+  .bench.swapped .day { grid-template-rows: auto auto minmax(max(194px, var(--tall, 0px)), 1fr) auto; padding-top: 8px; }
   .bench.swapped .help { gap: 8px; min-height: 170px; padding-bottom: 10px; }
   .swapped .where { font-size: var(--small); }
 }

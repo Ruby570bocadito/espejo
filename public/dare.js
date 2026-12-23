@@ -2,7 +2,7 @@
 // from the other side of the glass, shuts it in their own words, and can send it back. Nothing is kept
 // anywhere, and nothing that a link says about its rule is believed.
 
-import { button, inWords, make } from './ui/dom.js';
+import { button, inWords, make, still } from './ui/dom.js';
 import { clean } from './ui/link.js';
 import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
@@ -149,6 +149,7 @@ function point() {
     nodes.forEach((node, at) => { node.classList.toggle('theirs', at === index); node.setAttribute('aria-pressed', String(at === index)); });
     say('I missed that one.');
     helps(said('The AI missed that one. Will they?'), next(...sending('Dare somebody')), change);
+    help.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
   };
   sheet.classList.add('pointing');
   const nodes = strips.draw(text, piecesOf(text), pick);
