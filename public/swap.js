@@ -49,15 +49,20 @@ export function createStrips(sheet) {
   const ghost = make('p', 'pieces ghost');
   let texts = [];
   let fitted = '';
+  const now = () => [sheet.clientWidth, sheet.clientHeight, ...texts].join();
+  const high = () => Math.max(...texts.map((one) => { ghost.textContent = one; return ghost.offsetHeight; }));
   function fit() {
-    const now = [sheet.clientWidth, sheet.clientHeight, ...texts].join();
-    if (now === fitted) return;
-    fitted = now;
-    SIZES.find((pixels) => {
+    if (now() === fitted) return;
+    const { style } = sheet.parentElement;
+    style.removeProperty('--tall');
+    const fits = SIZES.some((pixels) => {
       for (const one of [words, ghost]) one.style.setProperty('--size', `${pixels}px`);
-      return texts.every((one) => { ghost.textContent = one; return ghost.offsetHeight <= sheet.clientHeight; });
+      return high() <= sheet.clientHeight;
     });
+    // On a small phone the longest ones do not fit, and there it is the page that grows.
+    if (!fits) style.setProperty('--tall', `${high()}px`);
     ghost.textContent = '';
+    fitted = now();
   }
   ghost.setAttribute('aria-hidden', 'true');
   sheet.append(words, ghost);
@@ -76,7 +81,7 @@ export function createStrips(sheet) {
       fit();
       return nodes;
     },
-    clear() { texts = []; words.replaceChildren(); },
+    clear() { texts = []; fitted = ''; words.replaceChildren(); sheet.parentElement.style.removeProperty('--tall'); },
   };
 }
 // Once somebody has picked one they are only words, and the one they picked stays on its paper.
