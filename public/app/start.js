@@ -54,7 +54,7 @@ export async function joinTeam(link) {
 function ask(mine, link, pack) {
   const place = (server) => new URL(server).host;
   doors([]);
-  say(t('itStrange'), 'uneasy');
+  say(t('itOther'), 'amused');
   const wrong = problem();
   const change = plain(t('otherGo'), () => phone.join(link).then(() => { drawTabs(); welcome(); }, (error) => { wrong.textContent = whyNot(error); }));
   show('start', { where: mine.pack.team, below: [

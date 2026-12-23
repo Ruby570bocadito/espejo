@@ -95,8 +95,7 @@ export async function enter(secret, fresh = null) {
 }
 
 // With `rule`, it is one more of the company's texts, and the first thing on the screen.
-export async function openSample(rule = null) {
-  const own = sampleCompany(ctx.map, ctx.pages, ctx.day, rule);
+export async function openSample(rule = null, own = sampleCompany(ctx.map, ctx.pages, ctx.day, rule)) {
   if (rule) own.book[0] = { ...rule, id: own.book[0].id };
   const space = await createSpace({ map: ctx.map, secret: newSecret(), call: await samplePlace(own, ctx.day) });
   await space.start(own);

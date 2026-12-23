@@ -25,8 +25,16 @@ export function setLanguage(value) {
   for (const [id, name] of [['close', 'close'], ['settings', 'settings']]) $(id).setAttribute('aria-label', t(name));
 }
 
+// The first word of a sentence, if it is short, does not stay behind at the end of a row.
+function tied(words) {
+  for (let at = words.length - 3; at > 0; at -= 2) {
+    if (/[.?!]$/.test(words[at - 2].textContent) && words[at].textContent.length < 6) words.splice(at, 3, make('span', 'tied', ...words.slice(at, at + 3)));
+  }
+  return words;
+}
+
 export function say(line, pose) {
-  $('line').replaceChildren(...spoken(line));
+  $('line').replaceChildren(...tied(spoken(line)));
   if (pose) face.it(pose);
   face.talk(speakingTime(line) / 1000 + 0.15);
   if (phone.state.sound) speak(line, text.language, (seconds) => face.talk(seconds));
@@ -46,8 +54,12 @@ export function doors(open, all) {
   }
 }
 
+// Where you have to answer, everything is seen at once.
+const ASKS = ['call', 'ends', 'prompts'];
+
 export function show(screen, { where = null, tabs = false, note = '', below = [] }) {
   app.dataset.screen = screen;
+  app.toggleAttribute('data-asks', ASKS.includes(screen));
   app.toggleAttribute('data-tabs', tabs);
   $('close').hidden = tabs || screen === 'start';
   $('settings').hidden = !tabs && screen !== 'start';

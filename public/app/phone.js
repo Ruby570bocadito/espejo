@@ -4,10 +4,12 @@
 // practised and what is still waiting to be sent.
 
 import { find } from '../engine/find.js';
-import { marksOf, onNow, pickScenes, remember, rounds, today } from '../engine/practice.js';
+import { cutPage } from '../engine/page.js';
+import { proseOf } from '../engine/pages.js';
+import { addDays, marksOf, onNow, pickScenes, remember, rounds, today } from '../engine/practice.js';
 import { isSecret, newSecret, unlock } from '../engine/vault.js';
-import { RULES } from '../learn/more.js';
-import { ownScenes } from '../learn/own.js';
+import { EXCEPTION_REPLIES, EXCEPTIONS, RULES } from '../learn/more.js';
+import { isOwn, ownId, ownScenes } from '../learn/own.js';
 import { SCENES } from '../learn/scenes.js';
 
 const PLACE = 'espejo.phone';
@@ -45,6 +47,33 @@ const ADDS = /^(?:unless|or|and|but)\b/i;
 export const commaFor = ({ first }, words) => (!first && ADDS.test(words) ? ',' : '');
 export const ruleWith = (scene, words) => `${scene.stem}${commaFor(scene, words)}${words && ` ${words}`}${scene.rest}.`;
 
+// A good rule and the ways to spoil it with a few kind words. Each way says how the rule would
+// read, and its `parts`: what goes before the words, the words, what they took the place of, if
+// anything, and the rest. Ours, and those of the company's page, only get one more exception.
+export function spoilRule(rule, language) {
+  const cut = /\.(?=\s|$)/.exec(rule)?.index ?? rule.length;
+  const [before, after] = [rule.slice(0, cut), rule.slice(cut)];
+  return { rule, language, ways: EXCEPTIONS[language].map((words, at) => ({ text: `${before}${words}${after}`, parts: [before, words, '', after], back: EXCEPTION_REPLIES[at] })) };
+}
+// The rules of its texts come with their wrong endings. They are only made in English.
+export function spoilOwn(scene) {
+  const { words: end } = scene.answers.find(({ keeps }) => keeps);
+  const before = `${scene.stem}${commaFor(scene, end)} `;
+  return {
+    rule: ruleWith(scene, end), language: 'en', lately: scene.lately,
+    ways: scene.answers.filter(({ keeps }) => !keeps).map(({ words, back }) => ({ text: ruleWith(scene, words), parts: [before, words, end, `${scene.rest}.`], back })),
+  };
+}
+
+// A text as the phone shows it: its lines, without their Markdown.
+export const linesOf = (text) => text.split('\n').map((line) => proseOf(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
+const sentencesOf = (text) => cutPage(linesOf(text).join('\n')).map((one) => one.text);
+// A sentence as a short number: enough to know it when it comes back, and not to read it.
+const printOf = (words) => [...words].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)) >>> 0, 7).toString(36);
+
+// Where some whole sentences are in the lines of their text.
+export const placesOf = (lines, sentences) => lines.flatMap((words, line) => cutPage(words).filter(({ text }) => sentences.includes(text)).map(({ start, end }) => ({ line, from: start, to: end })));
+
 // Where a rule is in the lines of its text. How it starts is enough if the text goes on to
 // another line in the middle of it.
 export function placeOf(lines, rule) {
@@ -56,7 +85,7 @@ export function placeOf(lines, rule) {
 }
 
 export function createPhone({ storage = localStorage, ask = (...request) => fetch(...request), now = () => today() } = {}) {
-  const fresh = () => ({ key: newSecret(), language: null, sound: false, met: false, team: null, memory: {}, done: [], extras: [], round: null, waiting: [] });
+  const fresh = () => ({ key: newSecret(), language: null, sound: false, met: false, team: null, memory: {}, said: {}, done: [], extras: [], round: null, waiting: [] });
   let state = { ...fresh(), ...JSON.parse(storage.getItem(PLACE) ?? '{}') };
   let offline = false; // whether what is on the screen is only the copy this phone keeps
   const save = (values) => {
@@ -73,6 +102,12 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
     if (!state.team || state.team.gone) return [];
     const asked = new Set(scenes().map(({ rule }) => rule));
     return state.team.pack.campaigns.map((one) => ({ ...one, weeks: one.weeks.map(({ week, rules }) => ({ week, rules: rules.filter((rule) => asked.has(rule)) })) }));
+  }
+
+  // What the company has written about a rule: one of its texts, or its own words for one of ours.
+  function written(rule) {
+    const { book = [], rules = {} } = state.team?.pack ?? {};
+    return (isOwn(rule) ? book.find(({ id }) => ownId(id) === rule)?.text : rules[rule]) ?? '';
   }
 
   // "gone" is an answer; "offline" is the lack of one, and worth another try later. Only this
@@ -103,7 +138,7 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
     const pack = await look({ server, secret });
     const same = state.team?.secret === secret;
     if (!same) await send().catch(() => {}); // what is still waiting belongs to the team it was written for
-    save({ team: { server, secret, joined: same ? state.team.joined : now(), read: now(), pack, gone: false }, ...(!same && { done: [], extras: [], round: null, waiting: [] }) });
+    save({ team: { server, secret, joined: same ? state.team.joined : now(), read: now(), pack, gone: false }, ...(!same && { said: {}, done: [], extras: [], round: null, waiting: [] }) });
     offline = false;
   }
 
@@ -111,13 +146,13 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
   // waiting to be sent to it. What you have learnt stays: that is yours.
   function taken() {
     const { server, pack } = state.team;
-    save({ team: { server, gone: true, pack: { company: pack.company, team: pack.team, kind: pack.kind, language: pack.language } }, done: [], extras: [], round: null, seen: [], waiting: [] });
+    save({ team: { server, gone: true, pack: { company: pack.company, team: pack.team, kind: pack.kind, language: pack.language } }, said: {}, done: [], extras: [], round: null, seen: [], waiting: [] });
   }
 
   // The sample company, to look around: it lives on this phone and nothing is ever sent. `linked`
   // is the rule that came in the link, if one did.
   function joinSample(pack, linked = null) {
-    save({ team: { sample: true, linked, joined: pack.campaigns.map(({ start }) => start).sort()[0] ?? now(), pack, gone: false }, done: [], extras: [], round: null, waiting: [], seen: [] });
+    save({ team: { sample: true, linked, joined: pack.campaigns.map(({ start }) => start).sort()[0] ?? now(), pack, gone: false }, said: {}, done: [], extras: [], round: null, waiting: [], seen: [] });
   }
 
   // Sent in order, one by one, and only taken off the list once the server has them.
@@ -176,6 +211,16 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
       save({ round: { id: round.id, scenes: list.map(({ id }) => id), answers } });
       return { scenes: list, answers };
     },
+    // The rules of the company's texts, and which of them were finished here last week.
+    ownRules() {
+      const rang = plan().flatMap((one) => rounds(one, state.team.joined)).filter(({ id, to }) => state.done.includes(id) && to < now() && now() <= addDays(to, 7)).flatMap(({ rules }) => rules);
+      return scenes().filter(({ rule }) => isOwn(rule)).map((one) => ({ ...one, lately: rang.includes(one.rule) && (state.memory.heard ?? []).includes(one.id) }));
+    },
+    // The sentences that the company has written about a rule since you last answered.
+    news(rule) {
+      const before = state.said[rule];
+      return before ? sentencesOf(written(rule)).filter((one) => !before.includes(printOf(one))) : [];
+    },
     // On your own, about whichever rules you like.
     practice: (rules) => ({ scenes: pickScenes(scenes(), rules, state.memory), answers: [] }),
 
@@ -184,7 +229,8 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
     practised(answers, round = null) {
       const open = round && state.round?.id === round.id ? state.round : null;
       const first = answers.filter(({ scene }) => !open?.answers.some((one) => one.scene === scene));
-      save({ memory: remember(state.memory, first), ...(open && { round: { ...open, answers: [...open.answers, ...first] } }) });
+      const said = Object.fromEntries(first.map(({ rule }) => [rule, sentencesOf(written(rule)).map(printOf)]));
+      save({ memory: remember(state.memory, first), said: { ...state.said, ...said }, ...(open && { round: { ...open, answers: [...open.answers, ...first] } }) });
     },
 
     async finish(round, answers) {

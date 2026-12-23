@@ -10,7 +10,7 @@ export let eye = null;
 let opening = null;
 const reads = new Map();
 
-export const load = () => { opening ??= fetchEye().then((ready) => { eye = ready; }); return opening; };
+export const load = () => { opening ??= fetchEye().then((ready) => { eye = ready; }, (error) => { opening = null; throw error; }); return opening; }; // the next one to ask tries again
 export const book = () => (ctx.space ? company().book ?? [] : []);
 // The page that is practised is read like any other text.
 export const pageAsText = ({ page } = company()) => (page ? { text: page.text, fine: page.fine ?? [], notes: page.notes, who: 'people' } : null);

@@ -1,11 +1,11 @@
 /* The phone: your reflection above, by night; your answers below, by day. */
 
-:root { --tall: clamp(118px, 27dvh, 290px); --pad: clamp(18px, 5.4vw, 28px); --line: clamp(1.25rem, 5.7vw, 1.625rem); --edge: #4f7d6f; /* what has to be seen to be used: 3 to 1 on paper and on day */ }
+:root { --tall: clamp(118px, 27dvh, 290px); --pad: clamp(18px, 5.4vw, 28px); --line: min(clamp(1.25rem, 5.7vw, 1.625rem), 12vw); --edge: #4f7d6f; /* what has to be seen to be used: 3 to 1 on paper and on day */ }
 html { height: 100%; background: var(--night); }
 body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 
-.app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; overflow: hidden; }
-.above { display: grid; min-width: 0; }
+.app { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+.above { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .below { min-width: 0; padding: 20px max(var(--pad), env(safe-area-inset-right)) 28px max(var(--pad), env(safe-area-inset-left)); overflow: hidden auto; overscroll-behavior: contain; }
 .below > * + * { margin-top: 14px; }
 
@@ -26,21 +26,24 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 
 .voice { display: grid; gap: 12px; align-content: start; padding: 14px var(--pad) 18px; }
 .line { min-height: 2.36em; font-size: var(--line); font-weight: 650; line-height: 1.18; letter-spacing: -0.018em; text-wrap: balance; }
+.tied { white-space: nowrap; }
 .note { font-size: var(--small); line-height: 1.35; font-variation-settings: "SHRP" 0; }
 .doors:empty, .note:empty { display: none; }
 .voice .doors { gap: 8px; }
 .doors li { flex-basis: 20px; height: 32px; }
 
 /* ---- below ---- */
-.below h1 { font-size: clamp(1.625rem, 7.4vw, 2.125rem); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
+.below h1 { font-size: min(clamp(1.625rem, 7.4vw, 2.125rem), 13vw); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
 .below h2 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
-.below p { text-wrap: pretty; }
+.below, .note { text-wrap: pretty; }
+.below textarea { text-wrap: stable; }
 .below :is([role="status"], [role="status"] + *) { scroll-margin-block: 16px; }
 .below :is(input[type="text"], textarea) { padding: 11px 14px; border: 2px solid var(--edge); }
 .below .switch input:not(:checked) { background: var(--edge); }
+.below summary { margin: -14px -18px; padding: 14px 18px; } /* all of its paper opens it */
 .answers { display: grid; gap: 8px; }
 .answers .answer { width: 100%; min-height: 56px; padding: 11px 18px; }
-.answer.big { width: 100%; min-height: 58px; text-align: center; }
+.answer.big { width: 100%; min-height: 58px; text-align: center; text-wrap: balance; }
 .answers .answer:is(:disabled, [aria-disabled="true"]) { background: none; opacity: 1; text-decoration: line-through; cursor: default; }
 .answer:active { transform: scale(0.985); }
 /* a meeting: the numbers of the big screen, and which one you have pressed */
@@ -53,12 +56,12 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 .tel b { display: block; font-size: 1.625rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 
 /* ---- the four tabs ---- */
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 4px env(safe-area-inset-bottom); background: var(--day-2); }
-.tab { display: grid; justify-items: center; gap: 3px; min-height: 62px; padding: 9px 2px 8px; border: 0; background: none; font-size: 0.8125rem; font-weight: 500; line-height: 1.1; text-align: center; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 4px env(safe-area-inset-bottom); background: var(--day-2); box-shadow: 0 -1px var(--day-2); } /* or the night shows through where the halves meet */
+.tab { position: relative; display: grid; align-content: start; justify-items: center; gap: 3px; min-height: 62px; padding: 9px 2px 8px; border: 0; background: none; font-size: 0.8125rem; font-weight: 500; line-height: 1.1; text-align: center; }
 .tab svg { width: 24px; height: 24px; fill: currentColor; opacity: 0.72; }
 .tab[aria-current="page"] { font-weight: 750; }
 .tab[aria-current="page"] svg { opacity: 1; }
-.tab[aria-current="page"]::before { content: ""; width: 28px; height: 3px; margin: -9px 0 3px; background: currentColor; }
+.tab[aria-current="page"]::before { content: ""; position: absolute; inset: 0 0 auto; width: 28px; height: 3px; margin: auto; background: currentColor; }
 .app:not([data-tabs]) .tabs { display: none; }
 .app:not([data-tabs]) .below { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 
@@ -93,7 +96,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 .app[data-screen="ring"] .voice { text-align: center; }
 .app[data-screen="ring"] .line { min-height: 0; font-size: clamp(1.75rem, 8.4vw, 2.5rem); }
 .app[data-screen="ring"] .note { font-size: var(--title); }
-.app[data-screen="ring"] .below { display: grid; align-content: center; gap: 12px; background: var(--night); }
+.app[data-screen="ring"] .below { display: grid; align-content: safe center; gap: 12px; background: var(--night); }
 .app[data-screen="ring"] .below > * { margin: 0; }
 .app[data-screen="ring"] .answer.big { background: var(--paper); color: var(--ink); }
 .app[data-screen="ring"] .plain { justify-content: center; color: var(--pale); }
@@ -109,7 +112,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 .ask-sign > p { margin: 0; }
 .ask-sign > p:first-child { font-size: 1.375rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pair .answer { min-height: 58px; background: var(--day); text-align: center; }
+.pair .answer { min-height: 58px; padding-inline: 8px; background: var(--day); text-align: center; text-wrap: balance; }
 .clock { font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 
 /* ---- through its eyes ---- */
@@ -120,7 +123,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 
 .reading-text { font-size: 1.0625rem; line-height: 1.55; }
 .reading-text > * + * { margin-top: 10px; }
-.reading-text u { text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+:is(.reading-text, .suspect) :is(u, ins) { text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
 
 /* ---- one kind exception ---- */
 .suspect { width: 100%; padding: 13px 18px; border: 0; border-radius: var(--soft); background: var(--paper); line-height: 1.45; text-align: left; }
@@ -136,7 +139,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 @media (max-width: 859px) {
   .app:is([data-screen="book"], [data-screen="text"]) { --tall: clamp(0px, 14dvh, 118px); }
 }
-@media (max-width: 859px) and (max-height: 720px) {
+@media (max-width: 859px) and (max-height: 45em) {
   :root { --tall: clamp(72px, 15dvh, 108px); }
   .voice { gap: 8px; padding-block: 10px 14px; }
   .voice .doors li { flex-basis: 16px; height: 26px; }
@@ -144,41 +147,56 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
   .app[data-screen="ring"] { --tall: 45dvh; }
 }
 
-/* A rule can be long, and its endings too. The reflection makes room for them, down to nothing,
-   before anything has to scroll. */
-@media (max-width: 859px) and (min-height: 501px) {
-  .app[data-screen="ends"] { display: flex; flex-direction: column; }
-  .app[data-screen="ends"] .above { display: contents; }
-  .app[data-screen="ends"] .face { flex: 0 9999 auto; min-height: 0; container: face / size; }
-  .app[data-screen="ends"] .below { flex: 1 1 auto; min-height: 0; }
+/* What you have to answer is seen whole. The reflection makes room for it, down to nothing, before
+   anything has to scroll. */
+@media (max-width: 859px) and (min-height: 31.3em) {
+  .app[data-asks] { display: flex; flex-direction: column; }
+  .app[data-asks] .above { display: contents; }
+  .app[data-asks] .face { flex: 0 9999 auto; min-height: 0; container: face / size; }
+  .app[data-asks] .below { flex: 1 1 auto; min-height: 0; }
 }
 @container face (max-height: 44px) { .person, .face::after { visibility: hidden; } }
-@media (max-width: 859px) and (max-height: 720px) {
-  .app[data-screen="ends"] .below { padding-block: 12px 16px; }
-  .app[data-screen="ends"] .answer { min-height: 48px; padding-block: 8px; }
+@media (max-width: 859px) and (max-height: 45em) {
+  .app[data-asks] .below { padding-block: 12px 16px; }
+  .app[data-asks] .answer { min-height: 48px; padding-block: 8px; }
+  .clock { font-size: 2rem; }
+  .ask-sign { gap: 8px; padding: 14px 16px; }
+  .ask-sign > p:first-child { font-size: 1.1875rem; }
   .app[data-screen="ends"] .paper { padding-block: 11px 12px; }
   .app[data-screen="ends"] .quote { font-size: var(--text); line-height: 1.35; }
   .app[data-screen="ends"] .long .quote { font-size: 1rem; line-height: 1.3; }
 }
 
-/* ---- very little height: a keyboard, a phone on its side, or everything at twice its size.
-   The face goes, and the two halves scroll together ---- */
-@media (max-width: 859px) and (max-height: 500px) {
-  :root { --line: 1.125rem; }
+/* ---- very little height for the size of the letters: a keyboard, a phone on its side, or everything at
+   twice its size. The two halves scroll together, and if there is no room for the face, it goes ---- */
+@media (max-width: 859px) and (max-height: 31.29em) {
+  :root { --line: min(1.125rem, 12vw); }
+  html { scroll-padding-block: 16px 4.5em; } /* what has the focus is not left under the tabs */
   .app { display: flex; flex-direction: column; height: auto; min-height: 100dvh; overflow: visible; }
-  .app .face { display: none; }
-  .voice { padding-block: 0 12px; }
   .line { min-height: 0; }
-  .voice .doors li { flex-basis: 12px; height: 18px; }
   .below { flex: 1 0 auto; overflow: visible; }
   .tabs { position: sticky; bottom: 0; }
 }
-@media (max-width: 259px) {
+@media (max-width: 859px) and (max-height: 500px) {
+  .app .face { display: none; }
+  .voice { padding-block: 0 12px; }
+  .voice .doors li { flex-basis: 12px; height: 18px; }
+}
+/* ---- very little width for the size of the letters: nothing stands beside anything else ---- */
+@media (max-width: 19em) {
+  .tied, .where { white-space: normal; }
+  .where { line-height: 1.2; text-wrap: balance; }
+  .pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 16em) {
   :root { --pad: 12px; }
-  .below { overflow-wrap: break-word; hyphens: auto; }
+  .below { overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 10 4 4; }
   .below :is(.answer, .paper, .rule, .suspect, .switch, .way) { padding-inline: 12px; }
-  .tab { font-size: 0.6875rem; letter-spacing: -0.02em; }
-  .where { white-space: normal; line-height: 1.2; }
+  .below summary { margin-inline: -12px; padding-inline: 12px; }
+  .tabs { grid-template-columns: 1fr 1fr; }
+  .tab { align-content: center; min-height: 48px; }
+  .tab svg, .tab[aria-current="page"]::before { display: none; }
+  .tab[aria-current="page"] { text-decoration: underline 2px; text-underline-offset: 0.16em; }
 }
 
 /* ---- on a computer the two halves stand side by side, like the mirror ---- */

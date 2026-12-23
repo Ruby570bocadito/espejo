@@ -29,7 +29,7 @@ function told({ push, rule, says }) {
   };
 }
 // The texts of the company may go from this phone at any moment, and their names with them.
-const isHere = ({ rule }) => !isOwn(rule) || Boolean(phone.state.team?.pack.own?.[rule]);
+export const isHere = ({ rule }) => !isOwn(rule) || Boolean(phone.state.team?.pack.own?.[rule]);
 
 // round is null when you practise on your own: then nothing is sent. A round that was left
 // halfway goes on where it was. Whoever comes in from a link goes back to where it was.
@@ -126,9 +126,10 @@ export function startCalls({ rules, round = null, after = null, fromLink = false
   else ringing();
 }
 
-// A rule and its door: shut if you kept it the last time, ajar if you did not.
+// A rule and its door: shut if you kept it the last time, ajar if you did not. If the company
+// has changed its words since then, it says so.
 export function ruleRow(id, kept, action = null) {
-  const state = kept === undefined ? 'doorNew' : kept ? 'doorShut' : 'doorOpen';
+  const state = phone.news(id).length > 0 ? 'doorChanged' : kept === undefined ? 'doorNew' : kept ? 'doorShut' : 'doorOpen';
   const door = make('ul', 'doors', make('li', kept === false ? 'ajar' : ''));
   door.setAttribute('aria-hidden', 'true');
   const words = make('span', '', isOwn(id) ? titleOf(id) : pick(RULES[id].name), make('small', '', t(state)));

@@ -2,10 +2,9 @@
 // that somebody chooses go into the gap one by one and stay there, marked: in orange the ones
 // that let it in, underlined the ones that are really there.
 
-import { ownId } from '../learn/own.js';
-import { book, whole } from './book.js';
+import { textOf, whole } from './book.js';
 import { commaFor, ruleWith } from './phone.js';
-import { here, make, openOver, p, phone, pick, plain, speakingTime, spoken, t, theirs, titleOf } from './screen.js';
+import { close, here, make, openOver, p, phone, pick, plain, speakingTime, spoken, t, theirs, titleOf } from './screen.js';
 
 const FADES = 180; // the last word, in ms
 const LONG = 110; // letters: from here on it needs smaller ones on a small phone
@@ -21,8 +20,8 @@ export function ending(scene, again) {
   const paper = make('div', stem.length + rest.length > LONG ? 'long' : '', make('div', 'paper', make('small', '', titleOf(id)), rule));
   if (id === phone.state.team.linked) paper.append(p(t('cameInLink'), 'fine'));
 
-  const text = book().find((one) => ownId(one.id) === id);
-  const more = text && plain(t('wholeText'), () => openOver(here(), () => whole(text, t('backToCall'), ruleWith(scene, end))));
+  const text = textOf(id);
+  const more = text && plain(t('wholeText'), () => openOver(here(), () => whole(text, { rule: ruleWith(scene, end), foot: plain(t('backToCall'), () => close()) })));
 
   return {
     screen: 'ends', top: paper, stays: paper, more,

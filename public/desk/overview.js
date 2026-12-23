@@ -5,10 +5,10 @@ import { waysIn } from '../engine/graph.js';
 import { addDays, daysBetween, mondayAfter } from '../engine/practice.js';
 import { hasPassed, isDue, LOOK, lookedAt, noteOf } from '../engine/register.js';
 import { RULES } from '../learn/more.js';
-import { building, catchUp, DARK, openFirst } from './building.js';
+import { building, catchUp, DARK, openLight } from './building.js';
 import { company, change, ctx } from './ctx.js';
-import { about, actions, big, capital, date, door, doors, head, inWords, listed, make, many, p, plural, say, section, share, small, some } from './parts.js';
-import { book, isRead, leftIn, leftInPage, pageAsText, read } from './reading.js';
+import { about, actions, big, capital, date, door, face, h1, head, inWords, listed, make, many, p, plural, say, section, share, small, some } from './parts.js';
+import { book, countOf, isRead, leftIn, leftInPage, pageAsText, read } from './reading.js';
 import { expire, when } from './register.js';
 import { rounds, showText } from './rules.js';
 
@@ -24,10 +24,6 @@ function comesUp(id) {
     .flatMap((campaign) => company().teams.filter((team) => concerns(campaign, team)).flatMap((team) => roundsOf(campaign, team)))
     .filter(({ from, rules }) => from > ctx.day && from <= addDays(ctx.day, SOON) && rules.includes(id)).map(({ from }) => from).sort();
   return days[0] ?? null;
-}
-
-export function count(title, number, all, words) {
-  return make('div', 'count', p(title, 'why'), make('p', 'number', make('b', '', String(number)), ` ${plural(number)}`), doors(number, all), p(words, 'fine'));
 }
 
 // Only one button on the screen is dark: the first thing there is to do. If there is a light on,
@@ -50,11 +46,20 @@ function standing() {
     pending: Object.keys(questionsFor(ctx.map, own)).length,
     written: left === null || there === null ? null : left + there, // in every text; null while it reads
     empty: !own.page && !own.book?.length,
+    steps: !own.page || own.teams.length === 0 || own.campaigns.length === 0, // there are still some to take
   };
 }
 const asked = ({ pending }) => `${capital(inWords(pending))} ${pending === 1 ? 'question' : 'questions'} about the page they practise.`;
 
+// How far it has got: with a long handbook it takes a while.
+function soFar() {
+  const texts = [...book(), pageAsText()].filter(Boolean);
+  const known = texts.filter((one) => countOf(one) !== null).length;
+  return known === 0 ? 'Reading what you wrote.' : `Read ${known} of ${many(texts.length, 'text')}.`;
+}
+
 function greet({ written, empty }) {
+  face.gaze(null);
   if (empty) say('Nothing written down? My favourite kind.', 'amused');
   else if (written === null) say('Let’s see who is still in.', 'watching');
   else if (written === 0) say(DARK, 'sulk');
@@ -77,24 +82,22 @@ export function overview() {
   catchUp();
   expire();
   const now = standing();
-  const { page, teams, campaigns, written, played, unknown, empty } = now;
+  const { page, written, played, unknown, empty, steps } = now;
   greet(now);
-  const { house, lit, undo, others } = empty ? {} : building(streetOf(now), () => greet(now));
+  const title = head(titleOf(now), steps ? 'Each step is useful on its own. You can stop after any of them.' : '');
+  const told = () => title.querySelector('h1').replaceWith(h1(titleOf(standing())));
+  const { house, lit, undo, others } = empty ? {} : building(streetOf(now), () => greet(now), told);
   const act = firstOf(lit);
   const under = !empty && make('div', 'part',
-    lit || undo ? actions(lit && big(`Put out the ${undo ? 'next' : 'first'} light`, openFirst), undo) : null, others,
+    lit || undo ? actions(lit && big(`Put out the ${undo ? 'next' : 'first'} light`, () => openLight()), undo) : null, others,
     p(`Dark means it found nothing. It can miss things, so you have the last word.${played && page ? ' The doors count only the rules that nine in ten people keep.' : ''}`, 'fine'));
-
-  if (!page || teams.length === 0 || campaigns.length === 0) {
-    const title = empty ? 'Start with one text.' : written === null ? 'Reading what you wrote.' : written === 0 ? 'No way round found.' : `${capital(inWords(written))} ${rounds(written)} your rules.`;
-    return [head(title, 'Each step is useful on its own. You can stop after any of them.'), house, under, steps(overdue(), act), firstSteps(now, act)];
-  }
+  if (steps) return [title, house, under, asSteps(overdue(), act), firstSteps(now, act)];
 
   const on = nowOn();
   const slipped = whatSlipped(now, act);
   const next = toDo(now, act);
   return [
-    head(titleOf(now)), house, under, slipped,
+    title, house, under, slipped,
     unknown.length > 0 && played && p(`${capital(listed(unknown.map((id) => `\u201c${RULES[id].name[0]}\u201d`)))} ${unknown.length === 1 ? 'has' : 'have'} not come up yet, so ${unknown.length === 1 ? 'it counts' : 'they count'} as open.`, 'fine'),
     next,
     written === 0 && !slipped && !next && actions(act('Add another text', () => ctx.go('rules'))),
@@ -102,9 +105,11 @@ export function overview() {
   ];
 }
 
-function titleOf({ pending, paper, practice, written, played, ...now }) {
+function titleOf({ pending, paper, practice, written, played, empty, steps, ...now }) {
+  if (empty) return 'Start with one text.';
+  if (steps) return written === null ? soFar() : written === 0 ? 'No way round found.' : `${capital(inWords(written))} ${rounds(written)} your rules.`;
   return [
-    pending > 0 ? asked({ pending, ...now }) : paper > 0 ? `On paper, ${inWords(paper)} ${plural(paper)}.` : written === null ? 'Reading what you wrote.' : written > 0 ? `On paper, ${inWords(written)} ${rounds(written)} your rules.` : 'On paper, it finds no way in.',
+    pending > 0 ? asked({ pending, ...now }) : paper > 0 ? `On paper, ${inWords(paper)} ${plural(paper)}.` : written === null ? soFar() : written > 0 ? `On paper, ${inWords(written)} ${rounds(written)} your rules.` : 'On paper, it finds no way in.',
     !played ? 'In practice, nobody knows yet.' : practice > 0 ? `In practice, ${inWords(practice)} ${plural(practice)} ${practice === 1 ? 'is' : 'are'} still open.` : 'In practice, nobody has got in.',
   ];
 }
@@ -145,11 +150,11 @@ function overdue() {
   ].filter(Boolean);
 }
 
-const steps = (list, act) => list.length > 0 && section('To do', make('ul', 'steps', ...list.map(([words, label, where]) => make('li', 'step', make('div', '', p(words)), act(label, typeof where === 'string' ? () => ctx.go(where) : where)))));
+const asSteps = (list, act) => list.length > 0 && section('To do', make('ul', 'steps', ...list.map(([words, label, where]) => make('li', 'step', make('div', '', p(words)), act(label, typeof where === 'string' ? () => ctx.go(where) : where)))));
 // What the building does not say.
 function toDo({ page, pending, paper, ...now }, act) {
   const { reports } = ctx.space.state;
-  return steps([
+  return asSteps([
     pending > 0 ? [asked({ pending, ...now }), 'Answer', 'page'] : paper > 0 && [`The page they practise still leaves ${inWords(paper)} ${plural(paper)}.`, 'See the page', 'page'],
     reports.length > 0 && [`${capital(inWords(reports.length))} strange ${reports.length === 1 ? 'call' : 'calls'} to read.`, 'Read them', 'calls'],
     daysBetween(page.day, ctx.day) > LOOK && ['It has been six months since anybody checked the page.', 'Check it again', 'page'],

@@ -9,7 +9,7 @@ round, it stops copying, grins, and says what it would say to you: *"Hi. It's ur
 Close the way round and the smile goes. But if nobody can get in any more, it isn't finished: the honest person on your side of the
 mirror needs a way that works.
 
-![A split screen. On the left, by day, Dani and the rule "Never reset a password over the phone, unless it is urgent", with the exception lit up in orange and a button to take it out. On the right, by night, Dani's reflection has grown and grins, saying "Hi. It's urgent."](docs/smile.png)
+![The page, moving. "Never reset a password over the phone, unless it is urgent" writes itself on the left, by day, next to Dani. On the right, by night, the reflection grins and says "Hi. It's urgent." A button changes the end to "unless they come to the desk with their ID", a cloth wipes the smile off, and it is hung on a line. The reflection says "Spoilsport."](docs/smile.gif)
 
 ## Try it
 
@@ -47,8 +47,10 @@ US lost to one of these; each case is on the page, with its source.
 |---|---|---|
 | **written** | on [the page](public/) and in [your browser](extension/) | It sits on the corner of the box you are writing in: a wiki, a ticket, a prompt. It asks for no site in advance. |
 | **approved** | in [a terminal and a pull request](docs/COMPANY.md#2-every-pull-request) | `espejo check AGENTS.md docs/` gives the line, the words, what an attacker would say, what the rule says then and what to write instead. With `--new main`, a pull request answers only for the ways round that it adds. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes a patch that `git apply` takes. |
-| **kept and carried** | in [a company's console, its phones and its meetings](docs/COMPANY.md) | Every text that people and agents follow, Word files too, and how many ways round each one has left. People look a rule up while the stranger waits. Now and then their own rules ring, to see which ones hold. The company sees totals, never who slipped. |
+| **kept and carried** | in [a company's console, its phones and its meetings](docs/COMPANY.md) | Every text that people and agents follow, Word files too: who answers for it, how many ways round it has left, and which ones were left as they are, why and until when. People look a rule up while the stranger waits. Now and then their own rules ring, to see which ones hold. The company sees totals, never who slipped. |
 | **obeyed** | next to [your AI agent](bin/espejo-mcp.js) | Over MCP, an agent can check its own instructions, or a policy that somebody has pasted. |
+
+![Two screens. In a company's console, its building at night: each floor is a text, each window a sentence, and in the eight lit ones the reflection is waiting. On a phone, a rule that somebody has just written, "Never deploy on a Friday", is asking how it ends, and one of the three answers is the excuse it used to have.](docs/company.png)
 
 In all of them **the text stays on your computer**. There is no key, no account and no server behind the reader.
 
@@ -75,6 +77,8 @@ it had learned from.
 | A list of 80 words | 73.1% | 71.2% | 25.2% |
 | Counting words | 88.0% | 84.3% | 8.7% |
 | **Espejo** | 93.9% | 91.9% | 4.3% |
+
+![The same exam on the page, read by the visitor's own computer: 460 of 490 right in two seconds. One face for each rule. Of the 236 with a way round, 217 grin; of the 254 that hold, 243 stay quiet. A button says "Show me a mistake".](docs/exam.png)
 
 The first version only drew with the word counter. What changed that is in [docs/MODEL.md](docs/MODEL.md).
 
