@@ -8,7 +8,7 @@ import { SHAPE, sayIt } from './voice.js';
 
 export const plainWords = (words) => words.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 // In one line, and without the sign that came before. The items of a list go with commas.
-const clean = (words) => words.trim().replace(/[,;:]?\s*\n\s*/g, ', ').replace(/\s+/g, ' ').replace(/^[\s,;:—–-]+/, '').trim();
+export const clean = (words) => words.trim().replace(/[,;:]?\s*\n\s*/g, ', ').replace(/\s+/g, ' ').replace(/^[\s,;:—–-]+/, '').trim();
 
 // The holes that nobody has said are fine, here or in the text itself.
 const holesIn = (eye, prose, { text, fine = [], sure = least(prose) }) => eye.read(prose).holes.filter(({ score, from, to }) => score >= sure && !fine.includes(plainWords(text.slice(from, to))) && !isFine(text, from));
@@ -58,9 +58,9 @@ export const doubts = (eye, one) => survey(eye, one).less;
 
 const written = (text, { from, to, put }) => text.slice(0, from) + put + text.slice(to);
 
-// What changed between two proses, as one cut in the text they came from, in whole words.
+// What changed between two texts, as one cut in the first of them, in whole words.
 const LETTER = /[\p{L}\p{N}\u2019']/u;
-export function patch(text, before, after) {
+export function cutOf(before, after) {
   // A hidden piece of code is one word: a cut goes round it, never through it.
   const inside = (words, at) => at > 0 && at < words.length && (LETTER.test(words[at - 1]) && LETTER.test(words[at]) || (words[at - 1] === HIDDEN && words[at] === HIDDEN));
   let from = 0;
@@ -70,8 +70,10 @@ export function patch(text, before, after) {
   const most = Math.min(before.length, after.length) - from;
   while (tail < most && before.at(-1 - tail) === after.at(-1 - tail)) tail += 1;
   while (tail > 0 && (inside(before, before.length - tail) || inside(after, after.length - tail))) tail -= 1;
-  return inPairs(text, { from, to: text.length - tail, put: after.slice(from, after.length - tail) });
+  return { from, to: before.length - tail, put: after.slice(from, after.length - tail) };
 }
+// The same between two proses, written into the text that they came from.
+export const patch = (text, before, after) => inPairs(text, cutOf(before, after));
 
 // Bold, italics and code come in pairs. If one half goes away with the words, the other half
 // goes too when it is right beside them; if not, it stays closed, or the rest turns bold.

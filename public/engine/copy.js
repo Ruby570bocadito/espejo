@@ -4,7 +4,7 @@
 
 import { RULES } from '../learn/more.js';
 import { ENDINGS } from '../learn/own.js';
-import { BOOK, size } from './book.js';
+import { BOOK, plainWords, size } from './book.js';
 import { newCompany } from './company.js';
 import { cutPage, PAGE } from './page.js';
 import { KINDS, toDay } from './practice.js';
@@ -39,16 +39,22 @@ const name = string(255, /\S/);
 const words = string(2 * BOOK.each); // a text that was full, and then mended
 const past = list(40, thing({ day, ways: number(10_000) }));
 const place = number(2 * BOOK.each);
+const notes = table((key) => words(key) && plainWords(key) === key, thing({ why: string(140), day, until: either(none, day) }));
 
 // The oldest texts have no questions, or no past: the console does without them. But nobody can
-// have said not to ask what is not there.
+// have said not to ask what is not there, and what a text said before has to fit in it.
 const book = thing({ id: id(8), name, text: words, who: one('people', 'agent'), fine: list(1000, words), phones: flag, day }, {
   history: past, before: either(none, thing({ day, text: words })),
   changes: list(BOOK.changes, thing({ text: words, from: place, to: place, says: words, now: words, day })),
   asks: list(20, thing({ id: string(8, /^\w+$/), stem: words, end: words, no: list(ENDINGS.length, number(ENDINGS.length - 1)) }, { rest: words, first: flag, was: words })),
   quiet: list(1000, string(8, /^\w+$/)),
+  owner: string(60), checked: day, notes, past: list(BOOK.past, thing({ day, from: place, to: place, put: words, ways: list(1000, words) })),
 });
-const books = list(BOOK.texts, (value) => book(value) && Boolean(value.asks || !value.quiet));
+function goesBack({ text, past: cuts = [] }) {
+  let long = text.length;
+  return [...cuts].reverse().every(({ from, to, put }) => { const fits = from <= to && to <= long; long += from - to + put.length; return fits; });
+}
+const books = list(BOOK.texts, (value) => book(value) && Boolean(value.asks || !value.quiet) && goesBack(value));
 
 const teams = list(200, thing({ id: id(8), secret: id(22), name, kind: one('desk', 'staff'), people: either(none, number(999_999, 1)) }));
 
@@ -68,7 +74,7 @@ function pageOf(map) {
     return thing({
       text: words, day, said: table(known, flag),
       reading: thing({ rules: each(map.habits, thing({ state: one('holds', 'hole', 'silent'), rule: lines, hole: lines, sure: flag })), doors: each(map.clues, lines) }),
-    }, { fine: list(1000, words), unread: flag, asks: table(known, lines), history: past, fresh: once, replaced: once })(value);
+    }, { fine: list(1000, words), notes, unread: flag, asks: table(known, lines), history: past, fresh: once, replaced: once })(value);
   };
 }
 

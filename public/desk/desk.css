@@ -28,6 +28,7 @@
 .main h1 { max-width: 24ch; font-size: clamp(1.875rem, 1.1rem + 2vw, 2.875rem); line-height: 1.06; }
 .main h1:has(span) { max-width: none; }
 .main h1 span { display: block; }
+.main .head { scroll-margin-top: 18px; }
 .head .lead { max-width: 62ch; margin-top: 14px; font-size: var(--title); line-height: 1.45; text-wrap: pretty; }
 .main h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.022em; }
 .main h3 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
@@ -116,7 +117,9 @@ input[type="date"] { width: fit-content; padding-right: 16px; }
 .teams :is(select, input) { min-height: 44px; padding-block: 8px; background-color: var(--day); font-size: var(--small); }
 .teams .few { width: 74px; text-align: right; }
 .people { font-size: var(--small); white-space: nowrap; }
-.teams .answer { background: var(--ink) !important; color: var(--paper); }
+.teams .now { background: var(--ink) !important; color: var(--paper); }
+/* while somebody writes more of them, only the colour goes: nothing moves */
+.main:has(> .teams ~ .part .big:enabled) > :is(.teams, .teams + .actions) :is(.now, .big) { background: var(--day-2) !important; color: var(--ink); }
 
 .box { width: min(920px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px clamp(18px, 3vw, 34px) 26px; border: 0; border-radius: 22px; background: var(--paper); color: var(--ink); overflow: auto; }
 .box::backdrop { background: rgb(5 22 20 / 0.62); }
@@ -148,6 +151,13 @@ input[type="date"] { width: fit-content; padding-right: 16px; }
 summary { width: fit-content; padding: 6px 0; font-size: var(--small); cursor: pointer; }
 .maybe { margin-top: 10px; }
 .maybe[open] > summary { margin-bottom: 4px; }
+.maybe > .field + *, .maybe > * + .actions { margin-top: 18px; }
+/* what is chosen has a ring and a dot, because only the next step is dark */
+:is(.main, .box) .chips label { grid-template-columns: 14px auto; gap: 10px; color: var(--ink); font-weight: 500; }
+:is(.main, .box) .chips label::before { content: ""; width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 2px currentColor; }
+:is(.main, .box) .chips label:has([type="radio"])::before { border-radius: 50%; }
+:is(.main, .box) .chips label:has(:checked) { background: var(--day-2); box-shadow: inset 0 0 0 2px var(--ink); }
+:is(.main, .box) .chips label:has(:checked)::before { background: radial-gradient(circle, currentColor 3px, transparent 3.6px); }
 .plans { gap: 14px 34px; font-size: var(--small); }
 .weeklist { display: grid; gap: 7px; margin-top: 6px; }
 .weeklist > li { display: grid; grid-template-columns: 62px 1fr; line-height: 1.35; }
@@ -194,6 +204,9 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .textrow small { display: block; font-size: var(--small); font-weight: 400; line-height: 1.35; }
 .textrow .figure { font-weight: 650; }
 .form { display: grid; gap: 18px; }
+.starters { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: -8px; font-size: var(--small); }
+.starters p { flex: 1 0 100%; max-width: none; }
+.starters .plain { min-height: 40px; padding: 4px 0; }
 .writing { --most: 16; margin: 0; padding: 20px 22px; }
 .writing textarea { border-radius: 0; background: none !important; }
 .writing mark { text-decoration: none; }
@@ -207,6 +220,25 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .reads .choices .plain { text-align: left; }
 .reads > :is(.rules, .actions):empty { display: none; }
 .then s { opacity: 0.7; }
+
+/* why it is fine, and until when */
+.asking > .choices { display: none; }
+.leaving { display: grid; gap: 14px; grid-column: 2; padding: 8px 0 6px; }
+.leaving .field { gap: 9px; }
+.leaving .field :is(legend, label) { font-size: 1rem; }
+.leaving .chips label { font-size: var(--small); }
+.box .leaving input { background: var(--paper); }
+.box .leaving .chips label { background: var(--day-2) !important; }
+/* one thing to do: above all of them, in the first one or, while it asks, there */
+.actions:has(> .big) ~ .pageview .choices .answer, .rules > li:has(.choices .answer) ~ li .choices .answer, .rules:has(.asking) .choices .answer { background: var(--day) !important; color: var(--ink); }
+.main:has(.asking) > .actions > .big { background: var(--day-2) !important; color: var(--ink); }
+.box .rules > li:has(.choices .answer) ~ li .choices .answer, .box .rules:has(.asking) .choices .answer { background: var(--paper) !important; }
+.says .note { font-weight: 650; }
+
+/* what it said before */
+.before details { margin-top: 4px; }
+.before details > .paper { max-height: 320px; margin-bottom: 10px; overflow: auto; }
+.before s { opacity: 0.7; }
 
 /* ---- how does it end? ---- */
 .try { display: grid; gap: 12px; padding: 18px clamp(16px, 2vw, 22px) 12px; border-radius: 22px; background: var(--paper); animation: rise 380ms var(--out); }
@@ -255,6 +287,13 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 @media (max-width: 1080px) {
   .pageview { grid-template-columns: 1fr; }
   .said { position: static; }
+  /* what it found goes right under the text; copying it can wait, unless there is something to undo */
+  .head + .actions:has(+ .pageview) { margin-top: 10px; }
+  .main > .pageview:has(.reads) { gap: 14px; grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
+  .pageview:has(.reads) > div { display: contents; }
+  .pageview:has(.reads) .kept { min-height: 1.45em; }
+  .pageview:has(.reads) > .said > :is(.actions:not(.changed), .fine:not(.kept)) { order: 1; }
+  .reads > :is(.fine, .switch, .before), .reads > .before ~ .maybe { order: 2; }
   .teams > li { grid-template-columns: 1fr auto auto; }
   .teams > li > b { grid-column: 1 / 3; }
   .teams > li > .answer { grid-column: 3; grid-row: 1; }
@@ -321,6 +360,11 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
   .report h2 { margin: 18pt 0 5pt; font-size: 13pt; font-weight: 800; }
   .report p + p { margin-top: 5pt; }
   .report table { width: 100%; border-collapse: collapse; }
+  .report small { display: block; font-size: 9pt; }
+  .report table + p { margin-top: 6pt; }
+  .register { table-layout: fixed; }
+  .register th:nth-child(n + 2) { width: 16%; }
+  .register th:nth-child(5) { width: 33%; }
   .report :is(th, td) { padding: 4pt 10pt 4pt 0; border-bottom: 0.5pt solid #9db8ac; text-align: left; vertical-align: top; }
   .report ol { padding-left: 20pt; list-style: decimal; }
   .report tr, .report li { break-inside: avoid; }

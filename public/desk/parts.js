@@ -94,10 +94,11 @@ export function chips(name, type, title, options, chosen = [], change = () => {}
   return make('fieldset', 'field', make('legend', '', title), make('div', 'chips', ...all));
 }
 
-// A second click, instead of a window that asks whether you are sure.
-export function sure(words, again, action, className = 'plain') {
+// A second click, instead of a window that asks whether you are sure. With `when`, only while
+// there is something to lose.
+export function sure(words, again, action, className = 'plain', when = () => true) {
   const node = button(words, className, () => {
-    if (node.dataset.asked) return action();
+    if (node.dataset.asked || !when()) return action();
     node.dataset.asked = 'yes';
     node.textContent = again;
     setTimeout(() => { delete node.dataset.asked; node.textContent = words; }, 5000);

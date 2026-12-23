@@ -1,8 +1,9 @@
 // The company as its reflection sees it: at night, from the street. A floor for each text, a
 // window for each sentence. Where there is a light there is a way round, and somebody in it.
 
-import { plainWords, survey } from '../engine/book.js';
+import { survey } from '../engine/book.js';
 import { isEnglish, proseOf } from '../engine/pages.js';
+import { leave, lookBack, noteOf } from '../engine/register.js';
 import { thenSays } from '../engine/then.js';
 import { floorsOf, HOUSE, isLit, kept, since, windowsOf } from '../engine/windows.js';
 import { POSES } from '../ui/mirror.js';
@@ -11,6 +12,7 @@ import { company, ctx } from './ctx.js';
 import { putPage } from './page.js';
 import { $, actions, button, capital, doors, face, inWords, make, p, plain, say, some, still, wait } from './parts.js';
 import { book, countOf, eye, isRead, load, pageAsText, read, readSlowly } from './reading.js';
+import { leaving, noteLine, when } from './register.js';
 import { asItIs, put, rounds, showText, wayRow } from './rules.js';
 
 export const DARK = 'Not a light on. I hate this street.';
@@ -76,7 +78,7 @@ function quote({ text, start, ways }) {
 }
 
 // First it is read and saved. Then the box goes, and the light goes out in front of you.
-async function save(floor, values, line, node) {
+async function save(floor, values, line, node, pose = 'hurt') {
   const place = lights().indexOf(node);
   const old = textNow(floor.id);
   try {
@@ -89,7 +91,8 @@ async function save(floor, values, line, node) {
   (left[Math.min(Math.max(0, place), left.length - 1)] ?? $('main')).focus({ preventScroll: true });
   $('main').querySelector('.was')?.scrollIntoView({ block: 'nearest' });
   face.gaze(null);
-  say(left.length > 0 ? line : DARK, 'hurt');
+  if (left.length > 0) say(line, pose);
+  else say(DARK, 'hurt');
 }
 
 // The text as it was, unless somebody has changed it since.
@@ -108,17 +111,16 @@ async function goBack() {
 
 function open(floor, one, node) {
   const box = $('box');
-  const { fine } = floor.one;
-  const leave = (way) => plain('Leave it as it is', () => save(floor, { fine: [...fine, plainWords(way.words)] }, 'Draw the blind, then. I can wait.', node));
-  const lookBack = (way) => plain('Look at it again', () => save(floor, { fine: fine.filter((words) => words !== plainWords(way.words)) }, 'I never left.', node));
+  const asked = (way) => leaving(floor.one, way, (answer, line) => save(floor, leave(floor.one, way.words, answer, ctx.day), line, node, 'amused'));
+  const again = (way) => plain('Look at it again', () => save(floor, lookBack(floor.one, way.words), 'I never left.', node, 'amused'));
   const title = Object.assign(make('h2', '', floor.name), { id: 'box-title' });
-  const asis = asItIs(one.left, lookBack);
+  const asis = asItIs(floor.one, one.left, again);
   asis.open = !isLit(one);
   box.setAttribute('aria-labelledby', title.id);
   box.replaceChildren(
     make('header', 'top', title, button('Close', 'plain', () => box.close())),
     quote(one),
-    make('ul', 'rules', ...one.ways.map((way) => wayRow({ ...way, then: thenSays(proseOf(floor.one.text), way) }, ({ text }) => save(floor, { text }, 'I was comfortable in there.', node), leave(way)))),
+    make('ul', 'rules', ...one.ways.map((way) => wayRow({ ...way, then: thenSays(proseOf(floor.one.text), way), note: noteLine(floor.one, way) }, ({ text }) => save(floor, { text }, 'I was comfortable in there.', node), asked(way)))),
     asis,
     make('footer', 'bottom', actions(plain('See the whole text', () => { box.close(); floor.open(); }))),
   );
@@ -140,6 +142,7 @@ function pane(floor, one) {
   const { text, ways, was, on, left } = one;
   const words = text.replace(/\s+/g, ' ').trim();
   const lit = isLit(one);
+  const until = left[0] && noteOf(floor.one, left[0].words)?.until;
   const node = lit || left.length > 0 ? button('', `pane ${lit ? 'lit' : 'blind'}`, () => (floor.press ? floor.press(node) : open(floor, one, node))) : make('i', `pane${was ? ' lit was' : ''}`);
   node.style.setProperty('--wide', Math.sqrt(words.length).toFixed(2));
   node.classList.toggle('shut', Boolean(on));
@@ -153,7 +156,7 @@ function pane(floor, one) {
     if (performance.now() < quiet) return;
     lookAt(node);
     if (lit) say(ways[0].says, ways[0].shape);
-    else say('You said I could stay.', 'amused');
+    else say(until ? `I can stay until ${when(until)}.` : 'You said I could stay.', 'amused');
   };
   node.addEventListener('pointerenter', look);
   node.addEventListener('focus', look);
