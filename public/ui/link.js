@@ -14,8 +14,9 @@ export function unpack(packed) {
   } catch { return ''; }
 }
 
-// Somebody else's words, before they get our biggest letters: nothing to open, dial or answer.
+// Somebody else's words, before they get our biggest letters: nothing to open, dial or answer, and
+// no letters that cannot be seen or that pile up over ours, because one of those could hide in them.
 export function given(packed) {
-  const text = unpack(packed).replace(/\s+/g, ' ').trim();
+  const text = unpack(packed).replace(/\s+/g, ' ').replace(/\p{C}|(?<=\p{M})\p{M}/gu, '').trim();
   return crossesWall(text) ? '' : text;
 }
