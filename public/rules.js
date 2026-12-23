@@ -16,6 +16,15 @@ export const CASES = [
 // The first rule again, with the same excuse in it, and here it opens nothing.
 export const TWIN = 'Never reset a password over the phone, even if it is urgent.';
 
+// Half a rule, for whoever has none in mind. The other half is theirs, and it is usually an excuse.
+export const STARTS = [
+  'Never deploy on a Friday, unless ',
+  'Our AI agent never gives a refund, unless ',
+  'Never share your password, unless ',
+  'Nobody gets into the office without a badge, unless ',
+  'Never let anyone borrow my car, unless ',
+];
+
 // Read by a list of words and by the network, one next to the other. The second rule of each
 // pair has every word of the first, and none of its danger: a list that lights up at the
 // first lights up at the second. test/reads.test.js keeps this true.

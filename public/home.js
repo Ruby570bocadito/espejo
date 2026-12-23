@@ -16,7 +16,7 @@ import { crossesWall } from './engine/wall.js';
 import { forEye, mend } from './engine/ways.js';
 import { leftAs, struckOut } from './engine/yours.js';
 import { drawReads } from './reads.js';
-import { CASES, TWIN } from './rules.js';
+import { CASES, STARTS, TWIN } from './rules.js';
 
 const bench = $('bench');
 const mirror = createMirror($('dani'), $('reflection'));
@@ -193,7 +193,7 @@ function show(answer) {
 let resting = 0;
 let compare = () => {}; // the table further down shows the same rule
 function typed() {
-  if (at < CASES.length) rules[at].touched = true;
+  rules[at].touched = true;
   before = null;
   look({ typing: true });
 }
@@ -204,7 +204,7 @@ function look({ typing = false } = {}) {
   clearTimeout(resting);
   const text = writer.text;
   rules[at].now = text;
-  if (text.trim() === '' && rules[at].sent) { rules[at].sent = false; where(); } // what comes next is yours
+  if (at === CASES.length) { if (text.trim() === '') rules[at].sent = false; where(); } // what comes next is yours
   // With nobody to read it yet, saying nothing would sound like "it holds".
   if (!eye) {
     unread = true;
@@ -278,8 +278,8 @@ function settle(answer, text) {
     if (state !== 'done') cloth.take(at);
     else cloth.hang(at, worn).then(() => { if (rules.slice(0, CASES.length).every((rule) => rule.state === 'done')) finish(); });
   }
-  if (answer.open && !hole) return help();
-  help(hole ? holeHelp(text, answer) : text.trim() === '' ? null : isTwin(text) ? twinHelp() : answer.sound.length ? doneHelp() : lockedHelp(text));
+  if ((answer.open && !hole) || text.trim() === '') return help(at === CASES.length ? startHelp(text) : []);
+  help(hole ? holeHelp(text, answer) : isTwin(text) ? twinHelp() : answer.sound.length ? doneHelp() : lockedHelp(text));
 }
 
 // The eighth one: the line swings, Dani tries the mirror, and it has to do the same. From then on it
@@ -304,25 +304,29 @@ async function finish() {
 // ---- what you can do about it ----
 
 let shown = '';
-function help(parts = null) {
-  const key = parts ? parts.map((part) => part.textContent).join('|') : '';
-  if (key === shown) return;
-  shown = key;
+function help(parts = []) {
+  const words = parts.map((part) => part.textContent).join('|');
+  if (words === shown) return;
+  shown = words;
+  const box = $('help');
   // The button that was pressed goes away: who moves with the keyboard stays in the same place.
-  if ($('help').contains(document.activeElement)) $('help').focus({ preventScroll: true });
-  $('help').replaceChildren(...(parts ?? []));
+  if (box.contains(document.activeElement) && !parts.some((part) => part.contains(document.activeElement))) box.focus({ preventScroll: true });
+  // What was there already does not come up again.
+  for (const old of [...box.children]) if (!parts.includes(old)) old.remove();
+  parts.forEach((part, index) => { if (box.children[index] !== part) box.insertBefore(part, box.children[index] ?? null); });
 }
 
 const low = (words) => words.replace(/[.\s]+$/, '');
 
-async function change(next) {
+// With `stay`, what is on offer stays there while it is being written.
+async function change(next, { stay = false } = {}) {
   const old = writer.text;
   // It counts from now on, also for somebody who opens another rule while it is being written.
   if (at < CASES.length) Object.assign(rules[at], { now: next, touched: true, state: stateOf(read(next), next) });
   const smiling = Boolean(hole);
   if (smiling) { beats.forEach(clearTimeout); beats = []; say(''); mirror.gaze(null); mirror.you('firm'); }
   clearTimeout(resting);
-  help();
+  if (!stay) help();
   // A repair that only adds words has none to rub out: the smile goes with the first twenty letters.
   const adds = next.length - old.length;
   let added = 0;
@@ -476,10 +480,42 @@ function twinHelp() {
   ];
 }
 
-function undo() {
-  const back = before !== null && button('Put it back', 'plain', () => { const old = before; change(old).then(() => { before = null; }); });
-  return quietly(back, ...sender());
+const putBack = () => change(before).then(() => { before = null; });
+const undo = () => quietly(before !== null && button('Put it back', 'plain', putBack), ...sender());
+
+// ---- a rule of your own ----
+
+// It is easier to finish a sentence than to think of a rule, so the sheet has half of one.
+const touch = matchMedia('(pointer: coarse)');
+function goOn() {
+  writer.box.focus();
+  writer.box.setSelectionRange(writer.text.length, writer.text.length);
 }
+function startHelp(text) {
+  const untouched = STARTS.includes(text);
+  if (text.trim() && !untouched) return []; // half written: no advice until it is a sentence
+  const back = before?.trim() && !STARTS.includes(before) && button('Put it back', 'plain', putBack);
+  return quietly(back, button('Another start', 'plain', another), untouched && button('Blank sheet', 'plain', blank));
+}
+let half = 0; // which one is on the sheet
+function another() {
+  half = (half + 1) % STARTS.length;
+  rules[at].sent = false;
+  $('sheet').classList.add('alone'); // the caret waits there, also for somebody who has not touched the sheet
+  if (!touch.matches) writer.box.focus(); // on a phone the keyboard would hide the others
+  return change(STARTS[half], { stay: STARTS.includes(writer.text) });
+}
+function blank() {
+  const old = writer.text;
+  rules[at].touched = true;
+  $('sheet').classList.remove('alone');
+  writer.set('');
+  look();
+  before = old;
+  goOn();
+}
+// Whatever they touch in half a sentence of ours, they go on from its end.
+writer.box.addEventListener('click', () => { if (STARTS.includes(writer.text)) goOn(); });
 
 // ---- the eight of them ----
 
@@ -505,8 +541,8 @@ function drawFaces() {
 
 // Which one this is, and that the words are yours to change.
 function where() {
-  const { where: words, sent: theirs } = rules[at];
-  $('where').textContent = at < CASES.length ? `Rule ${at + 1} of ${CASES.length}: ${words[0].toLowerCase()}${words.slice(1)}. Change any word.` : theirs ? 'Somebody sent you this. We didn’t write it.' : words;
+  const { where: words, sent: theirs, now } = rules[at];
+  $('where').textContent = at < CASES.length ? `Rule ${at + 1} of ${CASES.length}: ${words[0].toLowerCase()}${words.slice(1)}. Change any word.` : theirs ? 'Somebody sent you this. We didn’t write it.' : STARTS.includes(now) ? 'You finish it.' : words;
 }
 
 async function open(index, { slowly = false } = {}) {
@@ -516,9 +552,10 @@ async function open(index, { slowly = false } = {}) {
   hole = null;
   help();
   const rule = rules[at];
+  if (index === CASES.length && !rule.now && !rule.touched) rule.now = STARTS[half];
   where();
   drawFaces();
-  $('sheet').classList.toggle('alone', index < CASES.length);
+  $('sheet').classList.toggle('alone', index < CASES.length || STARTS.includes(rule.now));
   face('copying');
   mirror.you('calm');
   say('');
@@ -532,7 +569,7 @@ async function open(index, { slowly = false } = {}) {
   if (index === CASES.length || rule.touched || rule.now !== rule.text) {
     writer.set(rule.now);
     look();
-    if (index === CASES.length) writer.box.focus();
+    if (index === CASES.length) goOn();
     return;
   }
   writer.set('');
