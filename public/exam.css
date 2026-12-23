@@ -39,7 +39,8 @@
 /* ---- the exam ---- */
 .proof.night { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px clamp(24px, 4vw, 64px); }
 .claim, .score { display: grid; gap: 12px; align-content: start; }
-.count { min-height: 1em; font-size: var(--number); font-weight: 850; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+/* It changes a hundred times in a second: shut in, so that the walls are not laid out again. */
+.count { contain: strict; height: 1em; font-size: var(--number); font-weight: 850; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .score p { max-width: 56ch; text-wrap: pretty; }
 .score [role] { min-height: 4.5em; }
 .score b, .walls span { white-space: nowrap; }
@@ -48,8 +49,7 @@
 .tab small { display: block; min-height: 1.35em; font-size: var(--small); font-weight: 500; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .tab[aria-pressed="true"] { border-color: var(--pale); background: var(--pale); color: var(--ink); }
 .walls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; column-gap: inherit; }
-.walls > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; }
-.walls p { font-variant-numeric: tabular-nums; }
+.walls p { margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 3px; }
 
 /* One drawing for the 490, with the three faces in it: the one that is awake appears on top. */
@@ -69,6 +69,11 @@
 .print { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px clamp(20px, 2.6vw, 40px); padding-top: 22px; border-top: 2px solid var(--night-3); font-size: var(--small); }
 .print li { text-wrap: pretty; }
 .print a { padding-block: 5px; }
+
+/* Where only one of the two titles needs a second line, both keep room for it. */
+@media (min-width: 900px) and (max-width: 1119px) {
+  .walls p { min-height: 3em; }
+}
 
 @media (max-width: 899px) {
   .proof.night { grid-template-columns: minmax(0, 1fr); }
