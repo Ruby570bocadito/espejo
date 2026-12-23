@@ -43,7 +43,7 @@ export async function openPage(script, address = '', server = () => { throw new 
   Object.assign(globalThis, {
     window: globalThis, location: new URL(address, HOME), history: { replaceState() {}, pushState() {} },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    document: { getElementById: $, querySelector: $, createElement: (tag) => new Piece(tag), createElementNS: (_, tag) => new Piece(tag), createTreeWalker: () => ({ nextNode() {} }), addEventListener() {} },
+    document: { getElementById: $, querySelector: $, querySelectorAll: (what) => [$(what)], createElement: (tag) => new Piece(tag), createElementNS: (_, tag) => new Piece(tag), createTreeWalker: () => ({ nextNode() {} }), addEventListener() {} },
     matchMedia: () => ({ matches: true, addEventListener() {} }), // less motion: nobody waits for any
     getComputedStyle: () => ({ getPropertyValue() {} }), NodeFilter: {}, ResizeObserver: Watch, IntersectionObserver: Watch,
     requestAnimationFrame() {}, addEventListener() {}, scrollTo() {}, WebSocket: undefined, EventSource: undefined,
