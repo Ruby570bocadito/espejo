@@ -2,6 +2,7 @@
 // reflection. The moment there is a way round, it stops copying you and grins.
 
 import { $, button, make, spoken, speakingTime, still, wait } from './ui/dom.js';
+import { pack, unpack } from './ui/link.js';
 import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
 import { fetchEye, least } from './engine/eye.js';
@@ -27,16 +28,14 @@ let bored = 0;
 // Words you told it are fine stay fine, on this device.
 const fine = new Set(JSON.parse(localStorage.getItem('espejo:fine') ?? '[]'));
 
-// A rule can travel in a link, in the part after the # that browsers never send to a server.
-const pack = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-const unpack = (text) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (char) => char.charCodeAt(0))).slice(0, 1500); } catch { return ''; } };
+// Somebody can send you a rule in a link.
 function sent() {
   const text = unpack(/^#rule=([\w-]+)$/.exec(location.hash)?.[1] ?? '');
   if (text) Object.assign(rules[CASES.length], { now: text, where: 'A rule somebody sent you', slow: true });
   return Boolean(text);
 }
 async function send(node) {
-  const url = `${location.origin}${location.pathname}#rule=${pack(writer.text.slice(0, 1500))}`;
+  const url = `${location.origin}${location.pathname}#rule=${pack(writer.text)}`;
   try {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) return void await navigator.share({ text: hole ? `Somebody could get round this rule. “${sayIt(hole.shape, writer.text.slice(hole.from, hole.to))}”` : 'Try to get round this rule.', url });
     await navigator.clipboard.writeText(url);
