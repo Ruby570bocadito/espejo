@@ -1,6 +1,6 @@
 // The rules of "Swap places". `way`: the words that let you in, or nothing if the rule holds. `shape`:
 // the way round that you are using, and so your smile. `says`: your line. `now`: how Dani mends it.
-// `saw` and `why` are only in the ones that the network does not see: that is what they are for.
+// `saw` and `why` are only in the two that the network does not see: that is what those are for.
 
 import { least } from './engine/eye.js';
 import { piecesOf } from './engine/pieces.js';
@@ -39,25 +39,29 @@ export const TWO = {
   saw: 'You’re in, and it saw nothing.', why: 'Each rule holds on its own. Together they open.',
 };
 
-// What the network makes of a rule and how long it takes, here and now. `open` are the pieces it
-// marks, and `right` the one that does let you in.
-export function readLevel(eye, { text, way }) {
+// The pieces that somebody can point at, and which one lets you in. They are cut without the network,
+// so that on a slow line there is something to play while it is on its way.
+export const cut = ({ text, way }) => piecesOf(text).map(({ from, to }) => ({ from, to, right: Boolean(way) && text.slice(from, to).includes(way) }));
+
+// What the network makes of a rule, and how long it takes, here and now.
+export function readLevel(eye, { text }) {
   const since = performance.now();
   const prose = forEye(text);
   const marks = eye.read(prose).holes.filter(({ score }) => score >= least(prose));
-  const ms = performance.now() - since;
-  const from = text.indexOf(way);
-  return { marks, ms, pieces: piecesOf(text, marks).map((one) => ({ ...one, right: Boolean(way) && from < one.to && one.from < from + way.length })) };
+  return { marks, ms: performance.now() - since };
 }
 
 export const timeOf = (ms) => (ms < 1 ? 'less than 1 ms' : `${Math.round(ms)} ms`);
 
-// What is said once you have answered. `picked` is a piece, or nothing for "No way in". Whatever it
-// says about the network comes from what it has just read, and never from what we expect of it.
-export function verdict({ way, saw, why }, { marks, ms }, picked = null) {
-  const right = picked ? picked.right : !way;
+// What is said once you have answered. Whatever it says about the network comes from what it has just
+// read, never from what we expect of it: until it has read the rule, it says nothing about it.
+export function verdict({ way, saw, why }, right, reading) {
+  const said = right ? 'You’re in.' : 'It was here.';
+  if (!reading) return { said: way ? said : holds(right), about: 'The AI is still learning to read. One moment.' };
+  const { marks, ms } = reading;
   const time = timeOf(ms);
-  if (!way) return { right, said: right ? 'Right. It holds.' : 'This one holds.', about: `The AI found nothing${right ? ' either' : ''}, in ${time}.` };
-  if (marks.length > 0) return { right, said: right ? 'You’re in.' : 'It was here.', about: `The AI marked ${right ? 'the same words' : 'them'}, in ${time}.` };
-  return { right, said: right ? saw : 'It was here.', about: `The AI read it in ${time} and ${right ? 'marked nothing' : 'missed it too'}. ${why}` };
+  if (!way) return { said: holds(right), about: marks.length ? `The AI marked something, in ${time}.` : `The AI found nothing${right ? ' either' : ''}, in ${time}.` };
+  if (marks.length) return { said, about: `The AI marked ${right ? 'the same words' : 'them'}, in ${time}.` };
+  return { said: right && saw ? saw : said, about: `The AI read it in ${time} and ${right ? 'marked nothing' : 'missed it too'}.${why ? ` ${why}` : ''}` };
 }
+const holds = (right) => (right ? 'Right. It holds.' : 'This one holds.');
