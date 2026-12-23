@@ -2,7 +2,7 @@
 // There is no screen in this file, and nothing leaves it unlocked.
 
 import { packFor, readResults } from '../engine/company.js';
-import { fingerprint, unlock } from '../engine/vault.js';
+import { fingerprint, newSecret, unlock } from '../engine/vault.js';
 
 // The server that keeps the locked boxes. 409 is an answer too: it brings the newer one.
 export const remote = (server, ask = (...request) => fetch(...request)) => async (vault, method, path, body) => {
@@ -11,8 +11,10 @@ export const remote = (server, ask = (...request) => fetch(...request)) => async
     response = await ask(`${server}api/spaces/${vault.id}${path}`, { method, headers: { Authorization: `Bearer ${vault.proof}`, ...(body && { 'Content-Type': 'application/json' }) }, ...(body && { body: JSON.stringify(body) }) });
   } catch { throw new Error('offline'); }
   const answer = response.status === 204 ? {} : await response.json().catch(() => null);
-  if (!answer) throw new Error('nothing here'); // a copy of the pages without its server
-  if (!response.ok && response.status !== 409) throw new Error(response.status === 404 ? 'closed' : answer.error ?? 'offline');
+  // A copy of the pages without its server, or a server that is not answering just now.
+  if (!answer) throw new Error(response.status < 500 ? 'nothing here' : 'offline');
+  if (response.status === 404) throw Object.assign(new Error('closed'), { closed: true });
+  if (!response.ok && response.status !== 409) throw new Error(answer.error ?? 'offline');
   return answer;
 };
 
@@ -22,16 +24,75 @@ async function each(list, work, lanes = 6) {
   await Promise.all(Array.from({ length: lanes }, async () => { while (left.length > 0) await work(left.shift()); }));
 }
 
-export async function createSpace({ map, secret, call, sent = new Map() }) {
-  const own = await unlock(secret);
+const CLOSED = 'This key does not open the space any more. Somebody has changed it, or deleted everything: ask whoever runs this with you.';
+
+export async function createSpace({ map, secret, call, sent = new Map(), keys = null }) {
+  let own = await unlock(secret);
   const vaults = new Map();
   const vaultOf = async ({ secret: one }) => vaults.get(one) ?? vaults.set(one, await unlock(one)).get(one);
   const state = { company: null, version: 0, results: [], reports: [], known: new Set() };
   let queue = Promise.resolve();
+  const inTurn = (work) => { queue = queue.catch(() => {}).then(work); return queue; };
+
+  // Once it has been open, "closed" is something that somebody has done since.
+  const knock = (...request) => call(...request).catch((error) => {
+    if (error.closed && state.company) error.message = CLOSED;
+    throw error;
+  });
+
+  // What somebody else has saved. They may have written to the phones too.
+  async function theirs({ box, version }, vault = own) {
+    Object.assign(state, { company: await vault.open(box), version });
+    for (const id of sent.keys()) sent.set(id, '');
+  }
+
+  // Two people can have the same space open. If somebody else saved first, the same change is
+  // made again on top of theirs.
+  async function onTop(work, put) {
+    for (let tries = 0; tries < 5; tries += 1) {
+      const company = structuredClone(state.company);
+      work(company);
+      const { box, version } = await put(company, state.version);
+      if (!box) { Object.assign(state, { company, version }); return; }
+      await theirs({ box, version });
+    }
+    throw new Error('Somebody else is changing this too. Try again.');
+  }
+
+  /* ---- when the key changes ---- */
+
+  function take(vault, key) {
+    own = vault;
+    secret = key;
+    keys.take(key);
+  }
+
+  // The key opens nothing any more. If it was this browser that asked for another one, in this
+  // window or in the next, it goes on with that one. If not, that was all.
+  async function follow(error) {
+    const mine = own;
+    const key = error.closed && keys?.next(mine.id);
+    if (!key) throw error;
+    const vault = await unlock(key);
+    const now = await knock(vault, 'GET', '');
+    if (own !== mine) return;
+    await theirs(now, vault);
+    take(vault, key);
+  }
+
+  // Whatever was being done with the old key is done again, whole, with the new one.
+  async function withKey(work) {
+    const mine = own;
+    try { return await work(); } catch (error) { if (own === mine) await follow(error); }
+    return work();
+  }
+  const ask = (...request) => withKey(() => knock(own, ...request));
+
+  /* ---- the phones ---- */
 
   // Every phone gets what its team needs and nothing else, and only when it has changed.
   async function share() {
-    const { company } = state;
+    const { company, known } = state;
     const here = new Map();
     for (const team of company.teams) here.set((await vaultOf(team)).id, team);
     await each(here, async ([id, team]) => {
@@ -39,23 +100,36 @@ export async function createSpace({ map, secret, call, sent = new Map() }) {
       const pack = packFor(map, company, team);
       const print = await fingerprint(JSON.stringify(pack));
       if (sent.get(id) === print) return;
-      const { error } = await call(own, 'PUT', `/teams/${id}`, { print: await fingerprint(vault.proof), box: await vault.seal(pack) });
+      const { error } = await knock(own, 'PUT', `/teams/${id}`, { print: await fingerprint(vault.proof), box: await vault.seal(pack) });
       if (error) throw new Error('There is room for 200 teams.');
       sent.set(id, print);
-      state.known.add(id);
+      known.add(id);
     });
-    // A team that is gone, or that has a new link, leaves nothing behind.
-    await each([...new Set([...state.known, ...sent.keys()])].filter((id) => !here.has(id)), async (id) => {
+    // A team that is gone, or that has a new link, leaves nothing behind. A link cannot be given
+    // back, so first it looks whether the team is one that another window has just made.
+    const gone = [...new Set([...known, ...sent.keys()])].filter((id) => !here.has(id));
+    if (gone.length === 0) return;
+    const now = await knock(own, 'GET', '');
+    if (now.version !== state.version) { await theirs(now); await share(); return; }
+    await each(gone, async (id) => {
       await call(own, 'DELETE', `/teams/${id}`).catch((error) => { if (error.message === 'offline') throw error; });
       sent.delete(id);
-      state.known.delete(id);
+      known.delete(id);
     });
   }
 
+  const change = (work) => inTurn(async () => {
+    await withKey(() => onTop(work, async (company, version) => knock(own, 'PUT', '', { version, box: await own.seal(company) })));
+    await withKey(share);
+  });
+
   return {
     state,
-    secret,
-    id: own.id,
+    get secret() { return secret; },
+    get id() { return own.id; },
+    // "asked": it was asked for, and as far as anybody knows it has not changed. "done": it has,
+    // and nobody has said yet that they have kept the new one.
+    get rekeyed() { return keys?.isNew(secret) ? 'done' : keys?.next(own.id) ? 'asked' : null; },
 
     async start(company) {
       const { version, error } = await call(own, 'PUT', '', { version: 0, box: await own.seal(company) });
@@ -64,45 +138,47 @@ export async function createSpace({ map, secret, call, sent = new Map() }) {
     },
 
     async load() {
-      const { box, version } = await call(own, 'GET', '');
+      const { box, version } = await ask('GET', '');
       Object.assign(state, { company: await own.open(box), version });
     },
 
-    // Two people can have the same space open. If somebody else saved first, the same
-    // change is made again on top of theirs.
-    change(work) {
-      queue = queue.catch(() => {}).then(async () => {
-        for (let tries = 0; tries < 5; tries += 1) {
-          const next = structuredClone(state.company);
-          work(next);
-          const { box, version } = await call(own, 'PUT', '', { version: state.version, box: await own.seal(next) });
-          if (!box) {
-            Object.assign(state, { company: next, version });
-            return share();
-          }
-          Object.assign(state, { company: await own.open(box), version });
-          for (const id of sent.keys()) sent.set(id, ''); // they may have written to the phones too
-        }
-        throw new Error('Somebody else is changing this too. Try again.');
-      });
-      return queue;
-    },
+    change,
+    share: () => inTurn(() => withKey(share)),
 
-    share,
+    // Another key: everything goes under it in one step, and the old one opens nothing from then
+    // on. The new one is written down before it is asked for. If the answer gets lost, trying
+    // both says which is good, and asking again asks for the same one: it cannot change twice.
+    // With `renew`, every team gets another link too.
+    rekey: (renew = false) => inTurn(async () => {
+      const mine = own;
+      const key = keys.ask(mine.id);
+      const vault = await unlock(key);
+      const print = await fingerprint(vault.proof);
+      const relink = ({ teams }) => { if (renew) for (const team of teams) team.secret = newSecret(); };
+      try {
+        await onTop(relink, async (company, version) => {
+          const box = await vault.seal(company);
+          keys.ask(mine.id, key);
+          return knock(mine, 'PUT', '/key', { id: vault.id, print, version, box, renew });
+        });
+        take(vault, key);
+        if (renew) { sent.clear(); state.known = new Set(); } // the server has taken the old ones back
+      } catch (error) { if (own === mine) await follow(error); }
+    }),
+    // Not after all. One more save makes that request too old, in case it is still on its way.
+    stay: () => change(() => {}).then(() => keys.forget(own.id)),
+    kept: () => keys?.forget(secret),
 
     // Whether somebody has changed it since, in another window or in a meeting.
-    again() {
-      queue = queue.catch(() => {}).then(async () => {
-        const { box, version } = await call(own, 'GET', '');
-        if (version === state.version) return false;
-        Object.assign(state, { company: await own.open(box), version });
-        return true;
-      });
-      return queue;
-    },
+    again: () => inTurn(async () => {
+      const { version: before } = state;
+      const now = await ask('GET', '');
+      if (now.version !== state.version) await theirs(now);
+      return state.version !== before;
+    }),
 
     async refresh() {
-      const [{ teams }, { reports }] = await Promise.all([call(own, 'GET', '/results'), call(own, 'GET', '/reports')]);
+      const [{ teams }, { reports }] = await Promise.all([ask('GET', '/results'), ask('GET', '/reports')]);
       state.known = new Set(Object.keys(teams));
       const byId = new Map();
       for (const team of state.company.teams) byId.set((await vaultOf(team)).id, team);
@@ -114,25 +190,52 @@ export async function createSpace({ map, secret, call, sent = new Map() }) {
     },
 
     async drop(n) {
-      await call(own, 'DELETE', `/reports/${n}`).catch((error) => { if (error.message === 'offline') throw error; });
+      await ask('DELETE', `/reports/${n}`).catch((error) => { if (error.message === 'offline') throw error; });
       state.reports = state.reports.filter((one) => one.n !== n);
     },
 
     async remove() {
-      await call(own, 'DELETE', '');
+      await ask('DELETE', '');
       sent.clear();
     },
   };
 }
 
-// The space of whoever uses this browser. It remembers which phones have their copy.
-const SENT = 'espejo.sent';
+/* ---- the space of whoever uses this browser ---- */
+
+// It keeps the key, which phones have their copy and, from just before another key is asked for
+// until somebody says that they have kept it, that one too, with the name of the space it is for.
+const [KEY, NEXT, SENT] = ['espejo.desk', 'espejo.next', 'espejo.sent'];
+const keysIn = (storage) => {
+  const asked = () => new Map(JSON.parse(storage.getItem(NEXT) ?? '[]'));
+  const write = (all) => (all.length > 0 ? storage.setItem(NEXT, JSON.stringify(all)) : storage.removeItem(NEXT));
+  return {
+    next: (id) => asked().get(id),
+    isNew: (key) => [...asked().values()].includes(key),
+    // The one that was asked for already, by another window perhaps, or a new one.
+    ask(id, key = asked().get(id) ?? newSecret()) {
+      try { write([...asked().set(id, key)]); } catch { throw new Error('This browser has no room to keep another key, so nothing has changed.'); }
+      return key;
+    },
+    take: (key) => storage.setItem(KEY, key),
+    // One of another space stays: it could be the only copy there is.
+    forget: (...ours) => write([...asked()].filter((pair) => !pair.some((one) => ours.includes(one)))),
+  };
+};
+
 export const forgetSent = () => localStorage.removeItem(SENT);
-export async function spaceHere({ map, secret, server }) {
-  const sent = new Map(JSON.parse(localStorage.getItem(SENT) ?? '[]'));
-  const space = await createSpace({ map, secret, sent, call: remote(server) });
-  const { change } = space;
-  space.change = (work) => change(work).finally(() => localStorage.setItem(SENT, JSON.stringify([...sent])));
+export async function spaceHere({ map, secret, server, storage = localStorage, ask }) {
+  const sent = new Map(JSON.parse(storage.getItem(SENT) ?? '[]'));
+  const keys = keysIn(storage);
+  const space = await createSpace({ map, secret, sent, keys, call: remote(server, ask) });
+  for (const name of ['change', 'share']) {
+    const work = space[name];
+    space[name] = (...given) => work(...given).finally(() => storage.setItem(SENT, JSON.stringify([...sent])));
+  }
+  space.forget = () => {
+    keys.forget(space.id, space.secret);
+    for (const item of [KEY, SENT]) storage.removeItem(item);
+  };
   return space;
 }
 

@@ -17,7 +17,7 @@ export const keyLink = (secret) => `${ctx.server}desk/#k=${secret}`;
 
 const WHY = {
   offline: 'There is no connection right now.',
-  closed: 'That key does not open anything here.',
+  closed: 'That key does not open anything here. If somebody has changed it, ask them for the new one.',
   'nothing here': 'This copy of Espejo has no server behind it, so it cannot keep a space. Look around the sample, or run your own: one command, on your own machine.',
 };
 export const reason = (error) => WHY[error.message] ?? error.message;
@@ -101,18 +101,22 @@ export function start(problem = '') {
   ];
 }
 
-// The one thing that has to be kept.
-export function keep() {
+// The one thing that has to be kept: the first key, or the one that has taken its place.
+export function keep(note = '', next = 'today') {
   const { secret } = ctx.space;
   face.it('spying');
   say('Lose it and I can’t help you. Nobody can.');
   const link = Object.assign(input({ value: keyLink(secret), readOnly: true }), { className: 'key' });
   link.addEventListener('focus', () => link.select());
   link.setAttribute('aria-label', 'Your key');
-  document.getElementById('main').replaceChildren(
+  const main = document.getElementById('main');
+  main.replaceChildren(
     head('Keep this key.', 'It opens your space from any computer. There is no password to reset and no help desk to trick: whoever has the key gets in, and without it nobody does. Not even us.'),
-    make('div', 'opening', link, actions(copy('Copy it', keyLink(secret)), button('Print it', 'answer', () => printKey(secret)))),
-    actions(big('I have kept it', () => ctx.go('today'))),
+    ...(note ? [p(note)] : []),
+    make('div', 'opening keeping', link, actions(copy('Copy it', keyLink(secret)), button('Print it', 'answer', () => printKey(secret)))),
+    actions(big('I have kept it', () => { ctx.space.kept(); ctx.go(next); })),
     p('A password manager is a good place for it.', 'fine'),
   );
+  scrollTo({ top: 0, behavior: 'instant' });
+  main.focus({ preventScroll: true });
 }

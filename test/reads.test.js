@@ -1,17 +1,27 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { look } from '../public/engine/exam.js';
 import { createEye } from '../public/engine/eye.js';
 import { onList, terms } from '../public/engine/list.js';
-import { COMPARED } from '../public/rules.js';
+import { COMPARED, URGENT } from '../public/rules.js';
 
 const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url));
 const bin = file('public/engine/eye.bin');
 const eye = createEye(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
 const list = JSON.parse(file('public/engine/list.json'));
 
-test('the network is right about both rules of each pair on the page', () => {
+test('the network is right about both rules of each pair', () => {
   for (const { text, open } of COMPARED) assert.equal(eye.read(text).holes.length > 0, open, text);
+});
+
+test('the same word is in the eight sentences of the page, and the network tells the three that let somebody in', () => {
+  assert.equal(URGENT.length, 8);
+  assert.equal(URGENT.filter(({ open }) => open).length, 3);
+  for (const { text, open } of URGENT) {
+    assert.equal(text.split('urgent').length, 2, text);
+    assert.equal(look(eye, text).length > 0, open, text);
+  }
 });
 
 test('no list of words can be right about both: the second has every word of the first', () => {
