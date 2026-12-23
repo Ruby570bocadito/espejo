@@ -29,6 +29,11 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 | A phone | `public/app/`, `learn/own.js` | The company's rules, searched while somebody waits; calls; and those rules ringing, to see who knows how they end |
 | A meeting | `public/room/`, `server/rooms.js` | One rule on the big screen, and everybody's vote |
 
+Every file says what it is for in its first lines. If you only open five: [`engine/eye.js`](../public/engine/eye.js) is the whole network,
+[`engine/ways.js`](../public/engine/ways.js) goes from a text to its ways round and what to write instead,
+[`model/train.py`](../model/train.py) is where it learns, and [`model/exam.mjs`](../model/exam.mjs) and
+[`model/fresh.mjs`](../model/fresh.mjs) are where it gets its marks.
+
 ## From a sentence to a grin
 
 1. **Cut.** `pages.js` keeps the prose of a document and hides the rest (code, commands, paths, links, the lines of a table) without moving a
