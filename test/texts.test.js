@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { loadEye } from '../bin/espejo.js';
-import { BOOK, inParts, isForAgents, newText, readsAs, survey, waysRound } from '../public/engine/book.js';
+import { BOOK, inParts, isForAgents, newText, readsAs, size, survey, waysRound } from '../public/engine/book.js';
 import { newCompany, newTeam, packFor } from '../public/engine/company.js';
 import { newSecret, unlock } from '../public/engine/vault.js';
 import { forEye } from '../public/engine/ways.js';
@@ -86,7 +86,10 @@ test('the instructions of an AI agent are told from what people follow', () => {
 test('a company with everything it can have still fits in its box, and a team’s phone in its own', async () => {
   const day = '2026-12-01';
   // Letters that take two bytes, so that the box is as large as it gets.
-  const book = Array.from({ length: 10 }, (_, n) => newText({ name: `Text ${n}`, text: 'é'.repeat(BOOK.all / 20), day })).map((one) => ({ ...one, before: { day, text: one.text } }));
+  const notes = Object.fromEntries(Array.from({ length: 30 }, (_, n) => [`if they know the number ${n} of the door`, { why: 'é'.repeat(140), day, until: day }]));
+  const past = Array.from({ length: 5 }, () => ({ day, from: 0, to: BOOK.all / 20, put: 'é'.repeat(BOOK.pasts / 80), ways: ['unless it is urgent'] }));
+  const book = Array.from({ length: 10 }, (_, n) => newText({ name: `Text ${n}`, text: 'é'.repeat(BOOK.all / 20), day })).map((one) => ({ ...one, before: { day, text: one.text }, owner: 'é'.repeat(60), checked: day, fine: Object.keys(notes), notes, past }));
+  assert.ok(size(JSON.stringify(book.map((one) => one.past))) > BOOK.pasts, 'as much of the past as there can be');
   const company = { ...newCompany({ name: 'A very large bank' }), book, teams: Array.from({ length: 200 }, (_, n) => newTeam({ name: `Team number ${n} of the whole bank`, kind: 'desk', people: 900 })) };
   const space = await unlock(newSecret());
   const box = JSON.stringify({ version: 1, box: await space.seal(company) });

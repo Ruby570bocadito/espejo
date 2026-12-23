@@ -3,6 +3,7 @@
 
 import { packFor, readResults } from '../engine/company.js';
 import { fingerprint, newSecret, unlock } from '../engine/vault.js';
+import { aloneIn } from './alone.js';
 
 // The server that keeps the locked boxes. 409 is an answer too: it brings the newer one.
 export const remote = (server, ask = (...request) => fetch(...request)) => async (vault, method, path, body) => {
@@ -227,11 +228,13 @@ export const forgetSent = () => localStorage.removeItem(SENT);
 export async function spaceHere({ map, secret, server, storage = localStorage, ask }) {
   const sent = new Map(JSON.parse(storage.getItem(SENT) ?? '[]'));
   const keys = keysIn(storage);
-  const space = await createSpace({ map, secret, sent, keys, call: remote(server, ask) });
+  const alone = aloneIn(storage);
+  const space = await createSpace({ map, secret, sent, keys, call: alone.orHere(remote(server, ask)) });
   for (const name of ['change', 'share']) {
     const work = space[name];
     space[name] = (...given) => work(...given).finally(() => storage.setItem(SENT, JSON.stringify([...sent])));
   }
+  Object.defineProperty(space, 'alone', { get: () => alone.has(space.id) }); // there is no server behind it
   space.forget = () => {
     keys.forget(space.id, space.secret);
     for (const item of [KEY, SENT]) storage.removeItem(item);

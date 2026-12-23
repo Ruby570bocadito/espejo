@@ -1,9 +1,12 @@
 // What comes out of the printer: posters, the key, and the report.
 
+import { survey } from '../engine/book.js';
 import { concerns, endOf, linkFor, nameOf, pageState, questionsFor, roundsOf, twoCounts } from '../engine/company.js';
 import { cutPage } from '../engine/page.js';
+import { isEnglish } from '../engine/pages.js';
 import { KEPT, tally } from '../engine/practice.js';
 import { qr, qrPath } from '../engine/qr.js';
+import { lookedAt } from '../engine/register.js';
 import { changedSince } from '../engine/ring.js';
 import { DESK_RULES } from '../learn/more.js';
 import { isOwn, ownId } from '../learn/own.js';
@@ -11,8 +14,9 @@ import { POSES } from '../ui/mirror.js';
 import { person, REST, stand } from '../ui/person.js';
 import { company, ctx } from './ctx.js';
 import { messages } from './messages.js';
-import { $, date, h1, h2, inWords, make, many, p, share, some } from './parts.js';
-import { book, leftIn, leftInPage, readAll } from './reading.js';
+import { $, capital, date, h1, h2, inWords, make, many, p, share, some } from './parts.js';
+import { book, eye, leftIn, leftInPage, pageAsText, read, readAll } from './reading.js';
+import { noteLine } from './register.js';
 import { rounds } from './rules.js';
 
 const YEAR = { day: 'numeric', month: 'long', year: 'numeric' };
@@ -56,6 +60,26 @@ export function printKey(secret) {
 
 const table = (names, rows) => make('table', '', make('thead', '', make('tr', '', ...names.map((name) => make('th', '', name)))), make('tbody', '', ...rows.map((row) => make('tr', '', ...row.map((cell) => make('td', '', cell))))));
 
+// What was done about each text, for whoever asks to see it: who answers for it, when somebody
+// last looked, the ways round it then and now, and what was left as it is. It only tells.
+function evidence() {
+  const { page } = company();
+  const whole = (day) => date(day, { ...YEAR, month: 'short' });
+  const all = book().map((one) => ({ ...one, owner: capital(one.owner || 'nobody yet') }));
+  if (page) all.push({ ...pageAsText(), day: page.day, name: 'The page people practise', owner: '\u2013' });
+  const node = table(['Text', 'Who answers for it', 'Last looked at', 'Ways round it', 'Left as it is, and why'], all.map((one) => {
+    const [ways, [first]] = [read(one).length, one.history ?? []];
+    const left = one.fine.length > 0 ? survey(eye, one).left : [];
+    return [
+      make('span', '', one.name, one.who === 'agent' ? make('small', '', 'An AI agent follows it') : null), one.owner, whole(lookedAt(one)),
+      !isEnglish(one.text) ? 'It only reads English' : first && first.ways !== ways ? `${first.ways} on ${whole(first.day)}, ${ways || 'none'} now` : String(ways || 'None found'),
+      make('span', '', ...left.map((way) => p(`\u201c${capital(way.words)}\u201d. ${noteLine(one, way, whole) ?? 'Nobody said why, nor until when.'}`))),
+    ];
+  }));
+  node.className = 'register';
+  return node;
+}
+
 // Everything here is a total the server already shows. There is no name in it.
 export async function report() {
   await readAll();
@@ -78,6 +102,8 @@ export async function report() {
     p(`${ctx.sample ? 'A sample company. Its people and its numbers are invented. ' : ''}Made with Espejo on ${date(ctx.day, YEAR)}.`),
     own.page ? p(onPage, 'why') : '',
     p(`In ${many(book().length + (own.page ? 1 : 0), 'written text')}, ${written === 0 ? 'it finds no sentence that whoever asks could get past' : `${inWords(written)} ${rounds(written)}: sentences that whoever asks could get past`}.`),
+
+    ...book().length > 0 || own.page ? [h2('What is written, and who answers for it'), evidence(), p('Somebody looked at a text the last time that they changed it, or said that it still holds. The reader judges one sentence at a time and can miss things.')] : [],
 
     h2('What was practised'),
     table(['Campaign', 'When', 'People asked', 'Answers a week'], played.map((campaign) => {
@@ -108,4 +134,4 @@ export async function report() {
   );
 }
 
-export const inviteLink = (team) => (ctx.sample ? `${ctx.server}app/#demo=${team.kind}` : linkFor(ctx.server, team));
+export const inviteLink = (team) => (ctx.sample || ctx.space.alone ? `${ctx.server}app/#demo=${team.kind}` : linkFor(ctx.server, team));

@@ -35,7 +35,7 @@ export function say(line, pose) {
 }
 
 // With a `place`, the doors start as they were there the last time, and then they open or shut in
-// front of you one after another. The number beside them, if there is one, goes along.
+// front of you one after another.
 const last = new Map();
 export const forgetDoors = () => last.clear();
 export function doors(open, all, place = null) {
@@ -47,13 +47,10 @@ export function doors(open, all, place = null) {
     if (place) last.set(place, open);
     return list;
   }
-  const count = (value) => { const node = list.closest('.count')?.querySelector('.number b'); if (node) node.textContent = value; };
-  queueMicrotask(() => count(were)); // it is on the screen by then, and nobody has seen it yet
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!list.isConnected) return;
     last.set(place, open);
     drawDoors(list, open, all);
-    for (let step = 1; step <= Math.abs(open - were); step += 1) setTimeout(() => count(were + Math.sign(open - were) * step), step * 55);
   }));
   return list;
 }
@@ -94,10 +91,11 @@ export function chips(name, type, title, options, chosen = [], change = () => {}
   return make('fieldset', 'field', make('legend', '', title), make('div', 'chips', ...all));
 }
 
-// A second click, instead of a window that asks whether you are sure.
-export function sure(words, again, action, className = 'plain') {
+// A second click, instead of a window that asks whether you are sure. With `when`, only while
+// there is something to lose.
+export function sure(words, again, action, className = 'plain', when = () => true) {
   const node = button(words, className, () => {
-    if (node.dataset.asked) return action();
+    if (node.dataset.asked || !when()) return action();
     node.dataset.asked = 'yes';
     node.textContent = again;
     setTimeout(() => { delete node.dataset.asked; node.textContent = words; }, 5000);

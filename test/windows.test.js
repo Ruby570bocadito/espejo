@@ -15,10 +15,10 @@ const plain = (text, lights = []) => text.split('/').map((words, index) => ({ te
 
 test('every way round of the sample company has somebody at a window, and nobody else does', () => {
   const texts = [...book, { ...page, fine: [] }];
-  const floors = texts.map(({ text }) => front(text));
+  const floors = texts.map(({ text, fine }) => front(text, fine));
   assert.equal(floors.reduce((sum, windows) => sum + lit(windows), 0), 7);
-  for (const [index, { text }] of texts.entries()) {
-    const ways = waysRound(eye, { text });
+  for (const [index, { text, fine }] of texts.entries()) {
+    const ways = waysRound(eye, { text, fine });
     assert.deepEqual(floors[index].flatMap((one) => one.ways.map(({ from }) => from)), ways.map(({ from }) => from));
     for (const one of floors[index]) {
       assert.equal(one.text, text.slice(one.start, one.end));
@@ -90,7 +90,7 @@ test('only what has changed since the last look moves', () => {
 
 test('closing everything turns off every light, and says which ones went out', () => {
   for (const one of book) {
-    const [was, now] = [front(one.text), front(closeAll(eye, one))];
+    const [was, now] = [front(one.text, one.fine), front(closeAll(eye, one), one.fine)];
     assert.equal(lit(now), 0, one.name);
     assert.equal(since(was, now).filter((each) => each.was).length, lit(was), one.name);
   }

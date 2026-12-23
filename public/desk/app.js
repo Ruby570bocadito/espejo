@@ -44,7 +44,14 @@ function draw() {
   if (!ctx.space) return;
   menu();
   const nodes = VIEWS[view][1]().filter(Boolean);
-  if (ctx.sample) nodes.unshift(make('p', 'sample', `A sample company. ${ctx.mine && view === 'rules' ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `, plain('Open your own', () => leave())));
+  if (ctx.sample) {
+    const theirs = ctx.mine && view === 'rules';
+    nodes.unshift(make('p', 'sample', `A sample company. ${theirs ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `,
+      theirs ? plain('See its window', () => go('today')) : null, plain('Open your own', () => leave())));
+  } else if (ctx.space.alone && !['rules', 'settings'].includes(view)) {
+    nodes.unshift(make('p', 'sample', 'This copy of Espejo has no server. Your space is locked in this browser, and nobody else’s phone can join it. ',
+      Object.assign(make('a', '', 'See how one rings'), { href: '../app/#demo=staff' })));
+  }
   $('main').replaceChildren(...keyNews(), ...nodes);
   centre($('menu'), $('menu').querySelector('[aria-current]'));
   centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'), $('main').querySelector('.weeks .name')?.offsetWidth);
@@ -95,8 +102,7 @@ export async function enter(secret, fresh = null) {
 }
 
 // With `rule`, it is one more of the company's texts, and the first thing on the screen.
-export async function openSample(rule = null) {
-  const own = sampleCompany(ctx.map, ctx.pages, ctx.day, rule);
+export async function openSample(rule = null, own = sampleCompany(ctx.map, ctx.pages, ctx.day, rule)) {
   if (rule) own.book[0] = { ...rule, id: own.book[0].id };
   const space = await createSpace({ map: ctx.map, secret: newSecret(), call: await samplePlace(own, ctx.day) });
   await space.start(own);
@@ -110,11 +116,13 @@ export async function openSample(rule = null) {
 }
 
 export function leave() {
+  const theirs = ctx.sample && localStorage.getItem(KEY); // out of the sample and into the one they have
   if (!ctx.sample) { localStorage.removeItem(KEY); forgetSent(); }
   Object.assign(ctx, { space: null, sample: false, mine: null });
   forgetPage(); forgetRules(); forgetCampaign(); forgetDoors();
   history.replaceState(null, '', location.pathname);
-  welcome();
+  if (theirs) location.reload();
+  else welcome();
 }
 
 function welcome(problem) {

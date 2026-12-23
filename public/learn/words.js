@@ -31,6 +31,7 @@ export const WORDS = {
   codeOrLink: ['Paste the whole link, or type the five letters on the big screen.', 'Pega el enlace entero, o escribe las cinco letras de la pantalla grande.'],
   codeNoPlace: ['This app doesn’t know your company yet. Point your camera at the big screen, or open your team’s link first.', 'Esta aplicación aún no conoce a tu empresa. Apunta con la cámara a la pantalla grande, o abre antes el enlace de tu equipo.'],
   linkGone: ['Nothing opens with that link any more. Ask whoever sent it to you.', 'Ese enlace ya no abre nada. Pregunta a quien te lo mandó.'],
+  itOther: ['Go on. It’s only a link.', 'Venga, que solo es un enlace.'],
   otherTitle: ['This link is for another team.', 'Este enlace es de otro equipo.'],
   otherText: ['You are in {team}, at {company} ({place}). It would take you to {newTeam}, at {newCompany} ({newPlace}). If you didn’t expect it, keep yours.', 'Estás en {team}, de {company} ({place}). Te llevaría a {newTeam}, de {newCompany} ({newPlace}). Si no lo esperabas, quédate con el tuyo.'],
   otherKeep: ['Keep mine', 'Quedarme en el mío'],
@@ -71,8 +72,8 @@ export const WORDS = {
   goneLink: ['I have the new link', 'Tengo el enlace nuevo'],
   doorsNone: ['You have {all} {all|rule|rules}. I haven’t tried {all|it|any} yet.', 'Tienes {all} {all|regla|reglas}. Todavía no {all|la he probado|he probado ninguna}.'],
   doorsSome: ['I still get past {all|your only rule|{n} of your {all} rules}.', 'Aún me cuelo por {all|tu única regla|{n} de tus {all} reglas}.'],
-  doorsLeft: ['{n} shut, and {left} I haven’t tried yet.', '{n} {n|cerrada|cerradas}, y {left} que aún no he probado.'],
-  doorsShut: ['{all|Your only door is|All {all} doors are} shut. I can only copy you.', '{all|Tu única puerta, cerrada|Las {all} puertas, cerradas}. Solo puedo copiarte.'],
+  doorsLeft: ['You keep {n}, and there {left|is|are} {left} I haven’t tried yet.', 'Cumples {n}, y hay {left} que aún no he probado.'],
+  doorsShut: ['You keep {all|your only rule|all {all}}. I can only copy you.', '{all|Cumples tu única regla|Las cumples todas}. Solo puedo copiarte.'],
 
   /* a call */
   ringing: ['is ringing', 'te está llamando'],
@@ -115,7 +116,7 @@ export const WORDS = {
   itKnew: ['You do know it.', 'Pues sí que te la sabes.'],
   wholeText: ['See the whole text', 'Ver el texto entero'],
   backToCall: ['Back to the call', 'Volver a la llamada'],
-  mine: ['The rule you wrote', 'La norma que has escrito'],
+  mine: ['The rule you wrote', 'La regla que has escrito'],
   cameInLink: ['It came in the link. We didn’t write it.', 'Venía en el enlace. No es nuestra.'],
   seeRest: ['See the rest of the app', 'Ver el resto de la aplicación'],
 
@@ -123,9 +124,10 @@ export const WORDS = {
   itPractise: ['Pick one. I’ve got all night.', 'Elige una. Tengo toda la noche.'],
   yourRules: ['Your rules', 'Tus reglas'],
   yourRulesText: ['Tap one and it rings you about that.', 'Toca una y te llama por esa.'],
-  doorOpen: ['still open', 'aún abierta'],
-  doorShut: ['shut', 'cerrada'],
+  doorOpen: ['it got past you', 'se te ha colado'],
+  doorShut: ['you kept it', 'la has cumplido'],
   doorNew: ['not tried yet', 'sin probar'],
+  doorChanged: ['changed since last time', 'ha cambiado desde la última vez'],
   ways: ['Ways to practise', 'Maneras de practicar'],
 
   prompts: ['Yours or not?', '¿Tuyo o no?'],
@@ -155,11 +157,12 @@ export const WORDS = {
 
   hole: ['One kind exception', 'Una excepción amable'],
   holeText: ['Find the words that spoil a good rule.', 'Encuentra las palabras que estropean una buena regla.'],
-  holeAskPage: ['These are your company’s own. I’ve slipped an exception into one. Which?', 'Son las de tu empresa. En una he colado una excepción. ¿En cuál?'],
+  holeAskPage: ['These are your company’s own. I’ve slipped a few words into one. Which?', 'Son las de tu empresa. En una he colado unas palabras. ¿En cuál?'],
   holeAsk: ['Good rules, all of them. I’ve slipped an exception into one. Which?', 'Todas son buenas reglas. En una he colado una excepción. ¿En cuál?'],
   holeWrong: ['That one is whole. Look again.', 'Esa está entera. Mira otra vez.'],
   holeEnd: ['A rule with an exception isn’t a rule: it’s a password that everybody knows.', 'Una regla con una excepción no es una regla: es una contraseña que se sabe todo el mundo.'],
   itHole: ['I only wanted to be nice.', 'Solo quería ser amable.'],
+  itHoleAgain: ['You finished one of these last week. Somebody has been kind to it.', 'Una de estas la terminaste la semana pasada. Alguien ha sido amable con ella.'],
 
   cases: ['It happened', 'Pasó de verdad'],
   casesText: ['Five true stories, two minutes each.', 'Cinco historias reales, de dos minutos.'],
@@ -169,7 +172,7 @@ export const WORDS = {
   source: ['Source', 'Fuente'],
 
   long: ['The long story', 'La historia larga'],
-  longText: ['Be Dani for a week, and shut every door.', 'Ponte una semana en el lugar de Dani y cierra todas las puertas. Está en inglés.'],
+  longText: ['Be Dani for a week, and leave it no way in.', 'Ponte una semana en el lugar de Dani y no le dejes por dónde entrar. Está en inglés.'],
   longOffline: ['This one needs a connection, and there isn’t one right now.', 'Esta necesita conexión, y ahora no hay.'],
 
   session: ['Team session', 'Sesión en equipo'],
@@ -203,7 +206,7 @@ export const WORDS = {
   itCard: ['I’d rather you lost this.', 'Ojalá la pierdas.'],
   cardTitle: ['If this happens, do this', 'Si pasa esto, haz esto'],
   deskCall: ['Ring the help desk', 'Llamar a soporte'],
-  deskNone: ['Ask for the help desk’s number today, and save it. You’ll want it when there’s no time to look for it.', 'Pide hoy el número de soporte y guárdalo. Lo querrás cuando no haya tiempo de buscarlo.'],
+  deskNone: ['Ask for the help desk’s number today, and save it. You’ll want it when there’s no time to look for it.', 'Pide hoy el número de soporte y guárdalo. Te hará falta cuando no haya tiempo de buscarlo.'],
 
   /* what the company has written */
   bookTitle: ['What your company says', 'Lo que dice tu empresa'],
@@ -225,6 +228,7 @@ export const WORDS = {
   changedGone: ['Now those words are gone.', 'Ahora esas palabras ya no están.'],
   itChanged: ['I miss how it was.', 'Echo de menos cómo era.'],
   itChangedFound: ['That’s how I got in.', 'Por ahí entraba yo.'],
+  itNews: ['What’s underlined is new. I miss how it was.', 'Lo subrayado es nuevo. Echo de menos cómo era.'],
 
   /* a strange call */
   itStrange: ['Who are you writing to?', '¿A quién le escribes?'],
@@ -232,10 +236,10 @@ export const WORDS = {
   strangeText: ['Tell the help desk, even if you’re not sure. Nobody is ever in trouble for this.', 'Cuéntaselo a soporte, aunque tengas dudas. A nadie le va a pasar nada por esto.'],
   strangeWanted: ['What did they want?', '¿Qué querían?'],
   strangeWhat: ['What happened?', '¿Qué pasó?'],
-  strangeMore: ['Anything else? (if you like)', '¿Algo más? (si quieres)'],
-  strangeReach: ['How can they reach you? (if you like)', '¿Cómo te localizan? (si quieres)'],
+  strangeMore: ['Anything else? (if\u00a0you\u00a0like)', '¿Algo más? (si\u00a0quieres)'],
+  strangeReach: ['How can they reach you? (if\u00a0you\u00a0like)', '¿Cómo te localizan? (si\u00a0quieres)'],
   strangeSend: ['Send it', 'Enviar'],
-  strangeSent: ['They’ll read it. Thank you.', 'Lo leerán. Gracias.'],
+  strangeSent: ['Thank you. They’ll read it.', 'Gracias. Lo leerán.'],
   strangeLater: ['No connection. It will be sent as soon as there is.', 'No hay conexión. Se enviará en cuanto la haya.'],
   strangeGone: ['This went nowhere: your team’s link no longer works. Ring the help desk and tell them yourself.', 'No se ha enviado: el enlace de tu equipo ya no vale. Llama tú a soporte y cuéntaselo.'],
   strangeSample: ['In a real company they would read it now. This is the sample, so it went nowhere.', 'En una empresa de verdad ya lo estarían leyendo. Esto es el ejemplo, así que no ha salido de aquí.'],
@@ -254,7 +258,7 @@ export const WORDS = {
   remindOn: ['A notification at nine, the day each round starts.', 'Una notificación a las nueve, el día que empieza cada ronda.'],
   calendar: ['Put it in my calendar', 'Ponerlo en mi calendario'],
   calendarText: ['Ten minutes, the day each round starts.', 'Diez minutos, el día que empieza cada ronda.'],
-  install: ['Keep it on this phone', 'Dejarla en este móvil'],
+  install: ['Keep it on this phone', 'Instalarla en este móvil'],
   installText: ['Like any other app, and it works without a connection.', 'Como cualquier otra aplicación, y funciona sin conexión.'],
   installApple: ['Tap Share, then “Add to Home Screen”.', 'Toca Compartir y luego «Añadir a pantalla de inicio».'],
   otherTeam: ['Join another team', 'Entrar en otro equipo'],
@@ -288,6 +292,7 @@ export function speaker(language) {
   const words = (name, values = {}) => pick(WORDS[name])
     .replace(/\{(\w+)\|((?:[^{}|]|\{\w+\})*)\|((?:[^{}|]|\{\w+\})*)\}/g, (_, key, one, more) => (values[key] === 1 ? one : more))
     .replace(/\{(\w+)\}/g, (_, key) => values[key]);
-  const date = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(index ? 'es-ES' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  // “lunes, 28 de diciembre” is how a letter starts: in the middle of a sentence there is no comma.
+  const date = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(index ? 'es-ES' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
   return { language: LANGUAGES[index], pick, words, date };
 }

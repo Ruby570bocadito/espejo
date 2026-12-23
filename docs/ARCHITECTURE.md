@@ -44,7 +44,8 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 `ways.js` does the five for a whole document, and the console, the browser extension and the command all ask it, so they never disagree.
 
 "Leave it as it is" is always there. The words you accept stay accepted, on your device, with the text in the console, or in the file itself
-(`<!-- espejo: fine -->`), and in the console you can look at them again.
+(`<!-- espejo: fine -->`). The console asks why and until when, ninety days unless you say so, and once that day has passed they count again
+(`register.js`).
 
 ## A company
 

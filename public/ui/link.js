@@ -14,8 +14,12 @@ export function unpack(packed) {
   } catch { return ''; }
 }
 
+// On one line, and without the letters that cannot be seen or that pile up over ours: a link could
+// hide in them.
+export const clean = (text) => text.replace(/\s+/g, ' ').replace(/\p{C}|(?<=\p{M})\p{M}/gu, '').trim();
+
 // Somebody else's words, before they get our biggest letters: nothing to open, dial or answer.
 export function given(packed) {
-  const text = unpack(packed).replace(/\s+/g, ' ').trim();
+  const text = clean(unpack(packed));
   return crossesWall(text) ? '' : text;
 }

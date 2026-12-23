@@ -102,7 +102,7 @@ const sayIn = (ms, words, then) => { clearTimeout(speaking); speaking = setTimeo
 // to know, and then there is nothing.
 const itsLine = () => sayIt(hole.shape, writer.text.slice(hole.from, hole.to));
 function itsNext() {
-  const next = thenSays(writer.text, hole);
+  const next = thenSays(forEye(writer.text), hole);
   if (!next) return [];
   const { first, gone, rest } = struckOut(next);
   const out = make('s', '', gone);
@@ -558,7 +558,9 @@ function doneHelp() {
 const step = (words, main, act) => button(words, main ? 'answer main' : 'answer', act);
 const toNext = (main) => { const next = nextRule(); return next < CASES.length ? step(`Next: ${rules[next].name}`, main, () => open(next)) : ''; };
 const toMine = (main) => step('Now one of yours', main, () => open(CASES.length));
-const toSwap = (main) => step('Swap places', main, () => swap());
+const toSwap = (main) => { drawSwap(); return step('Swap places', main, () => swap()); };
+// The other side is drawn while nobody needs the computer, once the cloth has got to its line.
+const drawSwap = () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => import('./swap.js').then(({ draw }) => draw(loading.then(() => eye)))), 1600);
 
 let swapped = false; // they have been on the other side
 async function swap() {
@@ -747,6 +749,11 @@ if (brought() || asked.has('mine')) open(CASES.length);
 else if (asked.has('four')) open(FOUR);
 else open(0, { slowly: true });
 if (asked.has('swap')) Promise.all([import('./swap.js'), wait(900)]).then(swap);
+// A dare that somebody sent you, or the first step of yours.
+const dare = () => import('./dare.js').then(({ start }) => start(loading.then(() => eye)));
+const dared = () => location.hash.startsWith('#dare=') && dare();
+addEventListener('hashchange', dared);
+if (!dared() && asked.has('dare')) dare();
 loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
 
 // ---- further down ----

@@ -191,9 +191,9 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
 }
 /* with the keyboard up there is only room for the rule and the face */
 @media (max-width: 899px) and (max-height: 520px) and (pointer: coarse) {
-  .bench:has(textarea:focus) { height: 100dvh; min-height: 0; grid-template-rows: minmax(0, 1fr) 44%; }
+  .bench:has(textarea:focus) { --below: 44%; height: 100dvh; min-height: 0; grid-template-rows: minmax(0, 1fr) var(--below); }
+  .bench:has(textarea:focus) .day { grid-template-rows: auto minmax(0, 1fr); }
   .bench:has(textarea:focus) :is(.bar, h1, .help) { display: none; }
-  .bench:has(textarea:focus)::after { height: 44%; }
 }
 
 /* ---- what you write, what it hears ---- */
