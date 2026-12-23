@@ -194,6 +194,7 @@ async function mend(text, now, shape, result, going) {
   while (text[head] === now[head]) head += 1;
   let tail = 0;
   while (tail < Math.min(text.length, now.length) - head && text.at(-1 - tail) === now.at(-1 - tail)) tail += 1;
+  if (!/\p{L}/u.test(text.slice(text.length - tail))) tail = 0; // a full stop on its own goes with the words
   const old = text.length - tail;
   result.replaceChildren(make('p', 'said', 'Dani mends it.', make('span', 'unseen', ` They write “${now.slice(head, now.length - tail).replace(/^\P{L}+/u, '')}”.`)));
   const hole = pieces.findIndex(({ right }) => right);
