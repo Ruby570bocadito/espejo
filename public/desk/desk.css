@@ -9,7 +9,7 @@
 
 .menu { display: grid; gap: 2px; padding: 22px 14px 0; }
 .item { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 8px 12px; border: 0; background: none; font-weight: 500; text-align: left; font-variation-settings: "SHRP" 100; }
-.item b { min-width: 24px; padding: 2px 7px; background: var(--light); color: var(--ink); font-size: 0.8125rem; font-weight: 750; line-height: 1.5; text-align: center; }
+.item b { min-width: 24px; padding: 2px 7px; background: var(--day); color: var(--ink); font-size: 0.8125rem; font-weight: 750; line-height: 1.5; text-align: center; }
 .item[aria-current="page"] { background: var(--night-3); font-weight: 750; }
 .item[aria-expanded="true"] { font-weight: 750; }
 .item.inner { min-height: 40px; padding-left: 28px; font-size: var(--small); }
@@ -79,7 +79,7 @@ input[type="date"] { width: fit-content; padding-right: 16px; }
 .figure small { display: block; font-size: 0.8125rem; line-height: 1.2; }
 
 /* ---- what stuck ---- */
-.filters { display: flex; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; }
 .key-line { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: var(--small); }
 .key-line span { display: inline-flex; gap: 8px; align-items: center; }
 .dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #2e6557; }

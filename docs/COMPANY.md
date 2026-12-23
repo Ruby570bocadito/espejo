@@ -54,6 +54,8 @@ texts in and mend them.
 DATA_DIR=/var/lib/espejo SPACES=2 TRUST_PROXY=1 node server/index.js
 ```
 
+In PowerShell the same line is `$env:DATA_DIR = 'C:\espejo'; $env:SPACES = 2; $env:TRUST_PROXY = 1; node server/index.js`.
+
 **It needs HTTPS.** Browsers will not lock a box, or install the app, on a page without it, and Espejo says so instead of opening. Put it
 behind the proxy you already have. With [Caddy](https://caddyserver.com), which gets the certificate by itself, this is the whole file:
 
@@ -63,16 +65,21 @@ espejo.example.com {
 }
 ```
 
+**People's phones have to reach it.** If they are not in your network, that address has to answer from outside it, or through the VPN that
+those phones already use. Nobody finds a space or a team without its link, and there is no page that lists them.
+
 | | |
 |---|---|
 | `PORT`, `HOST` | Where it listens: `4180`, and only for the same computer. `HOST=0.0.0.0` opens it to the network, for a proxy that is on another machine. |
-| `DATA_DIR` | Where it keeps its one file, `espejo.db`. |
+| `DATA_DIR` | The folder where it keeps its database, `espejo.db`. |
 | `SPACES` | How many spaces may live there; without it, 20. With `2`, yours fits and so does another one if you ever lose the key. |
 | `TRUST_PROXY=1` | Only behind a proxy of yours. |
 
-- **To keep it running**, any service manager will do: it is one process, with nothing to install but Node 22.13 or newer.
-- **To update it**, stop it, copy `espejo.db`, put the new folder where the old one was and start it again. What you have is in `DATA_DIR`.
-- **Copy `espejo.db`** together with the files next to it, with the server stopped, or use SQLite's own backup.
+- **To keep it running**, any service manager will do: it is one process, with nothing to install but Node 22.13 or newer. For systemd there is
+  [a unit below](#a-service-for-linux); on Windows, a task in the Task Scheduler that starts with the computer does the same.
+- **To update it**, stop it, copy the whole `DATA_DIR` folder, put the new version where the old one was and start it again.
+- **To keep a copy**, stop it and copy the whole folder, not only `espejo.db`: the last answers may still be in the files next to it. Without
+  stopping it, use SQLite's own backup.
 - **Keep the key.** It is made in the browser of whoever opens the space, and the server never has it. If you lose it, nobody can open the
   space for you, including us. *Settings* has a button that saves [a copy of everything](#a-copy-of-everything).
 - **Take a team's link back** and it opens nothing ever again, whoever has a copy.
@@ -82,18 +89,41 @@ phone's is another one in every round, so that it can't count twice and nobody c
 space was saved and when each call was told, and there is no name of a person or a company, no address and no hour. Calls go after 90 days, and
 a space that nobody has saved for 400 days goes with everything in it.
 
+### A service for Linux
+
+With the repository in `/opt/espejo`, this goes in `/etc/systemd/system/espejo.service`, and then `systemctl enable --now espejo`:
+
+```ini
+[Unit]
+Description=Espejo
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/espejo
+Environment=DATA_DIR=/var/lib/espejo SPACES=2 TRUST_PROXY=1
+ExecStart=/usr/bin/env node server/index.js
+DynamicUser=yes
+StateDirectory=espejo
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
 ## 4. People
 
 1. Paste the texts into **Your rules**, or add the files, and close what you agree with. A space holds 150 texts and about 600,000
-   characters; a longer handbook is kept in parts. A text goes on people's phones only when you switch it on, or when you start a campaign
-   that asks about it. From then on, whoever has a team's link can read it.
-2. Add your **teams**. A team is a name and a link: you never upload a list of people. There is a poster with a square to scan, a message
-   ready to send and a table with every link. There are no accounts, so hang the poster where only your people go.
+   characters; a longer handbook is kept in parts. A text goes on everybody's phones only when you switch it on. A campaign that asks about it takes it to
+   the phones of its own teams, and it leaves them when you stop the campaign. Whoever has the link of one of those teams can read it there.
+2. Add your **teams**, with how many people there are in each. A team is a name and a link: you never upload a list of people. There is a
+   poster with a square to scan, a message ready to send and a table with every link. There are no accounts, so hang the poster where only
+   your people go.
 3. **Tell them first.** There is a text for that. It works better, and it is fair.
 4. Start a **campaign**: two or three rules a week, three minutes on the phone. There are no push notifications, because they would need a
    list of everybody's devices. The app offers to put the days in each person's own calendar.
-5. **Results** says which rules hold in real life. No figure appears until five people have answered, and there is no list of who. If you
-   say that a team has fewer than five people, it never shows any: put it together with another one.
+5. **Results** says which rules hold in real life. No figure appears until five people have answered, and there is no list of who. The
+   phones of a team with fewer than five people, or that does not say how many it has, ring like the others and send nothing: put it together
+   with another one. Everybody can read on their phone the number that you wrote.
 
 Each text also says who answers for it (write a role, not a person's name), when somebody last looked at it, and what it said before each of its
 last changes, up to twenty. What you leave as it is has a reason and a day, and when that day passes its window lights again. A text that nobody
@@ -150,9 +180,11 @@ last answered.
 
 ## What to know before you say yes
 
-- It misses things and it marks things that are fine. [How often](MODEL.md). A person decides.
+- It misses things and it marks things that are fine. [How often](MODEL.md). In the nine texts of an invented company, written by an AI agent
+  that played its IT lead, it missed 10 of 28 holes. No marks does not mean no holes: a person decides.
 - It reads English. The phone app speaks English and Spanish.
 - Whoever has the console's key can do everything there. There is no single sign-on, and there are no roles. When somebody leaves,
   [change it](#when-somebody-leaves).
-- Whoever holds the console's key could send made-up answers to work out a real one: the figure, not whose it was.
+- Whoever holds the console's key could send made-up answers to work out a real one, and whoever can read the server's file could watch it
+  while they come in. They would know what one answer was, and nothing in it says whose. The phone says so too.
 - Nobody has measured yet whether a company that uses it is robbed less.

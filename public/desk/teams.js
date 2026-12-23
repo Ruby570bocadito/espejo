@@ -92,7 +92,7 @@ export function teams() {
     const open = small('Invite', () => invite(team.id));
     open.classList.toggle('now', own.teams.length === 1);
     open.setAttribute('aria-label', `Invite ${team.name}`);
-    return make('li', '', make('b', '', team.name), kind, make('label', 'people', people, ' people'), p(isSmall(team) ? (team.people ? 'too few: nothing is counted' : 'how many? Nothing is counted yet') : answered[team.id] === undefined ? '' : `${answered[team.id] === 0 ? 'fewer than 5 answers' : many(answered[team.id], 'answer')} this week`, 'fine'), open);
+    return make('li', '', make('b', '', team.name), kind, make('label', 'people', people, ' people'), p(isSmall(team) ? (team.people ? 'Too few: nothing is counted' : 'How many? Nothing is counted yet') : answered[team.id] === undefined ? '' : `${answered[team.id] === 0 ? 'fewer than 5 answers' : many(answered[team.id], 'answer')} this week`, 'fine'), open);
   };
 
   // What to do first is to invite them, one or all. While somebody writes more of them, to add those.

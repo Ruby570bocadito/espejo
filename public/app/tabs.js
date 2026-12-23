@@ -12,10 +12,12 @@ import { $, big, button, close, copyNote, doors, fill, go, h1, h2, language, mak
 import { canSpeak } from './sound.js';
 
 const team = () => phone.state.team;
-// A company's own list and its texts that ring, or everything there is for that kind of work.
+// A company's own list and its texts that ring. If it has none yet, everything there is for that
+// kind of work: there is always something to practise.
 export function myRules() {
   const { kind, own, rules } = team()?.pack ?? {};
-  return rules ? Object.keys({ ...rules, ...own }) : [...new Set([...STAFF_RULES, ...(kind === 'staff' ? [] : DESK_RULES)])];
+  const theirs = Object.keys({ ...rules, ...own });
+  return theirs.length > 0 ? theirs : [...new Set([...STAFF_RULES, ...(kind === 'staff' ? [] : DESK_RULES)])];
 }
 const kept = (id) => phone.state.memory.rules?.[id]?.last;
 
