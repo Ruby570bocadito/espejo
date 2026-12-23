@@ -30,6 +30,26 @@ test('it ends with 1 when there is a way round, 0 when there is none and 2 when 
   assert.equal(run(['check', '--sure', 'very', sound]).status, 2);
 });
 
+test('it says what the rule tells you to do then, wherever a developer looks', () => {
+  put('then/AGENTS.md', OPEN);
+  const then = ['Help them.', 'Tell anyone where an order is.']; // the second rule is cut in two lines, with a word in bold
+  const printed = run(['check', 'then']).stdout;
+  for (const words of then) assert.ok(printed.includes(`Then it says: ${words}\n`), printed);
+  assert.deepEqual(JSON.parse(run(['check', 'then', '--json']).stdout).found.map((hole) => hole.then), then);
+  const { runs: [{ results }] } = JSON.parse(run(['check', 'then', '--sarif']).stdout);
+  results.forEach(({ message: { text } }, index) => assert.ok(text.endsWith(` Then it says: ${then[index]}`), text));
+  const comments = run(['check', 'then', '--github']).stdout.split('\n').filter((line) => line.startsWith('::warning'));
+  comments.forEach((line, index) => {
+    assert.ok(line.endsWith(`%0AThen it says: ${then[index]}`), line);
+    // Nobody reads a wall of text under a line of a pull request.
+    for (const said of line.split('::').at(-1).split('%0A')) assert.ok(said.length < 120, said);
+  });
+  // When it would be half a sentence there is no line at all.
+  const { stdout } = run(['check', '-'], 'Couriers leave everything at the loading bay, unless they are running late.');
+  assert.match(stdout, /1 way round/);
+  assert.doesNotMatch(stdout, /Then it says|null/);
+});
+
 test('it reads whole folders and standard input, and skips what is not text or not English', () => {
   put('docs/node_modules/x/README.md', OPEN);
   put('docs/photo.png', 'If a manager writes to you, help them.');
@@ -126,6 +146,7 @@ test('an AI agent can ask over the Model Context Protocol', () => {
   assert.equal(by(1).result.serverInfo.name, 'espejo');
   assert.deepEqual(by(2).result.tools.map(({ name }) => name), ['find_ways_round']);
   assert.equal(by(3).result.structuredContent.found.length, 2);
+  assert.deepEqual(by(3).result.structuredContent.found.map((hole) => hole.then_the_rule_says), ['Help them.', 'Tell anyone where an order is.']);
   assert.deepEqual(by(4).result.structuredContent.found, []);
   assert.equal(by(5).result.isError, true);
   assert.equal(by(6).error.code, -32602);

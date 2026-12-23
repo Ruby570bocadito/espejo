@@ -7,6 +7,9 @@ inputs:
     default: |
       AGENTS.md
       CLAUDE.md
+  new:
+    description: A branch, such as github.base_ref. Only the ways round that are not in it yet are said. It needs actions/checkout with "fetch-depth: 0". Empty is all of them.
+    default: ''
   sure:
     description: How sure it has to be, from 0 to 1. Empty is what was measured to work best.
     default: ''
@@ -23,6 +26,7 @@ runs:
       # What comes in goes through the environment, never into the script itself.
       env:
         PATHS: ${{ inputs.paths }}
+        NEW: ${{ inputs.new }}
         SURE: ${{ inputs.sure }}
         FAIL: ${{ inputs.fail }}
       run: bash "$GITHUB_ACTION_PATH/bin/action.sh"

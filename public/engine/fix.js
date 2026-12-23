@@ -55,7 +55,7 @@ export function checkFor(who, sentence, shape = '', words = sentence) {
 /* ---- the parts of a sentence ---- */
 
 const cutter = new Intl.Segmenter('en', { granularity: 'sentence' });
-const BULLET = /^\s*(?:(?:[-*•+>]|\d{1,3}[.)]|[a-z][.)])\s+)+(?:\[[ x]\]\s+)?/i;
+export const BULLET = /^\s*(?:(?:[-*•+>]|\d{1,3}[.)]|[a-z][.)])\s+)+(?:\[[ x]\]\s+)?/i;
 export function sentenceAt(text, at) {
   const start = text.lastIndexOf('\n', at - 1) + 1;
   // The dash or the number of a list is not part of it.
