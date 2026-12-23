@@ -122,7 +122,7 @@ const keepsOut = (rest) => /^\W*(?:never|nobody|no one|do not|don[’']t|cannot|
 export const capital = (words) => words[0].toUpperCase() + words.slice(1);
 
 // Removes a piece and leaves the text as if it had never been there.
-function without(text, from, to) {
+export function without(text, from, to) {
   const before = text.slice(0, from).replace(/[ ,;:—–-]+$/, '');
   let after = text.slice(to).replace(/^[ ,;:—–-]+/, '');
   // A line that has lost its only sentence goes with it, and so does the gap it leaves.

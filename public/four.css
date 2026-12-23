@@ -1,0 +1,87 @@
+/* The last rule: the glass breaks, and every piece of it has one of them. */
+
+.four .night .bar { position: relative; z-index: 3; }
+.bench.four .wash, .four .cloth.gone { display: none; }
+.four :is(div.cloth, .line, .then) { pointer-events: none; }
+.four #reflection { opacity: 0; }
+.four #reflection .breath, .shard .breath { animation: none; }
+:is([data-pieces="3"], [data-pieces="4"]) .phone { display: none; }
+
+.glass { --high: var(--who-high); --left-of: calc(var(--high) * 0.4375); position: absolute; inset: 0; container-type: size; }
+.shard { --x: 24; --y: 50; --big: 1; --turn: 0deg; position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--night); cursor: default; touch-action: pan-y; transition: background-color 300ms; }
+.shard.in { cursor: pointer; }
+/* a ring round a piece of glass would be cut off with it, so it goes round what that one says */
+.shard:focus-visible { outline: none; }
+.glass:has(.shard:nth-child(1):focus-visible) .says:nth-child(1), .glass:has(.shard:nth-child(2):focus-visible) .says:nth-child(2), .glass:has(.shard:nth-child(3):focus-visible) .says:nth-child(3), .glass:has(.shard:nth-child(4):focus-visible) .says:nth-child(4) { outline: 3px solid var(--pale); outline-offset: 6px; }
+.shard.awake .person .iris { fill: var(--light); }
+
+/* Its head goes to --x, --y, in hundredths of the glass. Before it breaks everything is where it always was. */
+.bench .shard .who { transform-origin: 50% 39.6%; transform: translate(calc(var(--x) * 1cqw - var(--left-of)), calc((var(--y) - 100) * 1cqh + var(--high) * 0.604)) rotate(var(--turn)) scale(var(--big)); transition: transform 460ms var(--out) 90ms; }
+.bench [data-pieces="0"] .shard .who, .bench [data-pieces="none"] .shard .who { transform: none; }
+.bench [data-pieces="none"] .shard .who { transition: transform 600ms var(--out); }
+.bench [data-pieces="1"] .shard .who { transform: translate(calc(var(--high) * 0.2713), calc(var(--high) * -0.3745)) scale(1.62); transition: transform 560ms cubic-bezier(0.3, 1.5, 0.45, 1); }
+
+[data-pieces="2"] .shard:nth-child(1) { --x: 25; --y: 52; --big: 1.25; --turn: -4deg; }
+[data-pieces="2"] .shard:nth-child(2) { --x: 76; --y: 50; --big: 1.15; --turn: 4deg; background: #0f322b; }
+[data-pieces="3"] .shard:nth-child(1) { --x: 27; --y: 34; --big: 1; --turn: -4deg; }
+[data-pieces="3"] .shard:nth-child(2) { --x: 76; --y: 50; --big: 1.15; --turn: 4deg; background: #0f322b; }
+[data-pieces="3"] .shard:nth-child(3) { --x: 21; --y: 84; --big: 0.95; --turn: 5deg; background: #0e2f28; }
+[data-pieces="4"] .shard:nth-child(1) { --x: 27; --y: 34; --big: 1; --turn: -4deg; }
+[data-pieces="4"] .shard:nth-child(2) { --x: 77; --y: 31.5; --big: 0.92; --turn: 5deg; background: #0f322b; }
+[data-pieces="4"] .shard:nth-child(3) { --x: 21; --y: 84; --big: 0.95; --turn: 5deg; background: #0e2f28; }
+[data-pieces="4"] .shard:nth-child(4) { --x: 72; --y: 80; --big: 1.08; --turn: -3deg; background: #113a32; }
+
+.cracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cracks path { fill: var(--day-3); transform: scale(0); transform-origin: 48px 51px; transition: transform 420ms var(--out); }
+.cracks .on { transform: none; transition: transform 170ms cubic-bezier(0.3, 0, 0.7, 1); }
+
+/* ---- what each one says ---- */
+.lines { position: absolute; inset: 0; pointer-events: none; }
+.says { position: absolute; font-size: min(2.25vw, 4svh); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; text-align: left; text-wrap: balance; }
+.says.much { font-size: min(1.75vw, 3.2svh); }
+.says:nth-child(1) { top: calc(58px + 1.6svh); left: var(--pad); width: 40cqw; }
+.says:nth-child(2) { top: calc(58px + 1.6svh); left: 57cqw; width: calc(43cqw - var(--pad)); }
+.says:nth-child(3) { top: 60.5cqh; left: var(--pad); width: 36cqw; }
+.says:nth-child(4) { top: 55.5cqh; left: 55cqw; width: calc(45cqw - var(--pad)); }
+:is([data-pieces="0"], [data-pieces="1"]) .says:nth-child(1) { width: calc(100cqw - 2 * var(--pad)); font-size: var(--huge); line-height: 1.06; }
+
+/* The door between the halves is as open as there are ways in. Its light stays near, or it would take the
+   colour out of two of the faces. */
+.bench.four::before { transform: scaleX(var(--open, 0)); }
+.bench.four::after { opacity: var(--open, 0); transform: scaleX(0.3); }
+.four .ink mark.its { outline: 3px solid var(--ink); outline-offset: 2px; }
+.score { font-variant-numeric: tabular-nums; text-wrap: balance; }
+.help .score { font-size: var(--say); font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; }
+
+@media (max-width: 899px) {
+  .glass { --high: calc(min(52cqw, 30svh) * 1.1429); --left-of: calc(100cqw - var(--high) * 0.4375); }
+  .bench [data-pieces="1"] .shard .who { transform: translate(calc(var(--high) * -0.0788), calc(var(--high) * -0.1087)) scale(1.18); }
+  .bench.four::before { transform: scaleY(var(--open, 0)); }
+  .bench.four::after { transform: scaleY(0.3); }
+  /* its words go beside each one, and not over it */
+  [data-pieces="2"] .shard:nth-child(1) { --x: 25; --y: 64; --big: 1; }
+  :is([data-pieces="2"], [data-pieces="3"]) .shard:nth-child(2) { --x: 75; --y: 62; --big: 0.95; }
+  :is([data-pieces="3"], [data-pieces="4"]) .shard:nth-child(1) { --x: 35; --y: 30; --big: 0.78; }
+  [data-pieces="4"] .shard:nth-child(2) { --x: 87; --y: 27; --big: 0.74; }
+  :is([data-pieces="3"], [data-pieces="4"]) .shard:nth-child(3) { --x: 32; --y: 84; --big: 0.78; }
+  [data-pieces="4"] .shard:nth-child(4) { --x: 85; --y: 80; --big: 0.86; }
+  .says { width: 23cqw; font-size: clamp(0.8125rem, 4vw, 1.5rem); line-height: 1.1; letter-spacing: -0.02em; text-wrap: wrap; }
+  .says.much { font-size: clamp(0.75rem, 3.4vw, 1.25rem); }
+  .says:nth-child(1) { top: 12px; left: 14px; width: 21cqw; }
+  .says:nth-child(2) { top: 12px; left: 53cqw; width: 25cqw; }
+  .says:nth-child(3) { top: 63cqh; left: 14px; width: 20cqw; }
+  .says:nth-child(4) { top: 54cqh; left: 52cqw; width: 20cqw; }
+  [data-pieces="2"] .says { width: 42cqw; }
+  .says.much:nth-child(n + 3) { top: auto; bottom: 8px; }
+  :is([data-pieces="0"], [data-pieces="1"]) .says:nth-child(1) { top: 18px; left: 20px; width: 56cqw; font-size: min(6.9vw, 4.6svh); }
+  .help .score { font-size: clamp(1.1875rem, 5.9vw, 1.75rem); }
+  .bench.four .sheet { margin-top: 8px; }
+}
+@media (max-width: 374px) {
+  :is([data-pieces="3"], [data-pieces="4"]) .shard:nth-child(3) { --x: 36; --big: 0.7; }
+  .says:nth-child(3) { left: 10px; }
+}
+/* with the keyboard up */
+@media (max-width: 899px) and (max-height: 520px) { .says { font-size: 0.8125rem; } .says.much { font-size: 0.6875rem; } }
+/* a small phone: the four of them are what there is to see */
+@media (max-width: 899px) and (max-height: 739px) { .bench.four h1 { height: 0; margin: 0; overflow: hidden; } }

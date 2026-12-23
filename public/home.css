@@ -118,16 +118,23 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
 .wash .cloth:is(:nth-child(1), :nth-child(8)) { margin-top: -5px; }
 .wash .cloth:is(:nth-child(3), :nth-child(6)) { margin-top: 6px; }
 .wash .cloth:is(:nth-child(4), :nth-child(5)) { margin-top: 9px; }
+/* the four of the last rule hang between the eight, so there is no hole on the line with or without them */
+.wash:has(.hung:nth-child(n + 9)) { grid-template-columns: repeat(12, 1fr); }
+.wash:has(.hung:nth-child(n + 9)) .cloth { order: var(--at); width: min(4.9vw, 86%); margin-top: calc(9px - (var(--at) - 6.5) * (var(--at) - 6.5) * 0.46px); }
 .wash .hung { opacity: 1; animation: swing 1100ms ease-out; }
 .wash.wave .hung { animation: swing 1300ms ease-out calc(var(--turn, 0) * 70ms) backwards; }
 @keyframes swing { 0% { transform: rotate(16deg); } 26% { transform: rotate(-11deg); } 52% { transform: rotate(6deg); } 76% { transform: rotate(-3deg); } 100% { transform: none; } }
 
 /* ---- what it says ---- */
 .bench .night { padding: 14px var(--pad) 0; }
-.night .bar { justify-content: flex-end; }
+.night .bar { column-gap: clamp(11px, 11vw - 88px, 22px); justify-content: flex-end; white-space: nowrap; }
 .night .bar a, .more a { padding: 10px 0; font-size: var(--small); font-variation-settings: "SHRP" 0; }
 .night .bar a { text-decoration-color: transparent; transition: text-decoration-color 160ms; }
 .night .bar a:hover { text-decoration-color: currentColor; }
+.sound { display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font-size: var(--small); }
+.sound svg { width: 20px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sound path:first-child { fill: currentColor; }
+.sound[aria-pressed="false"] path:nth-child(3), .sound[aria-pressed="true"] path:nth-child(2) { opacity: 0; }
 .more { display: none; }
 .line { position: relative; z-index: 2; margin-top: 1.6svh; min-height: 2.2em; font-size: var(--huge); font-weight: 800; line-height: 1.06; letter-spacing: -0.034em; text-wrap: balance; }
 .then { position: relative; z-index: 2; margin-top: 0.8svh; }

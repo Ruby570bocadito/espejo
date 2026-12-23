@@ -6,6 +6,7 @@
 import { make, still, wait } from './dom.js';
 import { POSES } from './mirror.js';
 import { REST, frame } from './person.js';
+import { play, rubbing } from './sound.js';
 
 const FULL = 1.5; // how far to rub: this many times across the place
 const CLOTH = '<svg viewBox="0 0 72 56"><path class="linen" d="M7 13C19 6 30 11 40 8C51 5 62 7 67 14C69 27 63 39 66 48C54 54 44 47 33 51C22 55 12 49 5 52C2 39 9 28 7 13Z"/><path class="fold" d="M57 13C54 24 58 35 54 46M16 14C13 23 16 31 12 40"/><g class="print" transform="translate(36 25) scale(0.62)"><path class="lips"/><path class="gums"/></g></svg>';
@@ -22,11 +23,23 @@ export function createWipe(night, who, { all, ready, rub, leave, done }) {
   const place = make('div', 'rub');
   const cloth = makeCloth('div');
   const line = make('ul', 'wash', ...Array.from({ length: all }, () => makeCloth('li')));
+  // Where each one hangs once the last four are there too.
+  [1, 3, 4, 6, 7, 9, 10, 12, 2, 5, 8, 11].forEach((at, index) => line.children[index]?.style.setProperty('--at', String(at)));
   for (const node of [place, cloth, line]) node.setAttribute('aria-hidden', 'true');
   who.append(place);
   night.append(line, cloth);
   let last = null; // where the hand was
   let gone = 0; // how much of the smile is off, from 0 to 1
+
+  // It is as loud as it is quick.
+  let was = 0;
+  let when = 0;
+  const sound = (x) => {
+    const now = performance.now();
+    if (now - when < 200) rubbing((x - was) / Math.max(4, now - when));
+    was = x;
+    when = now;
+  };
 
   // With its middle over a point of the window, or back on the desk.
   const to = (x, y, turn = 0, size = 1) => {
@@ -55,6 +68,7 @@ export function createWipe(night, who, { all, ready, rub, leave, done }) {
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) return;
       gone = Math.min(1, gone + Math.abs(step) / box.width / FULL);
       stain(gone);
+      sound(event.clientX);
       rub(gone, Math.max(-1, Math.min(1, step / 14)));
       if (gone === 1) { last = null; rest(); done(); }
     });
@@ -69,13 +83,15 @@ export function createWipe(night, who, { all, ready, rub, leave, done }) {
 
   return {
     clean(shape) { cloth.classList.remove('gone'); rest(); stain(0); print(cloth, shape); },
-    // By itself, at the pace the old words go.
-    alone(much) {
+    // By itself, at the pace the old words go. The last rule has four faces to wipe.
+    alone(much, face = who) {
       stain(much);
       if (still.matches) return;
-      const { left, top, width, height } = who.querySelector('[data-p="mouth"]').getBoundingClientRect();
+      const { left, top, width, height } = face.querySelector('[data-p="mouth"]').getBoundingClientRect();
       cloth.classList.add('held');
-      to(left + width / 2 + Math.sin(much * Math.PI * 3) * Math.max(width, 40) * 0.42, top + height / 2, Math.cos(much * Math.PI * 3) * 9);
+      const x = left + width / 2 + Math.sin(much * Math.PI * 3) * Math.max(width, 40) * 0.42;
+      to(x, top + height / 2, Math.cos(much * Math.PI * 3) * 9);
+      sound(x);
       if (much === 1) rest();
     },
     // On the line, next to the others.
@@ -90,6 +106,7 @@ export function createWipe(night, who, { all, ready, rub, leave, done }) {
       cloth.classList.add('flies');
       to(box.left + box.width / 2, box.top + box.height / 2, 0, box.width / cloth.offsetWidth);
       await wait(460);
+      play('peg');
       node.classList.add('hung');
       cloth.classList.add('gone');
       cloth.classList.remove('flies');
