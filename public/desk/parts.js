@@ -1,6 +1,7 @@
 // What every section of the console is made of.
 
 import { $, button, drawDoors, inWords, make, speakingTime, spoken } from '../ui/dom.js';
+import { SHAPE } from '../engine/voice.js';
 import { createMirror } from '../ui/mirror.js';
 
 export * from '../ui/dom.js';
@@ -16,9 +17,17 @@ export const big = (words, action) => button(words, 'answer big', action);
 export const small = (words, action) => button(words, 'answer', action);
 export const plain = (words, action) => button(words, 'plain', action);
 
+// Its eyes only light up while there is a way round, with any of its eight smiles.
+const lights = (pose) => $('console').classList.toggle('awake', pose === 'grin' || pose in SHAPE);
+// And the smile goes with the words that it came from, while they are being rubbed out.
+export function wipe(smile, much) {
+  face.it(smile, 'wiped', much);
+  if (much === 1) lights('wiped');
+}
+
 let spokenLine = '';
 export function say(line, pose) {
-  if (pose) face.it(pose);
+  if (pose) { face.it(pose); lights(pose); }
   if (line === spokenLine) return;
   spokenLine = line;
   $('line').replaceChildren(...spoken(line));

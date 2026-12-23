@@ -2,12 +2,15 @@
 // reflection reads along; the phones get the new words when you stop.
 
 import { BOOK, closeAll, forEye, forPhones, inParts, isForAgents, newText, noted, plainWords, readsAs, size, survey } from '../engine/book.js';
-import { isEnglish } from '../engine/pages.js';
+import { isEnglish, proseOf } from '../engine/pages.js';
+import { whyNot, withAsks } from '../engine/ring.js';
+import { thenSays } from '../engine/then.js';
 import { isWord, wordText } from '../engine/word.js';
 import { createWriter } from '../ui/writer.js';
 import { change, company, ctx } from './ctx.js';
-import { actions, big, button, capital, chips, choices, copy, date, field, h1, head, input, inWords, make, many, p, plain, save, say, small, sure, textarea } from './parts.js';
+import { actions, big, button, capital, chips, choices, copy, date, field, h1, head, input, inWords, make, many, p, plain, save, say, small, sure, textarea, wipe } from './parts.js';
 import { book, countOf, eye, forgetReads, isRead, leftIn, load, read, readAll, readSlowly, wake } from './reading.js';
+import { tryIt } from './ring.js';
 
 let shown = null; // the text that is open
 let adding = false;
@@ -142,11 +145,14 @@ async function report() {
 
 /* ---- one of them ---- */
 
-// One way round, with what the reflection would say, why, and what to write instead.
-export function wayRow({ words, says, name, why, how, ways }, turn, ...more) {
+// One way round, with what the reflection would say, what the text says then (`thenSays`, if
+// whoever calls can tell), why, and what to write instead.
+export function wayRow({ words, says, name, why, how, ways, then = null }, turn, ...more) {
   const title = make('h3', '', `“${says}”`);
+  const struck = then?.struck ? make('s', '', then.struck.trim()) : null;
+  struck?.setAttribute('aria-hidden', 'true');
   return make('li', 'says missing', smiles(1),
-    make('div', '', title, p(make('mark', 'weak', words)), p(`${name}. ${why}${ways.length ? '' : ` ${how}`}`)),
+    make('div', '', title, p(make('mark', 'weak', words)), then && make('p', 'then', 'Then this text says: ', struck, struck && ' ', make('b', '', then.does)), p(`${name}. ${why}${ways.length ? '' : ` ${how}`}`)),
     choices(title, ...ways.map((repair, index) => (index ? plain : small)(repair.label, () => turn(repair))), ...more));
 }
 
@@ -174,12 +180,15 @@ function single(one) {
   sheet.querySelector('textarea').setAttribute('aria-label', one.name);
   const title = make('h2', '', '');
   const holes = make('ul', 'rules');
+  const trying = tryIt(() => onward());
+  const next = make('div', 'actions');
   const maybe = make('details', 'maybe');
   let asis = asItIs([]);
   const tools = make('div', 'actions');
   const kept = p('', 'fine kept');
   kept.setAttribute('role', 'status');
   const past = []; // the text before each repair, to go back one at a time
+  let smile = null; // the one that it has on, if there is a way round
   let timer = 0;
   const now = () => ({ ...one, text: writer.text });
 
@@ -188,7 +197,7 @@ function single(one) {
   async function keep() {
     clearTimeout(timer);
     const { text } = writer;
-    if (text === base) { drafts.drop(one.id); return; }
+    if (text === base) { drafts.drop(one.id); onward(); return; }
     kept.textContent = 'Saving…';
     try {
       await put(one.id, { text }, base);
@@ -197,6 +206,7 @@ function single(one) {
       if (writer.text !== text) return;
       drafts.drop(one.id);
       kept.textContent = 'Saved.';
+      onward();
     } catch (error) {
       if (error.theirs !== undefined) return clash(error.theirs);
       const again = error.message === 'offline';
@@ -214,26 +224,58 @@ function single(one) {
 
   /* ---- reading it ---- */
 
-  const leave = (way) => plain('Leave it as it is', () => { one.fine = [...one.fine, plainWords(way.words)]; look(); return put(one.id, { fine: one.fine }); });
-  const lookBack = (way) => plain('Look at it again', () => { one.fine = one.fine.filter((words) => words !== plainWords(way.words)); look(); return put(one.id, { fine: one.fine }); });
+  const leave = (way) => plain('Leave it as it is', () => { one.fine = [...one.fine, plainWords(way.words)]; look(); return put(one.id, { fine: one.fine }).then(onward); });
+  const lookBack = (way) => plain('Look at it again', () => { one.fine = one.fine.filter((words) => words !== plainWords(way.words)); look(); return put(one.id, { fine: one.fine }).then(onward); });
   function look() {
     if (!sheet.isConnected) return;
     const { ways, less, left, sound } = survey(eye, now());
     writer.mark([...ways.map(({ from, to }) => ({ from, to, kind: 'hole' })), ...sound.filter(({ from, to }) => !ways.some((way) => way.from < to && from < way.to)).map(({ from, to }) => ({ from, to, kind: 'firm' }))]);
     title.textContent = cannot(now()) ? 'It only reads English' : ways.length ? `${capital(inWords(ways.length))} ${rounds(ways.length)} it` : 'No way round found';
-    say(cannot(now()) ? 'Lovely. I can’t read a word of it.' : ways.length ? ways[0].says : past.length ? 'I liked that part.' : 'Fine.', ways.length ? 'grin' : 'stuck');
-    const turnTo = ({ text }) => turn(text);
-    holes.replaceChildren(...ways.map((way) => wayRow(way, turnTo, leave(way))));
+    smile = ways[0]?.shape ?? null;
+    if (smile || cannot(now())) { trying.hide(); next.replaceChildren(); }
+    if (!trying.on) say(cannot(now()) ? 'Lovely. I can’t read a word of it.' : smile ? ways[0].says : past.length ? 'I liked that part.' : 'Fine.', smile ?? 'stuck');
+    const prose = proseOf(writer.text);
+    const row = (way) => wayRow({ ...way, then: thenSays(prose, way) }, ({ text }) => turn(text, way === ways[0]), leave(way));
+    holes.replaceChildren(...ways.map(row));
+    holes.querySelector('.choices .answer')?.classList.add('now'); // one thing to do first
     maybe.hidden = less.length === 0;
-    maybe.replaceChildren(make('summary', '', `It is less sure about ${less.length === 1 ? 'one more' : `${inWords(less.length)} more`}`), make('ul', 'rules', ...less.map((way) => wayRow(way, turnTo, leave(way)))));
+    maybe.replaceChildren(make('summary', '', `It is less sure about ${less.length === 1 ? 'one more' : `${inWords(less.length)} more`}`), make('ul', 'rules', ...less.map(row)));
     const list = asItIs(left, lookBack);
     list.open = asis.open;
     asis.replaceWith(list);
     asis = list;
-    tools.replaceChildren(...[ways.length > 1 && ways.some(({ ways: list }) => list.some(({ gone }) => !gone)) ? small('Close what it can', () => turn(closeAll(eye, now()))) : null, past.length ? plain('Undo', back) : null, copy('Copy it', () => writer.text), plain('Save as a file', () => save(`${one.name.replace(/[^\p{L}\p{N} _-]+/gu, '')}.md`, 'text/markdown', writer.text))].filter(Boolean));
+    tools.replaceChildren(...[ways.length > 1 && ways.some(({ ways: list }) => list.some(({ gone }) => !gone)) ? small('Close what it can', () => turn(closeAll(eye, now()), true)) : null, past.length ? plain('Undo', back) : null, copy('Copy it', () => writer.text), plain('Save as a file', () => save(`${one.name.replace(/[^\p{L}\p{N} _-]+/gu, '')}.md`, 'text/markdown', writer.text))].filter(Boolean));
   }
-  async function turn(text) { past.push(writer.text); await writer.turnInto(text, { pace: 12 }); look(); soonKept(); return keep(); }
+  // The smile goes with the words that it came from.
+  async function turn(text, wipes) {
+    const worn = wipes && smile;
+    past.push(writer.text);
+    await writer.turnInto(text, { pace: 12, ...(worn && { rub: (much) => wipe(worn, much) }) });
+    look();
+    soonKept();
+    return keep();
+  }
   async function back() { await writer.turnInto(past.pop(), { pace: 12 }); look(); soonKept(); return keep(); }
+
+  /* ---- when it holds ---- */
+
+  // Its first question or, if there is nothing to ask, the next text that somebody can get round.
+  function onward() {
+    const saved = book().find(({ id }) => id === one.id);
+    if (!sheet.isConnected || !saved || smile || writer.text !== saved.text) return;
+    const text = withAsks(eye, saved);
+    if (!whyNot(text)) {
+      next.replaceChildren();
+      trying.ask(text, past.length ? 1500 : 0); // after a repair, it says goodbye to that part first
+      return;
+    }
+    trying.hide();
+    const [open] = book().filter((other) => other.id !== one.id && countOf(other) > 0).sort((a, b) => countOf(b) - countOf(a));
+    const go = async (id) => { await keep(); shown = id; ctx.draw(); scrollTo({ top: 0 }); };
+    next.replaceChildren(...[open ? big(`Next: ${open.name}`, () => go(open.id)) : big('Back to all of them', () => go(null)),
+      text.who === 'people' && text.quiet?.length > 0 && text.asks.length > 0 ? plain('Ask its questions again', () => put(one.id, { quiet: [] }).then(onward)) : null].filter(Boolean));
+  }
+
   // In a very long text it waits until your hands stop.
   let soon = 0;
   const writer = createWriter(sheet, { change: () => {
@@ -242,7 +284,7 @@ function single(one) {
     else soon = setTimeout(look, 160);
     soonKept();
   } });
-  requestAnimationFrame(() => { look(); if (draft) keep(); });
+  requestAnimationFrame(() => { look(); if (draft) keep(); else onward(); });
 
   /* ---- what it is ---- */
 
@@ -257,13 +299,13 @@ function single(one) {
   });
   const phones = Object.assign(make('input'), { type: 'checkbox', checked: one.phones });
   phones.setAttribute('role', 'switch');
-  phones.addEventListener('change', () => put(one.id, { phones: phones.checked }));
+  phones.addEventListener('change', () => put(one.id, { phones: phones.checked }).then(onward));
   const who = chips('who', 'radio', 'Who follows it?', { people: 'People', agent: 'An AI agent' }, [one.who], async (value) => { await keep(); await put(one.id, { who: value, phones: value === 'people' }); ctx.draw(); });
   return [
     heading,
     actions(plain('All your rules', async () => { await keep(); shown = null; ctx.draw(); })),
     make('div', 'pageview', make('div', 'said', sheet, tools, kept, make('p', 'fine', make('mark', 'weak', 'Orange'), ' is a way round. ', make('mark', 'firm', 'Underlined'), ' is a check that somebody has to pass. It can miss things: you have the last word.')),
-      make('div', 'part', title, holes, maybe, asis,
+      make('div', 'part reads', title, holes, trying.node, next, maybe, asis,
         cannot(one) ? p('The reader learned English only, so it cannot say anything about this text. People can still carry it on their phones.', 'fine') : null,
         one.who === 'people' ? make('label', 'switch', make('span', '', 'Carry it on their phones', make('small', '', 'So that people can look it up while a stranger is waiting.')), phones) : null,
         make('details', 'maybe', make('summary', '', 'Its name, and who follows it'), field('What is it called?', name), who,
