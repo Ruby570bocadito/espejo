@@ -88,20 +88,20 @@ after(async () => {
 });
 const answersSent = () => sent.filter(({ url }) => url.endsWith('/answers')).map(({ body }) => JSON.parse(body));
 
-test('the server’s file has locked boxes, fingerprints and counters, and nobody’s words, key, address or hour', async () => {
+test('the server’s file has locked boxes, fingerprints and counters, and nobody’s words, key, address or hour', async (t) => {
   const proofs = await Promise.all(secrets.filter(isSecret).map(async (one) => (await unlock(one)).proof));
   for (const name of readdirSync(folder)) {
     const bytes = readFileSync(join(folder, name), 'latin1');
     for (const one of [...secrets, ...proofs, ADDRESS]) assert.ok(!bytes.includes(one), `“${one}” is in ${name}`);
   }
   const db = new DatabaseSync(join(folder, 'espejo.db'), { readOnly: true });
+  t.after(() => db.close());
   for (const { name } of db.prepare('SELECT name FROM sqlite_schema WHERE type = \'table\' AND name NOT LIKE \'sqlite_%\'').all()) {
     const rows = db.prepare(`SELECT * FROM ${name}`).all();
     assert.ok(rows.length > 0, `nothing went into ${name}`);
     // A label, a name made at random, a fingerprint or a box. A day has five figures, and an hour would have more.
     for (const [column, value] of rows.flatMap(Object.entries)) assert.ok(typeof value === 'number' ? value < 100_000 : /^(?:[\w-]{16}|[\w-]{22}|[\w-]{43}|[\w-]{60,})$/.test(value), `${name}.${column}: ${value}`);
   }
-  db.close();
 });
 
 test('what leaves the console and the phones is locked, and no key ever leaves', () => {
