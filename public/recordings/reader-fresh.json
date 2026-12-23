@@ -1,0 +1,64 @@
+{
+ "bytes": 3981756,
+ "written": 240,
+ "rules": 215,
+ "open": 99,
+ "espejo": {
+  "alone": {
+   "right": 192,
+   "missed": 16,
+   "extra": 7
+  },
+  "page": {
+   "right": 186,
+   "missed": 28,
+   "extra": 1
+  }
+ },
+ "counter": {
+  "alone": {
+   "right": 197,
+   "missed": 12,
+   "extra": 6
+  },
+  "page": {
+   "right": 138,
+   "missed": 4,
+   "extra": 73
+  }
+ },
+ "list": {
+  "alone": {
+   "right": 153,
+   "missed": 23,
+   "extra": 39
+  },
+  "page": {
+   "right": 153,
+   "missed": 23,
+   "extra": 39
+  }
+ },
+ "smiles": {
+  "fresh": {
+   "whole": {
+    "all": 59,
+    "right": 58
+   },
+   "half": {
+    "all": 31,
+    "right": 25
+   }
+  },
+  "exam": {
+   "whole": {
+    "all": 145,
+    "right": 145
+   },
+   "half": {
+    "all": 83,
+    "right": 72
+   }
+  }
+ }
+}

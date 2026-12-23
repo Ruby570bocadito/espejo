@@ -82,6 +82,13 @@ it had learned from.
 
 The first version only drew with the word counter. What changed that is in [docs/MODEL.md](docs/MODEL.md).
 
+**It says when it isn't sure.** In a rule of your own it gives you the whole smile or half of one, and with half it asks you whether those
+words would get anybody in. In the exam the whole smile came out 145 times and was right every time. The other 83 were halves, and all
+eleven of its false smiles were among them.
+
+Then we asked other agents for harder rules, and had them judged blind. On 215 of them, each one alone, Espejo got 89.3% and counting words
+91.6%: [a tie](docs/MODEL.md#harder-rules-afterwards).
+
 A rule is seldom alone. With ten harmless sentences around it, counting words falls to 65.1%, because it finds something in most pages. Espejo
 gets 88.2%: it has to be surer there, so it misses more. We made that trial knowing where the counter is weak, so it is
 [not as clean as the exam](docs/MODEL.md#inside-a-page).

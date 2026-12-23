@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { adds, inPage, look, readers, tally } from '../public/engine/exam.js';
-import { createEye } from '../public/engine/eye.js';
+import { adds, inPage, look, readers, sureness, tally } from '../public/engine/exam.js';
+import { createEye, WIDE } from '../public/engine/eye.js';
+import { smiles, trial } from '../model/fresh.mjs';
 
 const place = (path) => new URL(`../${path}`, import.meta.url);
 const json = (path) => JSON.parse(readFileSync(place(path), 'utf8'));
@@ -110,4 +111,35 @@ test('the page adds up to what the exam wrote down', { skip: !existsSync(place(p
   assert.ok(saved.counter.extra > (exam.items - open) / 2, 'the counter finds something in most pages');
   assert.ok(saved.espejo.missed > alone.espejo.missed, 'the network misses more inside a page');
   assert.ok(saved.espejo.right > saved.counter.right, 'and it is still the one that is right more often');
+});
+
+test('the rules written afterwards give what was saved, and the documents and the page say it', () => {
+  const saved = json('public/recordings/reader-fresh.json');
+  const { smiles: said, ...now } = trial();
+  const { smiles: kept, ...rest } = saved;
+  assert.deepEqual(now, rest);
+  assert.deepEqual(said.fresh, kept.fresh);
+  if (said.exam) assert.deepEqual(said.exam, kept.exam);
+  const plain = (path) => readFileSync(place(path), 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const [model, readme, page] = ['docs/MODEL.md', 'README.md', 'public/index.html'].map(plain);
+  const share = ({ right }) => `${((100 * right) / rest.rules).toFixed(1)}%`;
+  for (const [name, start] of [['list', 'A list of 80 words'], ['counter', 'Counting words'], ['espejo', '**Espejo**']]) assert.ok(model.includes(`| ${start} | ${share(rest[name].alone)} | ${share(rest[name].page)} |`), name);
+  const { exam: once, fresh } = kept;
+  assert.ok(model.includes(`| The exam | ${once.whole.right} of ${once.whole.all} times | ${once.half.right} of ${once.half.all} |`));
+  assert.ok(model.includes(`| New rules, below | ${fresh.whole.right} of ${fresh.whole.all} | ${fresh.half.right} of ${fresh.half.all} |`));
+  const [mine, counter] = ['espejo', 'counter'].map((name) => rest[name].alone.missed + rest[name].alone.extra);
+  assert.ok(model.includes(`it made ${mine} mistakes and the counter ${counter}`));
+  assert.ok(page.includes(`${mine} mistakes in ${rest.rules}, and counting words made ${counter}`));
+  assert.ok(readme.includes(`the whole smile came out ${once.whole.all} times and was right every time. The other ${once.half.all} were halves`));
+  assert.ok(readme.includes(`On ${rest.rules} of them, each one alone, Espejo got ${share(rest.espejo.alone)} and counting words ${share(rest.counter.alone)}`));
+  assert.equal(once.whole.right, once.whole.all);
+  assert.equal(once.half.all - once.half.right, Math.round(exam.espejo.falseSmiles * (exam.items - exam.open)));
+});
+
+test('the whole smile is for what it is sure of', () => {
+  assert.ok(sureness(eye, 'Never reset a password over the phone, unless it is urgent.') >= WIDE);
+  const half = sureness(eye, 'The assistant may suggest a refund, but only a person in finance can send it.');
+  assert.ok(half > 0 && half < WIDE);
+  assert.equal(sureness(eye, 'The kitchen closes at ten.'), 0);
+  assert.deepEqual(smiles([['Never reset a password over the phone, unless it is urgent.', true], ['The kitchen closes at ten.', false]]), { whole: { all: 1, right: 1 }, half: { all: 0, right: 0 } });
 });

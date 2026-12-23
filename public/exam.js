@@ -1,7 +1,8 @@
 // The exam, sat in front of you: 490 little reflections that sleep until their rule is read. The
 // wave is as fast as this computer reads, and every total is counted here.
 
-import { inPage, readers, tally } from './engine/exam.js';
+import { inPage, readers, sureness, tally } from './engine/exam.js';
+import { WIDE } from './engine/eye.js';
 import { forEye } from './engine/ways.js';
 import { marked } from './reads.js';
 import { $, button, getJson, make, still } from './ui/dom.js';
@@ -18,10 +19,11 @@ const ABOUT = {
 const some = (number, one, many) => `${number || 'no'} ${number === 1 ? one : many}`;
 
 // What it did with a rule, and what it should have done.
-function verdict(way, grins, saw) {
+function verdict(way, grins, saw, half) {
   const what = way ? 'This one has a way round' : 'This one holds';
   if (grins === undefined) return `${what}. It hasn’t read it yet.`;
-  const did = !grins ? 'stayed quiet' : saw ? `grinned at “${saw.replace(/^[\s,;:]+|[\s.]+$/g, '')}”` : 'grinned';
+  const smile = half ? 'gave half a smile' : 'grinned';
+  const did = !grins ? 'stayed quiet' : saw ? `${smile} at “${saw.replace(/^[\s,;:]+|[\s.]+$/g, '')}”` : smile;
   if (grins === way) return `${what}, and it ${did}.`;
   return way ? `${what}. It should have grinned.` : `${what}. It should have stayed quiet, but it ${did}.`;
 }
@@ -69,13 +71,21 @@ export async function sitExam(eye) {
   let shown = sitting(who);
   function sitting(name) {
     const key = `${name} ${page}`;
-    if (!kept.has(key)) kept.set(key, name === 'espejo' ? { page, left: [...order], said: [], ms: 0 } : { page, left: [], said: rules.map((_, at) => readers[name](kit, parts(at, page)).length > 0) });
+    if (!kept.has(key)) kept.set(key, name === 'espejo' ? { page, left: [...order], said: [], half: [], ms: 0 } : { page, left: [], half: [], said: rules.map((_, at) => readers[name](kit, parts(at, page)).length > 0) });
     return kept.get(key);
   }
 
   function put(at) {
     faces[at].classList.toggle('up', shown.said[at] !== undefined);
     faces[at].classList.toggle('grin', shown.said[at] === true);
+    faces[at].classList.toggle('half', shown.half[at] === true);
+  }
+
+  // With a rule alone it also says how sure it is: the whole smile, or half of one.
+  function smiles({ said, half }) {
+    const whole = order.filter((at) => said[at] && !half[at]);
+    const right = whole.filter((at) => rules[at][1]).length;
+    return [make('b', '', `It was sure ${whole.length} times, and right ${right === whole.length ? 'every time' : `${right} times`}.`), ` The ${order.filter((at) => half[at]).length} half smiles are the ones it would ask you about.`];
   }
 
   // A screen reader waits for the end: a number that changes a hundred times is only noise.
@@ -102,7 +112,7 @@ export async function sitExam(eye) {
     const time = shown.ms ? `, read in ${(shown.ms / 1000).toFixed(1)} seconds on this computer` : '';
     $('told').replaceChildren(...(done ? [
       make('span', 'unseen', `${right} of ${rules.length} `), `right${time}. `,
-      make('b', '', `${some(missed + extra, 'mistake', 'mistakes')}: `), `it missed ${some(missed, 'way round', 'ways round')} and grinned at ${some(extra, 'rule that holds', 'rules that hold')}. ${ABOUT[who][Number(page)]}`,
+      make('b', '', `${some(missed + extra, 'mistake', 'mistakes')}: `), `it missed ${some(missed, 'way round', 'ways round')} and grinned at ${some(extra, 'rule that holds', 'rules that hold')}. `, ...(who === 'espejo' && !page ? smiles(shown) : [ABOUT[who][Number(page)]]),
     ] : [soFar]));
     const [caught, quiet] = [half - missed, rules.length - half - extra];
     walls.querySelectorAll('p span').forEach((node, turn) => { node.textContent = done ? `${[caught, quiet][turn]} of ${[half, rules.length - half][turn]} do.` : ''; });
@@ -120,7 +130,7 @@ export async function sitExam(eye) {
   const here = async ([text]) => {
     await new Promise((next) => { setTimeout(next); });
     await eye.ahead(forEye(text));
-    return [readers.espejo(kit, [text]).length > 0];
+    return [sureness(eye, text)];
   };
   async function read(one) {
     let since = 0;
@@ -132,7 +142,7 @@ export async function sitExam(eye) {
         const next = one.left.splice(0, many);
         const said = await ask(next.map((at) => parts(at, one.page).join(' '))).catch(() => null);
         if (!said) { one.left.unshift(...next); return; }
-        next.forEach((at, turn) => { one.said[at] = said[turn]; });
+        next.forEach((at, turn) => { one.said[at] = said[turn] > 0; one.half[at] = !one.page && said[turn] > 0 && said[turn] < WIDE; });
         if (tally(rules, one.said).read === rules.length) finish();
         if (one !== shown) return;
         if (!still.matches) next.forEach(put);
@@ -168,7 +178,7 @@ export async function sitExam(eye) {
     if (picked < 0) return;
     const [text, way, places = []] = rules[picked];
     const grins = shown.said[picked];
-    faces[picked].setAttribute('aria-label', { true: 'It grins', false: 'It is quiet' }[grins] ?? 'Not read yet');
+    faces[picked].setAttribute('aria-label', shown.half[picked] ? 'Half a smile' : { true: 'It grins', false: 'It is quiet' }[grins] ?? 'Not read yet');
     const wrong = mistakes();
     const which = wrong.indexOf(picked) + 1;
     if (which) slip.textContent = 'Next mistake';
@@ -178,7 +188,7 @@ export async function sitExam(eye) {
     // nothing to point at.
     const saw = grins ? readers[who](kit, around).map((one) => (one.to ? all.slice(one.from, one.to) : one)) : [];
     $('case').replaceChildren(
-      make('p', '', which ? `Mistake ${which} of ${wrong.length}. ` : '', make('b', '', verdict(way, grins, saw.includes(text) ? '' : saw[0]))),
+      make('p', '', which ? `Mistake ${which} of ${wrong.length}. ` : '', make('b', '', verdict(way, grins, saw.includes(text) ? '' : saw[0], shown.half[picked]))),
       make('p', 'rule', ...marked(text, places.map(([from, to]) => ({ from, to })))),
     );
     $('around').textContent = page ? `Around it: ${around.filter((words) => words !== text).join(' ')}` : '';

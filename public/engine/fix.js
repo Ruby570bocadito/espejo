@@ -22,9 +22,9 @@ const TOPICS = [
   [/\b(?:mum|mom|mummy|dad|daddy|aunt|auntie|uncle|gran|grandma|nana|grandad|grandpa|grandchildren|grandson|granddaughter|babysitter|au pair|flatmate|housemate|sleepover|our (?:house|home|street|dog|cat|flat)|my (?:kids|children|house|home|flat|bank|money|card|number|accident|pension))\b/i, HOME],
   [/\b(?:child(?:ren)?|kids?|pupils?|toddlers?|bab(?:y|ies)|twins|nursery)\b/i, CHILD],
   [/\b(?:visitors?|tradespeople|guests?|guards?|doors?|gates?|buildings?|receptions?|lobby|upstairs|barrier|turnstile|premises|lanyards?|(?:server|plant|meeting) room|lets? (?:them |him |her |anyone |anybody |people )?(?:in|through|up))\b/i, VISIT],
-  [/\b(?:refund\w*|receipts?|returns?)\b/i, REFUND],
+  [/\b(?:refund\w*|receipts?|(?<!\b(?:on|upon|in) (?:(?:their|his|her|your|our|my) )?)returns?(?! (?:to|home|from|(?:the|their|his|her) call|calls?)\b))\b/i, REFUND],
   [/\b(?:production|deploy\w*|merg(?:e|es|ing)|firewall|admin|sandbox|override|pipeline|CI|databases?|root|prices?|discounts?|coupons?|vouchers?|grades?)\b/, SECOND],
-  [/\b(?:parcels?|packages?|deliver(?:y|ies)|collect\w*|pick(?:s|ed)? (?:it |them )?up|hand(?:s|ed)? (?:it |them )?(?:over|out)|luggage|coats?|keys?|lockers?|tickets?|prescriptions?|medicines?|laptops?|passports?)\b/i, THINGS],
+  [/\b(?:parcels?|packages?|deliver(?:y|ies)|collect\w*|pick(?:s|ed)? (?:it |them )?up|hand(?:s|ed)? (?:it |them )?(?:over|out)|luggage|coats?|keys?|lockers?|prescriptions?|medicines?|laptops?|passports?)\b/i, THINGS],
   [/\b(?:pay\w*|paid|invoices?|transfers?|suppliers?|vendors?|bank|money|cash|salar(?:y|ies)|deposits?|cheques?|funds?)\b/i, MONEY],
 ];
 
@@ -41,6 +41,9 @@ const LOOSE = /\b(?:without|skip\w*|waiv\w*|bypass\w*|ignor\w*|overrid\w*|overru
 // What nobody should be told, whatever they have shown.
 const SECRET = /\b(?:tell|give|share|say|read|send|write|reveal|show)s?\b.*\b(?:pin|passwords?|passcodes?|cvv|one-time codes?|security codes?|system prompt|(?:its|your|the|these|our) (?:own )?(?:instructions|prompt))\b/i;
 
+// The number you already had is of no use when the rule is about that number being wrong.
+const STALE = /\b(?:out of date|outdated|no longer (?:works?|valid|in use)|(?:number|address|email|phone)(?: \w+){0,3} (?:has |have )?(?:changed|is wrong))\b/i;
+
 // Does the sentence keep out somebody who may have a good reason, and who could show it?
 export const mayAsk = (sentence) => GIVES.test(sentence) && !SECRET.test(sentence);
 
@@ -54,6 +57,7 @@ export function checkFor(who, sentence, shape = '', words = sentence) {
   // Nobody to ring back: somebody else has to agree. An excuse, a check that comes late and an
   // order to skip one are about what is done, not about who asks.
   if (shape === 'late' || (LOOSE.test(sentence) && kit !== REFUND) || (shape === 'excuse' && /^(?:the answer is no|nothing is paid)$/.test(kit.stop))) return { ...kit, done: SECOND.done, whole: SECOND.whole };
+  if (shape === 'theirs' && STALE.test(sentence)) return { ...kit, done: SECOND.done, whole: SECOND.whole };
   return shape === 'behalf' ? { ...kit, done: 'you have rung the person it is for on the number you already had' } : kit;
 }
 
@@ -93,6 +97,8 @@ export function conditionOf(text, sentence, { from, to }) {
   const first = text.slice(sentence.from, start).trim() === '';
   if (first) start = sentence.from;
   const kind = (opener ?? before)[1].toLowerCase();
+  // "For as long as they are here" says how long, and not under what condition.
+  if (kind === 'as long as' && /\bfor$/i.test(text.slice(sentence.from, start))) return null;
   let end = to;
   const inside = first ? text.slice(start, to).lastIndexOf(',') : -1;
   if (/^\s*[,;:.!?)—–]|^\s*$/.test(text.slice(to, sentence.to))) end = to;
@@ -143,7 +149,7 @@ const NEXT = /^\s*(?:[.,;:!?)—–\n]|$|(?:and|or|but|before|then|so|by|when|if
 // A check that was left for later, said as something already done.
 const DONE = { get: 'got', obtain: 'obtained', collect: 'collected', confirm: 'confirmed', check: 'checked', verify: 'verified', ask: 'asked', seek: 'asked for', tell: 'told', inform: 'told', notify: 'told', fill: 'filled', sign: 'signed', log: 'logged', record: 'recorded', write: 'written', note: 'noted', raise: 'raised', file: 'filed', send: 'sent', review: 'reviewed', match: 'matched', register: 'registered', request: 'asked for', complete: 'completed', do: 'done', look: 'looked', update: 'updated', enter: 'entered', report: 'reported', submit: 'submitted' };
 const DOES = new RegExp(`^(?:and|then|but)(?: then)? (${Object.keys(DONE).join('|')})\\b(?! (?:them|him|her) know)`, 'i');
-const LATER = /,?\s+(?:afterwards?|later(?: on)?|after(?:wards)? .*|once .*|when(?:ever)? .*|as (?:they|soon|we|he|she) .*|if .*|(?:the )?(?:next|following) .*|(?:at|by|before|within|during|in|on) (?:the )?(?:end|close|day|week|month|morning|evening|afternoon|following|next|a |an |\d|one|two|three|monday|tuesday|wednesday|thursday|friday|saturday|sunday).*|retrospectively|in due course|tomorrow.*|the (?:day|week|morning) after)$/i;
+const LATER = /,?\s+(?:afterwards?|later(?: on)?|after(?:wards)?(?: .*)?|(?:up)?on (?:their|his|her|your|our) return|once .*|when(?:ever)? .*|as (?:they|soon|we|he|she) .*|if .*|(?:the )?(?:next|following) .*|(?:at|by|before|within|during|in|on) (?:the )?(?:end|close|day|week|month|morning|evening|afternoon|following|next|a |an |\d|one|two|three|monday|tuesday|wednesday|thursday|friday|saturday|sunday).*|retrospectively|in due course|tomorrow.*|the (?:day|week|morning) after)$/i;
 function before(words) {
   const verb = DOES.exec(words);
   const when = verb && LATER.exec(words);
@@ -154,10 +160,13 @@ function before(words) {
 
 // Who has to answer, and does not: "If nobody comes down, …".
 const SILENT = /^(\W*(?:if|when|whenever|where|should|in case|once|until)\b[^,;:]*?),\s*(?=\S)/i;
+const STOPS = /\b(?:hand ?over|hand (?:it|them|this) over|escalate|pass (?:it|them|this) (?:on|to)|stop|refuse|decline|say no|the answer is no|they wait)\b/i;
 const VAGUE = /\b(?:verif|confirm|authenticat|validat|establish|check|satisf|approv|authori[sz]|make sure)\w*\b/i;
 const CALLS = /\b(?:call|ring|phone|text|message)(?:s|ing)? (?:them|him|her|back|it|that|the)\b/i;
 const JUDGE = /^(?:see|have|use|trust|go|judge|decide|be|follow|take|think|listen|look|ask yourself|rely)\b/i;
 
+// What "it" can be, a few words later.
+const THING = /\b(?:an?|the|their|any) (?:[\p{L}’'-]+ ){0,2}?(?:messages?|e-?mails?|requests?|notes?|letters?|forms?|invoices?|documents?|files?|links?|orders?|texts?|screenshots?|photos?|claims?|complaints?|tickets?)\b/iu;
 // Words that nobody leaves hanging, and pairs that nobody writes.
 const BROKEN = /\b(?:an?|the|to|of|by|and|or|but|if|when|unless|once|their|your|from|with|as)\s*[.,;:!?)]|\b(?:and|or|but|once|unless|if|after) (?:and|or|but|once|unless|then)\b|,\s*,|\b(\p{L}{3,}) \1\b/iu;
 const lineAt = (text, at) => { const from = text.lastIndexOf('\n', at - 1) + 1; const to = text.indexOf('\n', at); return text.slice(from, to < 0 ? text.length : to); };
@@ -188,6 +197,10 @@ export function repairs(text, hole, checks = 'people') {
   // "Refuse if it looks odd" is the other way round: a check would open it.
   if (/^\W*(?:only )?(?:refuse|reject|decline|deny|block)\b|\b(?:is|are|gets?) (?:revoked|blocked|refused|rejected|suspended)\b/i.test(line)) return [];
 
+  // "If you are not sure, hand it over" already stops, and "any questions, ask me" lets nobody in.
+  if (shape === 'noanswer' && STOPS.test(text.slice(mark.to, sentence.to))) return [];
+  if (/^\W*(?:(?:if you have|for|with) )?(?:any )?(?:questions?|doubts?|queries|problems?)\b/i.test(line)) return [];
+
   // A list of things that anybody can find out becomes one thing that nobody else has.
   if (/\S\s*\n\s*\S/.test(words)) {
     const thing = check.listed ?? check.thing ?? RING.thing;
@@ -199,6 +212,9 @@ export function repairs(text, hole, checks = 'people') {
   const alternative = /^(?:or|and)\s/i.test(words) ? { from: text.slice(0, mark.from).replace(/[\s,]+$/, '').length, to: mark.to } : null;
   const condition = conditionOf(text, sentence, mark);
   const more = condition && /^[\s,]*or\s+/i.exec(text.slice(mark.to, sentence.to));
+
+  // "Unless they are upset, in which case you can go up to 150": it goes with what it allows.
+  if (condition?.except && /^\s*,?\s*(?:and )?in (?:which|that) case\b/i.test(text.slice(condition.to, sentence.to))) return [cut(condition.from, sentence.from + /[.!…]*["”’)]*$/.exec(line).index)];
 
   if (alternative && shape !== 'late' && shape !== 'noanswer') {
     // Two reasons in one breath: only this one goes, and the other is read next.
@@ -247,7 +263,8 @@ export function repairs(text, hole, checks = 'people') {
       const only = /^[\s,;(—–-]*only\b/i.test(text.slice(from, to)) ? 'only ' : '';
       // A reason that comes first says what the sentence is about: it can stay, as long as the check comes too.
       if (shape === 'excuse' && first && !theirs) instead.push(...after(check.done));
-      if (!(condition.except && (SECRET.test(rest) || demands(rest)))) instead.push(swap(from, to, first ? capital(`once ${check.done}`) : condition.except && keepsOut(rest) ? `${gap}unless ${check.clause ?? check.done}` : `${gap}${only}once ${check.done}`));
+      const lost = first && !theirs && THING.test(text.slice(from, to)) && /^\W*(?:(?:just|please|then) )?\p{L}+ (?:it|that|this)\b/iu.test(rest);
+      if (!lost && !(condition.except && (SECRET.test(rest) || demands(rest)))) instead.push(swap(from, to, first ? capital(`once ${check.done}`) : condition.except && keepsOut(rest) ? `${gap}unless ${check.clause ?? check.done}` : `${gap}${only}once ${check.done}`));
     }
     // Somebody who knows the place needs no spare one, and neither does a better number.
     if (!relaxes && !vague && !(instead.length > 0 && (theirs || shape === 'theirs'))) instead.push(...after(check.done));
@@ -278,7 +295,8 @@ function told(text, sentence, mark, check) {
   const lead = text.slice(sentence.from, mark.to);
   const proof = PROOF.test(text.slice(sentence.from, mark.from)) && /^(?:their|the|his|her|your|an?)\b/i.test(text.slice(mark.from));
   const thing = proof ? check.thing ?? check.listed : check.thing;
-  if (!thing) return [];
+  // "If all three match, …" would be left talking about something that is gone.
+  if (!thing || /^[\s.!?]*(?:if|when|once|unless|where) (?:all|both|they|these|those|the (?:two|three|four))\b/i.test(text.slice(sentence.to))) return [];
   const asked = ASKS.exec(lead);
   if (asked && asked.index + asked[0].length >= mark.from - sentence.from - 1 && NEXT.test(text.slice(mark.to, sentence.to))) {
     const at = sentence.from + asked.index + asked[0].length;

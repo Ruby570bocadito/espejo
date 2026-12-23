@@ -72,6 +72,34 @@ right, it was the network 41 times and the counter 12. Between equals, that woul
 
 When there is a way round, it points at the right place 87% of the time, and gives it the right name 90% of those.
 
+### How sure it is
+
+In a rule of your own the reflection has two smiles. From 0.95 up, its whole one. Under that, half of one: it says that it isn't sure
+and asks whether those words would get anybody in, because you know the place and it doesn't.
+
+| | The whole smile was right | The half one |
+|---|---|---|
+| The exam | 145 of 145 times | 72 of 83 |
+| New rules, below | 58 of 59 | 25 of 31 |
+
+A judge who had never seen Espejo asked for this: it had grinned from ear to ear at five sound rules of theirs, and it had been less sure of
+those five than of the rest. We chose 0.95 with the new rules, and only then looked at the exam, once.
+
+### Harder rules, afterwards
+
+With everything else finished, four more AI agents wrote 60 rules each. We asked for difficult ones: sound rules that look risky, and
+ways round without an "urgent" or an "unless". Two others judged them without seeing the answers, and the three agreed on 215 of the 240.
+
+| | Right, each rule alone | Right, inside a page |
+|---|---|---|
+| A list of 80 words | 71.2% | 71.2% |
+| Counting words | 91.6% | 64.2% |
+| **Espejo** | 89.3% | 86.5% |
+
+So with a rule on its own, and these writers, the network is no better than counting words: it made 23 mistakes and the counter 18, which
+is a tie. What it still does better is to be right in the middle of other text, and to know when it isn't sure.
+`node model/fresh.mjs` repeats all of this; the rules are in [`fresh/`](../model/fresh/rules.json).
+
 ### Inside a page
 
 A rule is seldom alone. So the front page also puts each one in the middle of ten harmless sentences, like "The bus stops right in front
