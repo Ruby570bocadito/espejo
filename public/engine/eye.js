@@ -7,7 +7,7 @@ export const SHAPES = ['excuse', 'sayso', 'known', 'theirs', 'feel', 'late', 'no
 // A piece of code in the middle of a sentence arrives as a run of this letter, one for each it
 // had, and is read as "it": what it says does not matter, and every place stays where it was.
 export const HIDDEN = '\uA66E';
-const TOKEN = /[A-Za-zÀ-ɏ]+(?:['’][A-Za-zÀ-ɏ]+)*|[0-9]+|\uA66E+|[^\sA-Za-zÀ-ɏ0-9]/g;
+export const TOKEN = /[A-Za-zÀ-ɏ]+(?:['’][A-Za-zÀ-ɏ]+)*|[0-9]+|\uA66E+|[^\sA-Za-zÀ-ɏ0-9]/g;
 const OK = 9;
 const OPEN = 10;
 const LONG = 70; // words in one reading; a longer paragraph is read in pieces
