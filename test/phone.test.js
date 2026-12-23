@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createPhone, readCode, readEntry, readLink, search } from '../public/app/phone.js';
-import { newText } from '../public/engine/book.js';
+import { createPhone, placeOf, readCode, readEntry, readLink, ruleWith, search } from '../public/app/phone.js';
+import { newText, SAMPLE } from '../public/engine/book.js';
 import { linkFor, newCampaign, newCompany, newTeam, packFor, readResults, sentenceFor, twoCounts } from '../public/engine/company.js';
 import { cutPage, mergeReadings } from '../public/engine/page.js';
 import { marksOf } from '../public/engine/practice.js';
+import { MINE, samplePack } from '../public/engine/sample.js';
 import { fingerprint, newSecret, unlock } from '../public/engine/vault.js';
+import { ownId, ownScenes } from '../public/learn/own.js';
+import { WORDS } from '../public/learn/words.js';
 import { createApi } from '../server/api.js';
 import { openStore } from '../server/store.js';
 
@@ -195,6 +198,141 @@ test('the first answer to a call is the one that counts, after going back or clo
   const vault = await unlock(company.teams[0].secret);
   const [{ body: { marks } }] = after.state.waiting;
   assert.ok(!marks.includes(await vault.label(`${round.id} kept ${rule}`)), 'and that is what the company adds up');
+});
+
+// Three texts with their questions, and a campaign about them. Every pair of endings is wrong.
+const asking = (...ids) => ids.map((id) => ({ id, stem: `Rule ${id}`, end: '', no: [0, 1] }));
+async function ownWorld(texts, day = '2027-01-05') {
+  const all = await world();
+  const { company, phone, publish } = all;
+  company.book = Object.entries(texts).map(([name, asks]) => newText({ name, text: `${name}.`, day: '2027-01-04', asks }));
+  company.campaigns = [newCampaign(map, company, { kind: 'own', name: 'Ours', start: '2027-01-04', texts: company.book.map(({ id }) => id) })];
+  await publish();
+  const kept = new Map();
+  const one = phone(day, kept);
+  await one.join(readLink(linkFor('https://espejo.example/', company.teams[1])));
+  return { ...all, one, kept, ids: company.book.map(({ id }) => ownId(id)) };
+}
+const said = ({ id, rule }, good = true) => ({ rule, kept: good, scene: id });
+
+test('the company’s own rules ring like the others, and its results can tell them apart', async () => {
+  const { company, ids: [keys, visitors], phone, results } = await ownWorld({ Keys: asking('k1', 'k2'), Visitors: asking('v1') });
+  for (let n = 1; n <= 5; n += 1) {
+    const one = phone();
+    await one.join(readLink(linkFor('https://espejo.example/', company.teams[1])));
+    one.set({ memory: { rules: { own_prompts: { seen: 2, kept: 0 } } } });
+    const { now: [round] } = one.round();
+    const { scenes } = one.calls(round);
+    assert.deepEqual(scenes.map(({ rule }) => rule), [keys, visitors, 'own_prompts'], 'and then the one that this phone keeps worst');
+    assert.deepEqual([scenes[0].stem, scenes[0].answers.length], ['Rule k1', 3]);
+    const answers = scenes.map((scene) => said(scene, scene.rule !== keys || n > 2));
+    for (const each of answers) one.practised([each], round);
+    assert.equal(await one.finish(round, answers), 'sent');
+    assert.equal(one.state.memory.rules[keys].last, n > 2);
+  }
+  const { rounds: [first] } = (await results())[1];
+  assert.deepEqual(first.rules, { [keys]: { tried: 5, kept: 3 }, [visitors]: { tried: 5, kept: 5 } });
+  assert.deepEqual(twoCounts(map, company, await results()).slips, [keys]);
+});
+
+test('if a text changes in the middle of the week, the answers given stay and only what is gone is picked again', async () => {
+  const { company, one, publish, ids: [keys, visitors] } = await ownWorld({ Keys: asking('k1', 'k2'), Visitors: asking('v1', 'v2') });
+  const { now: [round] } = one.round();
+  const names = () => one.calls(round).scenes.map(({ id }) => id.split(':').at(-1));
+  assert.deepEqual(names(), ['k1', 'v1', 'k2']);
+  one.practised([said({ id: `${keys}:k1`, rule: keys }, false)], round);
+
+  company.book[0].asks = asking('k2', 'k3');
+  company.book[1].asks = asking('v3', 'v2');
+  await publish();
+  await one.refresh();
+  assert.deepEqual(names(), ['k1', 'k2', 'v3'], 'about the same rule, and what was still there does not move');
+  assert.deepEqual(one.calls(round).answers, [said({ id: `${keys}:k1`, rule: keys }, false)]);
+  assert.deepEqual(names(), ['k1', 'k2', 'v3'], 'and it stays picked');
+
+  company.book[1].asks = asking('v2');
+  company.book[0].asks = asking('k4');
+  await publish();
+  await one.refresh();
+  assert.deepEqual(names(), ['k1', 'v2', 'k4']);
+  const all = one.calls(round).scenes.map((scene, index) => said(scene, index > 0));
+  assert.deepEqual(marksOf(round, all), [`tried ${keys}`, `tried ${visitors}`, `kept ${visitors}`]);
+});
+
+test('a text taken away takes its calls with it, and when nothing is left to ask nothing rings and nothing is sent', async () => {
+  const { company, one, publish, ids: [keys, visitors] } = await ownWorld({ Keys: asking('k1', 'k2'), Visitors: asking('v1') });
+  const { now: [round] } = one.round();
+  one.practised([said(one.calls(round).scenes[0])], round);
+  assert.equal(one.coming().length, 3);
+
+  company.book.splice(0, 1);
+  await publish();
+  await one.refresh();
+  const { now: [left] } = one.round();
+  assert.deepEqual(left.rules, [visitors]);
+  const { scenes, answers } = one.calls(left);
+  assert.deepEqual(scenes.map(({ rule }) => rule), [keys, visitors], 'there is nothing to put in the place of the third');
+  assert.deepEqual(marksOf(left, [...answers, said(scenes[1])]), [`tried ${visitors}`, `kept ${visitors}`]);
+
+  company.book = [];
+  await publish();
+  await one.refresh();
+  assert.deepEqual([one.round().now, one.round().next, one.coming()], [[], null, []]);
+  assert.equal(await one.finish(left, answers), 'nothing', 'an empty answer would count as one more person');
+  assert.equal(one.state.waiting.length, 0);
+});
+
+test('an older app does not ask a question whose endings it does not know', async () => {
+  const [ask] = asking('k1');
+  const { one, ids: [, visitors] } = await ownWorld({ Keys: [{ ...ask, no: [98, 99] }], Visitors: [{ ...ask, no: [0, 99] }] });
+  const { now: [round] } = one.round();
+  assert.deepEqual(round.rules, [visitors]);
+  assert.deepEqual(one.calls(round).scenes.map(({ answers }) => answers.length), [2]);
+});
+
+test('with the right words in its gap, a rule on the phone is the one in the company’s text', () => {
+  const asked = SAMPLE.filter(({ asks }) => asks?.length > 0);
+  assert.ok(asked.length > 1);
+  for (const { asks, name, text } of asked) {
+    for (const scene of ownScenes({ [ownId(name)]: { asks } })) {
+      const { words } = scene.answers.find(({ keeps }) => keeps);
+      assert.ok(text.replace(/\s+/g, ' ').includes(ruleWith(scene, words)), ruleWith(scene, words));
+    }
+  }
+  const [rule, start] = [{ stem: 'Keys are not lent', rest: '' }, { stem: 'Never send money.', rest: ', it is fine', first: true }];
+  assert.equal(ruleWith(rule, ''), 'Keys are not lent.');
+  assert.equal(ruleWith(rule, 'unless it is urgent'), 'Keys are not lent, unless it is urgent.');
+  assert.equal(ruleWith(rule, 'until you have asked'), 'Keys are not lent until you have asked.');
+  assert.equal(ruleWith(start, 'Unless they are in a hurry'), 'Never send money. Unless they are in a hurry, it is fine.');
+});
+
+test('a rule is found in its text, and not another one that starts the same', () => {
+  const lines = ['Doors', 'If somebody rings and says they are from payroll, hang up.', 'First: if somebody rings and says they are from IT, hang up. Always.'];
+  const marked = (rule) => { const { line, from, to } = placeOf(lines, rule); return [line, lines[line].slice(from, to)]; };
+  assert.deepEqual(marked('if somebody rings and says they are from IT, hang up.'), [2, 'if somebody rings and says they are from IT, hang up.']);
+  assert.deepEqual(marked('If somebody rings and says they are from payroll, hang up.'), [1, lines[1]]);
+  assert.deepEqual(marked('If somebody rings and says they are from payroll, hang up. If they ring again, tell us.'), [1, lines[1]], 'the rest is in another line');
+  for (const rule of ['', 'Never lend the keys.']) assert.equal(placeOf(lines, rule), null);
+});
+
+test('whoever follows the link to a rule they have just written hears that one, and only that one', () => {
+  const { pages } = JSON.parse(readFileSync(new URL('../public/recordings/pages.json', import.meta.url)));
+  const packed = (mine) => samplePack(map, pages, '2027-01-05', 'staff', mine);
+  const one = createPhone({ storage: { getItem: () => null, setItem() {} }, now: () => '2027-01-05' });
+  one.set({ memory: { rules: { own_prompts: { seen: 3, kept: 0 } } } });
+  for (const count of [1, 2, 3]) {
+    const pack = packed({ text: 'Rule k1.', asks: asking('k1', 'k2', 'k3').slice(0, count) });
+    const mine = ownId(pack.book[0].id);
+    one.joinSample(pack, mine);
+    const { now: [round] } = one.round();
+    assert.deepEqual(one.calls(round).scenes.map(({ rule }) => rule), Array(count).fill(mine), 'not the one this phone keeps worst');
+    assert.equal(pack.own[mine].name, MINE);
+  }
+  assert.equal(WORDS.mine[0], MINE, 'the phone says it in its own language');
+
+  one.joinSample(packed());
+  const { now: [round] } = one.round();
+  assert.ok(one.calls(round).scenes.length > 0 && !one.state.team.linked);
 });
 
 test('a link taken back takes the company’s texts off the phone, and a bad connection takes nothing', async () => {
