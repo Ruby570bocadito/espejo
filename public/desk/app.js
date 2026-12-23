@@ -10,7 +10,7 @@ import { forgetPage, page } from './page.js';
 import { $, actions, button, head, make, p, plain, say } from './parts.js';
 import { results } from './results.js';
 import { allRules, forgetRules, rules } from './rules.js';
-import { settings } from './settings.js';
+import { keyNews, settings } from './settings.js';
 import { createSpace, forgetSent, spaceHere } from './space.js';
 import { readKey, reason, start } from './start.js';
 import { teams } from './teams.js';
@@ -43,6 +43,7 @@ function draw() {
   $('main').replaceChildren(...nodes);
   centre($('menu'), $('menu').querySelector('[aria-current]'));
   centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'));
+  $('main').prepend(...keyNews());
 }
 
 export function go(id = view) {
@@ -70,7 +71,7 @@ export async function enter(secret, fresh = null) {
   if (fresh) await space.start(fresh);
   else await space.load();
   await space.refresh();
-  localStorage.setItem(KEY, secret);
+  localStorage.setItem(KEY, space.secret); // another one, if it was changing when this was closed
   Object.assign(ctx, { space, sample: false });
   $('console').dataset.open = 'yes';
   view = 'today';
@@ -93,7 +94,7 @@ export async function openSample() {
 }
 
 export function leave() {
-  if (!ctx.sample) { localStorage.removeItem(KEY); forgetSent(); }
+  if (!ctx.sample) ctx.space.forget();
   Object.assign(ctx, { space: null, sample: false });
   forgetPage(); forgetRules();
   history.replaceState(null, '', location.pathname);
@@ -137,11 +138,12 @@ else if (secret) {
 } else welcome();
 
 // People answer while this is open. Look again when somebody comes back to it.
-const busy = () => !ctx.space || ctx.sample || document.hidden || $('box').open || document.activeElement?.matches('input, textarea, select');
+const busy = () => !ctx.space || ctx.sample || document.hidden || $('box').open || $('main').querySelector('.keeping') || document.activeElement?.matches('input, textarea, select');
 async function lookAgain() {
   if (busy()) return;
   const before = JSON.stringify([ctx.space.state.results, ctx.space.state.reports]);
-  await ctx.space.refresh().catch(() => {});
+  // Somebody has changed the key: what is on the screen goes too.
+  await ctx.space.refresh().catch((error) => { if (error.closed) location.reload(); });
   if (JSON.stringify([ctx.space.state.results, ctx.space.state.reports]) !== before) draw();
 }
 setInterval(lookAgain, 20_000);
