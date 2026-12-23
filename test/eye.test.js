@@ -48,6 +48,11 @@ test('marks are places in the text that was given', () => {
   }
 });
 
+test('a check never starts in the middle of a number', () => {
+  const checks = (text) => eye.read(text).sound.map(({ from, to }) => text.slice(from, to));
+  assert.deepEqual(checks('Two people approve every payment above €10,000 in the payment system.'), ['€10,000 in the payment system']);
+});
+
 test('an empty box has nothing to say', () => {
   assert.deepEqual(eye.read(''), { holes: [], sound: [], open: null });
   assert.deepEqual(eye.read('\n \n'), { holes: [], sound: [], open: null });
