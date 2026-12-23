@@ -22,16 +22,51 @@ const WHY = {
 };
 export const reason = (error) => WHY[error.message] ?? error.message;
 
+// A space of their own: all it needs is a name, and from then on it has a key.
+function opener(name, call, tell) {
+  const go = small('Open a space', async () => {
+    const theirs = name.value.trim();
+    tell(theirs ? '' : 'What is your company called?');
+    if (!theirs) { name.focus(); return; }
+    go.disabled = true;
+    try {
+      await enter(newSecret(), newCompany({ name: theirs, call: call.value.trim() }));
+      face.gaze(null);
+      keep();
+    } catch (error) {
+      go.disabled = false;
+      tell(reason(error));
+    }
+  });
+  return go;
+}
+
+function askKey(tell) {
+  const node = plain('I already have a key', () => {
+    const box = input({ placeholder: 'https://…/desk/#k=…' });
+    const open = async () => {
+      const secret = readKey(box.value);
+      tell(secret ? '' : 'That is not a whole key.');
+      if (secret) await enter(secret).then(() => ctx.go('today'), (error) => tell(reason(error)));
+    };
+    box.addEventListener('keydown', ({ key }) => { if (key === 'Enter') open(); });
+    node.replaceWith(make('div', 'opening', field('Your key', box), actions(small('Open it', open))));
+    box.focus();
+  });
+  return node;
+}
+
+// The street at night. The building is the sample's until somebody writes the name of theirs.
 export function start(problem = '') {
   const back = $('main').querySelector('.sample') !== null; // they were in the sample, and asked for this
   const own = sampleCompany(ctx.map, ctx.pages, ctx.day);
   const goIn = () => openSample(null, own);
   const name = input({ maxLength: 60, autocomplete: 'organization' });
-  const call = input({ maxLength: 30, inputMode: 'tel', autocomplete: 'off' });
+  const call = input({ maxLength: 30, inputMode: 'tel' });
   const typed = () => name.value.trim();
   const wrong = p(problem, 'problem');
   wrong.setAttribute('role', 'alert');
-  const tell = (words) => { wrong.textContent = words; wrong.scrollIntoView({ block: 'nearest' }); };
+  const tell = (words) => { wrong.textContent = words; if (words) wrong.scrollIntoView({ block: 'nearest' }); };
 
   // Its eyes are on the building, or on the name that somebody is writing on it.
   const rest = () => {
@@ -44,20 +79,7 @@ export function start(problem = '') {
   house.querySelector('.block').prepend(head('Every light is a way round a rule.', 'Put in the texts your people follow, and put out the lights. Then the rules ring on everybody’s phone, three minutes a week. You see which ones hold, never who let one slip.'));
 
   const sample = big('Open the sample', goIn);
-  const go = small('Open a space', async () => {
-    if (!typed()) { tell('What is your company called?'); name.focus(); return; }
-    go.disabled = true;
-    wrong.textContent = '';
-    try {
-      const secret = newSecret();
-      await enter(secret, newCompany({ name: typed(), call: call.value.trim() }));
-      face.gaze(null);
-      keep();
-    } catch (error) {
-      go.disabled = false;
-      tell(reason(error));
-    }
-  });
+  const go = opener(name, call, tell);
   const form = make('div', 'form',
     field('Your company', name), field('Your help desk’s number', call, 'If you like. People find it on their card, one tap away.'),
     actions(go), wrong);
@@ -67,25 +89,12 @@ export function start(problem = '') {
   name.addEventListener('input', () => {
     const theirs = typed() !== '';
     const { top } = name.getBoundingClientRect();
-    wrong.textContent = '';
+    tell('');
     nameIt(house, typed() || own.name, theirs);
     sample.classList.toggle('big', !theirs);
     go.classList.toggle('big', theirs);
     scrollBy({ top: name.getBoundingClientRect().top - top, behavior: 'instant' });
     rest();
-  });
-
-  const key = plain('I already have a key', () => {
-    const box = input({ autocomplete: 'off' });
-    const open = async () => {
-      const secret = readKey(box.value);
-      if (!secret) { tell('That is not a whole key.'); return; }
-      wrong.textContent = '';
-      await enter(secret).then(() => ctx.go('today'), (error) => tell(reason(error)));
-    };
-    box.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.stopPropagation(); open(); } });
-    key.replaceWith(make('div', 'opening', field('Your key', box), actions(small('Open it', open))));
-    box.focus();
   });
 
   queueMicrotask(() => {
@@ -97,7 +106,7 @@ export function start(problem = '') {
     house,
     make('div', 'doorway',
       make('div', 'around', actions(sample), p('The lights are real: a small AI reads the texts in your browser. The people and their numbers are invented.', 'fine')),
-      make('div', 'opening', h2('Open your own'), form, key, p('There is no account and no password. Everything you write is locked in this browser, with a key that only you have. The server keeps the locked box.', 'fine'))),
+      make('div', 'opening', h2('Open your own'), form, askKey(tell), p('There is no account and no password. Everything you write is locked in this browser, with a key that only you have. The server keeps the locked box.', 'fine'))),
   ];
 }
 

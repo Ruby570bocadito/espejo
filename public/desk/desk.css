@@ -346,6 +346,8 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .name { padding: 0; border: 0; background: none; font-weight: 700; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
 .who b { font-weight: 700; }
 .floor .name::after { content: ""; position: absolute; inset: 0; }
+.floor .name:focus-visible { outline: 0; }
+.floor .name:focus-visible::after { outline: 3px solid var(--pale); outline-offset: -6px; }
 .panes { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; padding: 0 4px 8px; background: var(--night-3); }
 .pane { position: relative; flex: var(--wide) 1 0; min-width: 24px; max-width: 240px; height: 70px; padding: 0; border: 0; background: var(--room); }
 .pane.lit { min-width: 46px; }
