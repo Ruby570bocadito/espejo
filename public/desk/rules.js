@@ -24,7 +24,7 @@ const WHO = { people: 'People follow it', agent: 'An AI agent follows it' };
 
 // Saved without drawing the screen again: somebody may be in the middle of a word. With the
 // text it started from, it stops if somebody else has changed it since.
-const put = (id, values, base) => ctx.space.change((own) => {
+export const put = (id, values, base) => ctx.space.change((own) => {
   const at = own.book.findIndex((one) => one.id === id);
   if (at < 0) throw new Error('Somebody took this text away. Copy what you wrote before you leave.');
   const one = own.book[at];
@@ -281,6 +281,8 @@ export function rules() {
   readSlowly(one).then(() => { if (title.isConnected) ctx.draw(); });
   return [title];
 }
+// Which text to open, from anywhere else in the console.
+export const showText = (id) => { shown = id; adding = false; };
 // Back to the list, from the menu.
 export const allRules = () => { shown = null; adding = false; };
 export const forgetRules = () => { allRules(); busy = null; forgetReads(); drafts.dropAll(); };
