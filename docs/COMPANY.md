@@ -63,7 +63,8 @@ What is in that file: locked boxes, fingerprints and counters. There is no name,
 
 ## 4. People
 
-1. Paste the texts into **Your rules** and close what you agree with. Choose which ones go on people's phones.
+1. Paste the texts into **Your rules**, or add the files, and close what you agree with. Choose which ones go on people's phones. A space
+   holds 150 texts and about 600,000 characters; a longer handbook is kept in parts.
 2. Add your **teams**. A team is a name and a link: you never upload a list of people. There is a poster with a square to scan, a message
    ready to send and a table with every link.
 3. **Tell them first.** There is a text for that. It works better, and it is fair.
@@ -74,7 +75,7 @@ What is in that file: locked boxes, fingerprints and counters. There is no name,
 ## Ten minutes in a meeting
 
 *Campaigns → Open the big screen.* One of your rules comes up. Everybody says on their phone whether it holds. The reflection answers, and
-then the room closes it together, out loud. The rule is only on that screen: the server and the phones know that there is a question, and
+then the room closes it together, out loud. At the end, what the room wrote goes back into your texts. The rule is only on that screen: the server and the phones know that there is a question, and
 not what it says. Without a server, or without phones, it works with hands.
 
 ## What to know before you say yes

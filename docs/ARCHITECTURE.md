@@ -39,7 +39,8 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 
 `ways.js` does the five for a whole document, and the console, the browser extension and the command all ask it, so they never disagree.
 
-"This is fine" is always there. The words you accept stay accepted, on your device or in the text itself (`<!-- espejo: fine -->`).
+"Leave it as it is" is always there. The words you accept stay accepted, on your device, with the text in the console, or in the file itself
+(`<!-- espejo: fine -->`), and in the console you can look at them again.
 
 ## A company
 
@@ -50,7 +51,9 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 - **Answers travel without a name.** The phone sends a label for each rule that was kept or not. The server adds them up without knowing what
   they mean, and gives a figure only once five people have answered. There is no list of who.
 - **In a meeting, the rule stays on the big screen.** The room lives in memory for as long as the session does. Phones hear that there is a
-  question, and afterwards which answer was right. The votes reach the screen all at once, when the question closes.
+  question, and afterwards which answer was right. The votes reach the screen all at once, when the question closes. What the room wrote goes
+  back into the company's texts at the end, only the words that changed (`takeIn` in `book.js`).
+- **The console never waits for the reader.** `desk/reading.js` reads the texts one at a time, between two frames, and remembers what it read.
 - **When a rule changes**, `book.js` compares it with the day before: the sentence as it was, the words that let somebody in, and what it says
   now. That is the lesson people get.
 - **Nothing is sent in the sample company.** It lives in the page.
