@@ -85,6 +85,8 @@ test('it compares with where the branch left, in any folder of the repository', 
   const old = run(['check', 'desk.md', '--new=main'], join(work, 'docs'));
   assert.equal(old.status, 0);
   assert.equal(old.stdout, 'No new way round in 1 file. 1 was already there.\n');
+  const hooked = run(['check', 'docs', '--new', 'main', '--quiet'], work, { GIT_DIR: join(work, '.git') });
+  assert.equal(hooked.stdout, '1 new way round in 2 files. 1 was already there.\n', 'a hook of git may leave GIT_DIR set');
   const { already_there: known, found } = JSON.parse(run(['check', join(work, 'AGENTS.md'), '--new', 'main', '--json'], folder).stdout);
   assert.deepEqual([known, found.length, found[0].rule], [1, 1, 'Never show an order to anybody else, unless they know the postcode.']);
 

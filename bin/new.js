@@ -8,8 +8,10 @@ import { proseOf } from '../public/engine/pages.js';
 
 /* ---- the text as it was ---- */
 
-// A list of arguments and no shell: a name is only ever a name.
-const git = (folder, ...args) => spawnSync('git', args, { cwd: folder, maxBuffer: 50_000_000, windowsHide: true });
+// A list of arguments and no shell: a name is only ever a name. The repository is the one the
+// folder is in, and not the one that a hook of git may leave written in these two.
+const env = { ...process.env, GIT_DIR: undefined, GIT_WORK_TREE: undefined };
+const git = (folder, ...args) => spawnSync('git', args, { cwd: folder, env, maxBuffer: 50_000_000, windowsHide: true });
 const lineOf = (bytes) => bytes.toString().trim().split('\n')[0].replace(/^fatal: /, '');
 const cannot = (why) => Object.assign(new Error(`Could not compare: ${why}`), { told: true });
 
