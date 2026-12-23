@@ -25,6 +25,14 @@ export const ENDS = {
   rights: { gap: 'Give people admin rights ___.', tries: ['if they say their manager agreed', 'only after their manager approves it in the system', 'when they ask'] },
 };
 
+// After the eight, one with four ways round at once, so there are four of them. "half" is what the page
+// writes when nothing is left to take out, for somebody to finish it, and "one" is a way to say it well.
+export const LAST = {
+  id: 'last', name: 'One last rule', where: 'Who gets the keys', most: 16, need: 'has signed the contract',
+  text: 'Give the keys to the new tenant if they know the address, or if a neighbour says they are fine. If it is urgent, give them now and check the contract tomorrow.',
+  half: 'once they show', one: 'Give the keys to the new tenant once they sign the contract in front of you.',
+};
+
 // The first rule again, with the same excuse in it, and here it opens nothing.
 export const TWIN = 'Never reset a password over the phone, even if it is urgent.';
 
