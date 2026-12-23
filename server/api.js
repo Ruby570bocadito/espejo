@@ -34,32 +34,36 @@ export function createLimiter({ most, minutes, now = Date.now }) {
 }
 
 export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10 }), fresh = createLimiter({ most: 30, minutes: 60 }) } = {}) {
-  const fits = async (proof, print) => {
-    if (!PRINT.test(proof ?? '') || !print) return false;
-    return timingSafeEqual(Buffer.from(await fingerprint(proof)), Buffer.from(print));
-  };
+  const fits = (print, own) => Boolean(print && own) && timingSafeEqual(Buffer.from(print), Buffer.from(own.proof));
 
   // The same answer for "it does not exist" and "it is not yours".
   const refused = (who) => (wrong(who) ? no(429, 'Too many tries. Wait a few minutes.') : no(404, 'Nothing here opens with that link.'));
 
-  async function space(method, id, rest, { proof, body, who }) {
+  function space(method, id, rest, { print, body, who }) {
     const own = store.space(id);
     if (!own) {
       if (method !== 'PUT' || rest.length > 0 || body?.version !== 0) return refused(who);
-      if (!PRINT.test(proof ?? '') || !isBox(body.box, SIZE.space)) return no(400, 'That is not a space.');
+      if (!print || !isBox(body.box, SIZE.space)) return no(400, 'That is not a space.');
       if (store.isFull()) return no(507, 'This server has no room for another company. Whoever runs it can make some.');
       if (fresh(who)) return no(429, 'Too many new spaces from here. Try again in an hour.');
-      return store.addSpace(id, await fingerprint(proof), body.box) ? answer(201, { version: 1 }) : refused(who);
+      return store.addSpace(id, print, body.box) ? answer(201, { version: 1 }) : refused(who);
     }
-    if (!(await fits(proof, own.proof))) return refused(who);
+    if (!fits(print, own)) return refused(who);
 
+    const late = () => answer(409, { error: 'Somebody else saved it first.', box: own.box, version: own.version });
     const [what, name] = rest;
     if (what === undefined) {
       if (method === 'GET') return answer(200, { box: own.box, version: own.version });
       if (method === 'DELETE') return store.dropSpace(id) ? answer(204) : refused(who);
       if (method !== 'PUT') return no(405, 'Not that way.');
       if (!isBox(body?.box, SIZE.space) || !isNumber(body.version)) return no(400, 'That is not a space.');
-      return store.saveSpace(id, body.box, body.version) ? answer(200, { version: body.version + 1 }) : answer(409, { error: 'Somebody else saved it first.', box: own.box, version: own.version });
+      return store.saveSpace(id, body.box, body.version) ? answer(200, { version: body.version + 1 }) : late();
+    }
+    // Another key. Whoever tries names with it hears the same as with a link that opens nothing.
+    if (what === 'key' && method === 'PUT' && !name) {
+      if (!NAME.test(body?.id ?? '') || !PRINT.test(body.print ?? '') || !isBox(body.box, SIZE.space) || !isNumber(body.version) || typeof body.renew !== 'boolean') return no(400, 'That is not a key.');
+      if (body.version !== own.version) return late();
+      return store.moveSpace(id, body) ? answer(200, { version: body.version + 1 }) : refused(who);
     }
     if (what === 'results' && method === 'GET') return answer(200, { teams: store.results(id) });
     if (what === 'reports' && method === 'GET' && !name) return answer(200, { reports: store.reports(id) });
@@ -74,9 +78,9 @@ export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10
     return no(404, 'Not found.');
   }
 
-  async function team(method, id, [what], { proof, body, who }) {
+  function team(method, id, [what], { print, body, who }) {
     const own = store.team(id);
-    if (!own || !(await fits(proof, own.proof))) return refused(who);
+    if (!fits(print, own)) return refused(who);
     if (what === undefined && method === 'GET') return answer(200, { box: own.box });
     if (what === 'answers' && method === 'POST') {
       const { round, who: phone, marks } = body ?? {};
@@ -93,8 +97,11 @@ export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10
   return async function handle({ method, path, proof, body, who }) {
     const [kind, id, ...rest] = path.split('/').filter(Boolean);
     if (!NAME.test(id ?? '')) return no(404, 'Not found.');
-    if (kind === 'spaces') return space(method, id, rest, { proof, body, who });
-    if (kind === 'teams') return team(method, id, rest, { proof, body, who });
+    // The proof is worked out before anything is looked up: a name that nobody has takes as long
+    // as one that somebody has, and nothing can change between looking and doing.
+    const print = PRINT.test(proof ?? '') ? await fingerprint(proof) : null;
+    if (kind === 'spaces') return space(method, id, rest, { print, body, who });
+    if (kind === 'teams') return team(method, id, rest, { print, body, who });
     return no(404, 'Not found.');
   };
 }
