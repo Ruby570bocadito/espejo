@@ -9,17 +9,19 @@ import { POSES } from '../ui/mirror.js';
 import { person, REST, stand } from '../ui/person.js';
 import { company, ctx } from './ctx.js';
 import { putPage } from './page.js';
-import { $, actions, button, capital, doors, face, inWords, make, p, plain, say, some, still } from './parts.js';
-import { book, countOf, eye, isRead, leftIn, leftInPage, pageAsText, read, readSlowly, wake } from './reading.js';
+import { $, actions, button, capital, doors, face, inWords, make, p, plain, say, some, still, wait } from './parts.js';
+import { book, countOf, eye, isRead, load, pageAsText, read, readSlowly } from './reading.js';
 import { asItIs, put, rounds, showText, wayRow } from './rules.js';
 
 export const DARK = 'Not a light on. I hate this street.';
 const PAGE = 'page'; // what the help desk follows has a floor too, right above its doors
-const APART = 55; // ms between one light and the next
+const [APART, DOWN, MOST] = [55, 380, 1200]; // ms between one light and the next, for a blind to move, and until the last one starts
 const seen = new WeakMap(); // for each space, its windows as somebody last saw them
+let outside = new Map(); // and the sample's, before anybody went in
 let last = null; // the last light that was put out from here, to be able to go back
 let quiet = 0; // until then, a window under the mouse says nothing
 let order = []; // the floors that are on the screen, from top to bottom
+let next = 0; // when the next light can go on or off
 
 /* ---- the drawing ---- */
 
@@ -58,7 +60,7 @@ const ROOF = '<svg class="mast" viewBox="0 0 70 70" aria-hidden="true"><path d="
 /* ---- pressing a light ---- */
 
 const lights = () => [...$('main').querySelectorAll('button.lit')];
-export const openFirst = () => { const [node] = lights(); node.focus(); node.click(); };
+export const openLight = (place = 0) => { const node = lights()[place]; node.focus(); node.click(); };
 const textNow = (id) => (id === PAGE ? company().page : book().find((one) => one.id === id));
 
 // The whole sentence, with the words that let somebody in.
@@ -127,7 +129,7 @@ function open(floor, one, node) {
 /* ---- a floor and its windows ---- */
 
 // Its eyes go to where you are. Its drawing is flipped, so its left is your right.
-function lookAt(node) {
+export function lookAt(node) {
   const [from, to] = [$('face'), node].map((one) => { const { left, top, width, height } = one.getBoundingClientRect(); return [left + width / 2, top + height / 2]; });
   const [x, y] = [0, 1].map((side) => Math.max(-1, Math.min(1, (to[side] - from[side]) / 400)));
   face.gaze(-x, y);
@@ -138,7 +140,7 @@ function pane(floor, one) {
   const { text, ways, was, on, left } = one;
   const words = text.replace(/\s+/g, ' ').trim();
   const lit = isLit(one);
-  const node = lit || left.length > 0 ? button('', `pane ${lit ? 'lit' : 'blind'}`, () => open(floor, one, node)) : make('i', `pane${was ? ' lit was' : ''}`);
+  const node = lit || left.length > 0 ? button('', `pane ${lit ? 'lit' : 'blind'}`, () => (floor.press ? floor.press(node) : open(floor, one, node))) : make('i', `pane${was ? ' lit was' : ''}`);
   node.style.setProperty('--wide', Math.sqrt(words.length).toFixed(2));
   node.classList.toggle('shut', Boolean(on));
   const room = left.length === 0 && floor.one.who === 'people' ? things(words) : null;
@@ -159,8 +161,9 @@ function pane(floor, one) {
 }
 
 function floorOf(floor, before) {
-  const { one, name, count } = floor;
+  const { one, name } = floor;
   const ready = isRead(one);
+  const count = countOf(one) ?? 0;
   const all = windowsOf(one.text, ready ? read(one) : [], ready && one.fine.length > 0 ? survey(eye, one).left : []);
   const windows = kept(ready && !still.matches ? since(before, all) : all);
   const few = kept(windows, HOUSE.few);
@@ -173,44 +176,105 @@ function floorOf(floor, before) {
     node.classList.toggle('end', 2 * index >= windows.length); // its sentence opens towards the middle
     return node;
   }));
-  return make('li', `floor${one.who === 'agent' ? ' agent' : ''}${windows.length === 0 ? ' wall' : ''}`,
+  floor.node = make('li', `floor${one.who === 'agent' ? ' agent' : ''}${windows.length === 0 ? ' wall' : ''}`,
     make('div', 'who', button(name, 'name', floor.open), make('small', '', words), one.who === 'agent' ? make('small', '', 'An AI agent follows it') : null), panes);
+  return floor.node;
 }
 
 /* ---- all of it ---- */
 
-// What has changed since the last look changes in front of whoever is looking, one by one.
-function move(house, floors, mine) {
-  const moving = [...house.querySelectorAll('.shut, .was')];
-  for (const [index, node] of moving.entries()) node.style.setProperty('--wait', `${Math.min(index * APART, 1200)}ms`);
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (!house.isConnected) return;
-    for (const node of moving) node.classList.toggle('shut');
-    for (const { id, look } of floors) if (look) mine.set(id, look);
-  }));
+// One after another, and after the ones that are already on their way.
+function inTurn(windows) {
+  const now = performance.now();
+  for (const node of windows) {
+    next = Math.max(next, now);
+    node.style.setProperty('--wait', `${next - now}ms`);
+    next = Math.min(next + APART, now + MOST);
+  }
 }
 
-// Everything is dark until it has read what is on the screen. Then it draws once.
-async function readAhead(house, floors) {
-  const unread = floors.filter(({ one }) => !isRead(one));
-  if (unread.length === 0) { if (leftIn() === null) wake(house); return; }
-  for (const { one } of unread) await readSlowly(one);
-  if (house.isConnected) ctx.draw();
+// What has changed since the last look changes in front of whoever is looking.
+function move(floors, mine) {
+  const now = floors.map(({ id, node, look }) => ({ id, node, look }));
+  return new Promise((done) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      done();
+      const here = now.filter(({ node }) => node.isConnected);
+      const moving = here.flatMap(({ node }) => [...node.querySelectorAll('.shut, .was')]);
+      inTurn(moving);
+      for (const node of moving) node.classList.toggle('shut');
+      for (const { id, look } of here) if (look) mine.set(id, look);
+    }));
+  });
+}
+
+// The same floor, now that somebody has read it.
+function lightUp(floor, mine) {
+  const { node } = floor;
+  const here = node.contains(document.activeElement);
+  node.replaceWith(floorOf(floor, mine.get(floor.id) ?? []));
+  if (here) floor.node.querySelector('.name').focus({ preventScroll: true });
+  return move([floor], mine);
+}
+
+// A floor is dark until it has been read, and then its lights go on. What is on the screen goes
+// first, and the rest after it: until then nobody can tell which ones are the worst.
+async function readAhead({ house, floors, mine, told, pause }) {
+  const dark = floors.filter(({ one }) => !isRead(one));
+  const unread = dark.length > 0 ? dark : book().filter((one) => countOf(one) === null).map((one) => ({ one }));
+  if (unread.length === 0) return;
+  try { await Promise.all([load(), wait(pause)]); } catch {
+    for (const { node } of dark) node.querySelector('small').textContent = 'Not read';
+    house.querySelector('.legend').textContent = 'The AI that reads them did not load. Open this page again.';
+    return;
+  }
+  let moved = null;
+  for (const floor of unread) {
+    await readSlowly(floor.one);
+    if (!house.isConnected) return;
+    if (floor.node) moved = lightUp(floor, mine);
+    told();
+  }
+  await moved;
+  await wait(next + DOWN - performance.now());
+  if ($('box').open) await new Promise((done) => { $('box').addEventListener('close', done, { once: true }); });
+  if (!house.isConnected) return;
+  if (dark.length === 0) order = []; // all of them are counted now: the worst go to the top
+  ctx.draw();
 }
 
 const textFloor = (one) => ({ id: one.id, one, name: one.name, count: countOf(one) ?? 0, open: () => { showText(one.id); ctx.go('rules'); }, save: (values) => put(one.id, values, one.text) });
-const pageFloor = (one) => ({ id: PAGE, one, name: 'Help desk page', count: leftInPage() ?? 0, open: () => ctx.go('page'), save: putPage });
+const pageFloor = (one) => ({ id: PAGE, one, name: 'Help desk page', count: countOf(one) ?? 0, open: () => ctx.go('page'), save: putPage });
 
 function roofOf(legend) {
-  const sign = p(company().name, 'sign');
-  sign.style.setProperty('--letters', company().name.length);
+  const sign = make('p', 'sign');
   sign.setAttribute('aria-hidden', 'true');
   const roof = make('div', 'roof', p(legend, 'legend'), sign);
   roof.insertAdjacentHTML('beforeend', ROOF);
   return roof;
 }
+function paint(house, name) {
+  const sign = house.querySelector('.sign');
+  sign.textContent = name;
+  sign.style.setProperty('--letters', name.length);
+  house.setAttribute('aria-label', `${name} at night`);
+}
 const streetOf = ({ open, all, words }) => make('li', 'floor street',
   make('div', 'who', make('b', '', 'The doors'), make('small', '', words)), make('div', 'panes', open === null ? null : doors(open, all, 'street')));
+
+// `rest` is what it goes back to when nobody is at a window, and `told` is what it calls every
+// time that it has read one more text. It stays dark for `pause` ms at least.
+function putUp({ name, legend, floors, street = null, mine, rest, told, pause = 0 }) {
+  const front = make('ul', 'floors', ...floors.map((floor) => floorOf(floor, mine.get(floor.id) ?? [])), street && streetOf(street));
+  const house = make('section', 'night house', make('div', 'block', roofOf(legend), front), make('i', 'pavement'));
+  paint(house, name);
+  const leave = () => { if (!$('box').open && performance.now() > quiet) rest(); };
+  front.addEventListener('pointerleave', leave);
+  front.addEventListener('focusout', ({ relatedTarget }) => { if (relatedTarget && !front.contains(relatedTarget)) leave(); });
+  move(floors, mine);
+  readAhead({ house, floors, mine, told, pause });
+  return house;
+}
 
 // A text that was here before and has changed since is read at once, before anything is counted:
 // only a sentence or two are new, and its floor does not go dark for a moment.
@@ -220,33 +284,56 @@ export function catchUp() {
   for (const { id, one } of [...book().map(textFloor), pageAsText() && pageFloor(pageAsText())].filter(Boolean)) if (mine.has(id)) read(one);
 }
 
-// `street` is how many of the page's ways in are open, out of how many, and what to say about
-// them; null without a page. `rest` is what it goes back to when nobody is at a window.
-export function building(street, rest) {
+// The company that is open. `street` is how many of the page's ways in are open, out of how
+// many, and what to say about them; null without a page.
+export function building(street, rest, told) {
   const page = pageAsText();
   const looking = $('main').querySelector('.house') !== null;
   const { floors, rest: others } = floorsOf(book().map(textFloor), HOUSE.floors - (page ? 1 : 0), looking ? order : []);
   if (page) floors.push(pageFloor(page));
-  if (!seen.has(ctx.space)) seen.set(ctx.space, new Map());
-  const mine = seen.get(ctx.space);
+  if (!seen.has(ctx.space)) seen.set(ctx.space, ctx.sample ? outside : new Map());
   const ready = floors.every(({ one }) => isRead(one));
   const lit = floors.some(({ count }) => count > 0);
-  order = ready && leftIn() !== null ? floors.map(({ id }) => id) : []; // nobody has a place until all are counted
-
-  const front = make('ul', 'floors', ...floors.map((floor) => floorOf(floor, mine.get(floor.id) ?? [])), street && streetOf(street));
-  const house = make('section', 'night house', make('div', 'block', roofOf(ready && !lit ? 'A light would be a way round.' : 'Every light is a way round. Press it to put it out.'), front), make('i', 'pavement'));
-  house.setAttribute('aria-label', 'Your company at night');
-  const leave = () => { if (!$('box').open && performance.now() > quiet) { face.gaze(null); rest(); } };
-  front.addEventListener('pointerleave', leave);
-  front.addEventListener('focusout', ({ relatedTarget }) => { if (relatedTarget && !front.contains(relatedTarget)) leave(); });
-  move(house, floors, mine);
-  readAhead(house, floors);
+  order = floors.map(({ id }) => id);
 
   const more = others.reduce((sum, { count }) => sum + count, 0);
   return {
-    house,
+    house: putUp({
+      name: company().name, legend: ready && !lit ? 'A light would be a way round.' : 'Every light is a way round. Press it to put it out.',
+      floors, street, mine: seen.get(ctx.space), rest, told,
+    }),
     lit: ready && lit,
     undo: last?.space === ctx.space && textNow(last.id)?.text === last.text ? plain('Undo', goBack) : null,
     others: others.length === 0 ? null : make('p', '', `${capital(some(others.length, 'more text', 'more texts'))}${more > 0 ? `, with ${inWords(more)} ${rounds(more)}` : ''}. `, button('See them in Your rules', 'plain inline', () => ctx.go('rules'))),
   };
+}
+
+/* ---- from outside ---- */
+
+const LEGEND = 'A floor for each text.\nA window for each sentence.\nPress a light.';
+
+// The sample company's, before anybody goes in. What they press is inside, so `goIn` opens it
+// first, and then the same thing is pressed there.
+export function fromOutside(own, goIn, rest, told) {
+  outside = new Map();
+  const floors = [...own.book.map(textFloor), pageFloor(pageAsText(own))].map((floor) => ({
+    ...floor,
+    open: () => goIn().then(floor.open),
+    press: (node) => { const place = lights().indexOf(node); return goIn().then(() => openLight(place)); },
+  }));
+  order = floors.map(({ id }) => id);
+  const house = putUp({ name: own.name, legend: LEGEND, floors, mine: outside, rest, told, pause: 800 });
+  house.classList.add('outside');
+  return house;
+}
+
+// With the name of another company on its roof it is a new building: nothing is written there
+// yet, so there is not a light on.
+export function nameIt(house, name, blank) {
+  paint(house, name);
+  if (house.classList.contains('blank') === blank) return;
+  inTurn(house.querySelectorAll('.lit'));
+  house.classList.toggle('blank', blank);
+  house.querySelector('.floors').inert = blank;
+  house.querySelector('.legend').textContent = blank ? 'Nothing written yet.' : LEGEND;
 }
