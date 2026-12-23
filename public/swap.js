@@ -68,7 +68,7 @@ const readings = [];
 
 // It reads each rule when you get it, and says nothing until you have answered.
 function read() {
-  if (eye) for (let index = 0; index <= Math.min(at, ALL.length - 1); index += 1) readings[index] ??= readLevel(eye, ALL[index]);
+  if (eye) ALL.slice(0, at + 1).forEach((level, index) => { readings[index] ??= readLevel(eye, level); });
 }
 
 function ask() {
@@ -139,6 +139,7 @@ function answer(right, picked = null) {
   mirror.gaze(null);
   line.replaceChildren();
   const tell = () => {
+    // It does not wait for goOn(), because a second press has to get through.
     const next = button(at < SWAP.length - 1 ? 'Next rule' : at < SWAP.length ? 'One more: two rules' : 'Let Dani mend it', 'answer main', () => { goOn(result); });
     next.setAttribute('aria-describedby', 'swap-said swap-way swap-about'); // "It was here", and where
     help.replaceChildren(result, make('div', 'fixes', next));
@@ -196,7 +197,7 @@ async function mend(text, now, shape, result, going) {
   while (tail < Math.min(text.length, now.length) - head && text.at(-1 - tail) === now.at(-1 - tail)) tail += 1;
   if (!/\p{L}/u.test(text.slice(text.length - tail))) tail = 0; // a full stop on its own goes with the words
   const old = text.length - tail;
-  result.replaceChildren(make('p', 'said', 'Dani mends it.', make('span', 'unseen', ` They write “${now.slice(head, now.length - tail).replace(/^\P{L}+/u, '')}”.`)));
+  result.replaceChildren(make('p', 'said', 'Dani mends it.', make('span', 'unseen', ` They write “${now.slice(head, now.length - tail).replace(/^\P{L}+|\P{L}+$/gu, '')}”.`)));
   const hole = pieces.findIndex(({ right }) => right);
   mirror.you('firm');
   line.replaceChildren();
