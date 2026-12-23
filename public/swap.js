@@ -6,6 +6,8 @@ import { createMirror } from './ui/mirror.js';
 import { BEATEN } from './engine/voice.js';
 import { SWAP, TWO, cut, readLevel, timeOf, verdict } from './levels.js';
 
+// A word of two letters never ends a line: on its own it would be too small for a finger.
+const glue = (text) => text.replace(/(?<![\p{L}’])(\p{L}{1,2}) /gu, '$1\u00a0');
 const ALL = [...SWAP, TWO];
 const wide = matchMedia('(min-width: 900px)');
 
@@ -16,16 +18,16 @@ const styles = new Promise((done, failed) => {
 // ---- the same bench, seen from the other side ----
 
 const line = make('p', 'line');
-const you = make('div', 'who');
+const player = make('div', 'who');
 const dani = make('div', 'who');
-const title = Object.assign(make('h1', '', 'Now you are the reflection. Find the way in.'), { tabIndex: -1 });
+const title = Object.assign(make('h1'), { tabIndex: -1 });
 const where = Object.assign(make('p', 'where'), { id: 'swap-where' });
 const words = Object.assign(make('p', 'pieces'), { id: 'swap-words' });
 const ghost = make('p', 'pieces ghost');
 const sheet = Object.assign(make('div', 'sheet', words, ghost), { tabIndex: -1 });
 const help = make('div', 'help');
 const bench = make('section', 'bench swapped',
-  make('div', 'night', make('div', 'bar', button('Back to my side', 'plain', () => leave())), line, you),
+  make('div', 'night', make('div', 'bar', button('Back to my side', 'plain', () => leave())), line, player),
   make('div', 'day', make('div', 'bar', make('p', 'brand', 'Espejo')), title, where, sheet, help, dani));
 bench.setAttribute('aria-label', 'You are the reflection');
 line.setAttribute('aria-live', 'polite');
@@ -34,9 +36,10 @@ sheet.setAttribute('role', 'group');
 sheet.setAttribute('aria-labelledby', where.id);
 sheet.setAttribute('aria-describedby', words.id);
 
-const mirror = createMirror(dani, you);
+// In the drawing "you" is Dani and "it" is the reflection, and that is who you are now.
+const mirror = createMirror(dani, player);
 mirror.copying(false);
-you.querySelector('.badge text').textContent = 'YOU';
+player.querySelector('.badge text').textContent = 'YOU';
 
 function say(text) {
   line.replaceChildren(...spoken(text));
@@ -56,6 +59,7 @@ function stop() {
 // ---- one rule after another ----
 
 let eye = null;
+let lost = false; // it could not be loaded
 let at = 0;
 let pieces = [];
 let nodes = [];
@@ -74,10 +78,11 @@ function ask() {
   const level = ALL[at];
   bench.classList.remove('awake', 'smiling', 'held', 'wiping');
   bench.style.removeProperty('--left');
+  title.textContent = 'Now you are the reflection. Find the way in.';
   where.textContent = at < SWAP.length ? `Rule ${at + 1} of ${SWAP.length}, ${level.where}. Dani wrote it.` : 'Two rules this time. Dani wrote both.';
   pieces = cut(level);
   nodes = pieces.map((one, index) => {
-    const node = piece(level.text.slice(one.from, one.to).trim(), () => answer(one.right, node));
+    const node = piece(glue(level.text).slice(one.from, one.to).trim(), () => answer(one.right, node));
     node.style.setProperty('--at', `${index * 110}ms`);
     for (const event of ['pointerenter', 'focus']) node.addEventListener(event, () => { if (!told) lookAt(node); });
     node.addEventListener('pointerleave', () => { if (!told) lookAt(null); });
@@ -97,7 +102,7 @@ function fit() {
   const { text, now = '' } = ALL[Math.min(at, ALL.length - 1)];
   SIZES.find((pixels) => {
     sheet.style.setProperty('--size', `${pixels}px`);
-    return [text, now].every((one) => { ghost.textContent = one; return ghost.offsetHeight <= sheet.clientHeight; });
+    return [text, now].every((one) => { ghost.textContent = glue(one); return ghost.offsetHeight <= sheet.clientHeight; });
   });
   ghost.textContent = '';
 }
@@ -116,28 +121,29 @@ function lookAt(node) {
 function answer(right, picked = null) {
   if (told) return;
   const level = ALL[at];
-  const result = Object.assign(make('div'), { id: 'swap-result' });
+  const result = make('div');
   result.setAttribute('aria-live', 'polite');
   told = () => {
-    const { said, about } = verdict(level, right, readings[at]);
-    result.replaceChildren(make('p', 'said', said), make('p', '', about));
+    const { said, about } = verdict(level, right, readings[at], lost);
+    result.replaceChildren(Object.assign(make('p', 'said', said), { id: 'swap-said' }), Object.assign(make('p', '', about), { id: 'swap-about' }));
   };
   told();
-  if (sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true });
   nodes.forEach((node, index) => {
     node.removeAttribute('role');
     node.removeAttribute('tabindex');
     node.classList.toggle('mine', node === picked);
     node.classList.toggle('in', pieces[index].right);
+    if (pieces[index].right) node.id = 'swap-way';
     node.style.setProperty('--wait', right ? '0ms' : '300ms');
   });
   mirror.gaze(null);
   line.replaceChildren();
   const tell = () => {
     const next = button(at < SWAP.length - 1 ? 'Next rule' : at < SWAP.length ? 'One more: two rules' : 'Let Dani mend it', 'answer main', () => { goOn(result); });
-    next.setAttribute('aria-describedby', result.id);
+    next.setAttribute('aria-describedby', 'swap-said swap-way swap-about'); // "It was here", and where
     help.replaceChildren(result, make('div', 'fixes', next));
     next.focus({ preventScroll: true });
+    help.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
   };
   if (level.way) return strike(level, right ? 0 : 300, tell);
   mirror.it('stuck');
@@ -170,9 +176,8 @@ async function goOn(result) {
   const level = ALL[at];
   if (level.now) {
     mending = true;
-    result.replaceChildren(make('p', 'said', 'Dani mends it.'));
     told = () => {};
-    await mend(level, () => mine === run);
+    await mend(glue(level.text), glue(level.now), level.shape, result, () => mine === run);
     mending = false;
     quick = false;
     if (mine !== run) return;
@@ -184,25 +189,27 @@ async function goOn(result) {
 }
 
 // They rub out what let you in, and the smile goes with it. Then they write what was missing.
-async function mend({ text, now, shape }, going) {
+async function mend(text, now, shape, result, going) {
   let head = 0;
   while (text[head] === now[head]) head += 1;
   let tail = 0;
   while (tail < Math.min(text.length, now.length) - head && text.at(-1 - tail) === now.at(-1 - tail)) tail += 1;
   const old = text.length - tail;
+  result.replaceChildren(make('p', 'said', 'Dani mends it.', make('span', 'unseen', ` They write “${now.slice(head, now.length - tail).replace(/^\P{L}+/u, '')}”.`)));
   const hole = pieces.findIndex(({ right }) => right);
   mirror.you('firm');
   line.replaceChildren();
   bench.classList.add('wiping');
-  for (let end = old; !still.matches; end = Math.max(head, end - Math.ceil((old - head) / 16))) {
-    const place = (index) => (index <= end ? index : Math.max(end, index - old + end));
+  const steps = still.matches ? 0 : 16;
+  for (let step = 1; step <= steps; step += 1) {
+    const end = old - Math.round((old - head) * step / steps);
     const less = text.slice(0, end) + text.slice(old);
+    const place = (index) => (index <= end ? index : Math.max(end, index - old + end));
     const from = place(pieces[hole].from);
     const to = place(pieces[hole].from + nodes[hole].textContent.length);
     words.replaceChildren(less.slice(0, from), make('span', 'piece in', less.slice(from, to)), less.slice(to));
-    mirror.it(shape, 'wiped', (old - end) / (old - head));
-    bench.style.setProperty('--left', String((end - head) / (old - head)));
-    if (end === head) break;
+    mirror.it(shape, 'wiped', step / steps);
+    bench.style.setProperty('--left', String(1 - step / steps));
     await pause(20);
     if (!going()) return;
   }
@@ -224,23 +231,22 @@ async function mend({ text, now, shape }, going) {
   await pause(1300);
 }
 
-// What it missed is said with its own numbers.
+// The end. What the network missed is said with its own numbers, or not at all.
 function finish() {
   stop();
-  where.textContent = 'All of them are mended.';
+  where.textContent = 'All of them hold now.';
   mirror.it('amused');
   mirror.you('relieved');
   say('That’s why you have the last word.');
-  const result = make('div');
   told = () => {
     const missed = readings.filter(({ marks }, index) => ALL[index].way && !marks.length).length;
     const ms = readings.reduce((sum, one) => sum + one.ms, 0);
-    result.replaceChildren(make('p', 'said', eye ? `The AI missed ${inWords(missed)} of the ${inWords(ALL.length)}.` : 'You did all of them by yourself.'), make('p', '', eye ? `It read them all in ${timeOf(ms)}. It reads words, and you know what they mean.` : 'The AI is still learning to read. One moment.'));
+    title.textContent = eye ? `The AI read all ${inWords(ALL.length)} in ${timeOf(ms)}, and missed ${inWords(missed)}.` : 'You did it on your own. The AI has not read any of them.';
   };
   told();
   const home = button('Back to my side', 'answer main', () => leave());
-  help.replaceChildren(result, make('div', 'fixes', home));
-  home.focus({ preventScroll: true });
+  help.replaceChildren(make('p', '', 'It reads words. You know what they mean.'), make('div', 'fixes', home));
+  title.focus({ preventScroll: true });
 }
 
 // ---- the turn ----
@@ -270,7 +276,7 @@ function leave() {
 // It ends when you are back on your side, where everything is as you left it.
 export async function swapPlaces(loading) {
   await styles;
-  loading.then((ready) => { eye = ready; read(); told?.(); }, () => {});
+  loading.then((ready) => { eye = ready; read(); }, () => { lost = true; }).then(() => told?.());
   const front = $('bench');
   const focused = document.activeElement;
   const scrolled = scrollY;
@@ -282,11 +288,12 @@ export async function swapPlaces(loading) {
     front.before(bench);
     front.classList.add('aside');
     scrollTo(0, 0);
-    if (at === ALL.length) at = 0;
+    if (told) at = at + 1 < ALL.length ? at + 1 : 0; // you had answered that one
     ask();
   });
   title.focus({ preventScroll: true });
   await left;
+  leaving = true;
   over.abort();
   stop();
   hurry();

@@ -54,8 +54,9 @@ test('whatever you answer, it is told as it was', () => {
 });
 
 test('nothing is said about the network until it has read the rule, and then only what it did', () => {
-  for (const level of ALL) for (const right of [true, false]) {
-    const { said, about } = verdict(level, right, null);
+  for (const level of ALL) for (const right of [true, false]) for (const lost of [true, false]) {
+    const { said, about } = verdict(level, right, null, lost);
+    assert.equal(/One moment/.test(about), !lost, 'nobody is told to wait for what is not coming');
     assert.doesNotMatch(`${said} ${about}`, /\d|marked|found|missed|either|didn’t|saw/, `${said} ${about}`);
     assert.equal(/holds\.$/.test(said), !level.way, said);
   }
@@ -71,7 +72,7 @@ test('Dani mends every one that was open, and there is nothing left to use', () 
   for (const { text, way, shape, says, now, saw, why } of ALL) {
     assert.match(says, LINE, says);
     assert.equal(Boolean(way), Boolean(shape && now), text);
-    assert.equal(Boolean(saw), Boolean(why), text);
+    if (saw) assert.ok(why, text);
     if (!way) continue;
     assert.ok(SHAPES.includes(shape));
     assert.ok(text.includes(way));

@@ -3,6 +3,7 @@
 /* While it turns there is something darker behind the glass, or its light half would not have an edge. */
 .turning { overflow-x: clip; background: var(--day-3); }
 .bench.aside { position: absolute; inset: 0 0 auto; visibility: hidden; }
+.unseen { position: absolute; clip-path: inset(50%); } /* only for who cannot see the marks */
 
 /* ---- everything changes sides, and Dani is the one who reads backwards ---- */
 .swapped .night .bar { justify-content: flex-start; }
@@ -25,9 +26,8 @@
 .pieces [role="button"] { background-color: var(--paper); cursor: pointer; animation: word 260ms linear var(--at, 0ms) backwards; }
 .pieces [role="button"]:active { background-color: var(--day-3); }
 .pieces .in { background-size: calc(100% * var(--left, 1)) 100%; transition: background-color 160ms, background-size 380ms linear var(--wait, 0ms); }
-.pieces .mine:not(.in) { background: linear-gradient(currentColor, currentColor) 0 92% / 100% 0.055em no-repeat; }
-.pieces .new { background-color: var(--paper); }
-.wiping .pieces .in { transition-duration: 60ms; }
+/* what you picked stays on its paper, and what Dani writes instead is a patch of it */
+.pieces :is(.mine, .new):not(.in) { background-color: var(--paper); }
 @media (hover: hover) { .pieces [role="button"]:hover { background-color: var(--day-3); } }
 
 /* ---- phones: the night on top ---- */
@@ -42,5 +42,13 @@
   .bench.swapped::after { inset: 0 0 auto; background: linear-gradient(to top, rgb(255 133 82 / 0.24), transparent 62%); transform-origin: 0 100%; }
   /* a finger needs 44 px, however small the words are */
   .pieces { line-height: max(1.36em, 48px); }
-  .pieces .piece { padding-block: max(0px, (44px - 1.26em) / 2); }
+  .pieces .piece { padding-block: max(0px, (45px - 1.24em) / 2); }
+}
+/* a small phone: everything in one screen */
+@media (max-width: 899px) and (max-height: 739px) {
+  .bench.swapped { --below: max(29dvh, 180px); }
+  .bench.swapped .night .who { width: min(48%, 24svh); }
+  .bench.swapped .day { grid-template-rows: auto auto minmax(194px, 1fr) auto; padding-top: 8px; }
+  .bench.swapped .help { gap: 8px; min-height: 170px; padding-bottom: 10px; }
+  .swapped .where { font-size: var(--small); }
 }

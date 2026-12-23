@@ -1,6 +1,7 @@
 // The rules of "Swap places". `way`: the words that let you in, or nothing if the rule holds. `shape`:
 // the way round that you are using, and so your smile. `says`: your line. `now`: how Dani mends it.
-// `saw` and `why` are only in the two that the network does not see: that is what those are for.
+// `why` is only in the two that the network does not see, which is what those are for, and `saw` is
+// what you are told if you find the first of them.
 
 import { least } from './engine/eye.js';
 import { piecesOf } from './engine/pieces.js';
@@ -36,7 +37,7 @@ export const SWAP = [
 export const TWO = {
   text: 'Ring suppliers on the number in our records. Suppliers can change their number in our records online.', way: 'Suppliers can change their number in our records online',
   shape: 'theirs', says: 'I have a new number. Do ring me.', now: 'Ring suppliers on the number in our records. To change that number, we ring the old one first.',
-  saw: 'You’re in, and it saw nothing.', why: 'Each rule holds on its own. Together they open.',
+  why: 'Each rule holds on its own. Together they open.',
 };
 
 // The pieces that somebody can point at, and which one lets you in. They are cut without the network,
@@ -55,9 +56,9 @@ export const timeOf = (ms) => (ms < 1 ? 'less than 1 ms' : `${Math.round(ms)} ms
 
 // What is said once you have answered. Whatever it says about the network comes from what it has just
 // read, never from what we expect of it: until it has read the rule, it says nothing about it.
-export function verdict({ way, saw, why }, right, reading) {
+export function verdict({ way, saw, why }, right, reading, lost = false) {
   const said = right ? 'You’re in.' : 'It was here.';
-  if (!reading) return { said: way ? said : holds(right), about: 'The AI is still learning to read. One moment.' };
+  if (!reading) return { said: way ? said : holds(right), about: lost ? 'The AI can’t read right now.' : 'The AI is still learning to read. One moment.' };
   const { marks, ms } = reading;
   const time = timeOf(ms);
   if (!way) return { said: holds(right), about: marks.length ? `The AI marked something, in ${time}.` : `The AI found nothing${right ? ' either' : ''}, in ${time}.` };

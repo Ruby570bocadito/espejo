@@ -510,7 +510,7 @@ where();
 addEventListener('hashchange', () => { if (sent()) open(CASES.length); });
 if (sent() || new URLSearchParams(location.search).has('mine')) open(CASES.length);
 else open(0, { slowly: true });
-if (new URLSearchParams(location.search).has('swap')) wait(900).then(swap);
+if (new URLSearchParams(location.search).has('swap')) Promise.all([import('./swap.js'), wait(900)]).then(swap);
 loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
 
 // ---- further down ----
