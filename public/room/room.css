@@ -36,7 +36,7 @@
 
 /* ---- a slip of paper for every answer ---- */
 .slips { --wide: 3.2vw; --step: 3.9vw; --edge: calc(100vw - var(--pad)); --desk: calc(var(--front) + 2.35svh); --thick: min(1.5svh, calc(42svh / var(--most, 1))); position: absolute; z-index: 4; inset: 0; container-type: size; pointer-events: none; transition: transform 560ms cubic-bezier(0.3, 1.5, 0.45, 1); }
-.slips.words { --step: 9vw; }
+.slips.words { --step: 5.8vw; --edge: calc(98vw - var(--pad)); }
 .slips > * { --pile: calc(var(--edge) - var(--wide) / 2 - var(--off, 0) * var(--step)); position: absolute; left: 0; bottom: 0; }
 /* on the line, until the question closes */
 .slip { --x: calc(50vw + var(--slide)); --y: calc(var(--desk) + var(--at) * var(--thick)); --spin: var(--turn); width: var(--wide); height: max(2px, calc(var(--thick) * var(--part, 1) - 2px)); border-radius: 1px; background: var(--paper); box-shadow: 0 1.5px 0 rgb(12 43 38 / 0.22); transform: translate(calc(var(--x) - 50%), calc(-1 * var(--y))) rotate(var(--spin)); animation: drop 260ms var(--out) var(--wait, 0ms) backwards; }
@@ -104,7 +104,7 @@
   .score { width: 100%; }
   /* the line goes from side to side, and so do the slips on it */
   .slips { --wide: 6.2vw; --step: 7.8vw; --edge: 57vw; --desk: calc(var(--front) + 1.4svh); --thick: min(1.2svh, calc(15svh / var(--most, 1))); }
-  .slips.words { --step: 24vw; }
+  .slips.words { --step: 16vw; --edge: 57vw; }
   .slip { --x: calc(20px + (var(--at) + 0.5) * min(4.4vw, (100vw - 40px) / var(--most, 1))); --y: calc(var(--below) - var(--thick) / 2); --spin: calc(90deg + var(--turn)); }
   .shut .slip { --x: calc((var(--at) + 0.5) * 100vw / var(--all)); --y: calc(var(--below) - var(--thick) / 2); --spin: calc(90deg + var(--turn) * 1.6); }
   .pile, .pile .number { font-size: 0.75rem; }

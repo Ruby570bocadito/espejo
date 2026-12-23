@@ -96,8 +96,9 @@ function wipe(much) {
 
 /* ---- the room ---- */
 
+// What the screen tells is not waited for longer than a moment: with the line down, the meeting goes on.
 const ask = async (method, path = '', body = null) => {
-  const response = await fetch(`${server}api/rooms${path}`, { method, headers: { ...(room && { Authorization: `Bearer ${room.key}` }), ...(body && { 'Content-Type': 'application/json' }) }, ...(body && { body: JSON.stringify(body) }) });
+  const response = await fetch(`${server}api/rooms${path}`, { method, headers: { ...(room && { Authorization: `Bearer ${room.key}` }), ...(body && { 'Content-Type': 'application/json' }) }, ...(body && { body: JSON.stringify(body), signal: AbortSignal.timeout(4000) }) });
   if (!response.ok) throw Object.assign(new Error('no'), { over: response.status === 404 });
   return response.status === 204 ? null : response.json();
 };
