@@ -103,8 +103,10 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
 /* ---- what it says ---- */
 .bench .night { padding: 14px var(--pad) 0; }
 .night .bar { justify-content: flex-end; }
-.night .bar a { padding: 10px 0; font-size: var(--small); font-variation-settings: "SHRP" 0; text-decoration-color: transparent; transition: text-decoration-color 160ms; }
+.night .bar a, .more a { padding: 10px 0; font-size: var(--small); font-variation-settings: "SHRP" 0; }
+.night .bar a { text-decoration-color: transparent; transition: text-decoration-color 160ms; }
 .night .bar a:hover { text-decoration-color: currentColor; }
+.more { display: none; }
 .line { position: relative; z-index: 2; margin-top: 1.6svh; min-height: 2.2em; font-size: var(--huge); font-weight: 800; line-height: 1.06; letter-spacing: -0.034em; text-wrap: balance; }
 
 /* ---- short windows ---- */
@@ -140,12 +142,14 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
   .all .wash { display: grid; top: 14px; padding: 0 10px; }
   .all .line { margin-top: 74px; }
   .line { width: 56%; margin-top: 18px; font-size: min(6.9vw, 4.6svh); }
+  .more { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 4px 20px; background: var(--night-2); }
 }
 /* the room for what you can do is kept from the start, or the rule would change size when it comes and goes */
 @media (max-width: 899px) and (min-height: 740px) { .bench .help { min-height: 208px; align-content: start; } }
 @media (max-width: 359px) {
   .bench .bar { flex-wrap: wrap; gap: 0; }
   .faces { margin: 0 -4px; }
+  .more a { font-size: 0.875rem; }
 }
 /* with the keyboard up there is only room for the rule and the face */
 @media (max-width: 899px) and (max-height: 520px) and (pointer: coarse) {

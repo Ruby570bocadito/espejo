@@ -8,6 +8,7 @@
 .page textarea::selection { background: #0c2b2633; color: transparent; }
 .page textarea::placeholder { color: #45655e; opacity: 1; }
 .ink { isolation: isolate; pointer-events: none; }
+.ink .asks { visibility: hidden; }
 
 /* under the letters of the line above, or it would cut the tail of a p */
 .ink mark { position: relative; z-index: -1; margin: 0 -0.05em; padding: 0 0.05em; border-radius: 0.1em; background: linear-gradient(var(--light), var(--light)) 0 0 / 0% 100% no-repeat; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-size 380ms linear, opacity 200ms; }

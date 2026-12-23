@@ -36,6 +36,8 @@ export function createWriter(sheet, { change }) {
     }
     plain(text.length);
     if (caret !== null) nodes.push(make('i', 'caret'));
+    // An empty sheet is as tall as what it asks for, or the end of that would not be seen.
+    else if (text === '') nodes.push(make('span', 'asks', box.placeholder));
     ink.replaceChildren(...nodes, '​');
     for (const [key, node] of kept) if (!drawn.has(key)) requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add('lit')));
     drawn = kept;
