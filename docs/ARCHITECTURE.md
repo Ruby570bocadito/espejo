@@ -17,6 +17,7 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 | Where | Files | What it adds |
 |---|---|---|
 | The page | `public/index.html`, `home.js`, `ui/mirror.js`, `ui/writer.js` | The two figures, eight rules, one of your own |
+| Its last rule | `public/four.js`, `engine/four.js` | One rule with four ways round: the glass breaks, and there is a face for each |
 | The other side of it | `public/swap.js`, `levels.js`, `engine/pieces.js` | You are the reflection, and Dani writes. The network reads the same rules and says what it saw, and what it missed |
 | Its exam | `public/exam.js`, `engine/exam.js`, `scripts/pack-exam.js` | 490 rules, read by your own computer, with every mistake |
 | A browser | `extension/` | Reads the box you are writing in when you press its button |

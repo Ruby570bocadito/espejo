@@ -27,6 +27,14 @@ test('the last rule has four ways round, and each of them says something else', 
   assert.equal(count(LAST.text), 2 * LAST.most, 'and it has twice the words that it needs');
 });
 
+test('in the glass each of the four smiles in its own way', async () => {
+  globalThis.matchMedia ??= () => ({ matches: true }); // the drawing asks the browser how still to be
+  const { POSES } = await import('../public/ui/mirror.js');
+  const smiles = inside(LAST.text).map(({ shape }) => POSES[shape]);
+  assert.ok(smiles.every((pose) => pose?.smile > 1));
+  assert.equal(new Set(smiles.map((pose) => JSON.stringify(pose))).size, 4);
+});
+
 test('they come one at a time while it is being written, each to the next seat, and nobody moves after that', () => {
   const seats = empty();
   const came = [];
@@ -124,8 +132,14 @@ test('nobody loses their seat because the rest of the rule has changed', () => {
   // One that comes back goes to its seat, and a new one to where nobody is.
   const two = sit(seats, [full[1], full[3]]);
   assert.deepEqual(at(two, [full[1], full[2], full[3]]), [null, 'if a neighbour says so', 'if it is urgent', 'and check it tomorrow']);
-  assert.deepEqual(at(two, [hole('feel', 'if you like them'), full[1], full[3]]), ['if you like them', 'if a neighbour says so', null, 'and check it tomorrow']);
+  // First where nobody has been, then where nobody is now, and in the place of whoever leaves if there is no other.
+  const feel = hole('feel', 'if you like them');
+  const one = sit(sit(empty(), [full[0], full[1]]), [full[1]]);
+  assert.deepEqual(at(one, [feel, full[1]]), [null, 'if a neighbour says so', 'if you like them', null]);
+  const three = sit(seats, [full[0], full[2], full[3]]);
+  assert.deepEqual(at(three, [feel, full[2], full[3]]), [null, 'if you like them', 'if it is urgent', 'and check it tomorrow']);
+  assert.deepEqual(at(seats, [feel, full[1], full[2], full[3]]), ['if you like them', 'if a neighbour says so', 'if it is urgent', 'and check it tomorrow']);
   // There are four of them, however many ways round there are.
-  assert.equal(seated(empty(), [...full, hole('feel', 'if you like them')]).length, 4);
+  assert.equal(seated(empty(), [...full, feel]).length, 4);
   assert.deepEqual(seated(seats, []), [null, null, null, null]);
 });
