@@ -70,6 +70,13 @@ test('what lights up is what the network marked, whoever cut the rule', () => {
   }
 });
 
+test('the time that is told is what it took to read it, and not to remember it', () => {
+  const level = { text: 'Nobody borrows my drill, unless they promise to bring it back on Monday.' };
+  const { ms } = readLevel(eye, level);
+  assert.ok(ms > 0);
+  assert.equal(readLevel(eye, level).ms, ms);
+});
+
 test('a link that lies about where the way in is does not change what the network marks', () => {
   const reading = readLevel(eye, { text: OPEN });
   assert.equal(reading.marks.length, 1);
