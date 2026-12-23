@@ -6,8 +6,8 @@ import { createMirror } from './ui/mirror.js';
 import { BEATEN } from './engine/voice.js';
 import { SWAP, TWO, cut, readLevel, timeOf, verdict } from './levels.js';
 
-// A word of two letters never ends a line: on its own it would be too small for a finger.
-const glue = (text) => text.replace(/(?<![\p{L}’])(\p{L}{1,2}) /gu, '$1\u00a0');
+// "If" is never left alone at the end of a line: it would be too small for a finger.
+const glue = (text) => text.replace(/(?<=[.,] )(\p{L}{1,2}) /gu, '$1\u00a0');
 const ALL = [...SWAP, TWO];
 const wide = matchMedia('(min-width: 900px)');
 
