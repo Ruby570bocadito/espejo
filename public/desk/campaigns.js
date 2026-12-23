@@ -1,8 +1,7 @@
 // When it rings. A campaign takes its rules from the page, so there is nothing to write.
 
-import { concerns, endOf, newCampaign, pageState, roundsOf, twoCounts } from '../engine/company.js';
+import { concerns, endOf, nameOf, newCampaign, pageState, roundsOf, twoCounts } from '../engine/company.js';
 import { addDays, daysBetween, KINDS, mondayAfter } from '../engine/practice.js';
-import { RULES } from '../learn/more.js';
 import { change, company, ctx } from './ctx.js';
 import { dayIn, messages } from './messages.js';
 import { about, actions, big, button, copy, date, field, head, input, listed, make, many, p, say, section, short, small, sure, textarea } from './parts.js';
@@ -48,7 +47,7 @@ function timeline(list) {
 
 /* ---- one of them ---- */
 
-const names = (rules) => listed(rules.map((id) => `\u201c${RULES[id].name[0]}\u201d`));
+const names = (rules) => listed(rules.map((id) => `\u201c${nameOf(company(), id)}\u201d`));
 
 function weeksOf({ plans }) {
   const row = (title, list) => (list.length === 0 ? null : make('div', '', p(title, 'why'), make('ol', 'weeklist', ...list.map(({ week, rules }) => make('li', '', make('span', '', `Week ${week + 1}`), make('span', '', names(rules)))))));

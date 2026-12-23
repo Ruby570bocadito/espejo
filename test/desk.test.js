@@ -141,5 +141,5 @@ test('the sample company gives the same numbers whatever day it is, all of them 
   }
   const company = sampleCompany(map, pages, '2026-12-22');
   for (const id of Object.keys(map.habits).filter((one) => one !== 'portal_proof')) assert.ok(sentenceFor(company, id).length > 20, id);
-  assert.ok(samplePack(map, pages, '2026-12-22', 'staff').campaigns.length === 5);
+  assert.ok(samplePack(map, pages, '2026-12-22', 'staff').campaigns.length === 6);
 });

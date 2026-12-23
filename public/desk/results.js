@@ -1,8 +1,8 @@
 // What stuck and what did not, rule by rule and team by team.
 
-import { pageState, twoCounts } from '../engine/company.js';
+import { nameOf, pageState, twoCounts } from '../engine/company.js';
 import { GROUP, KEPT, tally } from '../engine/practice.js';
-import { DESK_RULES, RULES, STAFF_RULES } from '../learn/more.js';
+import { DESK_RULES, STAFF_RULES } from '../learn/more.js';
 import { company, ctx } from './ctx.js';
 import { report } from './papers.js';
 import { actions, big, csv, door, head, make, p, say, save, section, share, small } from './parts.js';
@@ -23,7 +23,7 @@ function chart(rules, first, last) {
     line.tabIndex = 0;
     line.setAttribute('role', 'img');
     line.setAttribute('aria-label', once ? `${to}% kept it, ${last[id].kept} of ${last[id].tried}` : `From ${from}% the first time to ${to}% the last time`);
-    return make('li', '', door(open), make('span', 'name', RULES[id].name[0]), line, make('span', 'figure', once ? '' : `${from} \u2192 `, make('b', '', `${to}%`)));
+    return make('li', '', door(open), make('span', 'name', nameOf(company(), id)), line, make('span', 'figure', once ? '' : `${from} \u2192 `, make('b', '', `${to}%`)));
   });
   const axis = make('li', 'axis', make('span'), make('span', 'name'), make('span', 'track', ...[0, 50, 100].map((at) => { const tick = make('span', 'tick', `${at}%`); tick.style.setProperty('--tick', at); return tick; }), make('span', 'tick goal', 'nine in ten')), make('span'));
   return make('ul', 'dumbbells', axis, ...rows);
@@ -34,7 +34,7 @@ function byTeam(results, rules) {
     const counts = tally([{ rounds }]);
     return { team, counts, started: rounds.some(({ from }) => from <= ctx.day) };
   });
-  const top = make('tr', '', make('th', '', 'Team'), ...rules.map((id) => make('th', '', RULES[id].name[0])));
+  const top = make('tr', '', make('th', '', 'Team'), ...rules.map((id) => make('th', '', nameOf(company(), id))));
   const rows = cells.map(({ team, counts, started }) => {
     const name = make('th', '', team.name, started && Object.keys(counts).length === 0 ? make('small', '', `fewer than ${GROUP} so far`) : null);
     name.scope = 'row';
@@ -57,7 +57,7 @@ function everything() {
   const names = Object.fromEntries(company().campaigns.map(({ id, name }) => [id, name]));
   return csv([['Team', 'Answers the phone', 'People', 'Campaign', 'Week', 'From', 'To', 'Answered', 'Rule', 'Asked', 'Kept it the first time'],
     ...ctx.space.state.results.flatMap(({ team, rounds }) => rounds.filter(({ people: shown }) => shown > 0).flatMap((round) => Object.entries(round.rules).map(([id, { tried, kept }]) => [
-      team.name, team.kind === 'desk' ? 'yes' : 'no', team.people ?? '', names[round.campaign], round.number, round.from, round.to, round.people, RULES[id].name[0], tried, kept])))]);
+      team.name, team.kind === 'desk' ? 'yes' : 'no', team.people ?? '', names[round.campaign], round.number, round.from, round.to, round.people, nameOf(company(), id), tried, kept])))]);
 }
 
 export function results() {

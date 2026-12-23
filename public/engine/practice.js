@@ -27,6 +27,7 @@ export const KINDS = {
   starters: { weeks: [0, 1, 2], fromJoining: true },
   after: { weeks: [0, 1] },
   again: { weeks: [0, 8, 16, 24, 32, 40] },
+  own: { weeks: [0, 1, 4, 5] }, // the company's own texts, and again a month later
 };
 
 // What each rule is worth: how many ways in come back if people do not keep this one.
@@ -52,7 +53,8 @@ export function planWeeks(kind, rules) {
   return weeks.map((week, index) => ({ week, rules: Array.from({ length: each }, (_, i) => rules[(index * each + i) % rules.length]) }));
 }
 
-// The weeks of a campaign as dates. For new people it starts the day they join.
+// The weeks of a campaign as dates. For new people it starts the day they join. A week keeps
+// its number even if there is nothing left to ask in it: its text may have been taken away.
 export function rounds(campaign, joined = null) {
   const start = KINDS[campaign.kind].fromJoining ? joined : campaign.start;
   if (!start) return [];
@@ -64,7 +66,7 @@ export function rounds(campaign, joined = null) {
 
 // What is on today, and what comes next.
 export function onNow(campaigns, day, joined, done = []) {
-  const all = campaigns.flatMap((campaign) => rounds(campaign, joined));
+  const all = campaigns.flatMap((campaign) => rounds(campaign, joined)).filter(({ rules }) => rules.length > 0);
   return {
     now: all.filter(({ id, from, to }) => from <= day && day <= to && !done.includes(id)),
     done: all.filter(({ id, from, to }) => from <= day && day <= to && done.includes(id)),
@@ -82,7 +84,7 @@ export function pickScenes(scenes, rules, memory = {}, count = 3) {
   const heard = memory.heard ?? [];
   const last = (id) => heard.lastIndexOf(id);
   const slips = (id) => { const { seen = 0, kept = 0 } = memory.rules?.[id] ?? {}; return seen ? 1 - kept / seen : 0; };
-  const known = Object.keys(memory.rules ?? {}).filter((id) => !rules.includes(id) && slips(id) > 0).sort((a, b) => slips(b) - slips(a));
+  const known = Object.keys(memory.rules ?? {}).filter((id) => !rules.includes(id) && slips(id) > 0 && scenes.some(({ rule }) => rule === id)).sort((a, b) => slips(b) - slips(a));
   const wanted = [...rules, ...known, ...rules, ...rules].slice(0, count);
   const picked = [];
   for (const rule of wanted) {

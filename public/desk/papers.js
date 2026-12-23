@@ -1,10 +1,10 @@
 // What comes out of the printer: posters, the key, and the report.
 
-import { concerns, endOf, linkFor, pageState, questionsFor, roundsOf, twoCounts } from '../engine/company.js';
+import { concerns, endOf, linkFor, nameOf, pageState, questionsFor, roundsOf, twoCounts } from '../engine/company.js';
 import { cutPage } from '../engine/page.js';
 import { KEPT, tally } from '../engine/practice.js';
 import { qr, qrPath } from '../engine/qr.js';
-import { DESK_RULES, RULES } from '../learn/more.js';
+import { DESK_RULES } from '../learn/more.js';
 import { POSES } from '../ui/mirror.js';
 import { person, REST, stand } from '../ui/person.js';
 import { company, ctx } from './ctx.js';
@@ -86,7 +86,7 @@ export async function report() {
 
     h2('What people keep'),
     table(['Rule', 'First time it rang', 'Last time', ''], rules.map((id) => [
-      RULES[id].name[0], first[id] ? `${share(first[id])}% of ${first[id].tried.toLocaleString('en-GB')}` : 'Not yet', counts[id] ? `${share(counts[id])}% of ${counts[id].tried.toLocaleString('en-GB')}` : 'Not yet',
+      nameOf(own, id), first[id] ? `${share(first[id])}% of ${first[id].tried.toLocaleString('en-GB')}` : 'Not yet', counts[id] ? `${share(counts[id])}% of ${counts[id].tried.toLocaleString('en-GB')}` : 'Not yet',
       !counts[id] ? 'Has not come up yet' : counts[id].kept / counts[id].tried >= KEPT ? 'Kept' : 'Still open',
     ])),
 

@@ -3,10 +3,11 @@
 // All of this runs in the company's own browser. The server only ever sees it locked, and
 // a team's phones only get what that team needs: its rules, its plan and one notice.
 
-import { DESK_RULES, STAFF_RULES } from '../learn/more.js';
-import { changesForPhones, forPhones } from './book.js';
+import { DESK_RULES, RULES, STAFF_RULES } from '../learn/more.js';
+import { isOwn, ownId } from '../learn/own.js';
+import { changesForPhones, forPhones, ringing } from './book.js';
 import { applies, cutPage, stateOf } from './page.js';
-import { addDays, inPractice, KINDS, planWeeks, rounds, rulesFor, tally } from './practice.js';
+import { addDays, inPractice, KINDS, planWeeks, rounds, rulesFor, sticks, tally } from './practice.js';
 import { newSecret, unlock } from './vault.js';
 
 export const newCompany = ({ name, call = '', language = 'en' }) => ({ v: 1, name, call, language, page: null, book: [], teams: [], campaigns: [], notice: null });
@@ -36,19 +37,38 @@ export function sentenceFor({ page }, id) {
   return page.reading.rules[id].rule.map((n) => cut[n - 1]?.text).filter(Boolean).join(' ');
 }
 
+// What a rule is called: one of ours, or one of the company's own texts, even if it is gone.
+export const nameOf = ({ book = [], campaigns = [] }, id) => RULES[id]?.name[0] ?? book.find((text) => ownId(text.id) === id)?.name
+  ?? campaigns.find(({ names }) => names?.[id])?.names[id] ?? 'A text that is gone';
+
+// The company's texts that can ring: people follow them, carry them, and there is something to ask.
+export const canRing = (text) => text.who === 'people' && text.phones && ringing(text).length > 0;
+
 export function packFor(map, company, team) {
   const says = pageState(map, company).habits;
+  const campaigns = company.campaigns.filter((campaign) => concerns(campaign, team));
+  const asked = new Set(campaigns.flatMap(({ plans }) => plans[team.kind].flatMap(({ rules }) => rules)));
+  const own = Object.fromEntries((company.book ?? []).filter((text) => asked.has(ownId(text.id)) && canRing(text)).map((text) => [ownId(text.id), { name: text.name, asks: ringing(text) }]));
   return {
     v: 1, company: company.name, call: company.call, language: company.language, team: team.name, kind: team.kind, notice: company.notice,
     rules: Object.fromEntries(allowed(team).filter((id) => says.includes(id)).map((id) => [id, sentenceFor(company, id)])),
     book: forPhones(company.book),
     changes: changesForPhones(company.book),
-    campaigns: company.campaigns.filter((campaign) => concerns(campaign, team)).map(({ id, name, kind, start, plans }) => ({ id, name, kind, start, weeks: plans[team.kind] })).filter(({ weeks }) => weeks.length > 0),
+    own,
+    campaigns: campaigns.map(({ id, name, kind, start, plans }) => ({ id, name, kind, start, weeks: plans[team.kind].map(({ week, rules }) => ({ week, rules: rules.filter((rule) => !isOwn(rule) || own[rule]) })) }))
+      .filter(({ weeks }) => weeks.some(({ rules }) => rules.length > 0)),
   };
 }
 
-// The people who answer the phone and everybody else get a plan each, from the same page.
-export function newCampaign(map, company, { kind, name, start, teams = 'all', weak = [] }) {
+// The people who answer the phone and everybody else get a plan each, from the same page. The
+// company's own texts are the same for both, four at most, and keep their names here.
+const OWN_TEXTS = 4;
+export function newCampaign(map, company, { kind, name, start, teams = 'all', weak = [], texts = [] }) {
+  if (kind === 'own') {
+    const rules = texts.slice(0, OWN_TEXTS).map(ownId);
+    const weeks = planWeeks('own', rules);
+    return { id: newSecret().slice(0, 6), kind, name, start, teams, names: Object.fromEntries(rules.map((id) => [id, nameOf(company, id)])), plans: { desk: weeks, staff: weeks } };
+  }
   const state = pageState(map, company);
   const plan = (who, rules) => planWeeks(kind, rulesFor(map, state, rules, weak).filter((id) => {
     if (kind === 'after' && weak.length > 0) return weak.includes(id);
@@ -82,10 +102,13 @@ export async function readResults(company, raw) {
   }));
 }
 
-// The same page counted twice: as it is written, and as people keep it.
+// The same page counted twice: as it is written, and as people keep it. The company's own texts
+// open no way in by themselves, so they are counted apart: `slips` are the ones that fewer than
+// nine in ten know, the worst first.
 export function twoCounts(map, company, results) {
   const counts = tally(results);
-  return { counts, ...inPractice(map, pageState(map, company), DESK_RULES, counts) };
+  const slips = (company.book ?? []).map(({ id }) => ownId(id)).filter((id) => counts[id] && !sticks(counts[id])).sort((a, b) => counts[a].kept / counts[a].tried - counts[b].kept / counts[b].tried);
+  return { counts, slips, ...inPractice(map, pageState(map, company), DESK_RULES, counts) };
 }
 
 // English or Spanish? Enough to talk to people in the language of their own page.

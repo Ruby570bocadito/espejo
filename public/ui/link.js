@@ -1,5 +1,7 @@
 // A rule can travel in a link, in the part after the # that browsers never send to a server.
 
+import { crossesWall } from '../engine/wall.js';
+
 export const MOST = 1500; // characters
 
 export const pack = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text.slice(0, MOST)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -10,4 +12,10 @@ export function unpack(packed) {
     const bytes = Uint8Array.from(atob((packed ?? '').replaceAll('-', '+').replaceAll('_', '/')), (char) => char.charCodeAt(0));
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes).slice(0, MOST);
   } catch { return ''; }
+}
+
+// Somebody else's words, before they get our biggest letters: nothing to open, dial or answer.
+export function given(packed) {
+  const text = unpack(packed).replace(/\s+/g, ' ').trim();
+  return crossesWall(text) ? '' : text;
 }
