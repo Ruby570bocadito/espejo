@@ -13,6 +13,9 @@ export const CASES = [
   { id: 'rights', name: 'Admin rights', where: 'How your team hands out admin rights', shape: 'late', text: 'Give people admin rights the same day, and tell their manager afterwards.', way: 'Their manager approves it in the system.', need: 'does need them, for real work', sound: { ...desk, stop: 'nothing changes' } },
 ];
 
+// The first rule again, with the same excuse in it, and here it opens nothing.
+export const TWIN = 'Never reset a password over the phone, even if it is urgent.';
+
 // Read by a list of words and by the network, one next to the other. The second rule of each
 // pair has every word of the first, and none of its danger: a list that lights up at the
 // first lights up at the second. test/reads.test.js keeps this true.

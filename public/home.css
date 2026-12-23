@@ -36,19 +36,32 @@
 
 /* ---- what you can do about it ---- */
 .help { z-index: 2; align-self: center; display: grid; gap: 12px; width: calc(100% + var(--pad) - var(--who-high) * 0.72); padding-bottom: 12px; }
-.help > * { animation: rise 380ms var(--out) backwards; }
-.smiling .help > * { animation-delay: 260ms; }
-.help > :nth-child(2) { animation-delay: 60ms; }
-.help > :nth-child(3) { animation-delay: 120ms; }
+.help { --wait: 0ms; }
+.smiling .help { --wait: 260ms; }
+.help > * { animation: rise 380ms var(--out) var(--wait) backwards; }
+.help > :nth-child(2) { animation-delay: calc(var(--wait) + 60ms); }
+.help > :nth-child(3) { animation-delay: calc(var(--wait) + 120ms); }
+.help > :nth-child(n + 4) { animation-delay: calc(var(--wait) + 180ms); }
 .help h2 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .help p { line-height: 1.42; text-wrap: pretty; }
 .fixes { display: grid; gap: 8px; justify-items: start; }
+.fixes.row { display: flex; flex-wrap: wrap; }
 .fixes .answer { padding: 11px 17px; }
 .answer.main { background: var(--ink); color: var(--paper); }
 .answer q { quotes: none; font-weight: 400; }
 .quiet { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .quiet .plain { min-height: 44px; padding: 6px 0; font-size: var(--small); }
 .said { font-size: var(--title); font-weight: 650; line-height: 1.3; }
+.heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- the same word in two rules ---- */
+@property --now { syntax: "<integer>"; inherits: true; initial-value: 0; }
+.falls { display: grid; gap: 4px; }
+.falls li { --now: var(--to); display: grid; grid-template-columns: 4.7em minmax(0, 1fr) 4.1em; gap: 12px; align-items: center; animation: fall 700ms var(--out) 700ms backwards; }
+.falls i { height: 14px; border-radius: 0 4px 4px 0; background: linear-gradient(var(--light), var(--light)) 0 0 / calc(var(--now) * 1%) 100% no-repeat, linear-gradient(var(--day-3), var(--day-3)) 0 0 / calc(var(--from) * 1%) 100% no-repeat; }
+.falls b { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.falls b::after { counter-reset: now var(--now); content: counter(now); }
+@keyframes fall { from { --now: var(--from); } }
 
 /* ---- the two of them ---- */
 .bench .who { position: absolute; bottom: 0; width: calc(var(--who-high) * 0.875); pointer-events: none; }

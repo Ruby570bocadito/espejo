@@ -9,12 +9,13 @@ import { createWipe } from './ui/wipe.js';
 import { fetchEye, least } from './engine/eye.js';
 import { addWay, checkFor, FORBIDS, verbOf } from './engine/fix.js';
 import { isEnglish } from './engine/pages.js';
+import { fall, wayRound } from './engine/sure.js';
 import { BEATEN, BORED, SHAPE, sayIt, sayOpen } from './engine/voice.js';
 import { crossesWall } from './engine/wall.js';
 import { forEye, mend } from './engine/ways.js';
 import { leftAs } from './engine/yours.js';
 import { drawReads } from './reads.js';
-import { CASES } from './rules.js';
+import { CASES, TWIN } from './rules.js';
 
 const bench = $('bench');
 const mirror = createMirror($('dani'), $('reflection'));
@@ -143,14 +144,13 @@ function reading() {
   back = setTimeout(() => { mirror.look(0, 0); if (mood === 'copying') mirror.you('calm'); }, 1100);
 }
 
-// How sure the network is that there is a way round, and so how far it has got with its smile.
-const way = (labels) => labels.slice(1, 9).reduce((sum, chance) => sum + chance, 0);
-// It is one more reading: a slow computer does it once a word and not at every letter.
+// How sure the network is that there is a way round is how far it has got with its smile. It is
+// one more reading: a slow computer does it once a word and not at every letter.
 let cost = 0;
 function tempt(text) {
   if (!eye || text.length > 300 || (cost > 6 && /\p{L}$/u.test(text))) return;
   const since = performance.now();
-  const sure = between(0, (Math.max(0, ...eye.chances(forEye(text)).map(way)) - 0.08) / 0.84, 1);
+  const sure = between(0, (Math.max(0, ...eye.chances(forEye(text)).map(wayRound)) - 0.08) / 0.84, 1);
   cost = performance.now() - since;
   mirror.it('perk', 'tempted', sure * sure * (3 - 2 * sure));
 }
@@ -245,15 +245,18 @@ let long = 0; // how long the text was the last time
 let peek = 0;
 const itsLine = () => sayIt(hole.shape, writer.text.slice(hole.from, hole.to));
 
-const stateOf = ({ holes, sound }, text) => (text.trim() === '' ? 'mine' : holes.length ? 'smile' : sound.length ? 'done' : 'wiped');
+// The first rule again, once they have asked whether it is only the word: it goes on counting as done.
+const isTwin = (text) => at === 0 && rules[0].asked && text === TWIN;
+const stateOf = ({ holes, sound }, text) => (text.trim() === '' ? 'mine' : holes.length ? 'smile' : sound.length || isTwin(text) ? 'done' : 'wiped');
 
 // You have stopped for a moment: now it is worth offering something.
 function settle(answer, text) {
   compare(text);
   const state = stateOf(answer, text);
   if (!hole && !answer.open && text.trim()) {
-    if (mood === 'copying') { bored += 1; say(BORED[bored % BORED.length]); }
-    face(state === 'wiped' && at < CASES.length ? 'bored' : 'sulk');
+    if (isTwin(text)) say('“Urgent” doesn’t help me here.');
+    else if (mood === 'copying') { bored += 1; say(BORED[bored % BORED.length]); }
+    face(isTwin(text) || (state === 'wiped' && at < CASES.length) ? 'bored' : 'sulk');
   }
   if (!hole) { clearTimeout(back); mirror.look(0, 0); mirror.you(state === 'done' ? 'proud' : 'calm'); }
   rules[at].state = at === CASES.length && state !== 'smile' ? 'mine' : state;
@@ -263,7 +266,7 @@ function settle(answer, text) {
     else cloth.hang(at, worn).then(() => { if (rules.slice(0, CASES.length).every((rule) => rule.state === 'done')) finish(); });
   }
   if (answer.open && !hole) return help();
-  help(hole ? holeHelp(text, answer) : text.trim() === '' ? null : answer.sound.length ? doneHelp() : lockedHelp(text));
+  help(hole ? holeHelp(text, answer) : text.trim() === '' ? null : isTwin(text) ? twinHelp() : answer.sound.length ? doneHelp() : lockedHelp(text));
 }
 
 // The eighth one: the line swings, Dani tries the mirror, and it has to do the same. From then on it
@@ -426,9 +429,33 @@ function lockedHelp(text) {
 function doneHelp() {
   if (at === CASES.length) return ownHelp(writer.text);
   const left = rules.slice(0, CASES.length).filter(({ state }) => state !== 'done').length;
-  const next = nextRule();
-  const go = left ? button(`Next: ${rules[next].name}`, 'answer main', () => open(next)) : button('Now a rule of your own', 'answer main', () => open(CASES.length));
-  return [make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.'), make('div', 'fixes', go), ...undo()];
+  const said = make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.');
+  if (at === 0 && !rules[0].asked) {
+    const ask = () => { Object.assign(rules[0], { asked: true, mended: writer.text }); return change(TWIN); };
+    return [said, make('div', 'fixes row', button('Is it just the word “urgent”?', 'answer main', ask), toNext()), ...undo()];
+  }
+  return [said, make('div', 'fixes row', left ? toNext('main') : toMine()), ...undo()];
+}
+const toNext = (main = '') => { const next = nextRule(); return next < CASES.length ? button(`Next: ${rules[next].name}`, `answer ${main}`, () => open(next)) : ''; };
+const toMine = () => button('Now one of yours', 'answer main', () => open(CASES.length));
+
+// What its words let in before and what they let in now, read there and then.
+function twinHelp() {
+  const { text, mended } = rules[0];
+  const words = [fall(eye, 'urgent', text, TWIN), fall(eye, 'unless', text, mended)].filter((one) => one && one.to < one.from);
+  const rows = words.map(({ word, from, to }) => {
+    const row = make('li', '', make('span', 'heard', `“${word}”: from ${from} to ${to}`), make('span', '', `“${word}”`), make('i'), make('b', '', `${from} → `));
+    [...row.children].slice(1).forEach((node) => node.setAttribute('aria-hidden', 'true'));
+    row.style.setProperty('--from', String(from));
+    row.style.setProperty('--to', String(to));
+    return row;
+  });
+  return [
+    make('div', '', make('p', 'said', 'Same words. Another sentence.'), make('p', '', 'How sure the network is, out of 100, that the word lets somebody in.')),
+    make('ul', 'falls', ...rows),
+    make('div', 'fixes row', toMine(), toNext()),
+    ...undo(),
+  ];
 }
 
 function undo() {
