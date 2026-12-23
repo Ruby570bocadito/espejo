@@ -23,7 +23,7 @@
 .awake .one.grin .lips { stroke: var(--ink); transform: none; }
 
 /* ---- the same word, one under another ---- */
-.same { display: grid; grid-template-columns: repeat(3, max-content) 1.7em; justify-content: start; font-size: clamp(0.9375rem, 1.72vw, 1.625rem); line-height: 1.3; }
+.same { display: grid; grid-template-columns: repeat(3, max-content) 1.7em; justify-content: start; font-size: clamp(0.9375rem, 1.72vw, 2rem); line-height: 1.3; }
 .same li { display: contents; }
 .same span, .same p, .same .one { align-self: center; padding-block: 0.36em; }
 .same span { white-space: pre; }
@@ -42,12 +42,14 @@
 .count { min-height: 1em; font-size: var(--number); font-weight: 850; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .score p { max-width: 56ch; text-wrap: pretty; }
 .score [role] { min-height: 4.5em; }
+.score b, .walls span { white-space: nowrap; }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
 .tab { min-height: 44px; padding: 8px 16px; border: 2px solid var(--night-3); border-radius: var(--soft); background: none; font-weight: 650; line-height: 1.25; text-align: left; }
 .tab small { display: block; min-height: 1.35em; font-size: var(--small); font-weight: 500; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .tab[aria-pressed="true"] { border-color: var(--pale); background: var(--pale); color: var(--ink); }
 .walls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; column-gap: inherit; }
-.walls p { margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.walls > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 10px; }
+.walls p { font-variant-numeric: tabular-nums; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 3px; }
 
 /* One drawing for the 490, with the three faces in it: the one that is awake appears on top. */
@@ -70,10 +72,10 @@
 
 @media (max-width: 899px) {
   .proof.night { grid-template-columns: minmax(0, 1fr); }
-  .same { grid-template-columns: minmax(0, 1fr); gap: 14px; font-size: var(--title); }
+  .same { grid-template-columns: minmax(0, 36em); gap: 16px; font-size: var(--title); }
   .same li { display: block; position: relative; padding-right: 56px; }
   .same span { white-space: normal; padding: 0; }
-  .same .one { position: absolute; top: 0; right: 0; width: 36px; margin: 0; }
+  .same .one { position: absolute; top: 50%; right: 0; width: 36px; margin: -18px 0 0; }
   .walls { grid-template-columns: minmax(0, 1fr); }
   .wall { grid-template-columns: repeat(auto-fill, minmax(17px, 1fr)); gap: 2px; }
   .slips { grid-template-columns: minmax(0, 1fr); }

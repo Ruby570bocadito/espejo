@@ -84,9 +84,11 @@ test('the script that packs the rules says how many there are, and not a word of
 
 test('what the front page says about the exam is what the exam wrote down', () => {
   const page = readFileSync(place('public/index.html'), 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  const mistakes = [...exam.before, { espejo: exam.espejo.right }].map((time) => Math.round(exam.items * (1 - time.espejo)));
+  const wrong = (share) => Math.round(exam.items * (1 - share));
+  const mistakes = [...exam.before, { espejo: exam.espejo.right }].map((time) => wrong(time.espejo));
+  const [low, high] = exam.espejo.range;
   assert.equal(mistakes.length, 3);
-  for (const words of [`This is its exam: ${exam.items} rules`, `Three, each time after learning from more rules: ${mistakes[0]} mistakes, then ${mistakes[1]}, then ${mistakes[2]}.`, `${exam.learned.toLocaleString('en-US')} other rules`, `${(exam.bytes / 1e6).toFixed(1)} MB`]) assert.ok(page.includes(words), words);
+  for (const words of [`This is its exam: ${exam.items} rules`, `Three, each time after learning from more rules: ${mistakes[0]} mistakes, then ${mistakes[1]}, then ${mistakes[2]}.`, `another ${exam.items} rules like these, expect between ${wrong(high)} and ${wrong(low)} mistakes`, `${exam.learned.toLocaleString('en-US')} other rules`, `${(exam.bytes / 1e6).toFixed(1)} MB`]) assert.ok(page.includes(words), words);
 });
 
 const packed = 'public/recordings/exam-rules.json';
