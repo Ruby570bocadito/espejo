@@ -25,6 +25,16 @@ What we will see: how many people in a team kept each rule, and only once five h
 What we will never see: who you are, what you chose, or whether you did it at all.
 
 If you have a question, ask before it starts${number ? `. The help desk is on ${number}` : ''}.`,
+    own: ({ company, start, number }) => `Hello,
+
+From ${start}, everybody at ${company} is going to practise something together: how our own rules end.
+
+It is not a test and we are not trying to catch anybody. You will get a link for your phone. Your own reflection rings, starts one of our rules and asks you how it ends. One answer is what the rule says. The others are what it would like the rule to say. Three minutes a week.
+
+What we will see: how many people in a team know each text, and only once five have answered.
+What we will never see: who you are, what you chose, or whether you did it at all.
+
+If a rule makes no sense to you, tell us: we would rather change it${number ? `. The help desk is on ${number}` : ''}.`,
     poster: { title: 'Your reflection wants a word.', lead: 'Three minutes on your phone. It rings, it lies, and you hang up. Nobody sees your answers.', step: 'Point your camera here', call: 'A real call feels wrong? Hang up, and ring us.' },
     notice: 'Somebody is ringing people here and pretending to be the help desk. If it happens to you, hang up and ring us.',
   },
@@ -51,6 +61,16 @@ Lo que veremos: cuántas personas de un equipo cumplieron cada regla, y solo cua
 Lo que no veremos nunca: quién eres, qué elegiste, ni si lo has hecho.
 
 Si tienes alguna pregunta, hazla antes de que empiece${number ? `. Soporte está en el ${number}` : ''}.`,
+    own: ({ company, start, number }) => `Hola:
+
+A partir del ${start}, en ${company} vamos a practicar una cosa entre todos: cómo acaban nuestras propias reglas.
+
+No es un examen ni queremos pillar a nadie. Os llegará un enlace para el móvil. Llama vuestro propio reflejo, empieza una de nuestras reglas y os pregunta cómo acaba. Una respuesta es lo que dice la regla. Las otras son lo que a él le gustaría que dijera. Tres minutos a la semana.
+
+Lo que veremos: cuántas personas de un equipo se saben cada texto, y solo cuando hayan contestado cinco.
+Lo que no veremos nunca: quién eres, qué elegiste, ni si lo has hecho.
+
+Si una regla no te cuadra, dínoslo: preferimos cambiarla${number ? `. Soporte está en el ${number}` : ''}.`,
     poster: { title: 'Tu reflejo quiere hablar contigo.', lead: 'Tres minutos en el móvil. Llama, miente y tú cuelgas. Nadie ve lo que contestas.', step: 'Apunta aquí con la cámara', call: '¿Una llamada de verdad te parece rara? Cuelga y llámanos.' },
     notice: 'Alguien está llamando a gente de aquí y dice que es de soporte. Si te pasa, cuelga y llámanos.',
   },

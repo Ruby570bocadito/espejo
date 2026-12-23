@@ -6,7 +6,7 @@ import { isSecret, newSecret } from '../engine/vault.js';
 import { ctx } from './ctx.js';
 import { printKey } from './papers.js';
 import { count } from './overview.js';
-import { actions, big, button, copy, face, field, h2, head, input, make, p, plain, say } from './parts.js';
+import { actions, big, button, copy, face, field, h2, head, input, make, p, plain, say, small } from './parts.js';
 import { enter, openSample } from './app.js';
 
 export const readKey = (text) => {
@@ -29,7 +29,7 @@ export function start(problem = '') {
   const call = input({ maxLength: 30, inputMode: 'tel', autocomplete: 'off' });
   const wrong = p(problem, 'problem');
   wrong.setAttribute('role', 'alert');
-  const go = button('Open a space', 'answer big', async () => {
+  const go = button('Open a space', 'answer', async () => {
     if (!name.value.trim()) { wrong.textContent = 'What is your company called?'; name.focus(); return; }
     go.disabled = true;
     wrong.textContent = '';
@@ -55,11 +55,11 @@ export function start(problem = '') {
       await enter(secret).then(() => ctx.go('today'), (error) => { wrong.textContent = reason(error); });
     };
     box.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.stopPropagation(); open(); } });
-    key.replaceWith(make('div', 'opening', field('Your key', box), actions(big('Open it', open))));
+    key.replaceWith(make('div', 'opening', field('Your key', box), actions(small('Open it', open))));
     box.focus();
   });
   return [
-    head('A written rule is not yet a followed rule.', 'Put in the page your help desk follows. Everybody practises it on their own phone, three minutes a week. You see which rules hold when somebody rings, and never who let one slip.'),
+    head('A written rule is not yet a followed rule.', 'Put in the texts your people follow. It finds the sentences that somebody could get round, you close them, and they ring on everybody’s phone, three minutes a week. You see which rules hold, and never who let one slip.'),
     make('div', 'doorway',
       make('div', 'opening', h2('Open your own'), form, key, p('There is no account and no password. Everything you write is locked in this browser, with a key that only you have. The server keeps the locked box.', 'fine')),
       make('section', 'sheet', h2('Or look around first'), p('Ostrel Bank fixed its page. Then 812 people started to practise it.'),

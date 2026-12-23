@@ -11,6 +11,20 @@ mirror needs a way that works.
 
 ![A split screen. On the left, by day, Dani and the rule "Never reset a password over the phone, unless it is urgent", with the exception lit up in orange and a button to take it out. On the right, by night, Dani's reflection has grown and grins, saying "Hi. It's urgent."](docs/smile.png)
 
+## Try it
+
+```
+npm start          # http://localhost:4180, with Node 22.13 or newer. There is nothing to install.
+```
+
+1. **Finish this:** "Never deploy on a Friday, unless…" It says your own excuse back to you.
+2. **Ask whether it is just the word "urgent".** The same words in another sentence, and it has nothing to do.
+3. **Follow your rule** into a sample company, and onto a phone that rings with it.
+4. **Swap places.** Now you are the reflection, and Dani writes the rules.
+
+No API, no key, no dependencies. The network is one file, [`public/engine/eye.js`](public/engine/eye.js), and 4 MB of weights that we trained
+from nothing. Don't take our word for it: further down the page, your own computer gives it its exam.
+
 ## Eight ways round
 
 | What somebody writes | | What it hears |
@@ -27,21 +41,14 @@ mirror needs a way that works.
 They are the same for a help desk, a school gate, an AI agent and a family. Companies using Okta, Twitter, Retool and hospitals in the
 US lost to one of these; each case is on the page, with its source.
 
-## Where it reads
+## Where a rule lives, there it is
 
-- **The page** (`public/`). Eight rules to fix, and then one of your own.
-- **Your browser** (`extension/`). Press its button and it sits on the corner of the box you are writing in: a wiki, a ticket, a
-  prompt. It asks for no site in advance.
-- **Your repository** (`bin/espejo.js`, `action.yml`). `espejo check AGENTS.md docs/` gives the line, the words, what an attacker
-  would say and what to write instead. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes the
-  repairs as a patch that `git apply` takes. SARIF and JSON too.
-- **Your AI agent** (`bin/espejo-mcp.js`). An agent can check its own instructions, or a policy somebody pasted, over MCP.
-- **Your company** (`public/desk/`, `public/app/`). A console with every text people and agents follow, Word files too, how many ways
-  round each one has left, and one click to close what it can. People carry the rules on their phones, look them up while the stranger waits, and get a
-  twenty-second lesson when one changes. The reflection also rings them now and then to see which rules hold. The company sees totals,
-  never who slipped.
-- **Your next meeting** (`public/room/`). One of your rules on the big screen, everybody votes on their phone, and the room closes it
-  out loud.
+| A rule is… | Espejo is | |
+|---|---|---|
+| **written** | on [the page](public/) and in [your browser](extension/) | It sits on the corner of the box you are writing in: a wiki, a ticket, a prompt. It asks for no site in advance. |
+| **approved** | in [a terminal and a pull request](docs/COMPANY.md#2-every-pull-request) | `espejo check AGENTS.md docs/` gives the line, the words, what an attacker would say, what the rule says then and what to write instead. With `--new main`, a pull request answers only for the ways round that it adds. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes a patch that `git apply` takes. |
+| **kept and carried** | in [a company's console, its phones and its meetings](docs/COMPANY.md) | Every text that people and agents follow, Word files too, and how many ways round each one has left. People look a rule up while the stranger waits. Now and then their own rules ring, to see which ones hold. The company sees totals, never who slipped. |
+| **obeyed** | next to [your AI agent](bin/espejo-mcp.js) | Over MCP, an agent can check its own instructions, or a policy that somebody has pasted. |
 
 In all of them **the text stays on your computer**. There is no key, no account and no server behind the reader.
 
@@ -110,10 +117,17 @@ npm start                              # http://localhost:4180
 node bin/espejo.js check AGENTS.md     # any rules you have
 node bin/espejo.js fix AGENTS.md       # what to write instead, as a patch
 npm test                               # no network, no key
+node model/exam.mjs exam               # the table above, again
 ```
 
 How to put it in a company, step by step: [docs/COMPANY.md](docs/COMPANY.md). To train the reader again you need Python with PyTorch:
 `cd model && python train.py`.
+
+## How it was built
+
+One person and many AI agents, each with one job and most of them with something they were not allowed to see: the ones who wrote the exam never saw
+what the network had learned from, and the ones who judged real documents never saw what it had said about them. Who did what, and what each one got
+wrong: [docs/BUILT.md](docs/BUILT.md). The rules they follow are in [AGENTS.md](AGENTS.md), and Espejo reads them on every pull request.
 
 ## The rest of the house
 

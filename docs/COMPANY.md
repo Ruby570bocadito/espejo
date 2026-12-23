@@ -27,16 +27,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }       # the whole history, so that there is something to compare with
       - uses: OWNER/espejo@v1          # wherever you keep your copy
         with:
+          new: ${{ github.base_ref }}  # only what this pull request adds
           paths: |                      # one on each line
             AGENTS.md
             policies
 ```
 
-It comments on the line and puts the repairs in the summary of the run. It doesn't stop anything unless you add `fail: 'true'`: in long
-documents [it is wrong quite often](MODEL.md#on-real-documents), so see first how it does with yours. It has no secrets to steal: it needs
-no key and connects to nothing.
+It comments on the line and puts the repairs in the summary of the run. With `new`, a pull request answers only for the ways round it opens,
+and one line says how many were already there; without it, for all of them. A file that is not in that branch yet is new from top to bottom.
+From a terminal, before you push, it is `node bin/espejo.js check policies --new main`.
+
+It doesn't stop anything unless you add `fail: 'true'`: in long documents [it is wrong quite often](MODEL.md#on-real-documents), so see
+first how it does with yours. It has no secrets to steal: it needs no key and connects to nothing.
 
 ## 3. A space for everybody
 
