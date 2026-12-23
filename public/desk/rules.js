@@ -4,16 +4,17 @@
 import { BOOK, closeAll, forEye, forPhones, inParts, isForAgents, newText, noted, plainWords, readsAs, size, survey } from '../engine/book.js';
 import { isEnglish, proseOf } from '../engine/pages.js';
 import { whyNot, withAsks } from '../engine/ring.js';
+import { STARTERS } from '../engine/starters.js';
 import { thenSays } from '../engine/then.js';
 import { isWord, wordText } from '../engine/word.js';
 import { createWriter } from '../ui/writer.js';
 import { change, company, ctx } from './ctx.js';
-import { actions, big, button, capital, chips, choices, copy, date, field, h1, head, input, inWords, make, many, p, plain, save, say, small, sure, textarea, wipe } from './parts.js';
+import { actions, big, button, capital, chips, choices, copy, date, field, h1, head, input, inWords, make, many, p, plain, save, say, section, small, sure, textarea, wipe } from './parts.js';
 import { book, countOf, eye, forgetReads, isRead, leftIn, load, read, readAll, readSlowly, wake } from './reading.js';
 import { tryIt } from './ring.js';
 
 let shown = null; // the text that is open
-let adding = false;
+let adding = null; // what the form starts with, while it is open
 let busy = null; // the line that says how far it has got with new files
 
 const FACE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="round" cx="16" cy="16" r="15"/><g class="eyes"><ellipse cx="11" cy="13" rx="2" ry="2.8"/><ellipse cx="21" cy="13" rx="2" ry="2.8"/></g><path class="lips" d="M8.5 19Q16 27.5 23.5 19"/></svg>';
@@ -57,7 +58,7 @@ async function add(texts, unread = []) {
   const left = [];
   busy = p('', 'lead');
   busy.setAttribute('role', 'status');
-  adding = false;
+  adding = null;
   ctx.draw();
   await load();
   for (const [turn, whole] of texts.entries()) {
@@ -83,20 +84,38 @@ async function add(texts, unread = []) {
   if (here.isConnected) ctx.draw();
 }
 
+// The texts to start from, without the ones that the company has already.
+const starters = () => STARTERS.filter(({ name }) => !book().some((one) => one.name === name));
+const isStarter = (value, key) => !value.trim() || STARTERS.some((one) => one[key] === value);
 function form() {
-  const name = input({ maxLength: 60, placeholder: 'Visitors at reception' });
-  const box = textarea({ rows: 10, maxLength: BOOK.all, placeholder: 'Paste it here. Markdown is fine.' });
-  let who = 'people';
+  const name = input({ value: adding.name ?? '', maxLength: 60, placeholder: 'Visitors at reception' });
+  const box = textarea({ value: adding.text ?? '', rows: 10, maxLength: BOOK.all, placeholder: 'Paste it here. Markdown is fine.' });
+  let who = adding.who ?? 'people';
+  const whose = chips('who', 'radio', 'Who follows it?', { people: 'People', agent: 'An AI agent' }, [who], (value) => { who = value; });
   const problem = p('', 'problem');
   problem.setAttribute('role', 'alert');
-  say('Read it to me slowly.', 'watching');
+  const holds = () => say('Nothing in it for me. Do change something.', 'stuck');
+  if (adding.text) holds(); else say('Read it to me slowly.', 'watching');
+  // What somebody has written themselves is never lost with one click.
+  const start = (one) => sure(one.name, 'It replaces what you wrote. Sure?', () => {
+    if (isStarter(name.value, 'name')) name.value = one.name;
+    ({ who } = one);
+    whose.querySelector(`[value=${who}]`).checked = true;
+    box.value = one.text;
+    problem.textContent = '';
+    box.focus({ preventScroll: true });
+    box.setSelectionRange(0, 0);
+    box.scrollTop = 0;
+    holds();
+  }, 'plain', () => !isStarter(box.value, 'text'));
   return [
     head('Add a text.', 'Whatever somebody follows when a stranger asks: a policy, a checklist, a runbook, the instructions of an AI agent.'),
-    make('div', 'sheet form', field('What is it called?', name), chips('who', 'radio', 'Who follows it?', { people: 'People', agent: 'An AI agent' }, ['people'], (value) => { who = value; }), field('The text', box), problem,
+    make('div', 'sheet form', field('What is it called?', name), whose, field('The text', box),
+      starters().length > 0 ? make('div', 'starters', make('p', '', make('b', '', 'Start from one that holds.'), ' Change it until it is yours.'), ...starters().map(start)) : null, problem,
       actions(big('Read it', () => {
         if (!box.value.trim()) { problem.textContent = 'Paste the text first.'; return; }
         return add([{ name: name.value.trim() || 'No name yet', who, text: box.value }]);
-      }), plain('Leave it', () => { adding = false; ctx.draw(); }))),
+      }), plain('Leave it', () => { adding = null; ctx.draw(); }))),
   ];
 }
 
@@ -113,10 +132,15 @@ function list() {
   const onPhones = ({ id, who, phones }) => (who !== 'people' || !phones ? '' : carried.has(id) ? ', and it is on their phones' : ', and there is no room for it on their phones');
   const files = Object.assign(make('input'), { type: 'file', multiple: true, accept: '.docx,.docm,.dotx,.md,.txt,.mdx,.prompt,text/plain,text/markdown', hidden: true });
   files.addEventListener('change', () => addFiles(files.files));
-  const buttons = actions(big('Add a text', () => { adding = true; ctx.draw(); }), small('Add files', () => files.click()), files, all > 0 ? null : texts.length ? small('Save a report', report) : null);
+  const buttons = actions(big('Add a text', () => { adding = {}; ctx.draw(); }), small('Add files', () => files.click()), files, all > 0 ? null : texts.length ? small('Save a report', report) : null);
   if (texts.length === 0) {
     say('What nobody writes down, I love.', 'amused');
-    return [head('What do people follow here?', 'Policies, checklists, the instructions of your AI agents. It reads them on this computer and shows where somebody could get round them.'), buttons];
+    return [head('What do people follow here?', 'Policies, checklists, the instructions of your AI agents. It reads them on this computer and shows where somebody could get round them.'), buttons,
+      section('Start from one that holds', p('Change it until it is yours.'), make('div', 'kinds', ...STARTERS.map((one) => {
+        const row = button(one.name, 'way', () => { adding = one; ctx.draw(); scrollTo({ top: 0, behavior: 'instant' }); });
+        row.append(make('small', '', one.text.split('\n').find((line) => line.endsWith('.'))));
+        return row;
+      })))];
   }
   say(all === 0 ? 'I have nothing to do here.' : all > 4 ? 'So many ways. So little time.' : `Just ${inWords(all)}. That will do.`, all === 0 ? 'stuck' : 'grin');
   return [
@@ -325,7 +349,7 @@ export function rules() {
   return [title];
 }
 // Which text to open, from anywhere else in the console.
-export const showText = (id) => { shown = id; adding = false; };
+export const showText = (id) => { shown = id; adding = null; };
 // Back to the list, from the menu.
-export const allRules = () => { shown = null; adding = false; };
+export const allRules = () => { shown = null; adding = null; };
 export const forgetRules = () => { allRules(); busy = null; forgetReads(); drafts.dropAll(); };
