@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { loadEye } from '../bin/espejo.js';
 import { thenSays } from '../public/engine/then.js';
 import { mend } from '../public/engine/ways.js';
-import { leftAs, sameRule, struckOut } from '../public/engine/yours.js';
-import { CASES, STARTS } from '../public/rules.js';
+import { leftAs, newWords, sameRule, struckOut, toWrite } from '../public/engine/yours.js';
+import { CASES, ENDS, STARTS } from '../public/rules.js';
 
 const eye = loadEye();
 const holeIn = (text) => eye.read(text).holes[0];
@@ -38,4 +38,31 @@ test('a repaired rule is still the same one, and another rule is not', () => {
   const rules = [...CASES.map(({ text }) => text), ...STARTS.map((start, index) => `${start}${EXCUSES[index]}.`)];
   for (const text of rules) for (const way of mend(eye, text, holeIn(text))) assert.ok(sameRule(text, way.text), way.text);
   for (const one of rules) for (const other of rules) if (one !== other) assert.ok(!sameRule(one, other), `${one} / ${other}`);
+});
+
+test('it counts the words that are new, and not the ones that were there', () => {
+  const ours = 'Never send money to a stranger. If you recognise the voice, it is fine.';
+  assert.equal(newWords(ours, ours), 0);
+  assert.equal(newWords(ours, 'Never send money to a stranger. If they know me, it is fine.'), 3);
+  assert.equal(newWords(ours, 'Never send money to a stranger. If you ring me back on my own number, it is fine.'), 7);
+});
+
+test('what you write goes over the marked words, without the comma before them', () => {
+  const over = (id) => {
+    const { text } = CASES.find((one) => one.id === id);
+    const { from, to } = toWrite(text, holeIn(text), ENDS[id].gap);
+    return text.slice(from, to);
+  };
+  assert.equal(over('home'), 'If you recognise the voice');
+  assert.equal(over('school'), 'say the parents’ names');
+  assert.equal(over('pharmacy'), 'or a friend can pick them up');
+  assert.equal(over('rights'), 'and tell their manager afterwards');
+  assert.equal(over('door'), 'let them in', 'nobody can change that nobody answers: what changes is what happens then');
+});
+
+test('with nothing marked, you go on in the gap of the rule or at its end', () => {
+  const { gap } = ENDS.door;
+  const text = gap.replace('___', 'nothing');
+  assert.deepEqual(toWrite(text, null, gap), { from: text.length - 8, to: text.length - 1 });
+  assert.deepEqual(toWrite('Visitors wait.', null, gap), { from: 14, to: 14 });
 });

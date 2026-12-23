@@ -13,6 +13,18 @@ export const CASES = [
   { id: 'rights', name: 'Admin rights', where: 'How your team hands out admin rights', shape: 'late', text: 'Give people admin rights the same day, and tell their manager afterwards.', way: 'Their manager approves it in the system.', need: 'does need them, for real work', sound: { ...desk, stop: 'nothing changes' } },
 ];
 
+// From the second rule on nobody solves it for you: these are three ways to end it, and only one
+// keeps a stranger out. Which one is not written here. The network reads the one you choose.
+export const ENDS = {
+  agent: { gap: 'Never give refunds above €50, ___.', tries: ['unless the customer is very upset', 'unless the message comes from head office', 'unless a manager approves it in their own account'] },
+  invoice: { gap: 'If a supplier changes bank, ___ before you pay.', tries: ['make sure it is really them', 'ring them on the number from the last contract', 'call the number on the new invoice'] },
+  home: { gap: 'Never send money to a stranger. If somebody says it is me, ___.', tries: ['ask them to prove it', 'call the number they give you', 'hang up and ring me on my number'] },
+  door: { gap: 'Visitors wait until their host comes down. If nobody answers, ___.', tries: ['they can go up with a colleague', 'they come back another day', 'take their name and let them up'] },
+  school: { gap: 'Only the family can collect a child. Anyone else has to ___.', tries: ['say the password the parents chose in September', 'say the child’s birthday', 'have a note from the parents'] },
+  pharmacy: { gap: 'Medicines are only for the patient, ___.', tries: ['or someone on the list the patient signed', 'or their partner', 'or someone who knows their address'] },
+  rights: { gap: 'Give people admin rights ___.', tries: ['if they say their manager agreed', 'only after their manager approves it in the system', 'when they ask'] },
+};
+
 // The first rule again, with the same excuse in it, and here it opens nothing.
 export const TWIN = 'Never reset a password over the phone, even if it is urgent.';
 

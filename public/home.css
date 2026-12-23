@@ -36,9 +36,11 @@
 
 /* ---- what you can do about it ---- */
 .help { z-index: 2; align-self: center; display: grid; gap: 12px; width: calc(100% + var(--pad) - var(--who-high) * 0.72); padding-bottom: 12px; }
+/* what you can do about it comes after the smile, and not while it holds still */
 .help { --wait: 0ms; }
 .smiling .help { --wait: 260ms; }
 .help > * { animation: rise 380ms var(--out) var(--wait) backwards; }
+.held .help > * { animation-play-state: paused; }
 .help > :nth-child(2) { animation-delay: calc(var(--wait) + 60ms); }
 .help > :nth-child(3) { animation-delay: calc(var(--wait) + 120ms); }
 .help > :nth-child(n + 4) { animation-delay: calc(var(--wait) + 180ms); }
@@ -46,7 +48,9 @@
 .help p { line-height: 1.42; text-wrap: pretty; }
 .fixes { display: grid; gap: 8px; justify-items: start; }
 .fixes.row { display: flex; flex-wrap: wrap; }
-p + .fixes { margin-top: 6px; }
+.help > div > p + .fixes { margin-top: 6px; }
+.ends .answer { font-weight: 550; }
+.ends .answer.used { opacity: 0.4; cursor: default; transform: none; transition: opacity 160ms; }
 .fixes .answer { padding: 11px 17px; }
 .answer.main { background: var(--ink); color: var(--paper); }
 .answer q { quotes: none; font-weight: 400; }

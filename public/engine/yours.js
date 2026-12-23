@@ -14,6 +14,22 @@ function inCommon(one, other) {
   return { head, tail };
 }
 
+// How many words somebody has written over a text of ours.
+export function newWords(ours, now) {
+  const { head, tail } = inCommon(ours, now);
+  return (now.slice(head, now.length - tail).match(/[\p{L}\p{N}’'-]+/gu) ?? []).length;
+}
+
+// The words to write over. They are the marked ones, unless what has to change comes after them,
+// where the rule has its gap: "If nobody answers, ___." With no mark and no gap, the end.
+export function toWrite(text, mark, gap) {
+  const [before, after] = gap.split('___');
+  const [from, to] = [before.length, text.length - after.length];
+  if (text.startsWith(before) && text.endsWith(after) && to > from && (!mark || mark.to <= from)) return { from, to };
+  if (!mark) return { from: text.length, to: text.length };
+  return { from: mark.from + /^[\s,;:—–-]*/.exec(text.slice(mark.from, mark.to))[0].length, to: mark.to };
+}
+
 // Whether one text is the other one after a repair, and not a new rule.
 export function sameRule(one, other) {
   const { head, tail } = inCommon(one, other);

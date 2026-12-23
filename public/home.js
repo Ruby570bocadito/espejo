@@ -14,9 +14,9 @@ import { thenSays } from './engine/then.js';
 import { BEATEN, BORED, SHAPE, sayIt, sayOpen } from './engine/voice.js';
 import { crossesWall } from './engine/wall.js';
 import { forEye, mend } from './engine/ways.js';
-import { leftAs, sameRule, struckOut } from './engine/yours.js';
+import { leftAs, newWords, sameRule, struckOut, toWrite } from './engine/yours.js';
 import { drawReads } from './reads.js';
-import { CASES, STARTS, TWIN } from './rules.js';
+import { CASES, ENDS, STARTS, TWIN } from './rules.js';
 
 const bench = $('bench');
 const mirror = createMirror($('dani'), $('reflection'));
@@ -142,7 +142,7 @@ function strike() {
   after(40, () => mirror.blink());
   after(hold, () => mirror.it('corner'));
   after(hold + 150, () => { bench.classList.remove('held'); bench.classList.add('smiling'); mirror.it(worn); mirror.you('uneasy'); glance(); });
-  after(hold + 480, () => { if (hole) say(itsLine(), itsNext()); });
+  after(hold + 480, () => { if (hole) { say(itsLine(), itsNext()); offerTheWords(); } });
 }
 
 // While nothing happens, its eyes go to the words it would use and come back to you.
@@ -206,15 +206,16 @@ function show(answer) {
 
 let resting = 0;
 let compare = () => {}; // the table further down shows the same rule
-function typed() {
+function typed({ erased }) {
   rules[at].touched = true;
   before = null;
-  look({ typing: true });
+  fresh = false;
+  look({ typing: true, erased });
 }
 
 // Reads what is written and lets it show. While you type, its face answers at once and
 // its words wait for you to pause.
-function look({ typing = false } = {}) {
+function look({ typing = false, erased = false } = {}) {
   clearTimeout(resting);
   const text = writer.text;
   rules[at].now = text;
@@ -228,13 +229,12 @@ function look({ typing = false } = {}) {
   const answer = read(text);
   const was = hole;
   const found = answer.holes.length ? nearest(answer.holes, writer.caret) : null;
-  const grows = text.length > long;
-  long = text.length;
   if (typing) reading();
-  // Half a word can hide a way round for a letter or two: it has only lost when you stop.
-  if (typing && was && !found && grows) {
+  // Half a word can hide a way round for a letter or two: it has only lost when you stop. In a
+  // rule that you are ending yourself, you stop to think as well.
+  if (typing && was && !found && !erased) {
     show(answer);
-    resting = setTimeout(() => look(), 420);
+    resting = setTimeout(() => look(), ENDS[rules[at].id] ? 1100 : 420);
     return;
   }
   hole = found;
@@ -269,7 +269,6 @@ function look({ typing = false } = {}) {
   }
   resting = setTimeout(() => settle(answer, text), was && !hole ? 380 : calm);
 }
-let long = 0; // how long the text was the last time
 let peek = 0;
 
 // The first rule again, once they have asked whether it is only the word: it goes on counting as done.
@@ -321,6 +320,8 @@ async function finish() {
 let shown = '';
 function help(parts = []) {
   const box = $('help');
+  // What it says once more does not come up once more.
+  parts = parts.map((part) => (part.querySelector('button, a') ? part : [...box.children].find((old) => old.outerHTML === part.outerHTML) ?? part));
   const words = parts.map((part) => part.textContent).join('|');
   if (words === shown) {
     // The same words stay where they are, and their links go where the text goes now.
@@ -331,7 +332,6 @@ function help(parts = []) {
   shown = words;
   // The button that was pressed goes away: who moves with the keyboard stays in the same place.
   if (box.contains(document.activeElement) && !parts.some((part) => part.contains(document.activeElement))) box.focus({ preventScroll: true });
-  // What was there already does not come up again.
   for (const old of [...box.children]) if (!parts.includes(old)) old.remove();
   parts.forEach((part, index) => { if (box.children[index] !== part) box.insertBefore(part, box.children[index] ?? null); });
 }
@@ -341,6 +341,7 @@ const low = (words) => words.replace(/[.\s]+$/, '');
 // With `stay`, what is on offer stays there while it is being written.
 async function change(next, { stay = false } = {}) {
   const old = writer.text;
+  fresh = false;
   // It counts from now on, also for somebody who opens another rule while it is being written.
   if (at < CASES.length) Object.assign(rules[at], { now: next, touched: true, state: stateOf(read(next), next) });
   const smiling = Boolean(hole);
@@ -360,6 +361,7 @@ async function change(next, { stay = false } = {}) {
     step: (text) => { if (smiling && !rubbed && added) { const much = Math.min(1, (text.length - added) / Math.min(20, adds)); wipe(much); if (!wiped) cloth.alone(much); wiped = much === 1; } follow(); },
   });
   gone();
+  if (smiling) mood = ''; // if there is a way round in the new words too, it smiles again from the start
   rubbed = false;
   bench.classList.remove('wiping');
   bench.style.removeProperty('--left');
@@ -379,7 +381,8 @@ function comeBack() {
   glance();
 }
 
-// By hand: rubbing its mouth takes the words out as well, and it is the first repair that gets written.
+// By hand: rubbing its mouth takes the words out as well, and it is the first repair that gets
+// written. Where you have to find the words yourself, rubbing cannot do it for you.
 const cloth = createWipe(document.querySelector('.bench .night'), $('reflection'), {
   all: CASES.length,
   ready: () => mood === 'grin' && bench.classList.contains('smiling'),
@@ -387,7 +390,7 @@ const cloth = createWipe(document.querySelector('.bench .night'), $('reflection'
   leave: comeBack,
   done() {
     mirror.push(0);
-    const [way] = hole ? mend(eye, writer.text, hole, rules[at].sound) : [];
+    const [way] = hole && !ENDS[rules[at].id] ? mend(eye, writer.text, hole, rules[at].sound) : [];
     if (!way) { cloth.clean(worn); return comeBack(); }
     rubbed = true;
     change(way.text);
@@ -397,6 +400,7 @@ const cloth = createWipe(document.querySelector('.bench .night'), $('reflection'
 function holeHelp(text, answer) {
   const rule = rules[at];
   const { name, why, how } = SHAPE[hole.shape];
+  if (ENDS[rule.id]) return [title(name, why), ...yourTurn(text)];
   const ways = mend(eye, text, hole, rule.sound);
   const buttons = ways.map((way, index) => {
     const node = button('', index ? 'answer' : 'answer main', () => repair(text, index));
@@ -418,6 +422,63 @@ function title(name, why) {
 }
 // The links under the buttons, if there are any.
 const quietly = (...links) => { const some = links.filter(Boolean); return some.length ? [make('p', 'quiet', ...some)] : []; };
+
+// From the second rule on: choose how it ends, or write it.
+function yourTurn(text) {
+  const rule = rules[at];
+  const choose = at < 3 || rule.three;
+  const few = newWords(rule.text, text);
+  const vague = few > 0 && few <= 4 && !ENDS[rule.id].tries.some((words) => text.includes(words));
+  const ask = vague ? 'Be exact: who, with what, where?' : choose ? 'Three ways to end it. One keeps me out.' : 'Say it so that Dani still gets in.';
+  // With no way round left, what it asks has been said already.
+  const said = hole ? [make('p', '', ask)] : [];
+  if (choose) return [...said, ...endings()];
+  const three = () => { rule.three = true; look(); };
+  return [...said, make('div', 'fixes row', button('Write it yourself', 'answer main', byHand), button('Show me three', 'answer', three))];
+}
+
+// Each one is written in and read like anything else. The ones that made it smile stay dim.
+function endings() {
+  const rule = rules[at];
+  const { gap, tries } = ENDS[rule.id];
+  rule.ends ??= [
+    make('div', 'fixes ends', ...tries.map((words) => {
+      const next = gap.replace('___', words);
+      const node = button(words, 'answer', async () => {
+        if (node.classList.contains('used')) return;
+        toBoth();
+        await change(next, { stay: true });
+        if (read(next).holes.length > 0) { node.classList.add('used'); node.setAttribute('aria-disabled', 'true'); }
+      });
+      return node;
+    })),
+    ...quietly(button('Write it yourself', 'plain', byHand)),
+  ];
+  return rule.ends;
+}
+
+// On a phone three endings push its face down, and it is the one that answers.
+function toBoth() {
+  if (wide.matches || $('reflection').getBoundingClientRect().bottom <= innerHeight) return;
+  $('sheet').scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
+}
+
+// The words are selected, so whatever you write takes their place.
+function byHand(pressed) {
+  const { from, to } = toWrite(writer.text, hole, ENDS[rules[at].id].gap);
+  writer.box.focus({ preventScroll: !pressed });
+  writer.box.setSelectionRange(from, to);
+}
+
+// With a mouse they are selected from the start, unless somebody is busy somewhere else. With a
+// finger the keyboard would come up without anybody asking for it.
+let fresh = false; // nobody has written in this rule since it was opened
+const touch = matchMedia('(pointer: coarse)');
+function offerTheWords() {
+  const on = document.activeElement;
+  const free = on === document.body || $('help').contains(on) || $('faces').contains(on);
+  if (fresh && free && !touch.matches && at > 2 && at < CASES.length && !rules[at].three) byHand();
+}
 
 // These buttons stay while somebody goes on writing, so what one of them does is worked out on
 // what is written now, and not on what it was when it came up.
@@ -469,8 +530,9 @@ function ownHelp(text) {
 function lockedHelp(text) {
   if (at === CASES.length) return ownHelp(text);
   const rule = rules[at];
-  const parts = [make('div', '', make('p', 'said', 'And me?'), make('p', '', `Dani ${rule.need}. Nothing here lets them in.`)), make('div', 'fixes', button(`Add “${low(rule.way)}”`, 'answer main', () => change(addWay(writer.text, rule.way))))];
-  return [...parts, ...undo()];
+  const asks = make('div', '', make('p', 'said', 'And me?'), make('p', '', `Dani ${rule.need}. Nothing here lets them in.`));
+  if (ENDS[rule.id]) return [asks, ...yourTurn(text)];
+  return [asks, make('div', 'fixes', button(`Add “${low(rule.way)}”`, 'answer main', () => change(addWay(writer.text, rule.way)))), ...undo()];
 }
 
 function doneHelp() {
@@ -511,7 +573,6 @@ const undo = () => quietly(before !== null && button('Put it back', 'plain', put
 // ---- a rule of your own ----
 
 // It is easier to finish a sentence than to think of a rule, so the sheet has half of one.
-const touch = matchMedia('(pointer: coarse)');
 function goOn() {
   writer.box.focus();
   writer.box.setSelectionRange(writer.text.length, writer.text.length);
@@ -574,6 +635,7 @@ async function open(index, { slowly = false } = {}) {
   clearTimeout(resting);
   at = index;
   before = null;
+  fresh = true;
   hole = null;
   help();
   const rule = rules[at];

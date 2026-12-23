@@ -88,7 +88,14 @@ export function createWriter(sheet, { change }) {
     return ink.getBoundingClientRect();
   }
 
-  box.addEventListener('input', () => { writing += 1; sheet.classList.remove('alone'); move(); draw(); fit(); change({ typed: true }); });
+  box.addEventListener('input', ({ inputType }) => { writing += 1; sheet.classList.remove('alone'); move(); draw(); fit(); change({ erased: /^delete/.test(inputType) }); });
+  // Marked words that are selected say so themselves: the browser paints its selection under them.
+  document.addEventListener('selectionchange', () => {
+    for (const { kind, from, to } of marks) {
+      const start = from + /^[\s,;:—–-]*/.exec(box.value.slice(from, to))[0].length;
+      drawn.get(`${kind}:${from}`)?.classList.toggle('chosen', box.selectionStart <= start && box.selectionEnd >= to);
+    }
+  });
   sheet.addEventListener('pointerdown', (event) => {
     if (event.target === box) return;
     event.preventDefault();

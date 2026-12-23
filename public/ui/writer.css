@@ -18,6 +18,8 @@
 .ink mark.firm { background: linear-gradient(currentColor, currentColor) 0 96% / 0% 0.055em no-repeat; }
 .ink mark.firm.lit { background-size: 100% 0.055em; }
 .ink mark.other { opacity: 0.55; }
+/* the mark covers the browser's own selection, so it is the mark that shows it */
+.sheet:focus-within .ink mark.chosen { outline: 3px solid var(--ink); outline-offset: 2px; }
 .caret { display: inline-block; width: 0.07em; height: 0.92em; margin: 0 -0.035em; vertical-align: -0.1em; background: var(--ink); animation: caret 1.06s steps(2) infinite; }
 .sheet:focus-within .caret { display: none; }
 @keyframes caret { 50% { opacity: 0; } }
