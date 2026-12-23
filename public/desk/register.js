@@ -5,7 +5,7 @@ import { runOut } from '../engine/book.js';
 import { addDays } from '../engine/practice.js';
 import { asOf, hasPassed, LEAVE, noteOf, versions } from '../engine/register.js';
 import { company, ctx } from './ctx.js';
-import { $, actions, big, chips, date, field, input, listed, make, many, p, plain, say, small, wait } from './parts.js';
+import { $, actions, big, chips, date, field, input, listed, make, many, plain, say, small, wait } from './parts.js';
 import { book, eye, readAll, readSlowly } from './reading.js';
 
 // A day of another year says which one.
