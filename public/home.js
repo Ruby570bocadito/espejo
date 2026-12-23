@@ -2,7 +2,7 @@
 // reflection. The moment there is a way round, it stops copying you and grins.
 
 import { $, button, make, spoken, speakingTime, still, wait } from './ui/dom.js';
-import { pack, unpack } from './ui/link.js';
+import { MOST, given, pack } from './ui/link.js';
 import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
 import { createWipe } from './ui/wipe.js';
@@ -10,7 +10,9 @@ import { fetchEye, least } from './engine/eye.js';
 import { addWay, checkFor, FORBIDS, verbOf } from './engine/fix.js';
 import { isEnglish } from './engine/pages.js';
 import { BEATEN, BORED, SHAPE, sayIt, sayOpen } from './engine/voice.js';
-import { forEye, mend, plainWords as plain } from './engine/ways.js';
+import { crossesWall } from './engine/wall.js';
+import { forEye, mend } from './engine/ways.js';
+import { leftAs } from './engine/yours.js';
 import { drawReads } from './reads.js';
 import { CASES } from './rules.js';
 
@@ -26,15 +28,17 @@ let mood = '';
 let beaten = 0;
 let bored = 0;
 
-// Words you told it are fine stay fine, on this device.
+// In a rule of your own, what you said is fine stays fine, on this device.
 const fine = new Set(JSON.parse(localStorage.getItem('espejo:fine') ?? '[]'));
 
 // Somebody can send you a rule in a link.
 function sent() {
-  const text = unpack(/^#rule=([\w-]+)$/.exec(location.hash)?.[1] ?? '');
-  if (text) Object.assign(rules[CASES.length], { now: text, where: 'A rule somebody sent you', slow: true });
+  const text = given(/^#rule=([\w-]+)$/.exec(location.hash)?.[1] ?? '');
+  if (text) Object.assign(rules[CASES.length], { now: text, sent: true, slow: true });
   return Boolean(text);
 }
+// What can go in a link. The page at the other end refuses the rest, so it is not offered.
+const travels = (text) => text.trim() !== '' && text.length <= MOST && !crossesWall(text);
 async function send(node) {
   const url = `${location.origin}${location.pathname}#rule=${pack(writer.text)}`;
   try {
@@ -44,7 +48,7 @@ async function send(node) {
   } catch (problem) { if (problem.name !== 'AbortError') node.textContent = 'It could not be copied'; }
   setTimeout(() => { node.textContent = 'Send it to somebody'; }, 2400);
 }
-const sender = () => { const node = button('Send it to somebody', 'plain', () => send(node)); return at === CASES.length ? [node] : []; };
+const sender = () => { const node = button('Send it to somebody', 'plain', () => send(node)); return at === CASES.length && travels(writer.text) ? [node] : []; };
 
 const loading = fetchEye().then((ready) => { eye = ready; });
 const writer = createWriter($('sheet'), { change: typed });
@@ -53,7 +57,8 @@ function read(text = writer.text) {
   if (!isEnglish(text)) return { holes: [], sound: [], open: null, foreign: true };
   const prose = forEye(text);
   const answer = eye?.read(prose) ?? { holes: [], sound: [], open: null };
-  return { ...answer, holes: answer.holes.filter(({ from, to, score }) => score >= least(prose) && !fine.has(plain(text.slice(from, to)))) };
+  const mine = at === CASES.length;
+  return { ...answer, holes: answer.holes.filter((one) => one.score >= least(prose) && !(mine && fine.has(leftAs(text, one)))) };
 }
 
 // ---- its face and its voice ----
@@ -179,6 +184,7 @@ function look({ typing = false } = {}) {
   clearTimeout(resting);
   const text = writer.text;
   rules[at].now = text;
+  if (text.trim() === '' && rules[at].sent) { rules[at].sent = false; where(); } // what comes next is yours
   const answer = read(text);
   const was = hole;
   const found = answer.holes.length ? nearest(answer.holes, writer.caret) : null;
@@ -341,20 +347,34 @@ function holeHelp(text, answer) {
   const { name, why, how } = SHAPE[hole.shape];
   const ways = mend(eye, text, hole, rule.sound);
   const buttons = ways.map((way, index) => {
-    const node = button('', index ? 'answer' : 'answer main', () => change(way.text));
+    const node = button('', index ? 'answer' : 'answer main', () => repair(text, index));
     node.append(verbOf(way), ...(way.kind === 'out' ? [] : [' ', make('q', '', `“${low(way.words)}”`)]));
     return node;
   });
-  const quiet = make('p', 'quiet');
-  if (answer.holes.length > 1) quiet.append(button(`Next of ${answer.holes.length}`, 'plain', () => nextHole(answer)));
-  quiet.append(button('Leave it as it is', 'plain', () => accept(text)), ...sender());
-  return [make('div', '', make('h2', '', name), make('p', '', buttons.length ? why : `${why} ${how}`)), make('div', 'fixes', ...buttons), quiet];
+  const quiet = quietly(
+    answer.holes.length > 1 && button(`Next of ${answer.holes.length}`, 'plain', () => nextHole()),
+    at === CASES.length && button('Leave it as it is', 'plain', () => accept()),
+    ...sender(),
+  );
+  return [make('div', '', make('h2', '', name), make('p', '', buttons.length ? why : `${why} ${how}`)), make('div', 'fixes', ...buttons), ...quiet];
+}
+// The links under the buttons, if there are any.
+const quietly = (...links) => { const some = links.filter(Boolean); return some.length ? [make('p', 'quiet', ...some)] : []; };
+
+// These buttons stay while somebody goes on writing, so what one of them does is worked out on
+// what is written now, and not on what it was when it came up.
+function repair(text, index) {
+  if (writer.text !== text) look();
+  const way = hole && mend(eye, writer.text, hole, rules[at].sound)[index];
+  if (way) return change(way.text);
 }
 
-function nextHole(answer) {
+function nextHole() {
+  const { text } = writer;
+  const answer = read();
+  if (!hole || answer.holes.length < 2) return look();
   const index = answer.holes.findIndex(({ from }) => from === hole.from);
   hole = answer.holes[(index + 1) % answer.holes.length];
-  const { text } = writer;
   show(answer);
   sayIn(60, sayIt(hole.shape, text.slice(hole.from, hole.to)));
   writer.placeOf(hole.from);
@@ -362,8 +382,9 @@ function nextHole(answer) {
   help(holeHelp(text, answer));
 }
 
-function accept(text) {
-  fine.add(plain(text.slice(hole.from, hole.to)));
+function accept() {
+  if (!hole) return;
+  fine.add(leftAs(writer.text, hole));
   localStorage.setItem('espejo:fine', JSON.stringify([...fine].slice(-200)));
   hole = null;
   face('shrug');
@@ -378,16 +399,16 @@ function accept(text) {
 function ownHelp(text) {
   const kept = (text.match(/[^.!?\n]+[.!?]?/g) ?? []).find((sentence) => FORBIDS.test(sentence));
   const found = make('div', '', make('p', 'said', 'It finds no way round.'), make('p', '', 'It can miss things, so you have the last word.'));
-  if (!kept || text.length > 300 || read(text).sound.length > 0) return [found, undo()];
+  if (!kept || text.length > 300 || read(text).sound.length > 0) return [found, ...undo()];
   const { whole } = checkFor('people', kept);
-  return [found, make('div', '', make('p', '', 'And whoever does have a good reason?'), make('div', 'fixes', button(`Add “${low(whole)}”`, 'answer main', () => change(addWay(text, `${low(whole)}.`))))), undo()];
+  return [found, make('div', '', make('p', '', 'And whoever does have a good reason?'), make('div', 'fixes', button(`Add “${low(whole)}”`, 'answer main', () => change(addWay(writer.text, `${low(whole)}.`))))), ...undo()];
 }
 
 function lockedHelp(text) {
   if (at === CASES.length) return ownHelp(text);
   const rule = rules[at];
-  const parts = [make('div', '', make('p', 'said', 'And me?'), make('p', '', `Dani ${rule.need}. Nothing here lets them in.`)), make('div', 'fixes', button(`Add “${low(rule.way)}”`, 'answer main', () => change(addWay(text, rule.way))))];
-  return [...parts, undo()];
+  const parts = [make('div', '', make('p', 'said', 'And me?'), make('p', '', `Dani ${rule.need}. Nothing here lets them in.`)), make('div', 'fixes', button(`Add “${low(rule.way)}”`, 'answer main', () => change(addWay(writer.text, rule.way))))];
+  return [...parts, ...undo()];
 }
 
 function doneHelp() {
@@ -395,14 +416,12 @@ function doneHelp() {
   const left = rules.slice(0, CASES.length).filter(({ state }) => state !== 'done').length;
   const next = nextRule();
   const go = left ? button(`Next: ${rules[next].name}`, 'answer main', () => open(next)) : button('Now a rule of your own', 'answer main', () => open(CASES.length));
-  return [make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.'), make('div', 'fixes', go), undo()];
+  return [make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.'), make('div', 'fixes', go), ...undo()];
 }
 
 function undo() {
-  const quiet = make('p', 'quiet');
-  if (before !== null) quiet.append(button('Put it back', 'plain', () => { const old = before; change(old).then(() => { before = null; }); }));
-  quiet.append(...sender());
-  return quiet;
+  const back = before !== null && button('Put it back', 'plain', () => { const old = before; change(old).then(() => { before = null; }); });
+  return quietly(back, ...sender());
 }
 
 // ---- the eight of them ----
@@ -429,8 +448,8 @@ function drawFaces() {
 
 // Which one this is, and that the words are yours to change.
 function where() {
-  const { where: words } = rules[at];
-  $('where').textContent = at === CASES.length ? words : `Rule ${at + 1} of ${CASES.length}: ${words[0].toLowerCase()}${words.slice(1)}. Change any word.`;
+  const { where: words, sent: theirs } = rules[at];
+  $('where').textContent = at < CASES.length ? `Rule ${at + 1} of ${CASES.length}: ${words[0].toLowerCase()}${words.slice(1)}. Change any word.` : theirs ? 'Somebody sent you this. We didn’t write it.' : words;
 }
 
 async function open(index, { slowly = false } = {}) {
