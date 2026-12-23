@@ -26,10 +26,18 @@ function verdict(way, grins, saw) {
   return way ? `${what}. It should have grinned.` : `${what}. It should have stayed quiet, but it ${did}.`;
 }
 
-// A network in a worker of its own, to ask one thing after another. The first thing is its file.
+// A network in a worker of its own, to ask one thing after another. The first thing is its file. An
+// old phone can run out of memory and leave one mute: after eight seconds nobody waits for it.
 async function hire(file) {
   const worker = new Worker(new URL('engine/exam-worker.js', import.meta.url), { type: 'module' });
-  const ask = (what) => new Promise((ok, no) => { worker.onmessage = ({ data }) => ok(data); worker.onerror = no; worker.postMessage(what); });
+  let gone = false;
+  const ask = (what) => new Promise((ok, no) => {
+    if (gone) no();
+    worker.onmessage = ({ data }) => ok(data);
+    worker.onerror = no;
+    setTimeout(no, 8000);
+    worker.postMessage(what);
+  }).catch((problem) => { gone = true; worker.terminate(); throw problem; });
   await ask(file);
   return ask;
 }
@@ -58,7 +66,7 @@ export async function sitExam(eye) {
   // answer at once.
   const kept = new Map();
   let [who, page] = ['espejo', false];
-  let shown = null;
+  let shown = sitting(who);
   function sitting(name) {
     const key = `${name} ${page}`;
     if (!kept.has(key)) kept.set(key, name === 'espejo' ? { page, left: [...order], said: [], ms: 0 } : { page, left: [], said: rules.map((_, at) => readers[name](kit, parts(at, page)).length > 0) });
@@ -82,6 +90,7 @@ export async function sitExam(eye) {
   // The mistakes in the order in which they are read, so that both kinds come up.
   const mistakes = () => order.filter((at) => shown.said[at] !== undefined && shown.said[at] !== rules[at][1]);
   const slip = button('Show me a mistake', 'answer', () => { const wrong = mistakes(); pick(wrong[(wrong.indexOf(picked) + 1) % wrong.length]); reveal($('case')); });
+  slip.disabled = true;
   $('slip').append(slip);
   const reveal = (node) => node.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
 
@@ -107,7 +116,7 @@ export async function sitExam(eye) {
     tell();
   }
 
-  // Nobody waits for anybody, and what the workers leave unread, this page reads a little at a time.
+  // What the workers leave unread, this page reads a little at a time.
   const here = async ([text]) => {
     await new Promise((next) => { setTimeout(next); });
     await eye.ahead(forEye(text));
@@ -115,6 +124,8 @@ export async function sitExam(eye) {
   };
   async function read(one) {
     let since = 0;
+    let finish;
+    const finished = new Promise((done) => { finish = done; });
     const lane = async (ask, many) => {
       while (ask && one === shown && one.left.length > 0) {
         since ||= performance.now();
@@ -122,13 +133,14 @@ export async function sitExam(eye) {
         const said = await ask(next.map((at) => parts(at, one.page).join(' '))).catch(() => null);
         if (!said) { one.left.unshift(...next); return; }
         next.forEach((at, turn) => { one.said[at] = said[turn]; });
+        if (tally(rules, one.said).read === rules.length) finish();
         if (one !== shown) return;
         if (!still.matches) next.forEach(put);
         count();
       }
     };
-    await Promise.all(team.map(async (ready) => lane(await ready, 5)));
-    await lane(here, 1);
+    // With everything read, nobody waits for a worker that is still on its way.
+    await Promise.race([finished, Promise.all(team.map(async (ready) => lane(await ready, 5))).then(() => lane(here, 1))]);
     if (since) one.ms += performance.now() - since;
     if (one === shown) draw();
   }
@@ -200,7 +212,7 @@ export async function sitExam(eye) {
     const { intersectionRatio, intersectionRect } = entries.at(-1);
     if (intersectionRatio < 0.5 && intersectionRect.height < innerHeight / 2) return;
     watch.disconnect();
-    if (!shown) show();
+    show();
   }, { threshold: Array.from({ length: 11 }, (_, step) => step / 20) });
   watch.observe(walls);
 }
