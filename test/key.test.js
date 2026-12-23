@@ -8,6 +8,7 @@ import { spaceHere } from '../public/desk/space.js';
 import { newCompany, newTeam } from '../public/engine/company.js';
 import { fingerprint, newSecret, unlock } from '../public/engine/vault.js';
 import { createApi, createLimiter } from '../server/api.js';
+import { createRooms } from '../server/rooms.js';
 import { openStore } from '../server/store.js';
 
 const never = () => false;
@@ -150,11 +151,23 @@ test('a change of key that is not one is refused, and changes nothing', async ()
   const { as, next, old, wish } = await company();
   const good = await wish();
   const { box, ...boxless } = good;
-  for (const bad of [null, 7, 'x', [], {}, boxless, { ...good, id: '../../etc' }, { ...good, id: undefined }, { ...good, print: good.print.slice(1) }, { ...good, version: -1 }, { ...good, version: '1' },
+  for (const bad of [null, 7, 'x', [], {}, boxless, { ...good, id: '../../etc' }, { ...good, id: undefined }, { ...good, id: [good.id] }, { ...good, print: good.print.slice(1) }, { ...good, print: [good.print] }, { ...good, version: -1 }, { ...good, version: '1' },
     { ...good, box: 'short' }, { ...good, box: `${box}<b>` }, { ...good, box: 'x'.repeat(2_200_001) }, { ...good, renew: 'no' }, { ...good, renew: undefined }]) assert.equal((await as(old, 'PUT', '/key', bad)).status, 400, JSON.stringify(bad)?.slice(0, 60));
   for (const [method, path] of [['GET', '/key'], ['DELETE', '/key'], ['POST', '/key'], ['PUT', '/key/more']]) assert.equal((await as(old, method, path, good)).status, 404, `${method} ${path}`);
   assert.equal((await as(old, 'GET', '')).body.version, 1);
   assert.equal((await as(next, 'GET', '')).status, 404);
+});
+
+test('a list with a text in it is not a text, for any of the things a phone or a console sends', async () => {
+  const { as, old, teams: [{ keys, say }] } = await company();
+  const [label, print, box] = [await keys.label('one'), await fingerprint(keys.proof), await keys.seal({})];
+  for (const bad of [{ print: [print], box }, { print, box: [box] }]) assert.equal((await as(old, 'PUT', `/teams/${keys.id}`, bad)).status, 400);
+  for (const bad of [{ round: [label], who: label, marks: [] }, { round: label, who: [label], marks: [] }, { round: label, who: label, marks: [[label]] }]) assert.equal((await say('/answers', bad)).status, 400);
+  assert.equal((await say('/answers', { round: label, who: label, marks: [label] })).status, 200);
+  const rooms = createRooms();
+  const { code } = (await rooms({ method: 'POST', path: '/rooms', who: 'x' })).body;
+  const vote = async (who) => (await rooms({ method: 'POST', path: `/rooms/${code}/votes`, body: { who }, who: 'x' })).status;
+  assert.deepEqual([await vote([label]), await vote(label)], [400, 200]);
 });
 
 /* ---- the browser ---- */
@@ -353,8 +366,10 @@ test('with new links, the old ones open nothing and the other window does not ta
   const { here, space } = await company();
   const window = await here.open();
   const links = linksOf(space);
+  here.seen.length = 0;
   await space.rekey(true);
   await space.share();
+  assert.deepEqual(here.seen.map(({ what }) => what.split('/')[0]), ['PUT key', 'PUT teams', 'PUT teams'], 'the server took the old ones back by itself');
   await window.refresh();
   await window.share();
   await window.change((own) => { own.call = '4400'; });

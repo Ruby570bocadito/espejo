@@ -162,6 +162,7 @@ export async function createSpace({ map, secret, call, sent = new Map(), keys = 
           return knock(mine, 'PUT', '/key', { id: vault.id, print, version, box, renew });
         });
         take(vault, key);
+        if (renew) { sent.clear(); state.known = new Set(); } // the server has taken the old ones back
       } catch (error) { if (own === mine) await follow(error); }
     }),
     // Not after all. One more save makes that request too old, in case it is still on its way.

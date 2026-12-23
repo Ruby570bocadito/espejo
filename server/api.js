@@ -6,9 +6,11 @@
 import { timingSafeEqual } from 'node:crypto';
 import { fingerprint } from '../public/engine/vault.js';
 
-const NAME = /^[\w-]{22}$/;
-const LABEL = /^[\w-]{16}$/;
-const PRINT = /^[\w-]{43}$/;
+// A pattern alone would take a list with a text in it for a text.
+const text = (pattern) => (value) => typeof value === 'string' && pattern.test(value);
+const isName = text(/^[\w-]{22}$/);
+const isLabel = text(/^[\w-]{16}$/);
+const isPrint = text(/^[\w-]{43}$/);
 const SIZE = { space: 2_200_000, team: 320_000, report: 6_000 };
 // The most that is read before knowing who sends it: a whole space for the console, and very
 // little for the phones and the meetings.
@@ -61,17 +63,17 @@ export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10
     }
     // Another key. Whoever tries names with it hears the same as with a link that opens nothing.
     if (what === 'key' && method === 'PUT' && !name) {
-      if (!NAME.test(body?.id ?? '') || !PRINT.test(body.print ?? '') || !isBox(body.box, SIZE.space) || !isNumber(body.version) || typeof body.renew !== 'boolean') return no(400, 'That is not a key.');
+      if (!isName(body?.id) || !isPrint(body.print) || !isBox(body.box, SIZE.space) || !isNumber(body.version) || typeof body.renew !== 'boolean') return no(400, 'That is not a key.');
       if (body.version !== own.version) return late();
       return store.moveSpace(id, body) ? answer(200, { version: body.version + 1 }) : refused(who);
     }
     if (what === 'results' && method === 'GET') return answer(200, { teams: store.results(id) });
     if (what === 'reports' && method === 'GET' && !name) return answer(200, { reports: store.reports(id) });
     if (what === 'reports' && method === 'DELETE' && isNumber(Number(name))) return store.dropReport(id, Number(name)) ? answer(204) : no(404, 'It is not there any more.');
-    if (what === 'teams' && NAME.test(name ?? '')) {
+    if (what === 'teams' && isName(name)) {
       if (method === 'DELETE') return store.dropTeam(id, name) ? answer(204) : no(404, 'It is not there any more.');
       if (method === 'PUT') {
-        if (!isBox(body?.box, SIZE.team) || !PRINT.test(body.print ?? '')) return no(400, 'That is not a team.');
+        if (!isBox(body?.box, SIZE.team) || !isPrint(body.print)) return no(400, 'That is not a team.');
         return store.saveTeam(id, name, body.print, body.box) ? answer(204) : no(409, 'That team cannot be saved.');
       }
     }
@@ -84,7 +86,7 @@ export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10
     if (what === undefined && method === 'GET') return answer(200, { box: own.box });
     if (what === 'answers' && method === 'POST') {
       const { round, who: phone, marks } = body ?? {};
-      if (!LABEL.test(round ?? '') || !LABEL.test(phone ?? '') || !Array.isArray(marks) || marks.length > 40 || !marks.every((mark) => LABEL.test(mark))) return no(400, 'That is not an answer.');
+      if (!isLabel(round) || !isLabel(phone) || !Array.isArray(marks) || marks.length > 40 || !marks.every(isLabel)) return no(400, 'That is not an answer.');
       return answer(200, { result: store.addAnswer(id, round, phone, marks) });
     }
     if (what === 'reports' && method === 'POST') {
@@ -96,10 +98,10 @@ export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10
 
   return async function handle({ method, path, proof, body, who }) {
     const [kind, id, ...rest] = path.split('/').filter(Boolean);
-    if (!NAME.test(id ?? '')) return no(404, 'Not found.');
+    if (!isName(id)) return no(404, 'Not found.');
     // The proof is worked out before anything is looked up: a name that nobody has takes as long
     // as one that somebody has, and nothing can change between looking and doing.
-    const print = PRINT.test(proof ?? '') ? await fingerprint(proof) : null;
+    const print = isPrint(proof) ? await fingerprint(proof) : null;
     if (kind === 'spaces') return space(method, id, rest, { print, body, who });
     if (kind === 'teams') return team(method, id, rest, { print, body, who });
     return no(404, 'Not found.');

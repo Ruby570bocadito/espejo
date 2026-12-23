@@ -139,12 +139,13 @@ else if (secret) {
 
 // People answer while this is open. Look again when somebody comes back to it.
 const busy = () => !ctx.space || ctx.sample || document.hidden || $('box').open || $('main').querySelector('.keeping') || document.activeElement?.matches('input, textarea, select');
+const shown = ({ state, rekeyed }) => JSON.stringify([state.results, state.reports, rekeyed]);
 async function lookAgain() {
   if (busy()) return;
-  const before = JSON.stringify([ctx.space.state.results, ctx.space.state.reports]);
+  const before = shown(ctx.space);
   // Somebody has changed the key: what is on the screen goes too.
   await ctx.space.refresh().catch((error) => { if (error.closed) location.reload(); });
-  if (JSON.stringify([ctx.space.state.results, ctx.space.state.reports]) !== before && !busy()) draw();
+  if (!busy() && shown(ctx.space) !== before) draw();
 }
 setInterval(lookAgain, 20_000);
 document.addEventListener('visibilitychange', async () => {
