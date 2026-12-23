@@ -59,7 +59,7 @@ export function start(problem = '') {
     box.focus();
   });
   return [
-    head('A written rule is not yet a followed rule.', 'Put in the page your help desk follows. Everybody practises it on their own phone, three minutes a week. You see which rules hold when somebody rings, and never who let one slip.'),
+    head('A written rule is not yet a followed rule.', 'Put in the texts your people follow. It finds the sentences that somebody could get round, you close them, and they ring on everybody’s phone, three minutes a week. You see which rules hold, and never who let one slip.'),
     make('div', 'doorway',
       make('div', 'opening', h2('Open your own'), form, key, p('There is no account and no password. Everything you write is locked in this browser, with a key that only you have. The server keeps the locked box.', 'fine')),
       make('section', 'sheet', h2('Or look around first'), p('Ostrel Bank fixed its page. Then 812 people started to practise it.'),
