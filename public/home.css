@@ -102,7 +102,7 @@ div.cloth.held { transition: transform 70ms linear, opacity 120ms; }
 div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opacity 0ms; }
 
 /* ---- the washing line ---- */
-.wash { position: absolute; z-index: 1; top: 27svh; left: 0; right: 0; display: grid; grid-template-columns: repeat(8, 1fr); padding: 0 calc(var(--pad) / 2); opacity: 0; transition: opacity 300ms; pointer-events: none; }
+.wash { position: absolute; z-index: 1; top: 32.5svh; left: 0; right: 0; display: grid; grid-template-columns: repeat(8, 1fr); padding: 0 calc(var(--pad) / 2); opacity: 0; transition: opacity 300ms; pointer-events: none; }
 .wash.any { opacity: 1; }
 .wash::before { content: ""; position: absolute; top: -9px; left: 0; right: 0; height: 26px; border-bottom: 3px solid #2e6557; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 .wash .cloth { --print: 1; position: static; justify-self: center; width: clamp(30px, 4.9vw, 78px); transform-origin: 50% 8%; transition: none; }
@@ -121,12 +121,25 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
 .night .bar a:hover { text-decoration-color: currentColor; }
 .more { display: none; }
 .line { position: relative; z-index: 2; margin-top: 1.6svh; min-height: 2.2em; font-size: var(--huge); font-weight: 800; line-height: 1.06; letter-spacing: -0.034em; text-wrap: balance; }
+.then { position: relative; z-index: 2; margin-top: 0.8svh; }
+.then > * { display: block; animation: after 320ms var(--out) 500ms backwards; }
+.then b { font-size: clamp(1.1875rem, 1.9vw, 1.875rem); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.help .next { display: none; }
+s { position: relative; text-decoration: none; }
+s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.08em; height: 0.12em; background: currentColor; transform-origin: 0 0; animation: strike 260ms var(--out) 820ms backwards; }
+@keyframes after { from { opacity: 0; transform: translateY(8px); } }
+@keyframes strike { from { transform: scaleX(0); } }
 
-/* ---- short windows ---- */
+/* ---- narrow and short windows ---- */
+@media (min-width: 900px) and (max-width: 1200px) {
+  .face { width: 3.4vw; }
+  .face svg { width: 28px; height: 28px; }
+}
 @media (min-width: 900px) and (max-height: 700px) {
   .bench .day, .bench .night { --who-high: 42svh; }
   .bench h1 { margin-top: 0; }
   .help { gap: 6px; }
+  .wash { top: 38svh; }
 }
 
 /* ---- phones: your half on top, the reflection under it ---- */
@@ -155,6 +168,8 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
   .all .wash { display: grid; top: 14px; padding: 0 10px; }
   .all .line { margin-top: 74px; }
   .line { width: 56%; margin-top: 18px; font-size: min(6.9vw, 4.6svh); }
+  .then, .help .why { display: none; }
+  .help .next { display: block; }
   .more { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 4px 20px; background: var(--night-2); }
 }
 /* the room for what you can do is kept from the start, or the rule would change size when it comes and goes */

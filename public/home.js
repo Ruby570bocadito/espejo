@@ -10,10 +10,11 @@ import { fetchEye, least } from './engine/eye.js';
 import { addWay, checkFor, FORBIDS, verbOf } from './engine/fix.js';
 import { isEnglish } from './engine/pages.js';
 import { fall, wayRound } from './engine/sure.js';
+import { thenSays } from './engine/then.js';
 import { BEATEN, BORED, SHAPE, sayIt, sayOpen } from './engine/voice.js';
 import { crossesWall } from './engine/wall.js';
 import { forEye, mend } from './engine/ways.js';
-import { leftAs } from './engine/yours.js';
+import { leftAs, struckOut } from './engine/yours.js';
 import { drawReads } from './reads.js';
 import { CASES, TWIN } from './rules.js';
 
@@ -71,13 +72,26 @@ function read(text = writer.text) {
 // ---- its face and its voice ----
 
 let speaking = 0;
-function say(words) {
+function say(words, then = []) {
   clearTimeout(speaking);
+  if ($('then').textContent !== make('p', '', ...then).textContent) $('then').replaceChildren(...then);
   if ($('line').textContent === words) return;
   $('line').replaceChildren(...(words ? spoken(words) : []));
   if (words) mirror.talk(speakingTime(words) / 1000 + 0.12);
 }
-const sayIn = (ms, words) => { clearTimeout(speaking); speaking = setTimeout(() => say(words), ms); };
+const sayIn = (ms, words, then) => { clearTimeout(speaking); speaking = setTimeout(() => say(words, then), ms); };
+
+// Its line, and what the rule tells you to do once somebody has said that. Often there is no way
+// to know, and then there is nothing.
+const itsLine = () => sayIt(hole.shape, writer.text.slice(hole.from, hole.to));
+function itsNext() {
+  const next = thenSays(writer.text, hole);
+  if (!next) return [];
+  const { first, gone, rest } = struckOut(next);
+  const out = make('s', '', gone);
+  out.setAttribute('aria-hidden', 'true');
+  return [make('span', '', 'Then your rule says '), make('b', '', first && `${first} `, ...(gone ? [out, ' '] : []), rest)];
+}
 
 // What it does one beat after another. A new face forgets the beats of the last one.
 let beats = [];
@@ -114,7 +128,7 @@ function strike() {
   after(40, () => mirror.blink());
   after(hold, () => mirror.it('corner'));
   after(hold + 150, () => { bench.classList.remove('held'); bench.classList.add('smiling'); mirror.it(worn); mirror.you('uneasy'); glance(); });
-  after(hold + 480, () => { if (hole) say(itsLine()); });
+  after(hold + 480, () => { if (hole) say(itsLine(), itsNext()); });
 }
 
 // While nothing happens, its eyes go to the words it would use and come back to you.
@@ -223,7 +237,7 @@ function look({ typing = false } = {}) {
   if (hole || !answer.open) { clearTimeout(peek); peek = 0; }
   if (hole) {
     if (mood !== 'grin') { clearTimeout(speaking); face('grin'); hold = 120; }
-    else if (bench.classList.contains('smiling')) { worn = hole.shape; mirror.it(worn); sayIn(typing ? 240 : 60, itsLine()); }
+    else if (bench.classList.contains('smiling')) { worn = hole.shape; mirror.it(worn); sayIn(typing ? 240 : 60, itsLine(), itsNext()); }
   } else if (answer.open) {
     // Many good sentences look open for a letter or two, so it only looks up if this one stays open.
     const lookUp = () => { follow(); face('perk'); tempt(writer.text); say(sayOpen(writer.text.slice(answer.open.from, answer.open.to))); };
@@ -243,7 +257,6 @@ function look({ typing = false } = {}) {
 }
 let long = 0; // how long the text was the last time
 let peek = 0;
-const itsLine = () => sayIt(hole.shape, writer.text.slice(hole.from, hole.to));
 
 // The first rule again, once they have asked whether it is only the word: it goes on counting as done.
 const isTwin = (text) => at === 0 && rules[0].asked && text === TWIN;
@@ -371,7 +384,12 @@ function holeHelp(text, answer) {
     at === CASES.length && button('Leave it as it is', 'plain', () => accept()),
     ...sender(),
   );
-  return [make('div', '', make('h2', '', name), make('p', '', buttons.length ? why : `${why} ${how}`)), make('div', 'fixes', ...buttons), ...quiet];
+  return [title(name, buttons.length ? why : `${why} ${how}`), make('div', 'fixes', ...buttons), ...quiet];
+}
+// On a phone, what the rule says next takes the place of the reason: under its face there is no room.
+function title(name, why) {
+  const next = itsNext();
+  return make('div', '', make('h2', '', name), make('p', next.length ? 'why' : '', why), ...(next.length ? [make('p', 'next', ...next)] : []));
 }
 // The links under the buttons, if there are any.
 const quietly = (...links) => { const some = links.filter(Boolean); return some.length ? [make('p', 'quiet', ...some)] : []; };
@@ -391,7 +409,7 @@ function nextHole() {
   const index = answer.holes.findIndex(({ from }) => from === hole.from);
   hole = answer.holes[(index + 1) % answer.holes.length];
   show(answer);
-  sayIn(60, sayIt(hole.shape, text.slice(hole.from, hole.to)));
+  sayIn(60, itsLine(), itsNext());
   writer.placeOf(hole.from);
   document.querySelector('.ink mark.hole:not(.other)')?.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
   help(holeHelp(text, answer));
