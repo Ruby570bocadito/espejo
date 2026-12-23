@@ -107,13 +107,16 @@ test('where nobody finds anything, it says that it can miss things', () => {
   }
 });
 
-test('if the network could not be loaded, nothing is said that it did', () => {
+test('if the network could not be loaded, nothing is said about what is not in the link', () => {
   for (const here of [null, 0]) for (const picked of [-1, 0, 1]) for (const shut of [true, false]) {
-    const { said, about, says, shape, open } = judge({ text: OPEN, here, shut }, picked, null);
-    assert.match(about, /^The AI can’t read right now\b/);
-    assert.doesNotMatch(`${said} ${about} ${says}`, /\d|marked|found|missed|against|undefined|You’re in|It was/);
+    const { said, about, says, shape, open, claimed, next } = judge({ text: OPEN, here, shut }, picked, null);
+    assert.equal(about, 'The AI can’t read right now. Load the page again.');
+    assert.equal(said, here === null ? 'You have the last word.' : picked === here ? 'They say it is here too.' : 'They say it is here.');
+    assert.equal(claimed, here ?? undefined);
+    assert.doesNotMatch(`${said} ${says}`, /\d|marked|found|missed|bluff|shut|undefined|You’re in|It was/);
     assert.equal(shape, undefined);
     assert.ok(open.every((one) => !one));
+    assert.deepEqual(next, [], 'there is no other step until the page is loaded again');
   }
 });
 

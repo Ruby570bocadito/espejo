@@ -135,9 +135,9 @@ function starts(text) {
 
 function hiding(marks) {
   if (marks.length > 1) return [said('Too easy. Leave one.', `It sees ${inWords(marks.length)} ways in.`)];
-  if (marks.length) return [said('One way in. Will they see it?'), next(...daring())];
+  if (marks.length) return [said('One way in. Will they see it?'), next(...sending('Dare somebody'))];
   say('I don’t see one. Is that the trick?');
-  return [said('It finds no way in.', 'It can miss things, so you have the last word.'), next(...daring('It’s a bluff'), button('There is one', 'answer', point))];
+  return [said('It finds no way in.', 'It can miss things, so you have the last word.'), next(...sending('It’s a bluff', button('There is one', 'answer', point)))];
 }
 
 // It did not see it, so you point at it. Whoever gets it is told that you say so, and not that we do.
@@ -148,7 +148,7 @@ function point() {
     here = index;
     nodes.forEach((node, at) => { node.classList.toggle('theirs', at === index); node.setAttribute('aria-pressed', String(at === index)); });
     say('I missed that one.');
-    helps(said('The AI missed that one. Will they?'), next(...daring()), change);
+    helps(said('The AI missed that one. Will they?'), next(...sending('Dare somebody')), change);
   };
   sheet.classList.add('pointing');
   const nodes = strips.draw(text, piecesOf(text), pick);
@@ -165,7 +165,7 @@ function write() {
 // ---- it goes in a link ----
 
 const shares = () => Boolean(navigator.share) && touch.matches;
-const daring = (words = 'Dare somebody') => [button(words, 'answer main', () => send()), ...(shares() ? [button('Copy the link', 'answer', () => send(true))] : [])];
+const sending = (words, ...more) => [button(words, 'answer main', () => send()), ...more, ...(shares() ? [button('Copy the link', 'answer', () => send(true))] : [])];
 const size = (text) => `${count(text)} ${count(text) === 1 ? 'word' : 'words'}`;
 
 async function send(copy = !shares()) {
@@ -183,6 +183,7 @@ async function send(copy = !shares()) {
     went = 'Copy it from here.';
     byHand = [Object.assign(make('input', 'link'), { value: url, readOnly: true, ariaLabel: 'The link', onfocus: ({ target }) => target.select() })];
   }
+  write(); // what they pointed at is in the link, and the sheet is there to change it
   say('I won’t tell.');
   mirror.you('proud');
   const see = button('See what they get', 'answer main', () => visit(other, () => arrive(dareFromLink(link), true)));
@@ -198,13 +199,13 @@ function shutting(text, marks) {
   if (marks.length) { const { name, why, how } = SHAPE[marks[0].shape]; return [said(name, `${why} ${how}`)]; }
   if (bare(text) === bare(theirs.text)) {
     say('So there is a way in?');
-    return [said(theirs.seen ? 'Those are the same words.' : 'It doesn’t see this one. You do.', 'Change the ones that let you in.')];
+    return [theirs.seen ? said('Those are the same words.', 'Change the ones that let you in.') : said('It doesn’t see this one. You do.', 'Change the words that let you in.')];
   }
   mirror.you('proud');
   if (!theirs.seen) say('If you say so.');
   return [
     theirs.seen ? said(`Shut in ${size(text)}.`) : said(`${size(text)}. Is it shut?`, 'It never saw that one, so you have the last word.'),
-    next(button('Send it back', 'answer main', () => send()), ...(shares() ? [button('Copy the link', 'answer', () => send(true))] : [])),
+    next(...sending('Send it back')),
   ];
 }
 

@@ -103,20 +103,20 @@ export function dareFromLink(hash) {
 // and what came with the link is told as their word. "next": to shut it, or to dare them back. If it is
 // for you to say, both.
 export function judge({ text, here, shut }, picked, reading) {
-  const { marks, ms } = reading ?? { marks: [] };
+  const { marks = [], ms } = reading ?? {};
   const open = openIn(text, piecesOf(text), marks);
   if (marks.length) {
     const [{ shape, from, to }] = marks;
     const right = Boolean(open[picked]);
     return { open, shape, says: sayIt(shape, text.slice(from, to)), said: right ? 'You’re in.' : 'It was here.', about: `The AI marked ${right ? 'the same words' : 'them'}, in ${timeOf(ms)}.`, next: ['shut'] };
   }
+  const same = picked === here;
+  const claim = here === null ? {} : { claimed: here, says: same ? 'I saw it too.' : 'Could I get in there?', said: `They say it is here${same ? ' too' : ''}.` };
+  // A link without a claim can be a bluff or one that the network saw, and only the network can tell.
+  if (!reading) return { open, says: picked < 0 ? 'Fine. I’ll stay outside.' : 'I would try it there.', said: 'You have the last word.', ...claim, about: 'The AI can’t read right now. Load the page again.', next: [] };
   const you = 'so you have the last word.';
-  if (here !== null) {
-    const read = reading ? `The AI read it in ${timeOf(ms)} and marked nothing` : 'The AI can’t read right now';
-    if (picked === here) return { open, claimed: here, says: 'I saw it too.', said: 'They say it is here too.', about: `${read}.${reading ? ' Two against one.' : ''}`, next: ['shut'] };
-    return { open, claimed: here, says: 'Could I get in there?', said: 'They say it is here.', about: `${read}, ${you}`, next: ['shut', 'dare'] };
-  }
-  const about = reading ? `The AI found nothing${picked < 0 ? '' : ' there'} either, in ${timeOf(ms)}. It can miss things, ${you}` : `The AI can’t read right now, ${you}`;
+  if (here !== null) return { open, ...claim, about: `The AI read it in ${timeOf(ms)} and marked nothing${same ? '. Two against one.' : `, ${you}`}`, next: same ? ['shut'] : ['shut', 'dare'] };
+  const about = `The AI found nothing${picked < 0 ? '' : ' there'} either, in ${timeOf(ms)}. It can miss things, ${you}`;
   const it = shut ? 'shut' : 'a bluff';
   if (picked < 0) return { open, says: shut ? 'Fine. I’ll stay outside.' : 'Nice bluff.', said: `Right. It’s ${it}.`, about, next: ['dare'] };
   return { open, says: 'I would still try it.', said: `They say it’s ${it}.`, about, next: ['shut', 'dare'] };
