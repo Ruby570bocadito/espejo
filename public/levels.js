@@ -48,13 +48,15 @@ export const TWO = {
 // so that on a slow line there is something to play while it is on its way.
 export const cut = ({ text, way }) => piecesOf(text).map(({ from, to }) => ({ from, to, right: Boolean(way) && text.slice(from, to).includes(way) }));
 
-// What the network makes of a rule, and how long it takes, here and now. "open" is an exception that
-// somebody has only half written.
+// What the network makes of a rule, and how long it takes, here and now. It remembers what it has read,
+// so what counts is the first time. "open" is an exception that somebody has only half written.
+const took = new Map();
 export function readLevel(eye, { text }) {
   const since = performance.now();
   const prose = forEye(text);
   const { holes, open } = eye.read(prose);
-  return { marks: holes.filter(({ score }) => score >= least(prose)), open, ms: performance.now() - since };
+  if (!took.has(prose)) took.set(prose, performance.now() - since);
+  return { marks: holes.filter(({ score }) => score >= least(prose)), open, ms: took.get(prose) };
 }
 
 export const timeOf = (ms) => (ms < 1 ? 'less than 1 ms' : `${Math.round(ms)} ms`);
