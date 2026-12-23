@@ -19,34 +19,37 @@
 .room .night::after { background: #1a4a41; }
 .room.lobby .day::after { display: none; }
 
+/* A rule for a wall is never the long text of the front page: it stays large and dark, however small the window. */
+.room .sheet.long { margin: 0 -10px; padding: 0 10px; background: none; }
+.room .long .page > * { font-weight: 800; line-height: 1.13; letter-spacing: -0.034em; }
+
 /* ---- a number for each piece ---- */
-.numbered .page { padding-left: max(1.08em, 38px); }
+.numbered .page { padding-left: max(1.08em, min(1.35em, 33px)); }
 .page .numbers { position: absolute; inset: 0; color: transparent; pointer-events: none; }
 .numbers li { position: relative; }
 .number { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 800; line-height: 1; letter-spacing: 0; font-variation-settings: "SHRP" 0; transition: background-color 380ms linear, color 380ms linear; }
-.numbers .number { position: absolute; top: calc(var(--size) * 0.565 - 0.875em); right: 100%; margin-right: calc(var(--size) * 0.24); font-size: max(calc(var(--size) * 0.45), 16px); animation: number 260ms var(--out) calc(var(--order) * 60ms) backwards; }
-.long .numbers .number { top: calc(var(--size) * 0.775 - 0.875em); }
+.numbers .number { position: absolute; top: calc(var(--size) * 0.565 - 0.875em); right: 100%; margin-right: calc(var(--size) * 0.24); font-size: max(calc(var(--size) * 0.45), min(calc(var(--size) * 0.62), 15px)); animation: number 260ms var(--out) calc(var(--order) * 60ms) backwards; }
 .numbers .open .number, .told .open .number { background: var(--light); color: var(--ink); }
 @keyframes number { from { opacity: 0; transform: scale(0.5); } }
 
 /* ---- a slip of paper for every answer ---- */
-.slips { --wide: 3.4vw; --step: 4.2vw; --desk: calc(var(--front) + 2.35svh); --thick: min(1.5svh, calc(42svh / var(--most, 1))); position: absolute; z-index: 4; inset: 0; container-type: size; pointer-events: none; transition: transform 560ms cubic-bezier(0.3, 1.5, 0.45, 1); }
+.slips { --wide: 3.2vw; --step: 3.9vw; --edge: calc(100vw - var(--pad)); --desk: calc(var(--front) + 2.35svh); --thick: min(1.5svh, calc(42svh / var(--most, 1))); position: absolute; z-index: 4; inset: 0; container-type: size; pointer-events: none; transition: transform 560ms cubic-bezier(0.3, 1.5, 0.45, 1); }
 .slips.words { --step: 9vw; }
-.slips > * { --x: calc(100vw - var(--pad) - var(--wide) / 2 - var(--off, 0) * var(--step)); position: absolute; left: 0; bottom: 0; }
+.slips > * { --pile: calc(var(--edge) - var(--wide) / 2 - var(--off, 0) * var(--step)); position: absolute; left: 0; bottom: 0; }
 /* on the line, until the question closes */
-.slip { width: var(--wide); height: max(2px, calc(var(--thick) * var(--part, 1) - 2px)); border-radius: 1px; background: var(--paper); box-shadow: 0 1.5px 0 rgb(12 43 38 / 0.22); transform: translate(calc(50vw - 50% + var(--slide)), calc(-1 * (var(--desk) + var(--at) * var(--thick)))) rotate(var(--turn)); animation: drop 260ms var(--out) var(--wait, 0ms) backwards; }
+.slip { --x: calc(50vw + var(--slide)); --y: calc(var(--desk) + var(--at) * var(--thick)); --spin: var(--turn); width: var(--wide); height: max(2px, calc(var(--thick) * var(--part, 1) - 2px)); border-radius: 1px; background: var(--paper); box-shadow: 0 1.5px 0 rgb(12 43 38 / 0.22); transform: translate(calc(var(--x) - 50%), calc(-1 * var(--y))) rotate(var(--spin)); animation: drop 260ms var(--out) var(--wait, 0ms) backwards; }
 .slip.torn { animation: none; }
-@keyframes drop { from { opacity: 0; transform: translate(calc(50vw - 50% + var(--slide)), calc(-1 * (var(--desk) + var(--at) * var(--thick) + 40px))) rotate(calc(-1 * var(--turn))); } }
+@keyframes drop { from { opacity: 0; transform: translate(calc(var(--x) - 50%), calc(-1 * var(--y) - 40px)) rotate(calc(-1 * var(--spin))); } }
 /* in piles: they are the bars */
-.parted .slip { transform: translate(calc(var(--x) - 50% + var(--slide) / 5), calc(-1 * (var(--desk) + var(--up) * var(--thick)))) rotate(calc(var(--turn) / 5)); transition: transform 420ms var(--out) calc(var(--first) * 14ms); }
+.parted .slip { --x: calc(var(--pile) + var(--slide) / 5); --y: calc(var(--desk) + var(--up) * var(--thick)); --spin: calc(var(--turn) / 5); transition: transform 420ms var(--out) calc(var(--first) * 14ms); }
 /* back on the line, all along it: from the bottom up, and 600 ms in all */
-.shut .slip { transform: translate(calc(50vw - 50% + var(--slide)), calc(-1 * (var(--desk) + (var(--at) + 0.4) * (100cqh - var(--desk)) / var(--all)))) rotate(calc(var(--turn) * 1.6)); transition: transform 360ms var(--out) calc(var(--at) * 240ms / var(--all)); }
-.pile { display: grid; justify-items: center; height: var(--desk); align-items: center; transform: translateX(calc(var(--x) - 50%)); color: var(--pale); font-size: var(--small); opacity: 0; transition: opacity 200ms linear; }
+.shut .slip { --y: calc(var(--desk) + (var(--at) + 0.4) * (100cqh - var(--desk)) / var(--all)); --spin: calc(var(--turn) * 1.6); transition: transform 360ms var(--out) calc(var(--at) * 240ms / var(--all)); }
+.pile { display: grid; place-items: center; height: var(--desk); transform: translateX(calc(var(--pile) - 50%)); color: var(--pale); font-size: var(--small); opacity: 0; transition: opacity 200ms linear; }
 .parted .pile { opacity: 1; }
 .pile .number { background: var(--pale); color: var(--ink); font-size: calc(var(--title) * 0.86); }
-.pile span { position: absolute; bottom: calc(var(--desk) + var(--up) * var(--thick) + 0.3em); font-size: var(--title); font-weight: 750; line-height: 1; opacity: 0; transition: opacity 200ms linear; }
-.parted .pile span { opacity: 1; transition-delay: var(--last); }
 .pile .name { padding: 0.25em 0.4em; border-radius: 0.2em; font-weight: 650; line-height: 1; white-space: nowrap; transition: background-color 380ms linear, color 380ms linear; }
+.pile span { position: absolute; bottom: calc(var(--desk) + var(--up) * var(--thick) + 0.3em); font-size: var(--title); font-weight: 750; line-height: 1; text-shadow: 0 0 0.2em var(--night), 0 0 0.5em var(--night); opacity: 0; transition: opacity 200ms linear; }
+.parted .pile span { opacity: 1; transition-delay: var(--last); }
 .told .open .name { background: var(--light); color: var(--ink); }
 .told .firm .name { text-decoration: underline 0.14em; text-underline-offset: 0.2em; }
 /* its desk comes up with it when it smiles */
@@ -69,7 +72,11 @@
 /* ---- what the room said ---- */
 .votes { font-size: var(--say); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
 .room .help > .plain { justify-self: start; }
-.score { display: grid; gap: 10px; align-self: center; font-size: var(--say); font-weight: 750; line-height: 1.2; }
+/* The end has no rule on the screen, so what the room did takes all the room there is. */
+.room.over .day { grid-template-rows: auto auto minmax(0, 1fr); }
+.over .where { display: none; }
+.over .help { align-self: start; margin-top: 2.4svh; gap: 2svh; }
+.score { display: grid; gap: 0.35em; width: calc(100% + var(--who-high) * 0.66 - var(--pad)); font-size: max(1.5rem, min(2.7vw, 4.8svh)); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
 .written { display: grid; gap: 12px; }
 .written:empty { display: none; }
 .picks { display: grid; gap: 4px; }
@@ -84,4 +91,16 @@
   .join .code-square { width: min(56vw, 30svh); }
   .join .letters { font-size: 17vw; }
   .room .help, .lobby .help { width: 100%; }
+  .room .help { padding-bottom: 14px; }
+  .room .day::after { display: none; }
+  .room:not(.lobby, .over) .day { grid-template-rows: auto auto auto minmax(200px, 1fr) auto; }
+  .score { width: 100%; }
+  /* the line goes from side to side, and so do the slips on it */
+  .slips { --wide: 6.2vw; --step: 7.8vw; --edge: 57vw; --desk: calc(var(--front) + 1.4svh); --thick: min(1.2svh, calc(15svh / var(--most, 1))); }
+  .slips.words { --step: 24vw; }
+  .slip { --x: calc(20px + (var(--at) + 0.5) * min(4.4vw, (100vw - 40px) / var(--most, 1))); --y: calc(var(--below) - var(--thick) / 2); --spin: calc(90deg + var(--turn)); }
+  .shut .slip { --x: calc((var(--at) + 0.5) * 100vw / var(--all)); --y: calc(var(--below) - var(--thick) / 2); --spin: calc(90deg + var(--turn) * 1.6); }
+  .pile, .pile .number { font-size: 0.75rem; }
+  .pile .name { padding-inline: 0; }
+  .smiling .slips.parted { transform: none; }
 }

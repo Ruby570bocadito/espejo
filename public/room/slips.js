@@ -33,7 +33,7 @@ export function createSlips(bench) {
     async part(piles, words) {
       const deal = [];
       for (let up = 0; piles.some(({ parts }) => up < parts.length); up += 1) piles.forEach(({ parts }, pile) => { if (up < parts.length) deal.push({ pile, up, part: parts[up] }); });
-      const off = (pile) => (pile === piles.length - 1 ? 0 : piles.length - 1 - pile + 0.6);
+      const off = (pile) => (pile === piles.length - 1 ? 0 : piles.length - 1 - pile + 0.7);
       // The last slip of a pile can be a part of one, and then there are more of them than on the line.
       for (let at = slips().length; at < deal.length; at += 1) add(at, {}, 'slip torn');
       const here = slips();

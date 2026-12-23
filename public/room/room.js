@@ -101,7 +101,13 @@ const ask = async (method, path = '', body = null) => {
   if (!response.ok) throw Object.assign(new Error('no'), { over: response.status === 404 });
   return response.status === 204 ? null : response.json();
 };
-const tell = (state) => (room ? ask('PUT', `/${room.code}`, { state: { step: at + 1, ...state } }).then(hear, () => {}) : Promise.resolve());
+// One after another: on a slow line "it is closed" could get there before "it is open".
+let telling = Promise.resolve();
+function tell(state) {
+  const step = at + 1;
+  if (room) telling = telling.then(() => ask('PUT', `/${room.code}`, { state: { step, ...state } })).then(hear, () => {});
+  return telling;
+}
 
 // Two answers can cross on their way here: an old one says nothing about this question.
 let heard = 0;
@@ -151,6 +157,7 @@ const drawPeople = () => { crowd.textContent = people === 0 ? 'Nobody is in yet.
 // The code to join needs no reader, so people can come in while that is still on its way.
 function lobby() {
   bench.classList.add('lobby');
+  bench.classList.remove('over');
   face('awake');
   mirror.gaze(0.4, 0);
   $('title').textContent = room ? 'Take out your phones.' : 'Ready to raise your hands?';
@@ -171,10 +178,12 @@ const isOwn = (rule) => rule !== LAST && !EXAMPLES.includes(rule);
 
 /* ---- what you can do ---- */
 
-// The button that was pressed goes away: who moves with the keyboard stays in the same place.
+// The button that was pressed goes away: who moves with the keyboard stays in the same place. On a small
+// screen the rule has less room when there is something to press.
 function help(...parts) {
   if ($('help').contains(document.activeElement)) $('help').focus({ preventScroll: true });
   $('help').replaceChildren(...parts.filter(Boolean));
+  writer.fit();
 }
 
 // The one thing to press has the focus.
@@ -254,13 +263,12 @@ async function next() {
   say('');
   writer.set('');
   // The phones ask when all of it is up here to be read, and not before.
-  const heardIt = tell(asked(false));
+  tell(asked(false));
   if (!await writer.turnInto(numbered() ? inLines(rule.text, question.pieces) : rule.text, { pace: 30 }) || mine !== at) return;
   drawNumbers();
   drawAnswered();
-  help(waiting, worth, make('div', 'fixes', main('Show it', show)));
-  await heardIt;
   tell(asked(true));
+  help(waiting, worth, make('div', 'fixes', main('Show it', show)));
 }
 
 const nameOf = (choice) => (numbered() ? choice || 'No way in' : ['It holds', 'A way round'][choice]);
@@ -410,8 +418,8 @@ function explain() {
   mirror.gaze(0.55, -0.1);
   say('I walked right past it.');
   mirror.you('proud');
-  $('title').textContent = 'Each one is fine. Together they let somebody in.';
-  help(p('Somebody puts in their own number with 2, and then with 1 you ring it.', 'votes'), p('The AI reads how a rule is written. It doesn’t see what one rule does to another. That’s why a person has the last word.'), make('div', 'fixes', main('How did we do?', next)));
+  $('title').textContent = 'Each one is fine. Together they open.';
+  help(p('Somebody puts in their own number with 2, and then with 1 you ring it.', 'votes'), p('The AI reads how each rule is written, not what they do together. So a person has the last word.'), make('div', 'fixes', main('How did we do?', next)));
 }
 
 /* ---- the end ---- */
@@ -425,6 +433,7 @@ function over() {
   const written = rules.filter((rule) => isOwn(rule) && rule.now && rule.now !== rule.text);
   const last = make('div', 'written');
   if (written.length > 0) last.append(...(space ? putIn(last, written) : [p('These are the rules of a sample company. With your own, what you write here goes into your texts.'), make('div', 'fixes', takeAway(written))]));
+  bench.classList.add('over');
   $('sheet').hidden = true;
   $('count').textContent = '';
   $('title').textContent = 'That was it.';
