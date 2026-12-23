@@ -9,6 +9,8 @@ round, it stops copying, grins, and says what it would say to you: *"Hi. It's ur
 Close the way round and the smile goes. But if nobody can get in any more, it isn't finished: the honest person on your side of the
 mirror needs a way that works.
 
+It is for whoever writes the rules that other people, or AI agents, have to follow: a help desk, a school office, a pharmacy, a prompt.
+
 ![The page, moving. "Never reset a password over the phone, unless it is urgent" writes itself on the left, by day, next to Dani. On the right, by night, the reflection grins and says "Hi. It's urgent." A button changes the end to "unless they come to the desk with their ID", a cloth wipes the smile off, and it is hung on a line. The reflection says "Spoilsport."](docs/smile.gif)
 
 ## Try it
@@ -147,11 +149,10 @@ One person and many AI agents, each with one job and most of them with something
 what the network had learned from, and the ones who judged real documents never saw what it had said about them. Who did what, and what each one got
 wrong: [docs/BUILT.md](docs/BUILT.md). The rules they follow are in [AGENTS.md](AGENTS.md), and Espejo reads them on every pull request.
 
-## The rest of the house
+## How it works
 
-Before it read any rule, Espejo read one: the page a help desk follows when somebody is locked out. That part is still here, with
-Dani's story and an attack graph that counts every way in: [docs/GAMES.md](docs/GAMES.md). How everything fits together:
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+How everything fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The two games that came before the smile are still in the
+repository, apart from all of the above: [docs/GAMES.md](docs/GAMES.md).
 
 ## Credits
 

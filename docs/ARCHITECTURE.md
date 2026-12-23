@@ -18,21 +18,23 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 |---|---|---|
 | The page | `public/index.html`, `home.js`, `ui/mirror.js`, `ui/writer.js` | The two figures, eight rules, one of your own |
 | The other side of it | `public/swap.js`, `levels.js`, `engine/pieces.js` | You are the reflection, and Dani writes. The network reads the same rules and says what it saw, and what it missed |
+| Somebody else's computer | `public/dare.js`, `ui/link.js` | A link with your rule in it, to dare them to find the way round. The rule goes behind the `#`, so no server sees it, and what a link says about its rule is never believed |
 | Its exam | `public/exam.js`, `engine/exam.js`, `scripts/pack-exam.js` | 490 rules, read by your own computer, with every mistake |
 | A browser | `extension/` | Reads the box you are writing in when you press its button |
 | A terminal, a pull request | `bin/espejo.js`, `bin/patch.js`, `bin/new.js`, `action.yml` | Lines and columns, JSON, SARIF, an exit code; the repairs as a patch; only what a change opens |
 | An AI agent | `bin/espejo-mcp.js` | One tool over MCP, `find_ways_round` |
-| A company's console | `public/desk/`, `engine/windows.js` | Every text is a floor of a building, and every way round a light; repairs, history, campaigns |
+| A company's console | `public/desk/`, `engine/windows.js` | Every text is a floor of a building, and every way round a light; repairs, history, campaigns. With no server behind it (`desk/alone.js`) it still opens, for one browser |
 | A phone | `public/app/`, `learn/own.js` | The company's rules, searched while somebody waits; calls; and those rules ringing, to see who knows how they end |
 | A meeting | `public/room/`, `server/rooms.js` | One rule on the big screen, and everybody's vote |
 
 ## From a sentence to a grin
 
-1. **Cut.** `pages.js` keeps the prose of a document and hides the rest (code, commands, paths, links, tables) without moving a letter, so
-   every mark still points at the right place. A list stays with the line that introduces it.
+1. **Cut.** `pages.js` keeps the prose of a document and hides the rest (code, commands, paths, links, the lines of a table) without moving a
+   letter, so every mark still points at the right place. A list stays with the line that introduces it. Each cell of a table is on its own.
 2. **Read.** `eye.js` runs the network on up to 70 words at a time. In a document, a sentence where the first of its three networks sees
    nothing is not shown to the other two. The longer the text, the surer a mark has to be; what falls short is shown apart, and never
-   counted. How it was made and how often it is wrong: [MODEL.md](MODEL.md).
+   counted. In a rule of your own on the page, the smile is whole only from 0.95 up. Under that it is half a smile, and it asks you. How it was
+   made and how often it is wrong: [MODEL.md](MODEL.md).
 3. **Say.** `voice.js` turns the marked words around: "if they have lost their phone" becomes "Hi. I've lost my phone." If they are too
    strange to turn, it falls back on a line that is always true for that kind of way round. `then.js` takes those words out of the rule and
    says what is left: "Never reset a password over the phone, unless it is urgent" says "Reset a password over the phone." It adds no word
@@ -69,6 +71,9 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
   company's own; a wrong one is the exception that it used to have, if there was one, and the others are ours. The network sits each question
   before anybody else: it has to find a way round with every wrong ending, and none with the right one. What it isn't sure about is not asked.
   This happens in the console. A phone gets the questions ready made, so it needs neither the network nor a connection.
+- **The page that people practise is usually one of the texts too.** `twin.js` is the only place that writes either of them, so what is mended
+  in one is mended in both, and its ways round are counted once.
+- **A text is on nobody's phone until somebody says so**: with its switch, or by starting a campaign that asks about it.
 - **When a rule changes**, `book.js` compares it with the day before: the sentence as it was, the words that let somebody in, and what it says
   now. That is the lesson people get.
 - **Nothing is sent in the sample company.** It lives in the page. Only its big screen asks the server for a room, like any other meeting.
