@@ -8,6 +8,7 @@
 .page textarea::selection { background: #0c2b2633; color: transparent; }
 .page textarea::placeholder { color: #45655e; opacity: 1; }
 .ink { isolation: isolate; pointer-events: none; }
+.ink .asks { visibility: hidden; }
 
 /* under the letters of the line above, or it would cut the tail of a p */
 .ink mark { position: relative; z-index: -1; margin: 0 -0.05em; padding: 0 0.05em; border-radius: 0.1em; background: linear-gradient(var(--light), var(--light)) 0 0 / 0% 100% no-repeat; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-size 380ms linear, opacity 200ms; }
@@ -17,6 +18,8 @@
 .ink mark.firm { background: linear-gradient(currentColor, currentColor) 0 96% / 0% 0.055em no-repeat; }
 .ink mark.firm.lit { background-size: 100% 0.055em; }
 .ink mark.other { opacity: 0.55; }
+/* the mark covers the browser's own selection, so it is the mark that shows it */
+.sheet:focus-within .ink mark.chosen { outline: 3px solid var(--ink); outline-offset: 2px; }
 .caret { display: inline-block; width: 0.07em; height: 0.92em; margin: 0 -0.035em; vertical-align: -0.1em; background: var(--ink); animation: caret 1.06s steps(2) infinite; }
 .sheet:focus-within .caret { display: none; }
 @keyframes caret { 50% { opacity: 0; } }

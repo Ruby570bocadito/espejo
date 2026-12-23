@@ -42,22 +42,35 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
     }
   }
 
+  // A name that was used once is never used again: whoever kept an old key could wait behind it
+  // for somebody who still has the old link.
+  const isGone = (id) => one('SELECT id FROM gone WHERE id = ?', id) !== undefined;
+  const add = (id, proof, box, version) => !isGone(id) && run('INSERT INTO spaces (id, proof, box, version, day) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING', id, proof, box, version, today()) === 1;
+  const bury = (id) => {
+    run('INSERT INTO gone (id) SELECT id FROM teams WHERE space = ? UNION SELECT id FROM spaces WHERE id = ? ON CONFLICT DO NOTHING', id, id);
+    return run('DELETE FROM spaces WHERE id = ?', id) === 1;
+  };
+
   return {
     space: (id) => one('SELECT proof, box, version FROM spaces WHERE id = ?', id),
     isFull: () => one('SELECT count(*) AS n FROM spaces').n >= spaces,
-    addSpace: (id, proof, box) => run('INSERT INTO spaces (id, proof, box, version, day) VALUES (?, ?, ?, 1, ?) ON CONFLICT DO NOTHING', id, proof, box, today()) === 1,
+    addSpace: (id, proof, box) => add(id, proof, box, 1),
     // Only if nobody saved in between: two open windows must not undo each other.
     saveSpace: (id, box, version) => run('UPDATE spaces SET box = ?, version = version + 1, day = ? WHERE id = ? AND version = ?', box, today(), id, version) === 1,
-    dropSpace: (id) => together(() => {
-      run('INSERT INTO gone (id) SELECT id FROM teams WHERE space = ? ON CONFLICT DO NOTHING', id);
-      return run('DELETE FROM spaces WHERE id = ?', id) === 1;
+    // Another key: the space goes to another name with its teams and all they have, or nothing
+    // moves. With `renew` the teams stay behind, and their links go with the old name.
+    moveSpace: (old, { id, print, box, version, renew }) => together(() => {
+      if (one('SELECT version FROM spaces WHERE id = ?', old)?.version !== version || !add(id, print, box, version + 1)) return false;
+      if (!renew) run('UPDATE teams SET space = ? WHERE space = ?', id, old);
+      return bury(old);
     }),
+    dropSpace: (id) => together(() => bury(id)),
 
     team: (id) => one('SELECT space, proof, box FROM teams WHERE id = ?', id),
     saveTeam: (space, id, proof, box) => together(() => {
       const old = one('SELECT space FROM teams WHERE id = ?', id);
       if (old && old.space !== space) return false;
-      if (one('SELECT id FROM gone WHERE id = ?', id)) return false;
+      if (isGone(id)) return false;
       if (!old && one('SELECT count(*) AS n FROM teams WHERE space = ?', space).n >= LIMITS.teams) return false;
       return run('INSERT INTO teams (id, space, proof, box) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET proof = excluded.proof, box = excluded.box', id, space, proof, box) === 1;
     }),
@@ -101,11 +114,10 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
     dropReport: (space, n) => run('DELETE FROM reports WHERE n = ? AND team IN (SELECT id FROM teams WHERE space = ?)', n, space) === 1,
 
     // Spaces nobody has touched in over a year go, with everything in them.
-    sweep() {
+    sweep: () => together(() => {
       run('DELETE FROM reports WHERE day < ?', today() - LIMITS.reportDays);
-      run('INSERT INTO gone (id) SELECT t.id FROM teams t JOIN spaces s ON s.id = t.space WHERE s.day < ? ON CONFLICT DO NOTHING', today() - LIMITS.spaceDays);
-      return run('DELETE FROM spaces WHERE day < ?', today() - LIMITS.spaceDays);
-    },
+      return all('SELECT id FROM spaces WHERE day < ?', today() - LIMITS.spaceDays).filter(({ id }) => bury(id)).length;
+    }),
     close: () => db.close(),
   };
 }

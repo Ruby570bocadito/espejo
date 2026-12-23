@@ -77,7 +77,7 @@ export function createRooms({ now = Date.now, wrong = () => false, fresh = () =>
     }
     if (what === 'votes' && method === 'POST') {
       const { step, who: phone, choice } = body ?? {};
-      if (!/^[\w-]{16}$/.test(phone ?? '')) return no(400, 'That is not a vote.');
+      if (typeof phone !== 'string' || !/^[\w-]{16}$/.test(phone)) return no(400, 'That is not a vote.');
       if (!room.people.has(phone) && room.people.size >= LIMITS.people) return no(429, 'This session is full.');
       const news = !room.people.has(phone);
       room.people.add(phone);

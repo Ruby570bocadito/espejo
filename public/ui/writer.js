@@ -36,6 +36,8 @@ export function createWriter(sheet, { change }) {
     }
     plain(text.length);
     if (caret !== null) nodes.push(make('i', 'caret'));
+    // An empty sheet is as tall as what it asks for, or the end of that would not be seen.
+    else if (text === '') nodes.push(make('span', 'asks', box.placeholder));
     ink.replaceChildren(...nodes, '​');
     for (const [key, node] of kept) if (!drawn.has(key)) requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add('lit')));
     drawn = kept;
@@ -86,7 +88,14 @@ export function createWriter(sheet, { change }) {
     return ink.getBoundingClientRect();
   }
 
-  box.addEventListener('input', () => { writing += 1; sheet.classList.remove('alone'); move(); draw(); fit(); change({ typed: true }); });
+  box.addEventListener('input', ({ inputType }) => { writing += 1; sheet.classList.remove('alone'); move(); draw(); fit(); change({ erased: /^delete/.test(inputType) }); });
+  // Marked words that are selected say so themselves: the browser paints its selection under them.
+  document.addEventListener('selectionchange', () => {
+    for (const { kind, from, to } of marks) {
+      const start = from + /^[\s,;:—–-]*/.exec(box.value.slice(from, to))[0].length;
+      drawn.get(`${kind}:${from}`)?.classList.toggle('chosen', box.selectionStart <= start && box.selectionEnd >= to);
+    }
+  });
   sheet.addEventListener('pointerdown', (event) => {
     if (event.target === box) return;
     event.preventDefault();
