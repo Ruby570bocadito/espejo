@@ -187,7 +187,12 @@ function review() {
   else say(open > 6 ? 'I like this page. Don’t touch it.' : round > 0 ? words.ways[0].says : 'Nearly. I only need one.', round > 0 && open <= 6 ? 'grin' : 'amused');
 
   const undoOne = undo.length === 0 ? null : plain('Undo', () => { const last = undo.pop(); return change((own) => { own.page = last; }); });
-  const asked = (way) => leaving(page, way, async (answer, line) => { await put({ ...page, ...leave(page, way.words, answer, ctx.day) }); say(line, 'amused'); });
+  const asked = (way) => leaving(page, way, async (answer, line) => {
+    const left = leave(page, way.words, answer, ctx.day);
+    await readSlowly({ ...pageAsText(), ...left });
+    await put({ ...page, ...left });
+    say(line, 'amused');
+  });
   const again = (way) => plain('Look at it again', () => put({ ...page, ...lookBack(page, way.words) }));
   const tick = (id) => {
     const box = Object.assign(make('input'), { type: 'checkbox', checked: state.clues.includes(id) });

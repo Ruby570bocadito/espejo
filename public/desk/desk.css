@@ -124,7 +124,9 @@ input[type="date"] { width: fit-content; padding-right: 16px; }
 .teams :is(select, input) { min-height: 44px; padding-block: 8px; background-color: var(--day); font-size: var(--small); }
 .teams .few { width: 74px; text-align: right; }
 .people { font-size: var(--small); white-space: nowrap; }
-.teams .answer { background: var(--ink) !important; color: var(--paper); }
+.teams .now { background: var(--ink) !important; color: var(--paper); }
+/* while somebody writes more of them, only the colour goes: nothing moves */
+.main:has(> .teams ~ .part .big:enabled) > :is(.teams, .teams + .actions) :is(.now, .big) { background: var(--day-2) !important; color: var(--ink); }
 
 .box { width: min(920px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px clamp(18px, 3vw, 34px) 26px; border: 0; border-radius: 22px; background: var(--paper); color: var(--ink); overflow: auto; }
 .box::backdrop { background: rgb(5 22 20 / 0.62); }
@@ -157,6 +159,12 @@ summary { width: fit-content; padding: 6px 0; font-size: var(--small); cursor: p
 .maybe { margin-top: 10px; }
 .maybe[open] > summary { margin-bottom: 4px; }
 .maybe > .field + *, .maybe > * + .actions { margin-top: 18px; }
+/* what is chosen has a ring and a dot, because only the next step is dark */
+:is(.main, .box) .chips label { grid-template-columns: 14px auto; gap: 10px; color: var(--ink); font-weight: 500; }
+:is(.main, .box) .chips label::before { content: ""; width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 2px currentColor; }
+:is(.main, .box) .chips label:has([type="radio"])::before { border-radius: 50%; }
+:is(.main, .box) .chips label:has(:checked) { background: var(--day-2); box-shadow: inset 0 0 0 2px var(--ink); }
+:is(.main, .box) .chips label:has(:checked)::before { background: radial-gradient(circle, currentColor 3px, transparent 3.6px); }
 .plans { gap: 14px 34px; font-size: var(--small); }
 .weeklist { display: grid; gap: 7px; margin-top: 6px; }
 .weeklist > li { display: grid; grid-template-columns: 62px 1fr; line-height: 1.35; }
@@ -228,8 +236,9 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .leaving .chips label { font-size: var(--small); }
 .box .leaving input { background: var(--paper); }
 .box .leaving .chips label { background: var(--day-2) !important; }
-/* one thing to do: in the first of them or, while it asks, there */
-.rules > li:has(.choices .answer) ~ li .choices .answer, .rules:has(.asking) .choices .answer { background: var(--day) !important; color: var(--ink); }
+/* one thing to do: above all of them, in the first one or, while it asks, there */
+.actions:has(> .big) ~ .pageview .choices .answer, .rules > li:has(.choices .answer) ~ li .choices .answer, .rules:has(.asking) .choices .answer { background: var(--day) !important; color: var(--ink); }
+.main:has(.asking) > .actions > .big { background: var(--day-2) !important; color: var(--ink); }
 .box .rules > li:has(.choices .answer) ~ li .choices .answer, .box .rules:has(.asking) .choices .answer { background: var(--paper) !important; }
 .says .note { font-weight: 650; }
 
