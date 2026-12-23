@@ -16,12 +16,13 @@ export function speak(line, language, moving) {
 }
 export const hush = () => globalThis.speechSynthesis?.cancel();
 
-// Two short rings and a rest, until somebody picks up. Returns how to stop it.
+// Two short rings and a rest, until somebody picks up. Returns how to stop it. A call that a
+// link opens rings before anybody has touched the page, and until then no browser lets it buzz.
 export function ring(aloud) {
-  const buzz = () => navigator.vibrate?.([380, 180, 380]);
-  buzz();
-  const again = setInterval(buzz, 3000);
-  const stop = [() => clearInterval(again), () => navigator.vibrate?.(0)];
+  const buzz = (times) => { if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.(times); };
+  buzz([380, 180, 380]);
+  const again = setInterval(buzz, 3000, [380, 180, 380]);
+  const stop = [() => clearInterval(again), () => buzz(0)];
   if (aloud) {
     const sound = new AudioContext();
     const loud = new GainNode(sound, { gain: 0 });

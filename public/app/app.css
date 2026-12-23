@@ -73,11 +73,11 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 
 /* ---- how does it end? ---- */
 .gap { display: inline-block; width: 4.6em; border-bottom: 2px solid var(--edge); }
-.quote s { text-decoration: none; transition: background-color 180ms linear; }
-.quote u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; text-decoration: none; transition: background-size 240ms var(--out); }
+.quote s { text-decoration-line: none; transition: background-color 180ms linear; }
+.quote u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; text-decoration-line: none; transition: background-size 240ms var(--out); }
 .marked s { background-color: var(--light); }
 .marked u { background-size: 100% 2px; }
-.struck s { text-decoration: line-through 2px; }
+.struck s { text-decoration-line: line-through; text-decoration-thickness: 2px; }
 .paper + .fine { margin-top: 8px; }
 
 /* ---- it rings ---- */
