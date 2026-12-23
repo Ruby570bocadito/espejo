@@ -1,0 +1,41 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  # There is nothing to install: no dependencies, no key, no network.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: ubuntu-latest, node: 22 }
+          - { system: ubuntu-latest, node: 24 }
+          - { system: windows-latest, node: 24 }
+    runs-on: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '${{ matrix.node }}', package-manager-cache: false }
+      - run: npm test
+
+  # The 490 rules that the network never saw, read again on a computer that is not ours.
+  exam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: node model/exam.mjs exam
+
+  # Espejo reads the rules that AI agents follow in this repository. One with a way round it does not go in.
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: ./
+        with: { paths: AGENTS.md, fail: true }
