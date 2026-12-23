@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// espejo check <files>: reads rules that are already written and says how to get round
-// them; espejo fix writes what closes them. For policies, runbooks and the instructions an AI agent follows (AGENTS.md,
-// CLAUDE.md, system prompts). It runs here; nothing is sent anywhere.
+// espejo check <files>: reads rules that are already written and says how to get round them;
+// espejo fix writes what closes them. For policies, runbooks and the instructions an AI agent
+// follows (AGENTS.md, CLAUDE.md, system prompts). It runs here; nothing is sent anywhere.
 
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, extname, join, relative } from 'node:path';
+import { readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { text as readAll } from 'node:stream/consumers';
+import { fileURLToPath } from 'node:url';
 import { createEye, DOUBT, SURE } from '../public/engine/eye.js';
 import { sentenceAt } from '../public/engine/fix.js';
 import { isEnglish, placeIn, proseOf } from '../public/engine/pages.js';
@@ -140,10 +141,18 @@ async function main(args) {
   const { flags, paths } = read(args);
   const what = paths.shift();
   if (flags.has('--help') || args.length === 0) { console.log(HELP); return 0; }
+  const fail = (why) => {
+    if (flags.has('--github')) console.log(`::error::${forGitHub(tame(why))}`);
+    else console.error(tame(why));
+    return 2;
+  };
   const problem = wrong(what, { flags, paths });
-  if (problem) { console.error(`${tame(problem)}. "espejo --help" lists what it can do.`); return 2; }
+  if (problem) return fail(`${problem}. "espejo --help" lists what it can do.`);
   const sure = flags.has('--sure') ? Number(flags.get('--sure')) : undefined;
+  // Whoever was listening may have had enough ("| head"). What is left is still done, and counted.
+  process.stdout.on('error', (error) => { if (!['EPIPE', 'ERR_STREAM_DESTROYED'].includes(error.code)) throw error; });
   const eye = loadEye();
+  const seen = new Set();
   const found = [];
   const left = []; // what was not read, and why
   let done = 0;
@@ -160,9 +169,11 @@ async function main(args) {
         return was === undefined ? holes : added(holes, was, check(eye, was, how));
       };
       for (const file of path === '-' ? ['-'] : filesIn(path)) {
+        if (seen.has(resolve(file))) continue;
+        seen.add(resolve(file));
         const { source, why, word } = file === '-' ? { source: await readAll(process.stdin) } : await textIn(readFileSync(file), file);
         const name = file === '-' ? 'standard input' : relative('.', file) || file;
-        if (why || !isEnglish(proseOf(source))) { left.push(`${name} (${why ?? 'not in English'})`); continue; }
+        if (why || !source.trim() || !isEnglish(proseOf(source))) { left.push(`${name} (${why ?? (source.trim() ? 'not in English' : 'empty')})`); continue; }
         if (word && what === 'fix') { left.push(`${name} (a Word document: "check" says what to write, and you write it)`); continue; }
         done += 1;
         const how = { sure, agent: flags.has('--agent') || forAgents(name) };
@@ -186,11 +197,9 @@ async function main(args) {
       }
     }
   } catch (error) {
-    const said = tame(error.told ? error.message : error.code === 'ENOENT' ? `There is no ${error.path}` : `Could not read it: ${error.message}`);
-    if (flags.has('--github')) console.log(`::error::${forGitHub(said)}`);
-    else console.error(said);
-    return 2;
+    return fail(error.told ? error.message : error.code === 'ENOENT' ? `There is no ${relative('.', error.path)}` : `Could not read it: ${error.message}`);
   }
+  if (done === 0 && !flags.has('--json') && !flags.has('--sarif')) return fail(left.length > 0 ? `Nothing was read. Left out: ${left.join(', ')}` : 'There is nothing to read there. In a folder it looks for Markdown, plain text and Word.');
 
   // The patch goes out alone, so that it can be piped; what is left to say goes to the other channel.
   if (what === 'fix') {
@@ -225,4 +234,6 @@ async function main(args) {
   return found.length ? 1 : done ? 0 : 2;
 }
 
-if (import.meta.main ?? process.argv[1]?.endsWith('espejo.js')) process.exitCode = await main(process.argv.slice(2));
+// Called by its own name, or through the link that npm makes. The first Node 22 cannot say it by itself.
+const called = () => process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+if (import.meta.main ?? called()) process.exitCode = await main(process.argv.slice(2));

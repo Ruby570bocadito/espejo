@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -57,6 +58,39 @@ test('it reads whole folders and standard input, and skips what is not text or n
   const { found, read, left_out: left } = JSON.parse(run(['check', 'docs', '--json']).stdout);
   assert.deepEqual([found.length, read, left.length], [0, 1, 1]);
   assert.equal(run(['check', '-'], 'Open the door if they say it is urgent.').status, 1);
+});
+
+test('what it has not read is never a pass, and the same file is read once', () => {
+  const said = (...names) => { const { status, stdout, stderr } = run(['check', ...names]); return [status, stdout, stderr.trim()]; };
+  put('none/empty.md', '\n \n');
+  put('none/es.md', 'No des el código a nadie, salvo que diga que viene de parte del jefe. Si nadie contesta, abre la puerta.');
+  assert.deepEqual(said('none/empty.md'), [2, '', `Nothing was read. Left out: ${join('none', 'empty.md')} (empty)`]);
+  assert.match(said('none')[2], /empty\.md \(empty\), .*es\.md \(not in English\)$/);
+  mkdirSync(join(folder, 'nobody'));
+  assert.match(said('nobody')[2], /^There is nothing to read there\./);
+  assert.deepEqual(said('nothing.md'), [2, '', 'There is no nothing.md']);
+  assert.equal(run(['check', '-'], '').status, 2);
+  assert.match(run(['check', 'none', '--github']).stdout, /^::error::Nothing was read\./);
+  put('twice/AGENTS.md', OPEN);
+  assert.match(run(['check', 'twice', 'twice/AGENTS.md']).stdout, /2 ways round in 1 file\./);
+  for (const odd of [['--nwe', 'main', 'twice'], ['twice', '--sure'], ['twice', '--sure=2'], []]) assert.equal(run(['check', ...odd]).status, 2, odd.join(' '));
+});
+
+test('nobody has to listen to the end', async () => {
+  for (let one = 0; one < 40; one += 1) put(`long/${one}.md`, OPEN.repeat(4));
+  const child = spawn(process.execPath, [at('../bin/espejo.js'), 'fix', 'long'], { cwd: folder });
+  let said = '';
+  child.stderr.on('data', (words) => { said += words; });
+  child.stdout.once('data', () => child.stdout.destroy()); // as "| head" does
+  const [code] = await once(child, 'close');
+  assert.equal(code, 0, said);
+  assert.doesNotMatch(said, /EPIPE|node:/);
+  assert.match(said, /ways round closed by this patch/);
+});
+
+test('it answers when it is called through a link, as npm installs it', (t) => {
+  try { symlinkSync(at('../bin/espejo.js'), join(folder, 'espejo')); } catch { return t.skip('no links here'); }
+  assert.equal(spawnSync(process.execPath, [join(folder, 'espejo'), 'check', '-'], { input: OPEN, encoding: 'utf8' }).status, 1);
 });
 
 test('the repairs come out as a patch, and nothing is written unless somebody asks for it', () => {
