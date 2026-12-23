@@ -3,6 +3,7 @@
   "framework": null,
   "buildCommand": null,
   "outputDirectory": "public",
+  "trailingSlash": true,
   "functions": { "api/live.js": { "includeFiles": "public/{engine,scenarios}/**" } },
   "headers": [
     {
