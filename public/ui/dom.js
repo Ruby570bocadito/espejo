@@ -31,6 +31,19 @@ export function button(text, className, action) {
   return node;
 }
 
+// Words inside a sentence that can be touched, and still wrap like words.
+export function piece(words, action) {
+  const node = Object.assign(make('span', 'piece', words), { tabIndex: 0 });
+  node.setAttribute('role', 'button');
+  node.addEventListener('click', () => action(node));
+  node.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    action(node);
+  });
+  return node;
+}
+
 export const link = (href, text, className = '') => Object.assign(make('a', className, text), { href, target: '_blank', rel: 'noreferrer' });
 
 export async function getJson(path, options) {

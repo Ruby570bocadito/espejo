@@ -1,7 +1,7 @@
 // The other ways to learn. None of them is counted or sent: they are only for you.
 
 import { CASES, EXCEPTION_REPLIES, EXCEPTIONS, PROMPTS, RULES, SPOTS } from '../learn/more.js';
-import { big, button, close, crossOut, doors, fill, h1, h2, isCrossed, link, make, open, openOver, p, phone, pick, reveal, say, show, status, t, tell, text, theirs } from './screen.js';
+import { big, button, close, crossOut, doors, fill, h1, h2, isCrossed, link, make, open, openOver, p, phone, pick, piece, reveal, say, show, status, t, tell, text, theirs } from './screen.js';
 
 const finished = (words = t('done')) => big(words, () => close());
 
@@ -44,19 +44,6 @@ export function prompts() {
 }
 
 /* ---- through its eyes: what would it use? ---- */
-
-// Words inside a sentence that can be touched, and still wrap like words.
-function piece(words, action) {
-  const node = Object.assign(make('span', 'piece', words), { tabIndex: 0 });
-  node.setAttribute('role', 'button');
-  node.addEventListener('click', () => action(node));
-  node.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    action(node);
-  });
-  return node;
-}
 
 export function spot(only = null) {
   function read(index) {
