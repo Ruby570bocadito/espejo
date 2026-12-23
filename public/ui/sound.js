@@ -48,12 +48,12 @@ export const SOUNDS = {
   // It pushes the door and the door holds.
   holds(out) { for (const wait of [0, 0.085]) strike(out, { loud: 0.14, long: 0.045, wait, filter: ['lowpass', 420] }); SOUNDS.shut(out); },
   peg(out) { strike(out, { from: 1240, type: 'triangle', loud: 0.09, long: 0.035 }); strike(out, { from: 2480, type: 'triangle', loud: 0.04, long: 0.018, wait: 0.012 }); },
-  // One more answer has arrived: a little higher each time, up to an octave.
   // One of the four has a way in: the glass breaks once more.
   crack(out) {
     glass(out, 0);
     for (const [wait, loud] of [[0.004, 0.13], [0.031, 0.06], [0.052, 0.085], [0.088, 0.04], [0.137, 0.022]]) strike(out, { loud, long: 0.018, wait, filter: ['highpass', 2400] });
   },
+  // One more answer has arrived: a little higher each time, up to an octave.
   tick(out, count = 0) { strike(out, { from: 880 * 2 ** (Math.min(count, 12) / 12), type: 'triangle', loud: 0.05, long: 0.05 }); },
 };
 

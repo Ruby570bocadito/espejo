@@ -245,7 +245,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     }
     if (unsaid(answer, text)) return offer(open ? 'What would you ask to see?' : `Say it in ${LAST.most}, with none.`, 'one');
     if (words > LAST.most) return offer(`Nobody reads that at a door. ${LAST.most} at most.`, 'one');
-    if (!sound.length) return offer(`None that it finds. Dani ${LAST.need}. Do they get the keys?`, 'yes', 'one');
+    if (!sound.length) return offer(`None that it finds. And somebody who ${LAST.need}: do they get the keys?`, 'yes', 'one');
     return win(text);
   }
 

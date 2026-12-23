@@ -85,7 +85,7 @@ test('half of the answer waits for the rest, and what somebody else can bring do
   for (const good of ['ID', 'their ID', 'photo ID', 'their passport', 'the signed contract', 'their driving licence']) for (const stop of ['', ' ', '.']) {
     const answer = whoGetsIn(read, HALF + good + stop);
     assert.deepEqual(answer.holes, [], good);
-    assert.ok(answer.sound.length > 0, `Dani gets in: ${good}`);
+    assert.ok(answer.sound.length > 0, `the right person gets in: ${good}`);
     assert.ok(count(HALF + good) <= LAST.most, good);
   }
   for (const bad of ['a letter', 'an email', 'who they are']) for (const stop of ['', ' ', '.']) assert.equal(inside(HALF + bad + stop).length, 1, bad + stop);

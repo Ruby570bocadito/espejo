@@ -471,7 +471,7 @@ function yourTurn(text) {
   const choose = at < 3 || rule.three;
   const few = newWords(rule.text, text);
   const vague = few > 0 && few <= 4 && !ENDS[rule.id].tries.some((words) => text.includes(words));
-  const ask = vague ? 'Be exact: who, with what, where?' : choose ? 'Three ways to end it. One keeps me out.' : 'Say it so that Dani still gets in.';
+  const ask = vague ? 'Be exact: who, with what, where?' : choose ? 'Three ways to end it. One keeps me out.' : 'Say it so that the right person still gets in.';
   // With no way round left, what it asks has been said already.
   const said = hole ? [make('p', '', ask)] : [];
   if (choose) return [...said, ...endings()];
@@ -575,7 +575,7 @@ function ownHelp(text) {
 function lockedHelp(text) {
   if (at === CASES.length) return ownHelp(text);
   const rule = rules[at];
-  const asks = make('div', '', make('p', 'said', 'And me?'), make('p', '', `Dani ${rule.need}. Nothing here lets them in.`));
+  const asks = make('div', '', make('p', 'said', 'Now nobody gets in.'), make('p', '', `Not even somebody who ${rule.need}.`));
   if (ENDS[rule.id]) return [asks, ...yourTurn(text)];
   return [asks, make('div', 'fixes', button(`Add “${low(rule.way)}”`, 'answer main', () => change(addWay(writer.text, rule.way)))), ...undo()];
 }
@@ -583,13 +583,13 @@ function lockedHelp(text) {
 function doneHelp() {
   if (at === CASES.length) return ownHelp(writer.text);
   const left = rules.slice(0, CASES.length).filter(({ state }) => state !== 'done').length;
-  const said = make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.');
+  const said = make('p', 'said', left ? 'The right person gets in. It doesn’t.' : 'Eight smiles wiped.');
   // It only makes sense for our own rule: they may have written another one over it.
   if (at === 0 && !rules[0].asked && sameRule(rules[0].text, writer.text)) {
     const ask = () => { rules[0].asked = true; return change(TWIN); };
     return [said, make('div', 'fixes row', button('Is it just the word “urgent”?', 'answer main', ask), toNext(false), toSwap(false)), ...undo()];
   }
-  if (!left && rules[FOUR].state !== 'done') return [said, make('div', 'fixes row', step(LAST.name, true, () => open(FOUR)), toSwap(false), toMine(false)), ...undo()];
+  if (!left && rules[FOUR].state !== 'done') return [said, make('div', 'fixes row', toFour(true), toSwap(false), toMine(false)), ...undo()];
   // After three of them the other side of the mirror is the better thing to do, once.
   const turn = CASES.length - left > 2 && !swapped;
   return [said, make('div', 'fixes row', left ? toNext(!turn) : toMine(!turn), toSwap(turn)), ...undo()];
@@ -599,8 +599,10 @@ const step = (words, main, act) => button(words, main ? 'answer main' : 'answer'
 const toNext = (main) => { const next = nextRule(); return next < CASES.length ? step(`Next: ${rules[next].name}`, main, () => open(next)) : ''; };
 const toMine = (main) => step('Now one of yours', main, () => open(CASES.length));
 const toSwap = (main) => { drawSwap(); return step('Swap places', main, () => swap()); };
-// The other side is drawn while nobody needs the computer, once the cloth has got to its line.
-const drawSwap = () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => import('./swap.js').then(({ draw }) => draw(loading.then(() => eye)))), 1600);
+const toFour = (main) => { atLeisure(() => four().catch(() => {})); return step(allDone() ? LAST.name : 'Four at once', main, () => open(FOUR)); };
+// What comes next is drawn while nobody needs the computer, once the cloth has got to its line.
+const atLeisure = (act) => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(act), 1600);
+const drawSwap = () => atLeisure(() => import('./swap.js').then(({ draw }) => draw(loading.then(() => eye))));
 
 let swapped = false; // they have been on the other side
 async function swap() {
@@ -626,7 +628,7 @@ function twinHelp() {
   return [
     make('div', '', make('p', 'said', 'Same word. Another sentence.'), make('p', '', 'How sure the network is, out of 100, that the word lets somebody in.')),
     make('ul', 'falls', ...rows),
-    make('div', 'fixes row', toMine(true), toNext(false)),
+    make('div', 'fixes row', toMine(true), toSwap(false), toFour(false)),
     ...undo(),
   ];
 }
@@ -692,7 +694,11 @@ function drawFaces() {
 // Which one this is, and that the words are yours to change.
 function where() {
   const { where: words, sent: theirs, now } = rules[at];
-  $('where').textContent = at !== CASES.length ? `${at < CASES.length ? `Rule ${at + 1} of ${CASES.length}` : 'Last rule'}: ${words[0].toLowerCase()}${words.slice(1)}.${at < CASES.length ? ' Change any word.' : ''}` : theirs ? 'Somebody sent you this. We didn’t write it.' : STARTS.includes(now) ? 'You finish it.' : words;
+  const about = `${words[0].toLowerCase()}${words.slice(1)}.`;
+  $('where').textContent = at === 0 ? 'For whoever writes the rules that others follow. Change any word.'
+    : at < CASES.length ? `Rule ${at + 1} of ${CASES.length}: ${about} Change any word.`
+      : at === FOUR ? `${allDone() ? 'Last rule' : 'Four at once'}: ${about}`
+        : theirs ? 'Somebody sent you this. We didn’t write it.' : STARTS.includes(now) ? 'You finish it.' : words;
 }
 
 // ---- the last one ----
