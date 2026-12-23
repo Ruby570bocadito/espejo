@@ -17,11 +17,13 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 | Where | Files | What it adds |
 |---|---|---|
 | The page | `public/index.html`, `home.js`, `ui/mirror.js`, `ui/writer.js` | The two figures, eight rules, one of your own |
+| The other side of it | `public/swap.js`, `levels.js`, `engine/pieces.js` | You are the reflection, and Dani writes. The network reads the same rules and says what it saw, and what it missed |
+| Its exam | `public/exam.js`, `engine/exam.js`, `scripts/pack-exam.js` | 490 rules, read by your own computer, with every mistake |
 | A browser | `extension/` | Reads the box you are writing in when you press its button |
 | A terminal, a pull request | `bin/espejo.js`, `bin/patch.js`, `bin/new.js`, `action.yml` | Lines and columns, JSON, SARIF, an exit code; the repairs as a patch; only what a change opens |
 | An AI agent | `bin/espejo-mcp.js` | One tool over MCP, `find_ways_round` |
-| A company's console | `public/desk/` | Every text people and agents follow, repairs, history, campaigns |
-| A phone | `public/app/` | The company's rules, searched while somebody waits; lessons; calls |
+| A company's console | `public/desk/`, `engine/windows.js` | Every text is a floor of a building, and every way round a light; repairs, history, campaigns |
+| A phone | `public/app/`, `learn/own.js` | The company's rules, searched while somebody waits; calls; and those rules ringing, to see who knows how they end |
 | A meeting | `public/room/`, `server/rooms.js` | One rule on the big screen, and everybody's vote |
 
 ## From a sentence to a grin
@@ -56,6 +58,10 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
   question, and afterwards which answer was right. The votes reach the screen all at once, when the question closes. What the room wrote goes
   back into the company's texts at the end, only the words that changed (`takeIn` in `book.js`).
 - **The console never waits for the reader.** `desk/reading.js` reads the texts one at a time, between two frames, and remembers what it read.
+- **A company's own rule rings as a question: how does it end?** `asks.js` takes the end off a sentence that holds. The right answer is the
+  company's own; a wrong one is the exception that it used to have, if there was one, and the others are ours. The network sits each question
+  before anybody else: it has to find a way round with every wrong ending, and none with the right one. What it isn't sure about is not asked.
+  This happens in the console. A phone gets the questions ready made, so it needs neither the network nor a connection.
 - **When a rule changes**, `book.js` compares it with the day before: the sentence as it was, the words that let somebody in, and what it says
   now. That is the lesson people get.
 - **Nothing is sent in the sample company.** It lives in the page.
