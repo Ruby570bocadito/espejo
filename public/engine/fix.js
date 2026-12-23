@@ -302,8 +302,8 @@ function channel(text, sentence, mark, check) {
 }
 
 // The repairs that work: each one is read again, and offered only if it closes something. The ones
-// that leave nothing open go first, not even something it would be less sure of. In a long document only what is near is read again, from one
-// whole line to another.
+// that leave nothing open go first, then those that leave something faint: a short rule still grins
+// at it. In a long document only what is near is read again, from one whole line to another.
 const NEAR = 1200;
 export function closing(eye, text, hole, checks = 'people') {
   const from = text.lastIndexOf('\n', hole.from - NEAR) + 1;
@@ -313,7 +313,7 @@ export function closing(eye, text, hole, checks = 'people') {
   const bar = Math.min(least(text), hole.score ?? 0);
   const holesIn = (words) => eye.read(words).holes.filter(({ score }) => score >= bar);
   const now = holesIn(near);
-  const last = ({ way }) => (way.gone ? Infinity : eye.read(way.text).holes.filter(({ score }) => score >= DOUBT).length);
+  const last = ({ way, left }) => (way.gone ? Infinity : eye.read(way.text).holes.filter(({ score }) => score >= DOUBT).length || (left.length > 0 ? 0.5 : 0));
   return repairs(near, { ...hole, from: hole.from - from, to: hole.to - from }, checks)
     .map((way) => ({ way, left: holesIn(way.text) }))
     .filter(({ left }) => openness(left) < openness(now) - HELPS)
