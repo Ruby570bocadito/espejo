@@ -61,8 +61,9 @@ const ROOF = '<svg class="mast" viewBox="0 0 70 70" aria-hidden="true"><path d="
 
 /* ---- pressing a light ---- */
 
-const lights = () => [...$('main').querySelectorAll('button.lit')];
-export const openLight = (place = 0) => { const node = lights()[place]; node.focus(); node.click(); };
+const ANY = 'button.pane'; // a light, or a window that somebody left as it is
+const lights = (which = 'button.lit') => [...$('main').querySelectorAll(which)];
+export const openLight = (place = 0, which = undefined) => { const node = lights(which)[place]; node.focus(); node.click(); };
 const textNow = (id) => (id === PAGE ? company().page : book().find((one) => one.id === id));
 
 // The whole sentence, with the words that let somebody in.
@@ -322,7 +323,7 @@ export function fromOutside(own, goIn, rest, told) {
   const floors = [...own.book.map(textFloor), pageFloor(pageAsText(own))].map((floor) => ({
     ...floor,
     open: () => goIn().then(floor.open),
-    press: (node) => { const place = lights().indexOf(node); return goIn().then(() => openLight(place)); },
+    press: (node) => { const place = lights(ANY).indexOf(node); return goIn().then(() => openLight(place, ANY)); },
   }));
   order = floors.map(({ id }) => id);
   const house = putUp({ name: own.name, legend: LEGEND, floors, mine: outside, rest, told, pause: 800 });
