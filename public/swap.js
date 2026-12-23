@@ -311,6 +311,7 @@ function finish() {
   const dare = button('Dare somebody', 'answer', () => import('./dare.js').then(({ hideOne }) => hideOne()));
   help.replaceChildren(make('p', '', 'It reads words. You know what they mean.'), make('div', 'fixes', make('div', 'actions', button('Back to my side', 'answer main', () => leave()), dare)));
   title.focus({ preventScroll: true });
+  after(2400, () => import('./dare.js').then(({ prepare }) => prepare())); // drawn while they read this
 }
 
 // ---- the turn ----
@@ -389,7 +390,8 @@ export function draw(loading) {
 export async function swapPlaces(loading) {
   await draw(loading);
   await visit(other, () => {
-    if (told) at = at + 1 < ALL.length ? at + 1 : 0; // you had answered that one
+    if (told && at < ALL.length) at += 1; // you had answered that one
+    at %= ALL.length; // and after the last one it starts again
     play();
     title.focus({ preventScroll: true });
   });
