@@ -189,11 +189,11 @@ function strange() {
     const how = await phone.report({ day: day(), wanted: chosen(wanted), happened: what, more: more.value.trim(), reach: reach.value.trim() }).catch(() => 'later');
     const lost = how === 'gone';
     say(t(lost ? 'itIdle' : 'itStrangeSent'), lost ? 'amused' : 'hurt');
+    const ring = number && (what !== 'nothing' || lost) ? dial(number) : null;
     fill([
       h1(t({ sent: 'strangeSent', sample: 'strangeSample', gone: 'strangeGone' }[how] ?? 'strangeLater')),
       what === 'nothing' || lost ? null : p(t('strangeNow')),
-      (what === 'nothing' && !lost) || !number ? null : dial(number),
-      plain(t('done'), () => go('today')),
+      ring, (ring ? plain : big)(t('done'), () => go('today')),
     ]);
   });
   show('strange', { tabs: true, below: [
