@@ -4,8 +4,8 @@ import { calendar, onNow, pickExtra, today as day } from '../engine/practice.js'
 import { CASES, DESK_RULES, RULES, STAFF_RULES } from '../learn/more.js';
 import { isOwn } from '../learn/own.js';
 import { HAPPENED, LANGUAGES, WANTED } from '../learn/words.js';
-import { book, look } from './book.js';
-import { ruleRow, startCalls } from './call.js';
+import { book, look, textOf, whole } from './book.js';
+import { isHere, ruleRow, startCalls } from './call.js';
 import { cases, changed, changes, hole, prompts, spot, startExtra, unseen, wholeRules } from './lessons.js';
 import { sessionCode } from './session.js';
 import { $, big, button, close, copyNote, doors, fill, go, h1, h2, language, make, open, p, phone, pick, plain, problem, say, setLanguage, show, status, t, tell, text, theirs } from './screen.js';
@@ -105,8 +105,22 @@ function practise() {
       changes().length > 0 ? way('changed', 'changedText', () => changed()) : '',
       way('cases', 'casesText', () => cases()), way('session', 'sessionText', () => sessionCode()), ...longStory()),
     h2(t('yourRules')), p(t('yourRulesText'), 'fine'),
-    make('ul', 'list', ...myRules().map((id) => make('li', '', ruleRow(id, kept(id), () => startCalls({ rules: [id] }))))),
+    make('ul', 'list', ...myRules().map((id) => make('li', '', ruleRow(id, kept(id), () => ringAbout(id))))),
   ] });
+}
+
+// It rings about one of your rules. What the company has changed in it since you last answered
+// comes first.
+function ringAbout(id) {
+  if (!isHere({ rule: id })) { go(); return; }
+  const ring = () => startCalls({ rules: [id] });
+  const fresh = phone.news(id);
+  if (fresh.length === 0) { ring(); return; }
+  open(() => {
+    doors([]);
+    say(t('itNews'), 'uneasy');
+    whole(textOf(id) ?? { title: pick(RULES[id].name), text: team().pack.rules[id] }, { fresh, foot: big(t('ring'), ring) });
+  });
 }
 
 // Dani's week is a page of its own, and the phone keeps no copy of it: it is worth asking
@@ -175,11 +189,11 @@ function strange() {
     const how = await phone.report({ day: day(), wanted: chosen(wanted), happened: what, more: more.value.trim(), reach: reach.value.trim() }).catch(() => 'later');
     const lost = how === 'gone';
     say(t(lost ? 'itIdle' : 'itStrangeSent'), lost ? 'amused' : 'hurt');
+    const ring = number && (what !== 'nothing' || lost) ? dial(number) : null;
     fill([
       h1(t({ sent: 'strangeSent', sample: 'strangeSample', gone: 'strangeGone' }[how] ?? 'strangeLater')),
       what === 'nothing' || lost ? null : p(t('strangeNow')),
-      (what === 'nothing' && !lost) || !number ? null : dial(number),
-      plain(t('done'), () => go('today')),
+      ring, (ring ? plain : big)(t('done'), () => go('today')),
     ]);
   });
   show('strange', { tabs: true, below: [

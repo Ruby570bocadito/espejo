@@ -5,12 +5,14 @@ import { asksOf } from './asks.js';
 import { cutPage } from './page.js';
 import { proseOf } from './pages.js';
 import { newSecret } from './vault.js';
-import { patch, plainWords, waysRound } from './ways.js';
+import { asOf } from './register.js';
+import { clean, cutOf, patch, plainWords, waysRound } from './ways.js';
 
 export { asksOf, ringing } from './asks.js';
 export { closeAll, doubts, forEye, patch, plainWords, readsAs, survey, waysRound } from './ways.js';
 
-export const BOOK = { texts: 150, each: 60_000, all: 600_000, phones: 150_000, changes: 6 }; // `each` in characters, `all` and `phones` in bytes
+// `each` in characters; `all`, `phones` and `pasts`, what all the texts said before, in bytes.
+export const BOOK = { texts: 150, each: 60_000, all: 600_000, phones: 150_000, changes: 6, past: 20, pasts: 100_000 };
 export const size = (text) => new TextEncoder().encode(text).length;
 
 // Whoever adds a file does not always say who follows it: its name or its first lines do.
@@ -58,8 +60,8 @@ export function closedBetween(eye, before, after) {
   });
 }
 
-// A text after a change: one count a day, what today closed compared with yesterday, and what
-// people can be asked about it now.
+// A text after a change: one count a day, what today closed compared with yesterday, how to go
+// back from what it says now to what it said then, and what people can be asked about it now.
 export function noted(eye, old, next, day) {
   const history = (next.history ?? []).filter((past) => past.day !== day);
   const ways = waysRound(eye, next).length;
@@ -67,7 +69,29 @@ export function noted(eye, old, next, day) {
   const before = old && old.text !== next.text && old.before?.day !== day ? { day, text: old.text } : next.before ?? null;
   const today = before?.day === day ? closedBetween(eye, { ...next, text: before.text }, next).map((one) => ({ ...one, day })) : [];
   const changes = [...(next.changes ?? []).filter((one) => one.day !== day), ...today].slice(-BOOK.changes);
-  return { ...next, day, history: history.slice(-30), before, changes, asks: asksOf(eye, { ...next, changes }) };
+  const past = [...next.past ?? []];
+  if (before?.day === day) {
+    if (past.at(-1)?.day === day) past.pop();
+    if (before.text !== next.text) past.push({ day, ...cutOf(next.text, before.text), ways: today.map(({ text, from, to }) => clean(text.slice(from, to))) });
+  }
+  return { ...next, day: old && old.text === next.text ? next.day : day, history: history.slice(-30), before, changes, past: past.slice(-BOOK.past), asks: asksOf(eye, { ...next, changes }) };
+}
+
+// All the texts together keep only so much of what they said before: the oldest goes first.
+export function trimPast(book) {
+  const all = book.flatMap(({ past = [] }) => past).sort((one, other) => other.day.localeCompare(one.day));
+  let room = BOOK.pasts;
+  const kept = new Set(all.filter((change) => (room -= size(JSON.stringify(change))) >= 0));
+  for (const one of book) {
+    const from = (one.past ?? []).findLastIndex((change) => !kept.has(change)) + 1;
+    if (from > 0) one.past = one.past.slice(from);
+  }
+}
+
+// What was left as it is until a day that has passed counts again, in every text and in the page.
+export function runOut(eye, company, day) {
+  company.book = (company.book ?? []).map((one) => { const now = asOf(one, day); return now === one ? one : noted(eye, one, now, day); });
+  if (company.page) company.page = asOf(company.page, day);
 }
 
 /* ---- what a meeting wrote ---- */
@@ -110,6 +134,7 @@ export function takeIn(eye, book, rules, day) {
     }
     if (at >= 0 && text !== book[at].text) book[at] = noted(eye, book[at], { ...book[at], text }, day);
   }
+  trimPast(book);
   return lost;
 }
 

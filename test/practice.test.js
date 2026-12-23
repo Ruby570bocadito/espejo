@@ -174,8 +174,10 @@ test('both languages say the same number of things', () => {
 
 test('one is not said like many, and no sentence is left half filled', () => {
   const [english, spanish] = LANGUAGES.map((one) => speaker(one).words);
-  assert.deepEqual([spanish('doorsLeft', { n: 1, left: 3 }), spanish('doorsLeft', { n: 2, left: 1 })], ['1 cerrada, y 3 que aún no he probado.', '2 cerradas, y 1 que aún no he probado.']);
+  assert.deepEqual([english('doorsLeft', { n: 1, left: 3 }), english('doorsLeft', { n: 2, left: 1 })], ['You keep 1, and there are 3 I haven’t tried yet.', 'You keep 2, and there is 1 I haven’t tried yet.']);
+  assert.deepEqual([spanish('doorsShut', { all: 1 }), spanish('doorsShut', { all: 4 })], ['Cumples tu única regla. Solo puedo copiarte.', 'Las cumples todas. Solo puedo copiarte.']);
   assert.deepEqual([spanish('spotLeft', { n: 1 }), spanish('spotLeft', { n: 3 })], ['Queda 1', 'Quedan 3']);
+  assert.deepEqual(LANGUAGES.map((one) => speaker(one).date('2026-12-28')), ['Monday 28 December', 'lunes 28 de diciembre']);
   assert.match(english('doorsNone', { all: 1 }), /^You have 1 rule\. /);
   assert.match(english('doorsNone', { all: 4 }), /^You have 4 rules\. /);
   for (const [name, both] of Object.entries(WORDS)) {

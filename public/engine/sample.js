@@ -7,7 +7,9 @@ import { concerns, nameOf, newCompany, newTeam, packFor, roundsOf, newCampaign }
 import { waysIn } from './graph.js';
 import { cutPage, mergeReadings, stateOf, writeRule } from './page.js';
 import { addDays, rounds } from './practice.js';
+import { LEAVE, leave } from './register.js';
 import { unlock } from './vault.js';
+import { cutOf } from './ways.js';
 
 const TEAMS = [
   ['Service desk, days', 'desk', 26], ['Service desk, nights', 'desk', 9], ['Branches, north', 'staff', 212], ['Branches, south', 'staff', 188],
@@ -20,6 +22,9 @@ const HABITS = {
 };
 // And the company's own texts, by their name.
 const OWN_HABITS = { 'Keys and alarm': [57, 82], 'Visitors at reception': [71, 97] };
+// The text that has changed also shows what else a company can keep about one: who answers for it,
+// and a way round that they left as it is, why and until when.
+const KEPT = { owner: 'Facilities', line: 'Never lend the key of the bicycle shed, unless they forgot theirs.', words: 'unless they forgot theirs', why: 'There are only bicycles in it, and a camera.' };
 const REPORTS = [
   { team: 2, ago: 0, wanted: ['password', 'code'], happened: 'nothing', more: 'Said they were from payroll and that my pay would be late. I hung up and rang the desk.', reach: '' },
   { team: 6, ago: 2, wanted: ['details'], happened: 'something', more: 'Asked who covers for Nico in accounts while Nico is away. I told them before I thought about it.', reach: 'Ext. 2214' },
@@ -42,8 +47,15 @@ export function sampleCompany(map, pages, day, mine = null) {
   company.teams = TEAMS.map(([team, kind, people]) => newTeam({ name: team, kind, people }));
   company.book = SAMPLE.map(({ was, ...one }, index) => {
     const changed = addDays(monday, -index * 9 - 3);
-    const from = was?.line.indexOf(was.words);
-    return newText({ ...one, day: changed, changes: was ? [{ text: was.line, from, to: from + was.words.length, says: was.says, now: was.now, day: changed }] : [] });
+    if (!was) return newText({ ...one, day: changed });
+    const from = was.line.indexOf(was.words);
+    const text = `${one.text}\n${KEPT.line}`;
+    return {
+      ...newText({ ...one, text, day: changed, changes: [{ text: was.line, from, to: from + was.words.length, says: was.says, now: was.now, day: changed }] }),
+      owner: KEPT.owner, ...leave({}, KEPT.words, { why: KEPT.why, until: addDays(changed, LEAVE) }, changed),
+      history: [{ day: addDays(changed, -7), ways: 2 }, { day: changed, ways: 0 }],
+      past: [{ day: changed, ...cutOf(text, text.replace(was.now, was.line)), ways: [was.words] }],
+    };
   });
   if (mine) company.book.unshift(newText({ name: MINE, text: mine.text, asks: mine.asks, day }));
   const add = (kind, title, start, more) => company.campaigns.push(newCampaign(map, company, { kind, name: title, start, ...more }));

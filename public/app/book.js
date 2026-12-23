@@ -1,23 +1,32 @@
 // What your company has written down, in your pocket: look for a word while somebody waits.
 
-import { proseOf } from '../engine/pages.js';
 import { ownId } from '../learn/own.js';
-import { placeOf, search } from './phone.js';
+import { linesOf, placeOf, placesOf, search } from './phone.js';
 import { $, button, close, copyNote, doors, h2, make, open, openOver, p, phone, pick, plain, say, show, t, theirs, titleOf } from './screen.js';
 
 export const book = () => phone.state.team?.pack.book ?? [];
 
+// The text that a rule comes from.
+export const textOf = (rule) => book().find(({ id }) => ownId(id) === rule);
 const nameOf = ({ id, name }) => titleOf(ownId(id), name);
 
-// A text as it was written, without its Markdown. Whoever comes to see one of its rules finds it
-// marked, and in view.
-export function whole(one, back = t('bookFind'), rule = '') {
-  const lines = one.text.split('\n').map((line) => proseOf(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const { line: at, from, to } = placeOf(lines, rule) ?? {};
-  const marked = (line) => make('p', '', line.slice(0, from), make('u', '', line.slice(from, to)), line.slice(to));
-  const paper = theirs(make('div', 'paper reading-text', ...lines.map((line, index) => (index === at ? marked(line) : p(line)))));
-  show('text', { where: t('bookTitle'), below: [copyNote(), make('h1', '', nameOf(one)), paper, plain(back, () => close())] });
-  paper.querySelector('u')?.scrollIntoView({ block: 'center' });
+// A text as it was written, without its Markdown. Whoever comes to see one of its rules, or its
+// new sentences, finds them marked, and in view.
+export function whole(one, { rule = '', fresh = [], foot = plain(t('bookFind'), () => close()) } = {}) {
+  const lines = linesOf(one.text);
+  const places = rule ? [placeOf(lines, rule)].filter(Boolean) : placesOf(lines, fresh);
+  const drawn = (line, at) => {
+    let done = 0;
+    const parts = places.filter((place) => place.line === at).flatMap(({ from, to }) => {
+      const before = line.slice(done, from);
+      done = to;
+      return [before, make(rule ? 'u' : 'ins', '', line.slice(from, to))];
+    });
+    return make('p', '', ...parts, line.slice(done));
+  };
+  const paper = theirs(make('div', 'paper reading-text', ...lines.map(drawn)));
+  show('text', { where: t('bookTitle'), below: [copyNote(), make('h1', '', one.title ?? nameOf(one)), paper, foot] });
+  paper.querySelector('u, ins')?.scrollIntoView({ block: 'center' });
 }
 
 export function look(query = '') {

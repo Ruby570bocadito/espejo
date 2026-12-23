@@ -1,6 +1,7 @@
 // The other ways to learn. None of them is counted or sent: they are only for you.
 
-import { CASES, EXCEPTION_REPLIES, EXCEPTIONS, PROMPTS, RULES, SPOTS } from '../learn/more.js';
+import { CASES, PROMPTS, RULES, SPOTS } from '../learn/more.js';
+import { spoilOwn, spoilRule } from './phone.js';
 import { big, button, close, crossOut, doors, fill, h1, h2, isCrossed, link, make, open, openOver, p, phone, pick, piece, reveal, say, show, status, t, tell, text, theirs } from './screen.js';
 
 const finished = (words = t('done')) => big(words, () => close());
@@ -83,45 +84,42 @@ export function spot(only = null) {
 
 /* ---- one kind exception: find the words that spoil a rule ---- */
 
-// The company's own sentences if there are enough of them, or ours.
+// The company's own rules, the ones that ring among them, if there are enough. Or else ours.
 export function wholeRules() {
-  const own = Object.values(phone.state.team?.pack.rules ?? {}).filter(Boolean);
-  return own.length >= 3
-    ? { own: true, language: phone.state.team.pack.language, list: own }
-    : { own: false, language: text.language, list: Object.values(RULES).map(({ then }) => pick(then)) };
+  const { language, rules = {} } = phone.state.team?.pack ?? {};
+  const own = [...phone.ownRules().map(spoilOwn), ...Object.values(rules).filter(Boolean).map((rule) => spoilRule(rule, language))];
+  return own.length >= 3 ? { own: true, list: own } : { own: false, list: Object.values(RULES).map(({ then }) => spoilRule(pick(then), text.language)) };
 }
 const mixed = (list) => list.map((one) => [Math.random(), one]).sort(([a], [b]) => a - b).map(([, one]) => one);
 
 export function hole() {
-  const { own, language, list } = wholeRules();
-  const inTheirs = (node) => (own ? theirs(node) : node);
-  const rounds = mixed(list).slice(0, 3);
-  const kindness = mixed(EXCEPTIONS[language].map((_, index) => index));
+  const { own, list } = wholeRules();
+  // The ones that somebody finished last week come back first.
+  const rounds = mixed(list).sort((one, other) => Boolean(other.lately) - Boolean(one.lately)).slice(0, 3);
+  const used = []; // not the same words twice
 
   function look(index) {
-    const spoiled = rounds[index];
-    const at = kindness[index % kindness.length];
-    const shown = mixed([spoiled, ...mixed(list.filter((one) => one !== spoiled)).slice(0, 3)]);
-    const cut = /\.(?=\s|$)/.exec(spoiled)?.index ?? spoiled.length;
+    const spoilt = rounds[index];
+    const ways = mixed(spoilt.ways);
+    const { back, parts: [before, words, end, after], text: read } = ways.find((way) => !used.includes(way.back[0])) ?? ways[0];
+    used.push(back[0]);
+    const others = mixed(list.filter(({ rule }) => rule !== spoilt.rule)).slice(0, 3);
     const hint = status('why');
     doors([]);
-    say(t('itHole'), 'awake');
+    say(t(index === 0 && spoilt.lately ? 'itHoleAgain' : 'itHole'), 'awake');
     show('hole', { where: t('hole'), below: [
       p(t(own ? 'holeAskPage' : 'holeAsk')), hint,
-      make('div', 'answers', ...shown.map((sentence) => {
-        const words = sentence === spoiled ? spoiled.slice(0, cut) + EXCEPTIONS[language][at] + spoiled.slice(cut) : sentence;
-        return inTheirs(button(words, 'suspect', ({ currentTarget }) => {
-          if (sentence !== spoiled) {
-            currentTarget.classList.add('whole');
-            tell(hint, t('holeWrong'));
-            return;
-          }
-          currentTarget.replaceChildren(spoiled.slice(0, cut), make('s', '', EXCEPTIONS[language][at]), spoiled.slice(cut));
-          say(pick(EXCEPTION_REPLIES[at]), 'hurt');
-          const last = index === rounds.length - 1;
-          fill([currentTarget, last ? p(t('holeEnd'), 'quote') : null, last ? finished() : big(t('next'), () => look(index + 1))]);
-        }));
-      })),
+      make('div', 'answers', ...mixed([spoilt, ...others]).map((one) => theirs(button(one === spoilt ? read : one.rule, 'suspect', ({ currentTarget }) => {
+        if (one !== spoilt) {
+          currentTarget.classList.add('whole');
+          tell(hint, t('holeWrong'));
+          return;
+        }
+        currentTarget.replaceChildren(before, make('s', '', words), ...(end ? [' ', make('u', '', end)] : []), after);
+        say(pick(back), 'hurt');
+        const last = index === rounds.length - 1;
+        fill([currentTarget, last ? p(t('holeEnd'), 'quote') : null, last ? finished() : big(t('next'), () => look(index + 1))]);
+      }), one.language))),
     ] });
   }
   open(() => look(0));
