@@ -46,7 +46,13 @@ async function send(node) {
 }
 const sender = () => { const node = button('Send it to somebody', 'plain', () => send(node)); return at === CASES.length ? [node] : []; };
 
-const loading = fetchEye().then((ready) => { eye = ready; });
+// It is 4 MB, so on a slow line somebody may be writing before it is here.
+let learning = 'One moment. I’m still learning to read.';
+let unread = false;
+const loading = fetchEye().catch(() => wait(1500).then(fetchEye)).then((ready) => {
+  eye = ready;
+  if (unread) look();
+});
 const writer = createWriter($('sheet'), { change: typed });
 
 function read(text = writer.text) {
@@ -179,6 +185,12 @@ function look({ typing = false } = {}) {
   clearTimeout(resting);
   const text = writer.text;
   rules[at].now = text;
+  // With nobody to read it yet, saying nothing would sound like "it holds".
+  if (!eye) {
+    unread = true;
+    if (typing) reading();
+    return text.trim() ? say(learning) : undefined;
+  }
   const answer = read(text);
   const was = hole;
   const found = answer.holes.length ? nearest(answer.holes, writer.caret) : null;
@@ -446,7 +458,13 @@ async function open(index, { slowly = false } = {}) {
   face('copying');
   mirror.you('calm');
   say('');
-  if (rule.slow) { rule.slow = false; await loading; await wait(500); if (at !== index) return; }
+  if (rule.slow) {
+    rule.slow = false;
+    if (!eye) { writer.set(rule.now); sayIn(900, learning); }
+    await loading;
+    await wait(500);
+    if (at !== index) return;
+  }
   if (index === CASES.length || rule.touched || rule.now !== rule.text) {
     writer.set(rule.now);
     look();
@@ -455,7 +473,16 @@ async function open(index, { slowly = false } = {}) {
   }
   writer.set('');
   if (slowly) await wait(700);
-  await loading;
+  // There is nothing to read in the first words, so they are written while the network is on its way.
+  const start = rule.text.split(',')[0];
+  const untouched = () => at === index && ['', start].includes(writer.text);
+  if (!eye && untouched()) {
+    if (slowly) await writer.turnInto(start, { pace: 52, step: reading });
+    if (!eye && untouched()) sayIn(900, learning);
+    await loading;
+  }
+  if (!untouched()) return;
+  say('');
   let seen = '';
   const done = await writer.turnInto(rule.text, {
     pace: slowly ? 52 : 30,
@@ -479,7 +506,7 @@ where();
 addEventListener('hashchange', () => { if (sent()) open(CASES.length); });
 if (sent() || new URLSearchParams(location.search).has('mine')) open(CASES.length);
 else open(0, { slowly: true });
-loading.catch(() => { $('line').textContent = 'I can’t read right now. Load the page again.'; });
+loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
 
 // ---- further down ----
 
