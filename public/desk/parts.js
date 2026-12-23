@@ -35,7 +35,7 @@ export function say(line, pose) {
 }
 
 // With a `place`, the doors start as they were there the last time, and then they open or shut in
-// front of you one after another. The number beside them, if there is one, goes along.
+// front of you one after another.
 const last = new Map();
 export const forgetDoors = () => last.clear();
 export function doors(open, all, place = null) {
@@ -47,13 +47,10 @@ export function doors(open, all, place = null) {
     if (place) last.set(place, open);
     return list;
   }
-  const count = (value) => { const node = list.closest('.count')?.querySelector('.number b'); if (node) node.textContent = value; };
-  queueMicrotask(() => count(were)); // it is on the screen by then, and nobody has seen it yet
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!list.isConnected) return;
     last.set(place, open);
     drawDoors(list, open, all);
-    for (let step = 1; step <= Math.abs(open - were); step += 1) setTimeout(() => count(were + Math.sign(open - were) * step), step * 55);
   }));
   return list;
 }

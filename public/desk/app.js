@@ -44,7 +44,11 @@ function draw() {
   if (!ctx.space) return;
   menu();
   const nodes = VIEWS[view][1]().filter(Boolean);
-  if (ctx.sample) nodes.unshift(make('p', 'sample', `A sample company. ${ctx.mine && view === 'rules' ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `, plain('Open your own', () => leave())));
+  if (ctx.sample) {
+    const theirs = ctx.mine && view === 'rules';
+    nodes.unshift(make('p', 'sample', `A sample company. ${theirs ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `,
+      theirs ? plain('See its window', () => go('today')) : null, plain('Open your own', () => leave())));
+  }
   $('main').replaceChildren(...keyNews(), ...nodes);
   centre($('menu'), $('menu').querySelector('[aria-current]'));
   centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'), $('main').querySelector('.weeks .name')?.offsetWidth);
