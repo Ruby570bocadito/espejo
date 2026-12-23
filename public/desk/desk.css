@@ -358,6 +358,11 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
   .report h2 { margin: 18pt 0 5pt; font-size: 13pt; font-weight: 800; }
   .report p + p { margin-top: 5pt; }
   .report table { width: 100%; border-collapse: collapse; }
+  .report small { display: block; font-size: 9pt; }
+  .report table + p { margin-top: 6pt; }
+  .register { table-layout: fixed; }
+  .register th:nth-child(n + 2) { width: 16%; }
+  .register th:nth-child(5) { width: 33%; }
   .report :is(th, td) { padding: 4pt 10pt 4pt 0; border-bottom: 0.5pt solid #9db8ac; text-align: left; vertical-align: top; }
   .report ol { padding-left: 20pt; list-style: decimal; }
   .report tr, .report li { break-inside: avoid; }
