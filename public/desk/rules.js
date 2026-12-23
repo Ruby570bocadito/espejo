@@ -18,6 +18,7 @@ import { tryIt } from './ring.js';
 let shown = null; // the text that is open
 let adding = null; // what the form starts with, while it is open
 let busy = null; // the line that says how far it has got with new files
+let met = null; // the rule that came in the link, once somebody has been taken to it
 
 const FACE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="round" cx="16" cy="16" r="15"/><g class="eyes"><ellipse cx="11" cy="13" rx="2" ry="2.8"/><ellipse cx="21" cy="13" rx="2" ry="2.8"/></g><path class="lips" d="M8.5 19Q16 27.5 23.5 19"/></svg>';
 export function smiles(count, most = 5) {
@@ -292,6 +293,7 @@ function single(one) {
     list.open = asis.open;
     asis.replaceWith(list);
     asis = list;
+    tools.classList.toggle('changed', past.length > 0);
     tools.replaceChildren(...[ways.length > 1 && ways.some(({ ways: list }) => list.some(({ gone }) => !gone)) ? small('Close what it can', () => turn(closeAll(eye, now()), true)) : null, past.length ? plain('Undo', back) : null, copy('Copy it', () => writer.text), plain('Save as a file', () => save(`${one.name.replace(/[^\p{L}\p{N} _-]+/gu, '')}.md`, 'text/markdown', writer.text))].filter(Boolean));
   }
   // The smile goes with the words that it came from.
@@ -339,11 +341,18 @@ function single(one) {
     else soon = setTimeout(look, 160);
     soonKept();
   } });
-  requestAnimationFrame(() => { look(); if (draft) keep(); else onward(); });
+  // On a small screen, the rule that somebody brought and what comes next are in view at once.
+  function meet() {
+    if (one.id !== ctx.mine || one.id === met) return;
+    met = one.id;
+    const { bottom } = (trying.on ? trying.node : holes).getBoundingClientRect();
+    if (matchMedia('(max-width: 1080px)').matches && scrollY === 0 && bottom > innerHeight) heading.scrollIntoView({ behavior: still.matches ? 'instant' : 'smooth' });
+  }
+  requestAnimationFrame(() => { look(); if (draft) keep(); else onward(); meet(); });
 
   /* ---- what it is ---- */
 
-  const standing = () => `${followed(one)} Last changed on ${when(one.day)}${one.checked > one.day ? `, and looked at on ${when(one.checked)}` : ''}.${isDue(one, ctx.day) ? ' Nobody has looked at it since.' : ''}`;
+  const standing = () => `${followed(one)}${one.id === ctx.mine ? '' : ` Last changed on ${when(one.day)}${one.checked > one.day ? `, and looked at on ${when(one.checked)}` : ''}.${isDue(one, ctx.day) ? ' Nobody has looked at it since.' : ''}`}`;
   const heading = head(one.name, standing());
   const retell = (values) => { Object.assign(one, values); heading.querySelector('.lead').textContent = standing(); return put(one.id, values); };
   const name = input({ value: one.name, maxLength: 60 });
