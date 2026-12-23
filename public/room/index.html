@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Espejo: all together, on one screen</title>
-  <meta name="description" content="Ten minutes in a meeting. A rule comes up, everybody votes on their phone, and then you close it together.">
+  <meta name="description" content="Ten minutes in a meeting. A rule comes up, everybody says on their phone where they would get in, and then you close it together.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#d9eadf">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -25,10 +25,11 @@
           <div class="page">
             <div class="ink" aria-hidden="true"></div>
             <textarea id="rule" rows="1" maxlength="1500" spellcheck="false" autocomplete="off" readonly></textarea>
+            <ol class="numbers" id="numbers"></ol>
           </div>
         </div>
         <div class="join" id="join"></div>
-        <div class="help" id="help" aria-live="polite"></div>
+        <div class="help" id="help" aria-live="polite" tabindex="-1"></div>
         <div class="who" id="dani"></div>
       </div>
       <div class="night">

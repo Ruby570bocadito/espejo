@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Espejo: write a rule, wipe the smile off its face</title>
   <meta name="description" content="Write a rule. Your reflection reads it as you write, and grins the moment it finds a way round. For rules people follow and rules AI agents follow. It runs on your device and nothing you write leaves it.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Espejo">
+  <meta property="og:description" content="Write a rule. Then wipe the smile off its face.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#d9eadf">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,11 +37,13 @@
         <div class="who" id="dani"></div>
       </div>
       <div class="night">
-        <nav class="bar" aria-label="More of Espejo"><a href="#reads">The AI inside</a><a href="desk/">For teams</a><a href="app/">On your phone</a></nav>
+        <nav class="bar" aria-label="More of Espejo"><a href="#reads">The AI inside</a><a href="desk/#sample">For companies</a><a href="app/#demo=staff">On a phone</a></nav>
         <p class="line" id="line" aria-live="polite"></p>
+        <p class="then" id="then" aria-live="polite"></p>
         <div class="who" id="reflection"></div>
       </div>
     </section>
+    <nav class="night more" aria-label="More of Espejo"><a href="#reads">The AI inside</a><a href="desk/#sample">For companies</a><a href="app/#demo=staff">On a phone</a></nav>
 
     <div id="reads">
       <link rel="stylesheet" href="exam.css">
@@ -112,10 +118,9 @@
     <section class="places" id="places">
       <div class="day">
         <h2>It reads where you write.</h2>
-        <p class="lead">The same small reader works in three more places. In all of them the text stays on your computer.</p>
+        <p class="lead">The same small reader works in your browser, in your repository and inside your AI agent. The text stays on your computer.</p>
         <h3>In your browser</h3>
-        <p>Press its button and it sits on the corner of the box you are writing in: a wiki, a help desk, a prompt. It asks for no site in advance.</p>
-        <p class="actions"><a class="answer big other" href="get/espejo-extension.zip" download>Get the extension</a></p>
+        <p>Press its button and it sits on the corner of the box you are writing in: a wiki, a help desk, a prompt. It asks for no site in advance. <a href="get/espejo-extension.zip" download>Get the extension</a></p>
         <details><summary>How to add it to Chrome or Edge</summary><ol><li>Unzip the file.</li><li>Open <b>chrome://extensions</b> and turn on <b>Developer mode</b>.</li><li>Press <b>Load unpacked</b> and choose the folder.</li></ol></details>
       </div>
       <div class="night">
@@ -128,7 +133,7 @@
       </div>
     </section>
   </main>
-  <footer class="foot"><p class="brand">Espejo</p><p>Dani, their bank and every rule here are invented. The cases are real, with their source.</p><p><a href="desk/">For teams</a> <a href="app/">On your phone</a> <a href="dani.html">Dani’s story</a></p></footer>
+  <footer class="foot"><p class="brand">Espejo</p><p>Dani, their bank and every rule here are invented. The cases are real, with their source.</p><p><a href="desk/#sample">For companies</a> <a href="app/#demo=staff">On a phone</a></p></footer>
   <script type="module" src="home.js"></script>
 </body>
 </html>

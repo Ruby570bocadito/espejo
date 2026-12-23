@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { smallestSets, waysIn } from '../public/engine/graph.js';
 import { cutPage, fewest, mergeReadings, stateOf } from '../public/engine/page.js';
@@ -79,4 +79,14 @@ test('the README and the page about the reader say what the exam wrote down', ()
     assert.ok(model.includes(words), words);
   }
   assert.doesNotMatch(readme + model, /EXAM[A-Z]/, 'a number is still missing');
+});
+
+const inPage = 'public/recordings/reader-page.json';
+test('the README says how they do inside a page, as it was saved', { skip: !existsSync(new URL(`../${inPage}`, import.meta.url)) && 'node scripts/pack-exam.js has not run here' }, () => {
+  const { espejo, counter, bytes } = JSON.parse(read(inPage));
+  const share = ({ right, read: of }) => `${((100 * right) / of).toFixed(1)}%`;
+  assert.equal(bytes, exam.bytes, 'it was another version of the network');
+  const readme = read('README.md').replace(/\s+/g, ' ');
+  assert.ok(readme.includes(`counting words falls to ${share(counter)}`), share(counter));
+  assert.ok(readme.includes(`Espejo gets ${share(espejo)}`), share(espejo));
 });

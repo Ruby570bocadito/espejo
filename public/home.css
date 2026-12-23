@@ -11,7 +11,7 @@
 .brand { font-size: var(--say); font-weight: 850; line-height: 1.2; letter-spacing: -0.045em; }
 
 /* ---- your half ---- */
-.bench .day { z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) calc(var(--who-high) - 26px); padding: 14px var(--pad) 0; --who-high: 47svh; }
+.bench .day { z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(110px, 1fr) minmax(calc(var(--who-high) - 26px), auto); padding: 14px var(--pad) 0; --who-high: 47svh; }
 .bench h1 { margin-top: 2.2svh; font-size: clamp(1.125rem, 1.5vw, 1.4375rem); font-weight: 650; line-height: 1.25; letter-spacing: -0.012em; }
 .where { justify-self: start; margin-top: 2px; font-size: var(--text); line-height: 1.4; }
 
@@ -36,19 +36,37 @@
 
 /* ---- what you can do about it ---- */
 .help { z-index: 2; align-self: center; display: grid; gap: 12px; width: calc(100% + var(--pad) - var(--who-high) * 0.72); padding-bottom: 12px; }
-.help > * { animation: rise 380ms var(--out) backwards; }
-.smiling .help > * { animation-delay: 260ms; }
-.help > :nth-child(2) { animation-delay: 60ms; }
-.help > :nth-child(3) { animation-delay: 120ms; }
+/* what you can do about it comes after the smile, and not while it holds still */
+.help { --wait: 0ms; }
+.smiling .help { --wait: 260ms; }
+.help > * { animation: rise 380ms var(--out) var(--wait) backwards; }
+.held .help > * { animation-play-state: paused; }
+.help > :nth-child(2) { animation-delay: calc(var(--wait) + 60ms); }
+.help > :nth-child(3) { animation-delay: calc(var(--wait) + 120ms); }
+.help > :nth-child(n + 4) { animation-delay: calc(var(--wait) + 180ms); }
 .help h2 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .help p { line-height: 1.42; text-wrap: pretty; }
 .fixes { display: grid; gap: 8px; justify-items: start; }
+.fixes.row { display: flex; flex-wrap: wrap; }
+.help > div > p + .fixes { margin-top: 6px; }
+.ends .answer { font-weight: 550; }
+.ends .answer.used { opacity: 0.4; cursor: default; transform: none; transition: opacity 160ms; }
 .fixes .answer { padding: 11px 17px; }
 .answer.main { background: var(--ink); color: var(--paper); }
 .answer q { quotes: none; font-weight: 400; }
 .quiet { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .quiet .plain { min-height: 44px; padding: 6px 0; font-size: var(--small); }
 .said { font-size: var(--title); font-weight: 650; line-height: 1.3; }
+.heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- the same word in two rules ---- */
+@property --now { syntax: "<integer>"; inherits: true; initial-value: 0; }
+.falls { display: grid; gap: 4px; }
+.falls li { --now: var(--to); display: grid; grid-template-columns: 4.7em minmax(0, 1fr) 4.1em; gap: 12px; align-items: center; animation: fall 700ms var(--out) 700ms backwards; }
+.falls i { height: 14px; border-radius: 0 4px 4px 0; background: linear-gradient(var(--light), var(--light)) 0 0 / calc(var(--now) * 1%) 100% no-repeat, linear-gradient(var(--day-3), var(--day-3)) 0 0 / calc(var(--from) * 1%) 100% no-repeat; }
+.falls b { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.falls b::after { counter-reset: now var(--now); content: counter(now); }
+@keyframes fall { from { --now: var(--from); } }
 
 /* ---- the two of them ---- */
 .bench .who { position: absolute; bottom: 0; width: calc(var(--who-high) * 0.875); pointer-events: none; }
@@ -89,10 +107,10 @@ div.cloth.held { transition: transform 70ms linear, opacity 120ms; }
 div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opacity 0ms; }
 
 /* ---- the washing line ---- */
-.wash { position: absolute; z-index: 1; top: 27svh; left: 0; right: 0; display: grid; grid-template-columns: repeat(8, 1fr); padding: 0 calc(var(--pad) / 2); opacity: 0; transition: opacity 300ms; pointer-events: none; }
+.wash { position: absolute; z-index: 1; top: 32.5svh; left: 0; right: 0; display: grid; grid-template-columns: repeat(8, 1fr); padding: 0 calc(var(--pad) / 2); opacity: 0; transition: opacity 300ms; pointer-events: none; }
 .wash.any { opacity: 1; }
 .wash::before { content: ""; position: absolute; top: -9px; left: 0; right: 0; height: 26px; border-bottom: 3px solid #2e6557; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
-.wash .cloth { --print: 1; position: static; justify-self: center; width: clamp(30px, 4.9vw, 78px); transform-origin: 50% 8%; transition: none; }
+.wash .cloth { --print: 1; justify-self: center; width: clamp(30px, 4.9vw, 78px); opacity: 0; transform-origin: 50% 8%; }
 .wash .cloth:is(:nth-child(1), :nth-child(8)) { margin-top: -5px; }
 .wash .cloth:is(:nth-child(3), :nth-child(6)) { margin-top: 6px; }
 .wash .cloth:is(:nth-child(4), :nth-child(5)) { margin-top: 9px; }
@@ -103,15 +121,30 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
 /* ---- what it says ---- */
 .bench .night { padding: 14px var(--pad) 0; }
 .night .bar { justify-content: flex-end; }
-.night .bar a { padding: 10px 0; font-size: var(--small); font-variation-settings: "SHRP" 0; text-decoration-color: transparent; transition: text-decoration-color 160ms; }
+.night .bar a, .more a { padding: 10px 0; font-size: var(--small); font-variation-settings: "SHRP" 0; }
+.night .bar a { text-decoration-color: transparent; transition: text-decoration-color 160ms; }
 .night .bar a:hover { text-decoration-color: currentColor; }
+.more { display: none; }
 .line { position: relative; z-index: 2; margin-top: 1.6svh; min-height: 2.2em; font-size: var(--huge); font-weight: 800; line-height: 1.06; letter-spacing: -0.034em; text-wrap: balance; }
+.then { position: relative; z-index: 2; margin-top: 0.8svh; }
+.then > * { display: block; animation: after 320ms var(--out) 500ms backwards; }
+.then b { font-size: clamp(1.1875rem, 1.9vw, 1.875rem); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.help .next { display: none; }
+s { position: relative; text-decoration: none; }
+s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.08em; height: 0.12em; background: currentColor; transform-origin: 0 0; animation: strike 260ms var(--out) 820ms backwards; }
+@keyframes after { from { opacity: 0; transform: translateY(8px); } }
+@keyframes strike { from { transform: scaleX(0); } }
 
-/* ---- short windows ---- */
+/* ---- narrow and short windows ---- */
+@media (min-width: 900px) and (max-width: 1200px) {
+  .face { width: 3.4vw; }
+  .face svg { width: 28px; height: 28px; }
+}
 @media (min-width: 900px) and (max-height: 700px) {
   .bench .day, .bench .night { --who-high: 42svh; }
   .bench h1 { margin-top: 0; }
   .help { gap: 6px; }
+  .wash { top: 38svh; }
 }
 
 /* ---- phones: your half on top, the reflection under it ---- */
@@ -128,6 +161,8 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
   .faces { gap: 0; margin-right: -6px; }
   .help { width: 100%; padding: 8px 0 14px; }
   .fixes { grid-auto-flow: row; }
+  .quiet { column-gap: 14px; }
+  .quiet .plain { font-size: 0.9rem; }
   .bench .night { --who-high: 34vw; padding: 0 20px; }
   .bench .night .bar { position: absolute; z-index: 3; right: 20px; bottom: 2px; display: none; }
   .bench .night .who { right: 0; left: auto; width: min(52%, 30svh); transform-origin: 100% 100%; }
@@ -140,12 +175,16 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
   .all .wash { display: grid; top: 14px; padding: 0 10px; }
   .all .line { margin-top: 74px; }
   .line { width: 56%; margin-top: 18px; font-size: min(6.9vw, 4.6svh); }
+  .then, .help .why { display: none; }
+  .help .next { display: block; }
+  .more { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 4px 20px; background: var(--night-2); }
 }
 /* the room for what you can do is kept from the start, or the rule would change size when it comes and goes */
 @media (max-width: 899px) and (min-height: 740px) { .bench .help { min-height: 208px; align-content: start; } }
 @media (max-width: 359px) {
   .bench .bar { flex-wrap: wrap; gap: 0; }
   .faces { margin: 0 -4px; }
+  .more a { font-size: 0.875rem; }
 }
 /* with the keyboard up there is only room for the rule and the face */
 @media (max-width: 899px) and (max-height: 520px) and (pointer: coarse) {
@@ -176,30 +215,6 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
 .reads { display: grid; gap: 26px; padding: clamp(64px, 11vh, 120px) var(--pad); background: var(--paper); }
 .reads h2 { font-size: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
 .reads .lead { max-width: 62ch; font-size: var(--title); text-wrap: pretty; }
-.both { width: 100%; border-collapse: collapse; }
-.both :is(th, td) { padding: 15px 24px 15px 0; text-align: left; vertical-align: top; }
-.both thead th { padding-block: 0 8px; font-size: var(--small); font-weight: 500; }
-.both tbody tr { border-top: 2px solid var(--day-2); }
-.both tbody th { width: 52%; min-width: 15em; font-size: var(--title); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.both small { display: block; font-size: var(--small); font-weight: 400; letter-spacing: 0; }
-.both .yours th small { margin-bottom: 2px; }
-.both mark { background: var(--light); color: inherit; }
-.both .wrong { color: #45655e; }
-.both .wrong small { text-decoration: underline 2px; }
-.both .right { font-weight: 700; }
-.exam { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 34px clamp(34px, 6vw, 96px); margin-top: 22px; }
-.exam figure { display: grid; gap: 18px; margin: 0; }
-.exam figcaption { max-width: 34em; font-size: var(--title); font-weight: 700; line-height: 1.3; }
-.bars { display: grid; gap: 10px; }
-.bars li { display: grid; grid-template-columns: 9.4em 1fr 3em; gap: 14px; align-items: center; line-height: 1.2; }
-.bars i { height: 14px; border-radius: 0 4px 4px 0; background: linear-gradient(var(--day-3), var(--day-3)) 0 0 / calc(var(--share) * 100%) 100% no-repeat; }
-.bars b { font-weight: 650; font-variant-numeric: tabular-nums; }
-.bars .own { font-weight: 750; }
-.bars .own i { background-image: linear-gradient(var(--ink), var(--ink)); }
-.facts { display: grid; gap: 18px; align-content: start; }
-.facts li { display: grid; grid-template-columns: 5.2em 1fr; gap: 18px; align-items: baseline; }
-.facts b { white-space: nowrap; font-size: var(--say); font-weight: 850; line-height: 1.1; letter-spacing: -0.03em; }
-.scroll { overflow-x: auto; }
 
 /* ---- where else it reads ---- */
 .places { display: grid; grid-template-columns: 1fr 1fr; }
@@ -230,15 +245,6 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
   .pairs li, .places { grid-template-columns: minmax(0, 1fr); }
   .pairs .day > * { margin-left: 0; }
   .foot { grid-template-columns: 1fr; }
-  .exam { grid-template-columns: minmax(0, 1fr); }
-  .both thead { position: absolute; clip-path: inset(50%); }
-  .both, .both tbody { display: block; }
-  .both tr { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 0; }
-  .both :is(th, td) { padding: 0 12px 0 0; }
-  .both tbody th { grid-column: 1 / 3; width: auto; min-width: 0; margin-bottom: 10px; }
-  .both td::before { content: "The list: "; font-weight: 400; }
-  .both td:last-child::before { content: "Espejo: "; }
-  .bars li { grid-template-columns: 7.6em 1fr 2.8em; gap: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
