@@ -4,6 +4,22 @@
 import { sentenceAt } from './fix.js';
 import { plainWords } from './ways.js';
 
+// How much two texts have in common at their beginning and at their end.
+function inCommon(one, other) {
+  const most = Math.min(one.length, other.length);
+  let head = 0;
+  while (head < most && one[head] === other[head]) head += 1;
+  let tail = 0;
+  while (tail < most - head && one.at(-1 - tail) === other.at(-1 - tail)) tail += 1;
+  return { head, tail };
+}
+
+// Whether one text is the other one after a repair, and not a new rule.
+export function sameRule(one, other) {
+  const { head, tail } = inCommon(one, other);
+  return head + tail >= Math.min(one.length, other.length) / 2;
+}
+
 // "Our AI agent never gives a refund" without its "never" starts with the same words, so only
 // what is gone is struck out, and in its place.
 export function struckOut({ does, struck }) {

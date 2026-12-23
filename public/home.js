@@ -2,7 +2,7 @@
 // reflection. The moment there is a way round, it stops copying you and grins.
 
 import { $, button, make, spoken, speakingTime, still, wait } from './ui/dom.js';
-import { MOST, given, pack } from './ui/link.js';
+import { MOST, given, pack, unpack } from './ui/link.js';
 import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
 import { createWipe } from './ui/wipe.js';
@@ -14,7 +14,7 @@ import { thenSays } from './engine/then.js';
 import { BEATEN, BORED, SHAPE, sayIt, sayOpen } from './engine/voice.js';
 import { crossesWall } from './engine/wall.js';
 import { forEye, mend } from './engine/ways.js';
-import { leftAs, struckOut } from './engine/yours.js';
+import { leftAs, sameRule, struckOut } from './engine/yours.js';
 import { drawReads } from './reads.js';
 import { CASES, STARTS, TWIN } from './rules.js';
 
@@ -33,10 +33,13 @@ let bored = 0;
 // In a rule of your own, what you said is fine stays fine, on this device.
 const fine = new Set(JSON.parse(localStorage.getItem('espejo:fine') ?? '[]'));
 
-// Somebody can send you a rule in a link.
-function sent() {
-  const text = given(/^#rule=([\w-]+)$/.exec(location.hash)?.[1] ?? '');
-  if (text) Object.assign(rules[CASES.length], { now: text, sent: true, slow: true });
+// A rule can come in the address: one that somebody sent you, or your own, which stayed there when
+// you followed it out of this page. Only the page itself can have noted that it is yours.
+function brought() {
+  const [, kind, packed] = /^#(rule|mine)=([\w-]+)$/.exec(location.hash) ?? [];
+  const mine = kind === 'mine' && Boolean(history.state?.mine);
+  const text = mine ? unpack(packed) : given(packed);
+  if (text) Object.assign(rules[CASES.length], { now: text, was: mine ? history.state.was : '', sent: !mine, slow: true });
   return Boolean(text);
 }
 // What can go in a link. The page at the other end refuses the rest, so it is not offered.
@@ -49,6 +52,17 @@ async function send(node) {
     node.textContent = 'Link copied';
   } catch (problem) { if (problem.name !== 'AbortError') node.textContent = 'It could not be copied'; }
   setTimeout(() => { node.textContent = 'Send it to somebody'; }, 2400);
+}
+// Your rule goes to the sample company in the address, which no server sees, and with it how it
+// was while it had a way round.
+function toCompany(kind) {
+  const { was } = rules[CASES.length];
+  const text = writer.text;
+  if (at !== CASES.length || !travels(text)) return null;
+  const before = !hole && was && travels(was) && sameRule(was, text) ? `&was=${pack(was)}` : '';
+  const node = Object.assign(make('a', kind, 'See it in a company'), { href: `desk/#sample=${pack(text)}${before}` });
+  node.addEventListener('click', () => history.replaceState({ mine: true, was }, '', `#mine=${pack(writer.text)}`));
+  return node;
 }
 const sender = () => { const node = button('Send it to somebody', 'plain', () => send(node)); return at === CASES.length && travels(writer.text) ? [node] : []; };
 
@@ -204,7 +218,7 @@ function look({ typing = false } = {}) {
   clearTimeout(resting);
   const text = writer.text;
   rules[at].now = text;
-  if (at === CASES.length) { if (text.trim() === '') rules[at].sent = false; where(); } // what comes next is yours
+  if (at === CASES.length) { if (text.trim() === '') Object.assign(rules[at], { sent: false, was: '' }); where(); } // what comes next is yours
   // With nobody to read it yet, saying nothing would sound like "it holds".
   if (!eye) {
     unread = true;
@@ -273,6 +287,7 @@ function settle(answer, text) {
   }
   if (!hole) { clearTimeout(back); mirror.look(0, 0); mirror.you(state === 'done' ? 'proud' : 'calm'); }
   rules[at].state = at === CASES.length && state !== 'smile' ? 'mine' : state;
+  if (hole) rules[at].was = text;
   drawFaces();
   if (at < CASES.length) {
     if (state !== 'done') cloth.take(at);
@@ -305,10 +320,15 @@ async function finish() {
 
 let shown = '';
 function help(parts = []) {
-  const words = parts.map((part) => part.textContent).join('|');
-  if (words === shown) return;
-  shown = words;
   const box = $('help');
+  const words = parts.map((part) => part.textContent).join('|');
+  if (words === shown) {
+    // The same words stay where they are, and their links go where the text goes now.
+    const links = (nodes) => nodes.flatMap((node) => [...node.querySelectorAll('a')]);
+    const fresh = links(parts);
+    return links([...box.children]).forEach((node, index) => { node.href = fresh[index].href; });
+  }
+  shown = words;
   // The button that was pressed goes away: who moves with the keyboard stays in the same place.
   if (box.contains(document.activeElement) && !parts.some((part) => part.contains(document.activeElement))) box.focus({ preventScroll: true });
   // What was there already does not come up again.
@@ -387,6 +407,7 @@ function holeHelp(text, answer) {
     answer.holes.length > 1 && button(`Next of ${answer.holes.length}`, 'plain', () => nextHole()),
     at === CASES.length && button('Leave it as it is', 'plain', () => accept()),
     ...sender(),
+    toCompany('plain'),
   );
   return [title(name, buttons.length ? why : `${why} ${how}`), make('div', 'fixes', ...buttons), ...quiet];
 }
@@ -436,9 +457,13 @@ function accept() {
 function ownHelp(text) {
   const kept = (text.match(/[^.!?\n]+[.!?]?/g) ?? []).find((sentence) => FORBIDS.test(sentence));
   const found = make('div', '', make('p', 'said', 'It finds no way round.'), make('p', '', 'It can miss things, so you have the last word.'));
-  if (!kept || text.length > 300 || read(text).sound.length > 0) return [found, ...undo()];
-  const { whole } = checkFor('people', kept);
-  return [found, make('div', '', make('p', '', 'And whoever does have a good reason?'), make('div', 'fixes', button(`Add “${low(whole)}”`, 'answer main', () => change(addWay(writer.text, `${low(whole)}.`))))), ...undo()];
+  const on = toCompany('answer main other');
+  const parts = on ? [found, make('div', 'fixes', on)] : [found];
+  if (kept && text.length <= 300 && read(text).sound.length === 0) {
+    const { whole } = checkFor('people', kept);
+    parts.push(make('div', '', make('p', '', 'And whoever does have a good reason?'), make('div', 'fixes', button(`Add “${low(whole)}”`, on ? 'answer' : 'answer main', () => change(addWay(writer.text, `${low(whole)}.`))))));
+  }
+  return [...parts, ...undo()];
 }
 
 function lockedHelp(text) {
@@ -481,7 +506,7 @@ function twinHelp() {
 }
 
 const putBack = () => change(before).then(() => { before = null; });
-const undo = () => quietly(before !== null && button('Put it back', 'plain', putBack), ...sender());
+const undo = () => quietly(before !== null && button('Put it back', 'plain', putBack), at === CASES.length && button('Another start', 'plain', another), ...sender());
 
 // ---- a rule of your own ----
 
@@ -500,7 +525,7 @@ function startHelp(text) {
 let half = 0; // which one is on the sheet
 function another() {
   half = (half + 1) % STARTS.length;
-  rules[at].sent = false;
+  Object.assign(rules[at], { sent: false, was: '' });
   $('sheet').classList.add('alone'); // the caret waits there, also for somebody who has not touched the sheet
   if (!touch.matches) writer.box.focus(); // on a phone the keyboard would hide the others
   return change(STARTS[half], { stay: STARTS.includes(writer.text) });
@@ -604,8 +629,8 @@ async function open(index, { slowly = false } = {}) {
 
 drawFaces();
 where();
-addEventListener('hashchange', () => { if (sent()) open(CASES.length); });
-if (sent() || new URLSearchParams(location.search).has('mine')) open(CASES.length);
+addEventListener('hashchange', () => { if (brought()) open(CASES.length); });
+if (brought() || new URLSearchParams(location.search).has('mine')) open(CASES.length);
 else open(0, { slowly: true });
 loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
 

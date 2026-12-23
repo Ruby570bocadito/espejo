@@ -11,7 +11,7 @@
 .brand { font-size: var(--say); font-weight: 850; line-height: 1.2; letter-spacing: -0.045em; }
 
 /* ---- your half ---- */
-.bench .day { z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) calc(var(--who-high) - 26px); padding: 14px var(--pad) 0; --who-high: 47svh; }
+.bench .day { z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(110px, 1fr) minmax(calc(var(--who-high) - 26px), auto); padding: 14px var(--pad) 0; --who-high: 47svh; }
 .bench h1 { margin-top: 2.2svh; font-size: clamp(1.125rem, 1.5vw, 1.4375rem); font-weight: 650; line-height: 1.25; letter-spacing: -0.012em; }
 .where { justify-self: start; margin-top: 2px; font-size: var(--text); line-height: 1.4; }
 
@@ -46,6 +46,7 @@
 .help p { line-height: 1.42; text-wrap: pretty; }
 .fixes { display: grid; gap: 8px; justify-items: start; }
 .fixes.row { display: flex; flex-wrap: wrap; }
+p + .fixes { margin-top: 6px; }
 .fixes .answer { padding: 11px 17px; }
 .answer.main { background: var(--ink); color: var(--paper); }
 .answer q { quotes: none; font-weight: 400; }
@@ -156,6 +157,8 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
   .faces { gap: 0; margin-right: -6px; }
   .help { width: 100%; padding: 8px 0 14px; }
   .fixes { grid-auto-flow: row; }
+  .quiet { column-gap: 14px; }
+  .quiet .plain { font-size: 0.9rem; }
   .bench .night { --who-high: 34vw; padding: 0 20px; }
   .bench .night .bar { position: absolute; z-index: 3; right: 20px; bottom: 2px; display: none; }
   .bench .night .who { right: 0; left: auto; width: min(52%, 30svh); transform-origin: 100% 100%; }

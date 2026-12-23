@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadEye } from '../bin/espejo.js';
 import { thenSays } from '../public/engine/then.js';
-import { leftAs, struckOut } from '../public/engine/yours.js';
+import { mend } from '../public/engine/ways.js';
+import { leftAs, sameRule, struckOut } from '../public/engine/yours.js';
+import { CASES, STARTS } from '../public/rules.js';
 
 const eye = loadEye();
 const holeIn = (text) => eye.read(text).holes[0];
@@ -29,4 +31,11 @@ test('the “never” of a rule is struck out where it was', () => {
   assert.deepEqual(said('Never deploy on a Friday, unless the CEO asks.'), { first: '', gone: 'Never', rest: 'Deploy on a Friday.' });
   assert.deepEqual(said('Our AI agent never gives a refund, unless the customer is upset.'), { first: 'Our AI agent', gone: 'never', rest: 'gives a refund.' });
   assert.deepEqual(struckOut({ does: 'Pay.', struck: null }), { first: '', gone: '', rest: 'Pay.' });
+});
+
+test('a repaired rule is still the same one, and another rule is not', () => {
+  const EXCUSES = ['the CEO asks', 'the customer is upset', 'it is an emergency', 'they look lost', 'they ask nicely'];
+  const rules = [...CASES.map(({ text }) => text), ...STARTS.map((start, index) => `${start}${EXCUSES[index]}.`)];
+  for (const text of rules) for (const way of mend(eye, text, holeIn(text))) assert.ok(sameRule(text, way.text), way.text);
+  for (const one of rules) for (const other of rules) if (one !== other) assert.ok(!sameRule(one, other), `${one} / ${other}`);
 });
