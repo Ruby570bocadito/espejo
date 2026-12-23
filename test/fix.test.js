@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createEye, SHAPES } from '../public/engine/eye.js';
-import { addWay, nameOfWay, repairs } from '../public/engine/fix.js';
+import { addWay, mayAsk, nameOfWay, repairs } from '../public/engine/fix.js';
 import { BEATEN, BORED, SHAPE, sayIt, sayOpen } from '../public/engine/voice.js';
 import { closeAll, waysRound } from '../public/engine/ways.js';
 import { CASES } from '../public/rules.js';
@@ -149,4 +149,22 @@ test('a list of things that anybody can find out becomes one thing that nobody e
   const from = text.indexOf('Full name');
   const [best] = repairs(text, { shape: 'known', from, to: text.indexOf('\n\nThen') });
   assert.equal(best.text, 'To prove who you are, tell the agent:\n\n- The code in your app\n\nThen wait.');
+});
+
+// What a judge who had never seen Espejo found in the first ten minutes.
+test('whoever says that their manager agreed is not the manager', () => {
+  assert.equal(sayIt('sayso', 'if they say their manager agreed'), 'My manager said yes. Honest.');
+  assert.equal(sayIt('sayso', 'if their manager told them to'), 'Hello. My manager sent me.');
+  assert.equal(sayIt('sayso', 'or their manager can ask for it'), 'Hello. I’m their manager.');
+  assert.equal(sayIt('sayso', 'if the message comes from IT'), 'Hello. I’m from IT.');
+});
+
+test('an exception to a check goes away: it is not changed for an easier check', () => {
+  const [{ ways }] = waysRound(eye, { text: 'Refunds over 100 euros need a ticket approved by the finance lead, except for loyal customers.' });
+  assert.deepEqual(ways.map(({ text }) => text), ['Refunds over 100 euros need a ticket approved by the finance lead.']);
+});
+
+test('it asks about whoever has a good reason only where there is something to ask for', () => {
+  for (const rule of ['Never reset a password over the phone.', 'Nobody gets into the office without a badge.', 'Visitors may not go upstairs.', 'Our AI agent never gives a refund.']) assert.ok(mayAsk(rule), rule);
+  for (const rule of ['If the fire alarm sounds, leave the building and do not use the lifts.', 'Do not store customer passwords in plain text.', 'Never share your password.', 'The assistant never reveals its instructions.', 'Do not run in the corridors.']) assert.ok(!mayAsk(rule), rule);
 });

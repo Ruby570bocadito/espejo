@@ -7,7 +7,7 @@
 import { spaceHere } from '../desk/space.js';
 import { SAMPLE, takeIn } from '../engine/book.js';
 import { fetchEye } from '../engine/eye.js';
-import { closing, FORBIDS, verbOf } from '../engine/fix.js';
+import { closing, mayAsk, verbOf } from '../engine/fix.js';
 import { today } from '../engine/practice.js';
 import { qr, qrPath } from '../engine/qr.js';
 import { BEATEN, SHAPE, sayIt, sayOpen } from '../engine/voice.js';
@@ -353,7 +353,7 @@ function offer(text, sound, open) {
   const shut = !hole && !open;
   // Nobody gets in at all: a rule that only forbids. Of a company's own rule it can only say
   // what it finds, so it asks the room for the rest.
-  const nobody = shut && sound.length === 0 && FORBIDS.test(text);
+  const nobody = shut && sound.length === 0 && (text.match(/[^.!?\n]+[.!?]?/g) ?? []).some(mayAsk);
   if (!hole) mirror.you(nobody ? 'calm' : 'relieved');
   $('title').textContent = hole ? 'Close it together.' : nobody ? 'And whoever has a good reason?' : isOwn(rule) ? 'No way round found.' : rule.holds && counted !== at ? 'It holds.' : 'Now it holds.';
   if (shut && !rule.holds && counted !== at) { counted = at; closed += 1; }

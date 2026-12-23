@@ -34,6 +34,7 @@ export const POSES = {
   // the moment it finds a way round: it could smile, it looks at you, a corner of the mouth, and the smile
   tempted: { turn: 0.3, lookX: 0.7, lookY: 0.1, lean: 0.4, headY: -5, tilt: 6, open: 1, squint: 0.2, smile: 0.85, wide: 1.15, smirk: 1.1, browL: 1, browR: 1.25 },
   still: { turn: 0.05, lookX: 0, lookY: 0, tilt: 3, headY: -4, open: 1.02, smile: 0.35, wide: 0.95, smirk: 0.4, browL: 0.7, browR: 0.8 },
+  maybe: { turn: 0.2, lookX: 0, lookY: 0.05, tilt: 7, headY: 1, lean: 0.1, smile: 0.8, wide: 1.15, gap: 0, smirk: 1.7, open: 0.9, squint: 0.25, browL: 0.15, browR: 1.25, angleR: -5 },
   corner: { turn: 0, lookX: 0, lookY: 0, lean: -0.3, headY: 3, tilt: -2, smile: 0.6, wide: 1.1, smirk: 1.6, open: 0.92, squint: 0.2, browL: 0.1, browR: 0.9 },
   // eight ways round, eight ways of smiling: each one goes with the line it says
   excuse: { turn: 0.1, lookX: 0, lookY: 0, lean: 0.7, headY: 7, tilt: 3, smile: 1.65, wide: 1.5, gap: 0.8, smirk: 0.15, open: 1.02, squint: 0.4, browL: 1.1, browR: 1.25, angleL: -4, angleR: 4 },

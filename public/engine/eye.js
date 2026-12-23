@@ -18,6 +18,9 @@ const LONG = 70; // words in one reading; a longer paragraph is read in pieces
 const LEAN = 0.5;
 export const DOUBT = 0.5;
 export const SURE = 0.85;
+// In one rule, from here up it is nearly always right. Under it, it can be wrong about as often as
+// not, and it says so: half a smile, and a question for whoever knows the place.
+export const WIDE = 0.95;
 const [SHORT, FULL] = [100, 2000]; // words
 export const isPage = (text) => text.length > 300 || text.split('\n', 40).filter((line) => line.trim()).length > 2;
 export function least(text) {
