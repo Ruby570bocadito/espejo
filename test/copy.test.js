@@ -40,9 +40,19 @@ test('everything the console writes can be saved and read back the same', () => 
   assert.deepEqual(readCopy(map, JSON.stringify({ company: older })), { company: { ...older, book: [] }, day: null }, 'a copy from before there were texts, or a day in it');
 });
 
+// The console finds their questions the first time that somebody wants to ring them, so what is
+// missing has to go on missing.
+test('a text from before there were questions comes back as it was, without them', () => {
+  const company = full();
+  for (const gone of [['asks', 'quiet'], ['quiet'], ['changes'], ['history'], ['before'], ['asks', 'quiet', 'changes', 'history', 'before']]) {
+    const book = company.book.map((text) => Object.fromEntries(Object.entries(text).filter(([key]) => !gone.includes(key))));
+    assert.deepEqual(read({ ...company, book }), { company: { ...company, book }, day }, `without ${gone}`);
+  }
+});
+
 // Every value in it, one at a time, changed for something that this app would not write.
 test('one value that is not what it should be, anywhere, and the whole file is refused', () => {
-  const MAY = ['book', 'fine', 'unread', 'asks', 'history', 'fresh', 'replaced', 'rest', 'first', 'was', 'names'];
+  const MAY = ['book', 'unread', 'asks', 'quiet', 'changes', 'before', 'history', 'fresh', 'replaced', 'rest', 'first', 'was', 'names'];
   const wrong = (value) => {
     if (typeof value === 'string') return [7, null, {}, ['x'], 'x'.repeat(130_000)];
     if (typeof value === 'number') return ['7', null, -1, 1.5, 1e9, [value]];
@@ -63,7 +73,7 @@ test('one value that is not what it should be, anywhere, and the whole file is r
     for (const [key, one] of Object.entries(value)) {
       const next = (bad) => put(Array.isArray(value) ? value.with(Number(key), bad) : { ...value, [key]: bad });
       walk(one, next, `${path}.${key}`);
-      if (Array.isArray(value) || MAY.includes(key) || /\.(?:said|asks|names)$/.test(path)) continue;
+      if (Array.isArray(value) || MAY.includes(key) || /\.(?:said|asks|names)$/.test(path) || `${path}.${key}` === 'company.page.fine') continue;
       const { [key]: _, ...less } = value;
       assert.equal(read(put(less)), null, `without ${path}.${key}`);
     }
@@ -80,7 +90,7 @@ test('what is well written and makes no sense is refused too', () => {
     ({ page }) => { page.day = '2026-02-30'; }, ({ campaigns: [one] }) => { one.start = '2026-13-01'; }, ({ campaigns: [one] }) => { one.start = '1999-01-01'; }, ({ campaigns: [one] }) => { one.plans.desk[0].week = 61; },
     ({ campaigns: [one] }) => { one.kind = 'constructor'; }, ({ campaigns: [one] }) => { one.plans.desk[0].rules = ['hasOwnProperty']; }, ({ campaigns: [one] }) => { one.plans.desk[0].rules = ['own:../../etc']; },
     ({ teams }) => { teams[1].id = teams[0].id; }, ({ book }) => { book[1].id = book[0].id; }, ({ campaigns }) => { campaigns[1].id = campaigns[0].id; }, ({ teams }) => { teams[0].secret = 'x'.repeat(23); },
-    ({ book: [one] }) => { one.asks[0].no = [99]; }, ({ teams }) => { teams[0].name = ' '; }, (company) => { company.v = 2; }, (company) => { company.teams = Array.from({ length: 201 }, () => newTeam({ name: 'x', kind: 'desk' })); },
+    ({ book: [one] }) => { one.asks[0].no = [99]; }, ({ book: [one] }) => { delete one.asks; }, ({ teams }) => { teams[0].name = ' '; }, (company) => { company.v = 2; }, (company) => { company.teams = Array.from({ length: 201 }, () => newTeam({ name: 'x', kind: 'desk' })); },
     (company) => { company.book = Array.from({ length: 30 }, () => newText({ name: 'x', text: 'x'.repeat(60_000), day })); },
   ]) assert.equal(twist(work), null, String(work));
   for (const file of ['', 'null', '7', '[]', '{}', '{"company":null}', '{"company":', 'PK\u0003\u0004', '['.repeat(100_000), JSON.stringify({ company: full(), more: 1 }), JSON.stringify({ company: full(), day: 'today' })]) assert.equal(readCopy(map, file), null, file.slice(0, 40));
