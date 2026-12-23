@@ -137,6 +137,8 @@ function withRule(page, id) {
   const { [id]: __, ...asks } = moveAsks(page.asks ?? {}, cutPage(page.text), cutPage(text));
   return { ...page, text, reading, said, asks };
 }
+// From a window of the building: one of its sentences written in another way, or left as it is.
+export const putPage = ({ text, fine }) => { const { page: now } = company(); return put(text === undefined ? { ...now, fine } : reword(now, text)); };
 const answered = (page, id) => { const { [id]: _, ...asks } = page.asks ?? {}; return asks; };
 
 function ruleRow(id, page, holds) {
