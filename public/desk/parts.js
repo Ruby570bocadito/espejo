@@ -1,6 +1,6 @@
 // What every section of the console is made of.
 
-import { $, button, drawDoors, inWords, make, speakingTime, spoken } from '../ui/dom.js';
+import { $, button, drawDoors, inWords, make, speakingTime, spoken, still } from '../ui/dom.js';
 import { SHAPE } from '../engine/voice.js';
 import { createMirror } from '../ui/mirror.js';
 
@@ -34,10 +34,27 @@ export function say(line, pose) {
   face.talk(speakingTime(line) / 1000 + 0.15);
 }
 
-export function doors(open, all) {
+// With a `place`, the doors start as they were there the last time, and then they open or shut in
+// front of you one after another. The number beside them, if there is one, goes along.
+const last = new Map();
+export const forgetDoors = () => last.clear();
+export function doors(open, all, place = null) {
   const list = make('ul', 'doors');
   list.setAttribute('aria-hidden', 'true');
-  drawDoors(list, open, all);
+  const were = still.matches ? open : last.get(place) ?? open;
+  drawDoors(list, were, all);
+  if (were === open) {
+    if (place) last.set(place, open);
+    return list;
+  }
+  const count = (value) => { const node = list.closest('.count')?.querySelector('.number b'); if (node) node.textContent = value; };
+  queueMicrotask(() => count(were)); // it is on the screen by then, and nobody has seen it yet
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!list.isConnected) return;
+    last.set(place, open);
+    drawDoors(list, open, all);
+    for (let step = 1; step <= Math.abs(open - were); step += 1) setTimeout(() => count(were + Math.sign(open - were) * step), step * 55);
+  }));
   return list;
 }
 // One rule's door: shut, ajar, or not known yet.

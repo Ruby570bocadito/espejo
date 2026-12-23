@@ -208,7 +208,7 @@ function review() {
     open > 0 ? head(`Your page leaves ${inWords(open)} ${plural(open)}.`, `${capital(inWords(size))} ${size === 1 ? 'sentence' : 'sentences'} would close ${open === 1 ? 'it' : 'every one of them'}. Fewer would not do: our code tried every smaller set.`)
       : round > 0 ? head(`${capital(inWords(round))} ${rounds(round)} its words.`, `It has every rule it needs.${before} But whoever asks can get past ${round === 1 ? 'one of its sentences' : 'some of its sentences'}.`)
         : head('It finds no way in.', `Now people have to follow it.${before}`),
-    doors(open, all),
+    doors(open, all, 'page'),
     actions(open > 0 ? big(`Write ${size === 1 ? 'it' : `those ${inWords(size)}`} in`, () => put(set.reduce(withRule, page)))
       : round > 0 ? canClose && big('Close what it can', () => put(reword(page, closeAll(eye, pageAsText()))))
         : big('Choose who practises it', () => ctx.go(company().teams.length > 0 ? 'campaigns' : 'teams')), undoOne),

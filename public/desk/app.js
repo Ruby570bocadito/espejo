@@ -9,7 +9,7 @@ import { campaigns } from './campaigns.js';
 import { company, ctx } from './ctx.js';
 import { overview } from './overview.js';
 import { forgetPage, page } from './page.js';
-import { $, actions, button, head, make, p, plain, say } from './parts.js';
+import { $, actions, button, forgetDoors, head, make, p, plain, say } from './parts.js';
 import { eye, load, readSlowly } from './reading.js';
 import { results } from './results.js';
 import { allRules, forgetRules, rules, showText } from './rules.js';
@@ -35,8 +35,9 @@ function menu() {
   $('company').textContent = company().name;
 }
 
-// On a phone the menu and the wide tables slide sideways: start where today is.
-const centre = (box, node) => { if (box && node) box.scrollLeft = node.offsetLeft - box.offsetLeft - (box.clientWidth - node.offsetWidth) / 2; };
+// On a phone the menu and the wide tables slide sideways: start where today is, in what the
+// names on the left leave free.
+const centre = (box, node, names = 0) => { if (box && node) box.scrollLeft = node.offsetLeft - box.offsetLeft - (box.clientWidth + names - node.offsetWidth) / 2; };
 
 function draw() {
   if (!ctx.space) return;
@@ -45,7 +46,7 @@ function draw() {
   if (ctx.sample) nodes.unshift(make('p', 'sample', `A sample company. ${ctx.mine && view === 'rules' ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `, plain('Open your own', () => leave())));
   $('main').replaceChildren(...nodes);
   centre($('menu'), $('menu').querySelector('[aria-current]'));
-  centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'));
+  centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'), $('main').querySelector('.weeks .name')?.offsetWidth);
 }
 
 export function go(id = view) {
@@ -110,7 +111,7 @@ export async function openSample(rule = null) {
 export function leave() {
   if (!ctx.sample) { localStorage.removeItem(KEY); forgetSent(); }
   Object.assign(ctx, { space: null, sample: false, mine: null });
-  forgetPage(); forgetRules();
+  forgetPage(); forgetRules(); forgetDoors();
   history.replaceState(null, '', location.pathname);
   welcome();
 }
