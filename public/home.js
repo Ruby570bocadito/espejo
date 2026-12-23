@@ -539,7 +539,8 @@ function doneHelp() {
   if (at === CASES.length) return ownHelp(writer.text);
   const left = rules.slice(0, CASES.length).filter(({ state }) => state !== 'done').length;
   const said = make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.');
-  if (at === 0 && !rules[0].asked) {
+  // It only makes sense for our own rule: they may have written another one over it.
+  if (at === 0 && !rules[0].asked && sameRule(rules[0].text, writer.text)) {
     const ask = () => { Object.assign(rules[0], { asked: true, mended: writer.text }); return change(TWIN); };
     return [said, make('div', 'fixes row', button('Is it just the word “urgent”?', 'answer main', ask), toNext()), ...undo()];
   }
