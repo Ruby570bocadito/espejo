@@ -166,9 +166,10 @@ function floorOf(floor, before) {
   const drawn = windows.reduce((sum, { ways }) => sum + ways.length, 0);
   const words = !isEnglish(one.text) ? 'It only reads English' : !ready ? 'Still reading' : count === 0 ? 'Nothing found' : `${count} ${rounds(count)}${drawn < count ? `, ${drawn} of them here` : ''}`;
   if (ready) floor.look = all;
-  const panes = make('div', 'panes', ...windows.map((each) => {
+  const panes = make('div', 'panes', ...windows.map((each, index) => {
     const node = pane(floor, each);
-    if (!isLit(each) && !few.includes(each)) node.classList.add('far');
+    node.classList.toggle('far', !isLit(each) && !few.includes(each)); // not on a small screen
+    node.classList.toggle('end', 2 * index >= windows.length); // its sentence opens towards the middle
     return node;
   }));
   return make('li', `floor${one.who === 'agent' ? ' agent' : ''}${windows.length === 0 ? ' wall' : ''}`,
@@ -229,7 +230,7 @@ export function building(street, rest) {
   const mine = seen.get(ctx.space);
   const ready = floors.every(({ one }) => isRead(one));
   const lit = floors.some(({ count }) => count > 0);
-  order = ready ? floors.map(({ id }) => id) : [];
+  order = ready && leftIn() !== null ? floors.map(({ id }) => id) : []; // nobody has a place until all are counted
 
   const front = make('ul', 'floors', ...floors.map((floor) => floorOf(floor, mine.get(floor.id) ?? [])), street && streetOf(street));
   const house = make('section', 'night house', make('div', 'block', roofOf(ready && !lit ? 'A light would be a way round.' : 'Every light is a way round. Press it to put it out.'), front), make('i', 'pavement'));

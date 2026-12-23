@@ -288,7 +288,7 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .house { --room: #0a2521; --thing: #15433b; --wall: #1a4a41; container: house / inline-size; position: relative; isolation: isolate; padding: 24px var(--main) 0; overflow: clip; }
 .main > .house { max-width: none; margin-inline: calc(-1 * var(--main)); }
 .main > .house + .part { margin-top: 20px; }
-.house::before { content: ""; position: absolute; z-index: -2; inset: 30% 0 0; background: #10332d; clip-path: polygon(0 40%, 2% 40%, 2% 26%, 6% 26%, 6% 48%, 100% 48%, 100% 100%, 0 100%, 0 40%, 74% 48%, 74% 30%, 80% 30%, 80% 6%, 81% 6%, 81% 0, 81.4% 0, 81.4% 6%, 87% 6%, 87% 26%, 92% 26%, 92% 14%, 98% 14%, 98% 38%, 100% 38%, 100% 100%, 0 100%); }
+.house::before { content: ""; position: absolute; z-index: -2; inset: 30% 0 0; background: #10332d; clip-path: polygon(0 40%, 2% 40%, 2% 26%, 6% 26%, 6% 52%, 74% 52%, 74% 30%, 80% 30%, 80% 6%, 81% 6%, 81% 0, 81.4% 0, 81.4% 6%, 87% 6%, 87% 26%, 92% 26%, 92% 14%, 98% 14%, 98% 38%, 100% 38%, 100% 100%, 0 100%); }
 .house::after { content: ""; position: absolute; z-index: -1; top: 34px; right: clamp(22px, 7cqi, 96px); width: 58px; height: 58px; border-radius: 50%; box-shadow: inset 14px -9px var(--day); }
 .block { position: relative; max-width: 940px; }
 .roof { display: flex; gap: 18px; align-items: end; padding-right: 26px; }
@@ -321,9 +321,10 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .light::after { content: ""; position: absolute; inset: -1px; background: var(--room); transform: translateY(-102%); transition: transform 380ms var(--out) var(--wait, 0ms); }
 .shut .light::after { transform: none; }
 /* it stops smiling, and then the light goes */
-.was .light::after { transition-delay: 200ms; }
-.was .mouth { transform-box: fill-box; transform-origin: center; transition: scale 220ms var(--out); }
+.was .light::after { transition-delay: calc(var(--wait, 0ms) + 200ms); }
+.was .mouth { transform-box: fill-box; transform-origin: center; transition: scale 220ms var(--out) var(--wait, 0ms); }
 .was.shut .mouth { scale: 1 0.1; }
+.was .teeth { transition: opacity 0s var(--wait, 0ms); }
 .was.shut .teeth { opacity: 0; }
 .guest { position: relative; flex: none; height: 100%; transition: transform 160ms var(--out); }
 .guest + .guest { margin-left: -12px; }
@@ -335,8 +336,8 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 @media (hover: hover) { .pane.lit:not(.was):hover .guest { transform: translateY(-4px); } }
 
 /* what the AI agents follow is a room of machines */
-.agent .pane:not(.lit, .blind) { background: radial-gradient(circle, #7cc4ae 1.7px, transparent 2.2px) 9px 5px / 13px 24px, repeating-linear-gradient(var(--thing) 0 9px, var(--room) 9px 12px); }
-.agent .pane:nth-child(2n):not(.lit, .blind) { background-position: 14px 10.5px, 0 0; background-size: 21px 36px, auto; }
+.agent .pane:not(.lit, .blind), .agent .light::after { background: radial-gradient(circle, #7cc4ae 1.7px, transparent 2.2px) 9px 5px / 13px 24px, repeating-linear-gradient(var(--thing) 0 9px, var(--room) 9px 12px); }
+.agent .pane:nth-child(2n):not(.lit, .blind), .agent .pane:nth-child(2n) .light::after { background-position: 14px 10.5px, 0 0; background-size: 21px 36px, auto; }
 
 /* the street */
 .street .panes { align-items: end; padding: 14px 22px 0; background: #123a33; }
@@ -349,7 +350,7 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 /* its sentence */
 .slip { position: absolute; z-index: 2; bottom: calc(100% + 9px); left: 0; width: max-content; max-width: min(300px, 70cqi); padding: 9px 13px; border-radius: 10px; background: var(--paper); color: var(--ink); font-size: var(--small); font-weight: 400; line-height: 1.4; text-align: left; font-variation-settings: "SHRP" 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 120ms; }
 .pane:is(:hover, :focus-visible) .slip { opacity: 1; visibility: visible; }
-.pane:nth-last-child(-n + 2):not(:first-child) .slip { right: 0; left: auto; }
+.pane.end .slip { right: 0; left: auto; }
 .quote { margin: 12px 0 18px; font-size: var(--title); line-height: 1.5; }
 .box .says { background: var(--day); }
 .quote + .rules > :only-child h3 + p { display: none; }
@@ -372,4 +373,7 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
   .street .panes { padding-inline: 14px; }
   .pane:not(.lit) { min-width: 18px; }
   .far { display: none; }
+}
+@container house (max-width: 500px) {
+  .slip { display: none; }
 }
