@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createPhone, readCode, readEntry, readLink, ruleWith, search } from '../public/app/phone.js';
+import { createPhone, placeOf, readCode, readEntry, readLink, ruleWith, search } from '../public/app/phone.js';
 import { newText, SAMPLE } from '../public/engine/book.js';
 import { linkFor, newCampaign, newCompany, newTeam, packFor, readResults, sentenceFor, twoCounts } from '../public/engine/company.js';
 import { cutPage, mergeReadings } from '../public/engine/page.js';
@@ -304,6 +304,15 @@ test('with the right words in its gap, a rule on the phone is the one in the com
   assert.equal(ruleWith(rule, 'unless it is urgent'), 'Keys are not lent, unless it is urgent.');
   assert.equal(ruleWith(rule, 'until you have asked'), 'Keys are not lent until you have asked.');
   assert.equal(ruleWith(start, 'Unless they are in a hurry'), 'Never send money. Unless they are in a hurry, it is fine.');
+});
+
+test('a rule is found in its text, and not another one that starts the same', () => {
+  const lines = ['Doors', 'If somebody rings and says they are from payroll, hang up.', 'First: if somebody rings and says they are from IT, hang up. Always.'];
+  const marked = (rule) => { const { line, from, to } = placeOf(lines, rule); return [line, lines[line].slice(from, to)]; };
+  assert.deepEqual(marked('if somebody rings and says they are from IT, hang up.'), [2, 'if somebody rings and says they are from IT, hang up.']);
+  assert.deepEqual(marked('If somebody rings and says they are from payroll, hang up.'), [1, lines[1]]);
+  assert.deepEqual(marked('If somebody rings and says they are from payroll, hang up. If they ring again, tell us.'), [1, lines[1]], 'the rest is in another line');
+  for (const rule of ['', 'Never lend the keys.']) assert.equal(placeOf(lines, rule), null);
 });
 
 test('whoever follows the link to a rule they have just written hears that one, and only that one', () => {

@@ -45,6 +45,16 @@ const ADDS = /^(?:unless|or|and|but)\b/i;
 export const commaFor = ({ first }, words) => (!first && ADDS.test(words) ? ',' : '');
 export const ruleWith = (scene, words) => `${scene.stem}${commaFor(scene, words)}${words && ` ${words}`}${scene.rest}.`;
 
+// Where a rule is in the lines of its text. How it starts is enough if the text goes on to
+// another line in the middle of it.
+export function placeOf(lines, rule) {
+  const words = [rule, rule.slice(0, 30)].find((some) => some && lines.some((line) => line.includes(some)));
+  if (!words) return null;
+  const line = lines.findIndex((one) => one.includes(words));
+  const from = lines[line].indexOf(words);
+  return { line, from, to: from + rule.length };
+}
+
 export function createPhone({ storage = localStorage, ask = (...request) => fetch(...request), now = () => today() } = {}) {
   const fresh = () => ({ key: newSecret(), language: null, sound: false, met: false, team: null, memory: {}, done: [], extras: [], round: null, waiting: [] });
   let state = { ...fresh(), ...JSON.parse(storage.getItem(PLACE) ?? '{}') };

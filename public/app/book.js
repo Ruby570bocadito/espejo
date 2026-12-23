@@ -1,22 +1,21 @@
 // What your company has written down, in your pocket: look for a word while somebody waits.
 
 import { proseOf } from '../engine/pages.js';
-import { $, button, close, copyNote, doors, h2, make, open, openOver, p, phone, pick, plain, say, show, t, theirs, titleOf } from './screen.js';
 import { ownId } from '../learn/own.js';
-import { search } from './phone.js';
+import { placeOf, search } from './phone.js';
+import { $, button, close, copyNote, doors, h2, make, open, openOver, p, phone, pick, plain, say, show, t, theirs, titleOf } from './screen.js';
 
 export const book = () => phone.state.team?.pack.book ?? [];
 
 const nameOf = ({ id, name }) => titleOf(ownId(id), name);
 
-// A text as it was written, without its Markdown. If somebody comes to see one of its rules, it
-// opens there: the first words are enough if the text cuts its lines.
+// A text as it was written, without its Markdown. Whoever comes to see one of its rules finds it
+// marked, and in view.
 export function whole(one, back = t('bookFind'), rule = '') {
   const lines = one.text.split('\n').map((line) => proseOf(line).replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const start = rule && ([rule, rule.slice(0, 30)].find((words) => lines.some((line) => line.includes(words))) ?? '');
-  const at = start ? lines.findIndex((line) => line.includes(start)) : -1;
-  const from = lines[at]?.indexOf(start);
-  const paper = theirs(make('div', 'paper reading-text', ...lines.map((line, index) => (index === at ? make('p', '', line.slice(0, from), make('u', '', line.slice(from, from + rule.length)), line.slice(from + rule.length)) : p(line)))));
+  const { line: at, from, to } = placeOf(lines, rule) ?? {};
+  const marked = (line) => make('p', '', line.slice(0, from), make('u', '', line.slice(from, to)), line.slice(to));
+  const paper = theirs(make('div', 'paper reading-text', ...lines.map((line, index) => (index === at ? marked(line) : p(line)))));
   show('text', { where: t('bookTitle'), below: [copyNote(), make('h1', '', nameOf(one)), paper, plain(back, () => close())] });
   paper.querySelector('u')?.scrollIntoView({ block: 'center' });
 }

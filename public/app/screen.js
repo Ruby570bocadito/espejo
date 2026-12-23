@@ -157,12 +157,12 @@ export function open(draw, whenLeft = null, over = true) {
 export function openOver(again, draw) {
   under = { again, at: depth() };
   history.pushState({ inside: depth() + 1 }, '');
+  app.classList.remove('in'); // it leans back while somebody reads
   draw();
 }
 // The screen there is now, to come back to it as it was.
 export function here() {
   const [{ className, dataset: { screen } }, where, below] = [app, $('where').textContent, [...$('below').children]];
-  app.classList.remove('in');
   return () => { app.className = className; show(screen, { where, below }); };
 }
 // Goes back one step, or all the way to one of the tabs.

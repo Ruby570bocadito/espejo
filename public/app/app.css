@@ -78,7 +78,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 .marked s { background-color: var(--light); }
 .marked u { background-size: 100% 2px; }
 .struck s { text-decoration-line: line-through; text-decoration-thickness: 2px; }
-.paper + .fine { margin-top: 8px; }
+.app[data-screen="ends"] .paper + .fine { margin-top: 8px; }
 
 /* ---- it rings ---- */
 /* The two bursts of the ring: 380 ms each, at 0 and at 560 ms of every three seconds. */

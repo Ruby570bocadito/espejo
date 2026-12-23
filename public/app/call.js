@@ -14,8 +14,8 @@ const HELD = ['stuck', 'hurt', 'shrug'];
 // The smile that goes with each way of pushing.
 const SMILE = { hurry: 'excuse', kindness: 'behalf', boss: 'sayso', routine: 'known', tired: 'feel' };
 
-// One of our own scenes. What there is to read afterwards is why it works, or its trick and the
-// rule. A rule of the company's texts is asked on paper instead: that one is in ending.js.
+// There are two kinds of call, and both are told with the same names. This is one of our own
+// scenes; ending.js is one of the company's own rules, on paper.
 function told({ push, rule, says }) {
   const trick = t('trick', { what: pick(PUSH[push]) });
   return {
@@ -118,7 +118,7 @@ export function startCalls({ rules, round = null, after = null, fromLink = false
       make('ul', 'list', ...[...new Set(answers.filter(isHere).map(({ rule }) => rule))].map((id) => make('li', '', ruleRow(id, answers.every(({ rule, kept }) => rule !== id || kept))))),
       told,
       after ? big(t('extraToday'), () => after()) : null,
-      after ? plain(t('done'), () => close('today')) : big(t(fromLink ? 'seeRest' : 'done'), () => close()),
+      (after ? plain : big)(t(fromLink ? 'seeRest' : 'done'), () => close((after || fromLink) && 'today')),
     ] });
   }
 
