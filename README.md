@@ -52,7 +52,8 @@ US lost to one of these; each case is on the page, with its source.
 
 ![Two screens. In a company's console, its building at night: each floor is a text, each window a sentence, and in the eight lit ones the reflection is waiting. On a phone, a rule that somebody has just written, "Never deploy on a Friday", is asking how it ends, and one of the three answers is the excuse it used to have.](docs/company.png)
 
-In all of them **the text stays on your computer**. There is no key, no account and no server behind the reader.
+In all of them **the text is read on your own computer**. There is no key, no account and no server behind the reader. Only a company's
+console keeps its texts on a server too, for its phones, and they leave it locked.
 
 ## What reads it
 
@@ -114,9 +115,9 @@ way round it marked something, and in 2 it was the right place. So it tells you 
 
 ## Safe by design
 
-Dani, Ostrel Bank and every rule here are invented. It says what an attacker would say in one line, and never writes a script, a link
-or a sender. Texts can only be read by whoever has the company's key: the server keeps a locked box and counts answers without knowing
-what it is counting. Nobody is scored by name.
+Dani, Ostrel Bank and every rule here are invented. It says what an attacker would say in one line, and never adds a script, a link or a
+sender. A company's texts can only be read with its key, and the ones it chooses for phones with a team's link: the server keeps locked
+boxes and counts answers without knowing what it is counting. Nobody is scored by name.
 
 ## Run it
 

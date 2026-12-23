@@ -99,7 +99,7 @@ Quotes that fail are struck out before anyone sees them. Reading a page costs ab
   company map assumes that one password has already leaked. And a written rule is not yet a followed rule.
 - We wrote and labelled the test posts and pages ourselves, and they are short.
 - What you write in these two games goes to DeepSeek when the live mode is on, and the page says so before you write. On a company's
-  page, phone numbers, addresses and links are blanked in your browser first. With no key, nothing leaves the browser.
+  page, phone numbers, email addresses and links are blanked in your browser first. With no key, nothing leaves the browser.
 
 Eight of the eleven rules for a company come from official advice (US health department, NIST, CISA and the FBI), linked next to each
 one. The other three are our own, and the sheet says so. The two habits that win Dani's game are official advice too:

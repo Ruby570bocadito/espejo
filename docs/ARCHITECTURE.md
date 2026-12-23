@@ -50,15 +50,17 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 ## A company
 
 - **The server never reads anything.** The console makes a key in the browser. What it saves goes to `server/store.js` as a sealed box
-  (AES-GCM, `vault.js`). The server knows its number and its size. The key travels in the part of the link after the `#`, which browsers keep
-  to themselves, so whoever has that link can open the box and nobody else can.
+  (AES-GCM, `vault.js`). The server knows its number, its size, the day it was last saved, and how many teams, answers and calls it has. The
+  key travels in the part of the link after the `#`, which browsers keep to themselves, so whoever has that link can open the box and nobody
+  else can.
 - **A key can be changed.** The browser makes another one, writes it down, and only then asks. The server moves the boxes, the counters and the
   teams to the new name in one transaction, and the old name is never used again. If the answer gets lost, the browser tries both.
 - **A saved copy is a stranger's file.** `copy.js` checks each value for its kind, its size and its place, and refuses the whole file for one
   that doesn't fit. No link is taken from it.
 - **Phones get a sealed pack** with the rules, the lessons and the texts, open it with the key in their link, and work without a connection.
 - **Answers travel without a name.** The phone sends a label for each rule that was kept or not. The server adds them up without knowing what
-  they mean, and gives a figure only once five people have answered. There is no list of who.
+  they mean, and gives a figure only once five people have answered. So that no phone counts twice, it also sends a label of its own, another
+  one in every round, and the server tells it to nobody.
 - **In a meeting, the rule stays on the big screen.** The room lives in memory for as long as the session does. Phones hear that there is a
   question and how many pieces it has, and afterwards which answer was right. The votes reach the screen all at once, when the question
   closes. What the room wrote goes back into the company's texts at the end, only the words that changed (`takeIn` in `book.js`).
@@ -69,7 +71,7 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
   This happens in the console. A phone gets the questions ready made, so it needs neither the network nor a connection.
 - **When a rule changes**, `book.js` compares it with the day before: the sentence as it was, the words that let somebody in, and what it says
   now. That is the lesson people get.
-- **Nothing is sent in the sample company.** It lives in the page.
+- **Nothing is sent in the sample company.** It lives in the page. Only its big screen asks the server for a room, like any other meeting.
 
 What follows is about the two games that came first, and are the only part with a language model.
 
@@ -115,7 +117,7 @@ found by trying every combination, smallest first, so "three changes could close
 
 ## Reading a page
 
-1. **The browser cuts it** into numbered sentences, and blanks phone numbers, addresses and links. Only then does it leave.
+1. **The browser cuts it** into numbered sentences, and blanks phone numbers, email addresses and links. Only then does it leave.
 2. **Five readers** work at the same time and never see each other. For each rule they give two lists of sentence numbers: the ones
    that demand it, and the ones that undo it. The schema leaves them nothing else to write.
 3. **Code counts the votes.** A rule holds if more than half of the readers found it and found no way round it. "Where possible",
@@ -185,12 +187,12 @@ words. DeepSeek's weights are also public, under an MIT licence, so a company co
 ## What the numbers are, and are not
 
 `npm run bench` measures Dani's game and `npm run bench:pages` a company's page. Both write to `bench/results.json`, and a test checks
-that the README says the same.
+that [GAMES.md](GAMES.md) says the same.
 
 - **We wrote and labelled everything ourselves,** and the texts are short: 30 posts and 24 pages. Ten of the pages were used to word the
-  reader's instructions. The other 14 were kept apart, and only those are in the README.
-- **It moves a little.** We ran those 14 pages three times that day with the same instructions: 455, 452 and 450 of 462. The README has
-  the last run. Its 12 mistakes are all on four of the pages, and seven of them carried a question mark.
+  reader's instructions. The other 14 were kept apart, and only those are in GAMES.md.
+- **It moves a little.** We ran those 14 pages three times that day with the same instructions: 455, 452 and 450 of 462. GAMES.md has the
+  last run. Its 12 mistakes are all on four of the pages, and seven of them carried a question mark.
 - **"A page fixed here, read again"** tests our sentences more than the reader. The first version of one of them could be taken for an
   exception, and this check is how we found out and chose the new one.
 - **The plans hold up because code hands over the ways in.** That is the design, not a claim about the model. What the model adds is
