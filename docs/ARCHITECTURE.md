@@ -51,6 +51,10 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 - **The server never reads anything.** The console makes a key in the browser. What it saves goes to `server/store.js` as a sealed box
   (AES-GCM, `vault.js`). The server knows its number and its size. The key travels in the part of the link after the `#`, which browsers keep
   to themselves, so whoever has that link can open the box and nobody else can.
+- **A key can be changed.** The browser makes another one, writes it down, and only then asks. The server moves the boxes, the counters and the
+  teams to the new name in one transaction, and the old name is never used again. If the answer gets lost, the browser tries both.
+- **A saved copy is a stranger's file.** `copy.js` checks each value for its kind, its size and its place, and refuses the whole file for one
+  that doesn't fit. No link is taken from it.
 - **Phones get a sealed pack** with the rules, the lessons and the texts, open it with the key in their link, and work without a connection.
 - **Answers travel without a name.** The phone sends a label for each rule that was kept or not. The server adds them up without knowing what
   they mean, and gives a figure only once five people have answered. There is no list of who.
