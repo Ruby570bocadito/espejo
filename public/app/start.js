@@ -92,15 +92,16 @@ function welcome() {
 // open: a team's link, a session's code, or nothing. The secret does not stay in the address,
 // where somebody could read it over a shoulder.
 export async function arrive() {
+  const here = location.href;
   const words = new URLSearchParams(location.hash.slice(1));
-  const link = readLink(words.get('l') ?? (words.has('t') ? location.href : ''));
+  const link = readLink(words.get('l') ?? (words.has('t') ? here : ''));
   const code = readCode(words.get('r'));
   history.replaceState(null, '', location.pathname);
   try {
     if (words.has('demo')) return await trySample(words.get('demo'), ownFromLink(words.get('own')));
     if (link) return await joinTeam(link);
   } catch (error) { return startAgain(link ? whyNot(error) : t('linkOffline')); }
-  if (words.has('t') || words.has('l')) return startAgain(t([words.get('l'), location.href].some(isBare) ? 'linkInsecure' : 'linkBroken'));
+  if (words.has('t') || words.has('l')) return startAgain(t([words.get('l'), here].some(isBare) ? 'linkInsecure' : 'linkBroken'));
   if (words.has('r') && !code) return startAgain(t('codeOrLink'));
   if (!phone.state.met && phone.state.team && !code) return welcome();
   go(phone.state.met || phone.state.team ? 'today' : 'start');

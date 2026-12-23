@@ -109,7 +109,7 @@ export function startCalls({ rules, round = null, after = null, fromLink = false
     app.classList.remove('in');
     const slips = answers.filter(({ kept }) => !kept).length;
     const told = status('fine');
-    if (round) phone.finish(round, answers).catch(() => 'later').then((how) => { told.textContent = t({ sent: 'sent', sample: 'sample', nothing: 'sentNothing', gone: 'sentGone' }[how] ?? 'sentLater'); });
+    if (round) phone.finish(round, answers).catch(() => 'later').then((how) => { told.textContent = t({ sent: 'sent', sample: 'sample', nothing: 'sentNothing', few: 'sentFew', gone: 'sentGone' }[how] ?? 'sentLater'); });
     else told.textContent = t('sentNothing');
     face.it(slips === 0 ? 'shrug' : 'amused');
     say(t(slips === 0 ? 'itEnd0' : 'itEnd1'));

@@ -60,7 +60,7 @@ function byTeam(results, rules) {
   });
   const top = make('tr', '', make('th', '', 'Team'), ...rules.map((id) => make('th', '', nameOf(company(), id))));
   const rows = cells.map(({ team, counts, started }) => {
-    const name = make('th', '', team.name, isSmall(team) ? make('small', '', 'too few people to show') : started && Object.keys(counts).length === 0 ? make('small', '', `fewer than ${GROUP} so far`) : null);
+    const name = make('th', '', team.name, isSmall(team) ? make('small', '', team.people ? 'too few: not counted' : 'nobody has said how many') : started && Object.keys(counts).length === 0 ? make('small', '', `fewer than ${GROUP} so far`) : null);
     name.scope = 'row';
     return make('tr', '', name, ...rules.map((id) => {
       if (!counts[id]) return make('td', 'none', (team.kind === 'desk' ? DESK_RULES : STAFF_RULES).includes(id) ? '\u2013' : '');
@@ -95,7 +95,7 @@ export function results() {
   say('Numbers, not names. Pity.', 'shrug');
 
   if (Object.keys(tally(all)).length === 0) {
-    return [head('Nothing to show yet.', 'The first totals appear once five people of a team have answered. Until then, not even you can see them.'), all.length === 0 ? actions(big('Add your teams', () => ctx.go('teams'))) : null];
+    return [head('Nothing to show yet.', `The first totals appear once five people of a team have answered. Until then, not even you can see them.${all.length > 0 && all.every(({ team }) => isSmall(team)) ? ' Teams of fewer than five, and those that do not say how many they are, are not counted.' : ''}`), all.length === 0 ? actions(big('Add your teams', () => ctx.go('teams'))) : null];
   }
   const who = make('select', '', ...[['all', 'Every team'], ...all.map(({ team }) => [team.id, team.name])].map(([value, words]) => Object.assign(make('option', '', words), { value, selected: value === chosen })));
   who.setAttribute('aria-label', 'Which team');
@@ -104,7 +104,7 @@ export function results() {
   const played = DESK_RULES.filter((id) => habits.includes(id) || last[id]);
   return [
     head('What stuck, and what did not.', `How many kept each rule at the first try. ${rules.length > 0 ? 'A rule is shut when nine in ten keep it' : 'People know a text when nine in ten get it right'} the last time it rings.${rules.length > 0 && weak.length + slips.length === 0 ? ' Today, they all are.' : ''}`),
-    make('div', 'filters', who),
+    make('div', 'filters', who, small('Print the report', report)),
     rules.length > 0 ? make('section', 'part sheet', legend(), chart(rules, first, last))
       : own.length === 0 ? p('This team has not reached five answers yet.') : null,
     own.length > 0 ? ownTexts(own, first, last, rules.length === 0) : null,

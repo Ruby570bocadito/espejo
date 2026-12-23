@@ -213,7 +213,9 @@ const toggle = (title, words, on, change) => {
 };
 
 export function privacy() {
-  return make('details', 'paper', make('summary', '', t('leaves')), ...['leaves1', 'leaves2', 'leaves3', 'leaves4'].map((name) => p(t(name), 'fine')));
+  const { few, people } = team()?.pack ?? {};
+  const told = few ? ['leavesFew'] : ['leaves1', 'leaves2', ...(people ? ['leavesSize'] : []), 'leaves3', 'leaves4'];
+  return make('details', 'paper', make('summary', '', t('leaves')), ...told.map((name) => p(t(name, { n: people }), 'fine')));
 }
 
 const coming = () => (team()?.sample ? [] : phone.coming());

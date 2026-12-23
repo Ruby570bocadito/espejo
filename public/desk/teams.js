@@ -92,7 +92,7 @@ export function teams() {
     const open = small('Invite', () => invite(team.id));
     open.classList.toggle('now', own.teams.length === 1);
     open.setAttribute('aria-label', `Invite ${team.name}`);
-    return make('li', '', make('b', '', team.name), kind, make('label', 'people', people, ' people'), p(isSmall(team) ? 'too few people to show' : answered[team.id] === undefined ? '' : `${answered[team.id] === 0 ? 'fewer than 5 answers' : many(answered[team.id], 'answer')} this week`, 'fine'), open);
+    return make('li', '', make('b', '', team.name), kind, make('label', 'people', people, ' people'), p(isSmall(team) ? (team.people ? 'too few: nothing is counted' : 'how many? Nothing is counted yet') : answered[team.id] === undefined ? '' : `${answered[team.id] === 0 ? 'fewer than 5 answers' : many(answered[team.id], 'answer')} this week`, 'fine'), open);
   };
 
   // What to do first is to invite them, one or all. While somebody writes more of them, to add those.
@@ -104,7 +104,7 @@ export function teams() {
       small('Every link as a table (CSV)', () => save('espejo-links.csv', 'text/csv', csv([['Team', 'Link'], ...own.teams.map((team) => [team.name, inviteLink(team)])]))),
       plain('Send one message to everybody', () => ctx.go('campaigns'))),
     own.teams.length > 1 && !ctx.space.alone && p('Whoever scans a poster is in that team, and can read the texts that you put on its phones. Hang it where only your people go.', 'fine'),
-    section(own.teams.length === 0 ? null : 'Add more', p('One on each line, or straight from a spreadsheet. Add how many people there are, if you know.'), box, found, actions(add)),
-    p('A team of fewer than five never shows any figure, because it would be somebody’s. Put it together with another one.', 'fine'),
+    section(own.teams.length === 0 ? null : 'Add more', p('One on each line, or straight from a spreadsheet, with how many people there are in it.'), box, found, actions(add)),
+    p('With fewer than five people a figure would be somebody’s, so the phones of a team like that ring and send nothing. Put it together with another one. Everybody can read on their phone how many you say they are.', 'fine'),
   ];
 }

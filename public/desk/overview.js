@@ -1,6 +1,6 @@
 // Where a company stands: its building at night, what to do next and what is on this week.
 
-import { concerns, newCampaign, pageState, questionsFor, roundsOf, twoCounts } from '../engine/company.js';
+import { concerns, isSmall, newCampaign, pageState, questionsFor, roundsOf, twoCounts } from '../engine/company.js';
 import { waysIn } from '../engine/graph.js';
 import { addDays, daysBetween, mondayAfter } from '../engine/practice.js';
 import { hasPassed, isDue, LOOK, lookedAt, noteOf } from '../engine/register.js';
@@ -155,9 +155,11 @@ const asSteps = (list, act) => list.length > 0 && section('To do', make('ul', 's
 // What the building does not say.
 function toDo({ page, pending, paper, ...now }, act) {
   const { reports } = ctx.space.state;
+  const unsaid = company().teams.filter(({ people }) => !people);
   return asSteps([
     pending > 0 ? [asked({ pending, ...now }), 'Answer', 'page'] : paper > 0 && [`The page they practise still leaves ${inWords(paper)} ${plural(paper)}.`, 'See the page', 'page'],
     reports.length > 0 && [`${capital(inWords(reports.length))} strange ${reports.length === 1 ? 'call' : 'calls'} to read.`, 'Read them', 'calls'],
+    unsaid.length > 0 && [`Nothing is counted in ${unsaid.length === 1 ? unsaid[0].name : `${inWords(unsaid.length)} of your teams`} until you say how many people there are.`, 'Say it', 'teams'],
     daysBetween(page.day, ctx.day) > LOOK && ['It has been six months since anybody checked the page.', 'Check it again', 'page'],
     ...overdue(),
   ].filter(Boolean), act);
@@ -176,7 +178,7 @@ export function thisWeek(on) {
     make('ul', 'meters', ...rows.map(({ team, done }) => {
       const bar = make('span', 'meter', make('i'));
       bar.style.setProperty('--at', team.people ? Math.min(1, done / team.people) : 0);
-      return make('li', '', make('span', 'name', team.name), bar, make('span', 'figure', done === 0 ? 'fewer than 5' : team.people ? `${done} of ${team.people}` : String(done)));
+      return make('li', '', make('span', 'name', team.name), bar, make('span', 'figure', isSmall(team) ? 'not counted' : done === 0 ? 'fewer than 5' : team.people ? `${done} of ${team.people}` : String(done)));
     })));
 }
 export const lastDay = (round) => addDays(round.from, 6);

@@ -32,8 +32,11 @@ class Piece {
   cloneNode() { return new Piece(this.tag); }
   closest() { return this.parentElement; }
 }
-for (const name of ['setAttribute', 'getAttribute', 'removeAttribute', 'insertBefore', 'insertAdjacentHTML', 'remove', 'focus', 'click', 'contains', 'matches']) Piece.prototype[name] = () => {};
+for (const name of ['setAttribute', 'getAttribute', 'removeAttribute', 'insertBefore', 'insertAdjacentHTML', 'remove', 'focus', 'click', 'contains', 'matches', 'toggleAttribute']) Piece.prototype[name] = () => {};
 class Watch { observe() {} }
+
+// The address changes without leaving the page, as it does in a browser.
+const moveTo = (state, title, address) => { location.href = new URL(address ?? '', location).href; };
 
 // What a page asks for comes from its files, and what it says to the server goes to `server`, if there is one.
 export async function openPage(script, address = '', server = () => { throw new TypeError('no server'); }) {
@@ -41,9 +44,9 @@ export async function openPage(script, address = '', server = () => { throw new 
   const $ = (id) => pieces.get(id) ?? pieces.set(id, new Piece(id)).get(id);
   const sent = [];
   Object.assign(globalThis, {
-    window: globalThis, location: new URL(address, HOME), history: { replaceState() {}, pushState() {} },
+    window: globalThis, location: new URL(address, HOME), history: { replaceState: moveTo, pushState: moveTo },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    document: { getElementById: $, querySelector: $, querySelectorAll: (what) => [$(what)], createElement: (tag) => new Piece(tag), createElementNS: (_, tag) => new Piece(tag), createTreeWalker: () => ({ nextNode() {} }), addEventListener() {} },
+    document: { documentElement: new Piece('html'), scrollingElement: new Piece('html'), getElementById: $, querySelector: $, querySelectorAll: (what) => [$(what)], createElement: (tag) => new Piece(tag), createElementNS: (_, tag) => new Piece(tag), createTreeWalker: () => ({ nextNode() {} }), addEventListener() {} },
     matchMedia: () => ({ matches: true, addEventListener() {} }), // less motion: nobody waits for any
     getComputedStyle: () => ({ getPropertyValue() {} }), NodeFilter: {}, ResizeObserver: Watch, IntersectionObserver: Watch,
     requestAnimationFrame() {}, addEventListener() {}, scrollTo() {}, WebSocket: undefined, EventSource: undefined,

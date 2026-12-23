@@ -2,10 +2,9 @@
 // there is nothing to write.
 
 import { ringing } from '../engine/book.js';
-import { concerns, endOf, nameOf, newCampaign, pageState, roundsOf, twoCounts } from '../engine/company.js';
+import { concerns, endOf, isSmall, nameOf, newCampaign, pageState, roundsOf, twoCounts } from '../engine/company.js';
 import { addDays, daysBetween, KINDS, mondayAfter } from '../engine/practice.js';
 import { whyNot, withAsks } from '../engine/ring.js';
-import { ownId } from '../learn/own.js';
 import { change, company, ctx } from './ctx.js';
 import { dayIn, messages } from './messages.js';
 import { about, actions, big, button, copy, date, field, head, input, listed, make, many, p, say, section, short, small, sure, textarea } from './parts.js';
@@ -82,7 +81,7 @@ function card(campaign) {
   const title = make('h3', '', campaign.name);
   return make('li', `paper campaign${end && end < ctx.day ? ' over' : ''}`,
     make('div', '', title, p(`${state}. ${kind === 'starters' ? '' : `${short(start)} to ${short(end)}. `}${campaign.teams === 'all' ? 'Every team' : listed(teams.map(({ name }) => name))}.`, 'fine')),
-    about(title, sure(end && end < ctx.day ? 'Remove' : 'Stop it', end && end < ctx.day ? 'Its numbers stop showing. Sure?' : 'It stops ringing. Sure?', () => change((own) => { own.campaigns = own.campaigns.filter((one) => one.id !== id); }))),
+    about(title, sure(end && end < ctx.day ? 'Remove' : 'Stop it', `${end && end < ctx.day ? 'Its numbers stop showing' : 'It stops ringing'}${kind === 'own' ? ' and its texts leave their phones' : ''}. Sure?`, () => change((own) => { own.campaigns = own.campaigns.filter((one) => one.id !== id); }))),
     more);
 }
 
@@ -98,10 +97,10 @@ function choice(change) {
   const boxes = all.map(({ text, why }) => Object.assign(make('input'), { type: 'checkbox', value: text.id, checked: first.includes(text.id), disabled: Boolean(why) }));
   const chosen = () => boxes.filter(({ checked }) => checked);
   const limit = () => { for (const [at, box] of boxes.entries()) box.disabled = Boolean(all[at].why) || (!box.checked && chosen().length >= MOST); };
-  const rows = all.map(({ text, why }, at) => make('label', why ? 'cannot' : '', boxes[at], make('b', '', text.name), make('small', '', why || `${many(ringing(text).length, 'question')} ready${text.phones ? '' : '. It goes on their phones'}`)));
+  const rows = all.map(({ text, why }, at) => make('label', why ? 'cannot' : '', boxes[at], make('b', '', text.name), make('small', '', why || `${many(ringing(text).length, 'question')} ready${text.phones ? '' : '. It goes on the phones of these teams'}`)));
   for (const box of boxes) box.addEventListener('change', () => { limit(); change(); });
   limit();
-  const node = make('fieldset', 'field', make('legend', '', 'Which texts'), make('div', 'picks', ...rows), p(`${all.length > MOST ? 'Four at most: two or three rules a week is what people keep. ' : ''}These texts go on their phones, and whoever has a team’s link can read them there.`, 'fine'));
+  const node = make('fieldset', 'field', make('legend', '', 'Which texts'), make('div', 'picks', ...rows), p(`${all.length > MOST ? 'Four at most: two or three rules a week is what people keep. ' : ''}Whoever has the link of one of these teams can read these texts, until you stop the campaign.`, 'fine'));
   return { node, texts: () => chosen().map(({ value }) => value), none: ready.length === 0 };
 }
 
@@ -137,19 +136,17 @@ function setUp() {
   const go = big('Start it', () => {
     const campaign = build();
     forgetCampaign();
-    return change((all) => {
-      for (const text of all.book ?? []) if (campaign.names?.[ownId(text.id)]) text.phones = true;
-      all.campaigns.push(campaign);
-    });
+    return change((all) => { all.campaigns.push(campaign); });
   });
   function preview() {
     const campaign = build();
     const teams = own.teams.filter((team) => concerns(campaign, team));
     const people = teams.reduce((sum, { people: count }) => sum + (count ?? 0), 0);
+    const few = teams.filter(isSmall);
     const times = Math.max(campaign.plans.desk.length, campaign.plans.staff.length);
     go.disabled = teams.length === 0 || times === 0;
     const nothing = !texts ? 'Your page has no rule that these teams can practise yet.' : texts.none ? 'None of your texts has a question ready yet.' : 'Choose at least one text.';
-    plan.replaceChildren(p(times === 0 ? nothing : `${people ? `${people.toLocaleString('en-GB')} people` : many(teams.length, 'team')}, three minutes a week, ${times === 1 ? 'once' : `${times} times`}.`), times === 0 ? null : weeksOf(campaign));
+    plan.replaceChildren(p(times === 0 ? nothing : `${people ? `${people.toLocaleString('en-GB')} people` : many(teams.length, 'team')}, three minutes a week, ${times === 1 ? 'once' : `${times} times`}.`), few.length > 0 && times > 0 ? p(`${listed(few.map(({ name }) => name))} ${few.length === 1 ? 'is' : 'are'} not counted: fewer than five people, or nobody has said how many.`, 'fine') : null, times === 0 ? null : weeksOf(campaign));
   }
   start.addEventListener('change', preview);
   preview();

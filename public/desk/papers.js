@@ -41,14 +41,14 @@ export function code(text) {
 }
 
 export function posters(teams, links) {
-  const { call } = company();
+  const { call, name } = company();
   const { poster } = messages(company());
   out('posters', ...teams.map((team, index) => {
     const night = make('div', 'night half');
     night.innerHTML = person(`poster${index}`, '');
     stand(night, { ...REST, ...POSES.grin });
     return make('section', 'poster', night, make('div', 'day half',
-      h1(poster.title), p(poster.lead, 'lead'), make('div', 'scan', code(links[index]), make('div', '', p(poster.step, 'why'), p(team.name))),
+      h1(poster.title), p(poster.lead, 'lead'), make('div', 'scan', code(links[index]), make('div', '', p(poster.step, 'why'), p(`${name}: ${team.name}`), p(`${poster.opens} ${new URL(links[index]).host}`, 'fine'))),
       p(poster.call, 'why'), call ? p(call, 'number') : null));
   }));
 }
@@ -85,17 +85,17 @@ export async function report() {
   await readAll();
   const { results } = ctx.space.state;
   const own = company();
-  const { paper, practice, counts } = twoCounts(ctx.map, own, results);
+  const { paper, practice, unknown, counts } = twoCounts(ctx.map, own, results);
   const first = tally(results, 'first');
   const played = own.campaigns.filter(({ kind, start }) => kind !== 'starters' && start <= ctx.day);
-  const everybody = own.teams.reduce((sum, { people }) => sum + (people ?? 0), 0);
+  const asked = own.teams.filter((team) => played.some((campaign) => concerns(campaign, team))).reduce((sum, { people }) => sum + (people ?? 0), 0);
   const { habits } = pageState(ctx.map, own);
   const rules = DESK_RULES.filter((id) => habits.includes(id));
   const texts = Object.keys(counts).filter(isOwn).map((id) => ({ id, text: book().find((one) => ownId(one.id) === id) }));
   const kept = (id) => [first[id] ? `${share(first[id])}% of ${first[id].tried.toLocaleString('en-GB')}` : 'Not yet', counts[id] ? `${share(counts[id])}% of ${counts[id].tried.toLocaleString('en-GB')}` : 'Not yet'];
   const pending = Object.keys(questionsFor(ctx.map, own)).length;
   const written = leftIn() + leftInPage();
-  const onPage = pending > 0 ? `The page that is practised has not been checked: ${many(pending, 'question')} about it ${pending === 1 ? 'has' : 'have'} no answer yet.` : `If everybody does what the page they practise says, the AI finds ${some(paper, 'way in', 'ways in')} for somebody who pretends to be locked out. Counting only the rules that nine in ten people keep, ${inWords(practice)}. It can miss things.`;
+  const onPage = pending > 0 ? `The page that is practised has not been checked: ${many(pending, 'question')} about it ${pending === 1 ? 'has' : 'have'} no answer yet.` : `If everybody does what the page they practise says, the AI finds ${some(paper, 'way in', 'ways in')} for somebody who pretends to be locked out. Counting only the rules that nine in ten people keep, ${inWords(practice)}.${unknown.length > 0 ? ` ${capital(many(unknown.length, 'rule'))} that nobody has been asked about yet ${unknown.length === 1 ? 'counts' : 'count'} as not kept.` : ''} It can miss things.`;
 
   out('report',
     h1(`${own.name}: practising against calls that lie`),
@@ -130,7 +130,7 @@ export async function report() {
     p('It does not show who took part, and it does not prove that somebody will do the same on a bad day. Anybody with a team’s link can answer.'),
 
     h2('What it can help to document'),
-    p(`Regular awareness and training for ${everybody > 0 ? `${everybody.toLocaleString('en-GB')} people` : 'staff'}, and whether it worked: NIS2, articles 20(2) and 21(2)(g); DORA, article 13(6); the Spanish ENS, measures mp.per.3 and mp.per.4; NIST CSF 2.0, PR.AT-01 and PR.AT-02. It is a record to go with others. It does not make anybody compliant.`),
+    p(`Regular awareness and training for ${asked > 0 ? `the ${asked.toLocaleString('en-GB')} people that a campaign has rung so far` : 'staff'}, and whether it worked: NIS2, articles 20(2) and 21(2)(g); DORA, article 13(6); the Spanish ENS, measures mp.per.3 and mp.per.4; NIST CSF 2.0, PR.AT-01 and PR.AT-02. It is a record to go with others. It does not make anybody compliant.`),
   );
 }
 

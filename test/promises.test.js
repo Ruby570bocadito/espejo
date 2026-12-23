@@ -19,6 +19,7 @@ import { newText } from '../public/engine/book.js';
 import { linkFor, newCampaign, newCompany, newTeam } from '../public/engine/company.js';
 import { samplePack } from '../public/engine/sample.js';
 import { isSecret, newSecret, unlock } from '../public/engine/vault.js';
+import { WORDS } from '../public/learn/words.js';
 import { createEspejo } from '../server/index.js';
 import { openStore } from '../server/store.js';
 import { openPage } from './screen.js';
@@ -56,7 +57,7 @@ before(async () => {
   const company = newCompany({ name: 'Ostrel Bank', call: '+44 20 7946 0000' });
   const asks = [{ id: 'k1', stem: 'Never lend the spare keys', end: '', no: [0, 1] }];
   company.book = [newText({ name: 'Keys', text: 'Never lend the spare keys.', phones: true, day, asks }), newText({ name: 'Board', text: 'The board meets on Monday.', day })];
-  company.teams = [newTeam({ name: 'Night desk', kind: 'desk' })];
+  company.teams = [newTeam({ name: 'Night desk', kind: 'desk', people: 6 })];
   company.campaigns = [newCampaign(map, company, { kind: 'own', name: 'In your own words', start: day, texts: [company.book[0].id] })];
   [team] = company.teams;
   space = await spaceHere({ map, secret: newSecret(), server: here, storage: shelf(), ask });
@@ -64,13 +65,14 @@ before(async () => {
   await space.start(company);
   await space.share();
 
-  // Six people let it slip, half of them with one ending and half with the other.
+  // Six people. Two of them keep the rule, and the others let it slip, half of them with one ending
+  // and half with the other.
   for (let person = 0; person < 6; person += 1) {
     const phone = createPhone({ storage: shelf(), ask, now: () => day });
     await phone.join(readLink(linkFor(here, team)));
     ({ now: [round] } = phone.round());
     const [{ id, rule, answers }] = phone.calls(round).scenes;
-    const { keeps, words } = answers.filter((one) => !one.keeps)[person % 2];
+    const { keeps, words } = person > 3 ? answers.find((one) => one.keeps) : answers.filter((one) => !one.keeps)[person % 2];
     await phone.finish(round, [{ rule, scene: id, kept: keeps, words }]);
     if (person === 0) await phone.report({ day, wanted: ['code'], happened: 'nothing', more: 'A man in a grey van', reach: '' });
     secrets.push(phone.state.key);
@@ -120,14 +122,16 @@ test('what somebody tells about a strange call is locked before it leaves their 
 test('an answer says which rules were kept, and not who, on what, when, nor which ending they picked', async () => {
   const vault = await unlock(team.secret);
   const [rule] = Object.keys(pack.own);
-  for (const { who, ...said } of answersSent()) {
+  for (const [person, { who, ...said }] of answersSent().entries()) {
     assert.match(who, /^[\w-]{16}$/);
-    assert.deepEqual(said, { round: await vault.label(round.id), marks: [await vault.label(`${round.id} tried ${rule}`)] });
+    // As many marks for whoever kept it as for whoever did not: only the key can tell them apart.
+    assert.deepEqual(said, { round: await vault.label(round.id), marks: await Promise.all(['tried', person > 3 ? 'kept' : 'slipped'].map((what) => vault.label(`${round.id} ${what} ${rule}`))) });
   }
 });
 
 test('a company hears about five people at once, and never which phone was whose', () => {
-  assert.equal(space.state.results[0].rounds[0].people, 5, 'the sixth waits for four more');
+  const [{ people, rules }] = space.state.results[0].rounds;
+  assert.deepEqual([people, Object.values(rules)], [5, [{ tried: 5, kept: 1 }]], 'the sixth waits for four more');
   const names = answersSent().map(({ who }) => who);
   assert.equal(new Set(names).size, 6);
   for (const one of names) assert.ok(!heard.join().includes(one));
@@ -141,6 +145,14 @@ test('a team’s link opens the texts that were chosen for phones, and nothing e
   for (const [method, path] of [...closed, ['PUT', `teams/${id}`], ['DELETE', `teams/${id}`], ['GET', `teams/${id}/answers`], ['GET', `teams/${id}/reports`]]) {
     assert.equal((await fetch(`${here}api/${path}`, { method, headers: { Authorization: `Bearer ${proof}` } })).status, 404, `${method} ${path}`);
   }
+});
+
+test('a whole link without https opens nothing, and says why', { timeout: 20_000 }, async () => {
+  const { $, sent: asked } = await openPage('app/app.js', `http://192.168.1.20:4180/app/#t=${team.secret}`);
+  await until(() => $('wrong').textContent);
+  assert.ok(WORDS.linkInsecure.includes($('wrong').textContent), $('wrong').textContent);
+  assert.equal(location.href, 'http://192.168.1.20:4180/app/', 'and the secret does not stay in the address');
+  assert.deepEqual(asked, []);
 });
 
 /* ---- where nothing is sent ---- */

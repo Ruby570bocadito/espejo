@@ -240,6 +240,7 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
       const marks = marksOf(round, answers);
       const done = { done: [...state.done, round.id].slice(-200), round: null };
       if (state.team.sample) { save(done); return 'sample'; }
+      if (state.team.pack.few) { save(done); return 'few'; } // with so few, a total would be somebody's
       if (marks.length === 0) { save(done); return 'nothing'; } // it would count as one more person
       const [own, mine] = await Promise.all([team(), unlock(state.key)]);
       // Another name in every round, so that nobody can follow one phone through the weeks.

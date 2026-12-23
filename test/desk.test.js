@@ -70,11 +70,13 @@ test('a phone’s copy is only written when something in it has changed, and a t
   const puts = () => seen.filter((one) => one === 'PUT teams').length;
   assert.equal(puts(), 2);
   await space.change((company) => { company.teams[1].people = 40; });
-  assert.equal(puts(), 2, 'how many people there are is nobody’s business');
+  assert.equal(puts(), 3, 'how many they are is told to their phones: with fewer than five they send nothing');
+  await space.change((company) => { company.teams[1].kind = 'staff'; });
+  assert.equal(puts(), 3);
   await space.change((company) => { company.teams[1].name = 'All branches'; });
-  assert.equal(puts(), 3);
+  assert.equal(puts(), 4);
   await space.share();
-  assert.equal(puts(), 3);
+  assert.equal(puts(), 4);
 
   // A new link: the old one stops working at once.
   const old = await unlock(staff.secret);

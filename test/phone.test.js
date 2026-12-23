@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createPhone, isBare, linesOf, placeOf, placesOf, readCode, readEntry, readLink, ruleWith, search, spoilOwn, spoilRule } from '../public/app/phone.js';
 import { newText, SAMPLE } from '../public/engine/book.js';
-import { linkFor, newCampaign, newCompany, newTeam, packFor, readResults, sentenceFor, twoCounts } from '../public/engine/company.js';
+import { askedBy, linkFor, newCampaign, newCompany, newTeam, packFor, readResults, sentenceFor, twoCounts } from '../public/engine/company.js';
 import { cutPage, mergeReadings } from '../public/engine/page.js';
 import { marksOf } from '../public/engine/practice.js';
 import { MINE, samplePack } from '../public/engine/sample.js';
@@ -58,6 +58,7 @@ async function world() {
   };
 }
 const answer = (rules, kept) => rules.map((rule) => ({ rule, kept, scene: `scene-${rule}` }));
+const asking = (...ids) => ids.map((id) => ({ id, stem: `Rule ${id}`, end: '', no: [0, 1] }));
 
 test('a link is found inside a message, and anything less than a whole one is refused', () => {
   const team = newTeam({ name: 'Nights', kind: 'desk' });
@@ -119,6 +120,51 @@ test('from the link to the company’s numbers, five phones later', async () => 
   const [{ rounds: [small] }] = await results();
   assert.equal(small.people, 0, 'in a team of four, the figures are somebody’s');
   assert.ok(Object.values(small.rules).every(({ tried }) => tried === 0));
+});
+
+test('the phones of a team that is too small, or that does not say how many they are, send nothing', async () => {
+  const { company, phone, publish, results } = await world();
+  const [nights] = company.teams;
+  const sent = async (people) => {
+    nights.people = people;
+    await publish();
+    const one = phone();
+    await one.join(readLink(linkFor('https://espejo.example/', nights)));
+    const { now: [round] } = one.round();
+    const how = await one.finish(round, answer(round.rules, true));
+    assert.deepEqual([one.state.waiting, one.round().now], [[], []], 'it rang all the same, and only once');
+    return how;
+  };
+  for (const people of [null, 1, 4]) for (let n = 0; n < 5; n += 1) assert.equal(await sent(people), 'few');
+  assert.equal(await sent(5), 'sent');
+  // Five more than there should be, and they would show if any of them had left its phone.
+  for (let n = 0; n < 3; n += 1) await sent(5);
+  assert.equal((await results())[0].rounds[0].people, 0);
+  await sent(5);
+  assert.equal((await results())[0].rounds[0].people, 5);
+});
+
+test('a campaign takes its texts to the phones of its teams and to no others, and they leave with it', async () => {
+  const { company, phone, publish } = await world();
+  const [nights, branches] = company.teams;
+  company.book = [newText({ name: 'Keys', text: 'Nobody lends the keys.', day: '2027-01-04', asks: asking('k1') }), newText({ name: 'Doors', text: 'Nobody holds the door.', phones: true, day: '2027-01-04' })];
+  company.campaigns = [newCampaign(map, company, { kind: 'own', name: 'Ours', start: '2027-01-04', teams: [branches.id], texts: [company.book[0].id] })];
+  await publish();
+  const [one, other] = [phone(), phone()];
+  await one.join(readLink(linkFor('https://espejo.example/', branches)));
+  await other.join(readLink(linkFor('https://espejo.example/', nights)));
+  const names = ({ state }) => state.team.pack.book.map(({ name }) => name);
+  assert.deepEqual([names(one), names(other)], [['Keys', 'Doors'], ['Doors']]);
+  assert.deepEqual([one.round().now.length, other.round().now.length], [1, 0]);
+  assert.ok(!JSON.stringify(other.state.team.pack).includes('keys'));
+  assert.deepEqual(askedBy(company, company.book[0]).map(({ name }) => name), ['Ours'], 'and the console can say who put it there');
+  assert.deepEqual(askedBy(company, company.book[1]), []);
+
+  company.campaigns = [];
+  await publish();
+  await one.refresh();
+  assert.deepEqual(names(one), ['Doors'], 'the phone keeps no copy');
+  assert.ok(!JSON.stringify(one.state).includes('lends the keys'));
 });
 
 test('the same phone cannot be followed from one week to the next, nor count twice', async () => {
@@ -207,7 +253,6 @@ test('the first answer to a call is the one that counts, after going back or clo
 });
 
 // Three texts with their questions, and a campaign about them. Every pair of endings is wrong.
-const asking = (...ids) => ids.map((id) => ({ id, stem: `Rule ${id}`, end: '', no: [0, 1] }));
 async function ownWorld(texts, day = '2027-01-05') {
   const all = await world();
   const { company, phone, publish } = all;
@@ -262,7 +307,7 @@ test('if a text changes in the middle of the week, the answers given stay and on
   await one.refresh();
   assert.deepEqual(names(), ['k1', 'v2', 'k4']);
   const all = one.calls(round).scenes.map((scene, index) => said(scene, index > 0));
-  assert.deepEqual(marksOf(round, all), [`tried ${keys}`, `tried ${visitors}`, `kept ${visitors}`]);
+  assert.deepEqual(marksOf(round, all), [`tried ${keys}`, `slipped ${keys}`, `tried ${visitors}`, `kept ${visitors}`]);
 });
 
 test('a text taken away takes its calls with it, and when nothing is left to ask nothing rings and nothing is sent', async () => {

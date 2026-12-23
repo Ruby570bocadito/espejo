@@ -10,7 +10,7 @@ import { company, ctx } from './ctx.js';
 import { keyNews } from './key.js';
 import { overview } from './overview.js';
 import { forgetPage, page } from './page.js';
-import { $, actions, button, forgetDoors, head, make, p, plain, say } from './parts.js';
+import { $, actions, button, forgetDoors, head, make, many, p, plain, say } from './parts.js';
 import { eye, load, readSlowly } from './reading.js';
 import { results } from './results.js';
 import { allRules, forgetRules, rules, showText } from './rules.js';
@@ -33,7 +33,7 @@ function menu() {
   const item = ([id, title], kind = 'item') => {
     const node = button(title, kind, () => { if (id === 'rules') allRules(); go(id === 'practice' ? 'page' : id); });
     const { length } = ctx.space.state.reports;
-    if (length > 0 && id === (inside ? 'calls' : 'practice')) node.append(make('b', '', String(length)));
+    if (length > 0 && id === (inside ? 'calls' : 'practice')) node.append(make('b', '', id === 'calls' ? String(length) : many(length, 'call')));
     if (id === view) node.setAttribute('aria-current', 'page');
     if (id === 'practice') node.setAttribute('aria-expanded', String(inside));
     return node;

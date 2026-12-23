@@ -116,12 +116,13 @@ export function remember(memory, answers) {
 export const tamed = (memory, rules) => (rules.length === 0 ? 0 : rules.filter((id) => memory.rules?.[id]?.last).length / rules.length);
 
 // What leaves the phone: for each rule of the week, that it came up and whether it was
-// kept. A rule that came up twice was kept only if it was kept both times.
+// kept. A rule that came up twice was kept only if it was kept both times. Whatever somebody
+// did, they leave as many marks behind: how many there are says nothing.
 export function marksOf(round, answers) {
   return round.rules.flatMap((rule) => {
     const own = answers.filter((answer) => answer.rule === rule);
     if (own.length === 0) return [];
-    return own.every(({ kept }) => kept) ? [`tried ${rule}`, `kept ${rule}`] : [`tried ${rule}`];
+    return [`tried ${rule}`, `${own.every(({ kept }) => kept) ? 'kept' : 'slipped'} ${rule}`];
   });
 }
 

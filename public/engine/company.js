@@ -41,19 +41,25 @@ export function sentenceFor({ page }, id) {
 export const nameOf = ({ book = [], campaigns = [] }, id) => RULES[id]?.name[0] ?? book.find((text) => ownId(text.id) === id)?.name
   ?? campaigns.find(({ names }) => names?.[id])?.names[id] ?? 'A text that is gone';
 
-// The company's texts that can ring: people follow them, carry them, and there is something to ask.
-export const canRing = (text) => text.who === 'people' && text.phones && ringing(text).length > 0;
+// The company's texts that can ring: people follow them, and there is something to ask.
+export const canRing = (text) => text.who === 'people' && ringing(text).length > 0;
+// The campaigns that ask about a text. They take it to the phones of their teams, and to no others,
+// until somebody stops them.
+export const askedBy = ({ campaigns }, text) => (canRing(text) ? campaigns.filter(({ names }) => names && ownId(text.id) in names) : []);
 
 export function packFor(map, company, team) {
   const says = pageState(map, company).habits;
   const campaigns = company.campaigns.filter((campaign) => concerns(campaign, team));
   const asked = new Set(campaigns.flatMap(({ plans }) => plans[team.kind].flatMap(({ rules }) => rules)));
-  const own = Object.fromEntries((company.book ?? []).filter((text) => asked.has(ownId(text.id)) && canRing(text)).map((text) => [ownId(text.id), { name: text.name, asks: ringing(text) }]));
+  const rung = (text) => asked.has(ownId(text.id)) && canRing(text);
+  const book = (company.book ?? []).map((text) => (rung(text) ? { ...text, phones: true } : text));
+  const own = Object.fromEntries(book.filter(rung).map((text) => [ownId(text.id), { name: text.name, asks: ringing(text) }]));
   return {
     v: 1, company: company.name, call: company.call, language: company.language, team: team.name, kind: team.kind, notice: company.notice,
+    people: team.people, few: isSmall(team),
     rules: Object.fromEntries(allowed(team).filter((id) => says.includes(id)).map((id) => [id, sentenceFor(company, id)])),
-    book: forPhones(company.book),
-    changes: changesForPhones(company.book),
+    book: forPhones(book),
+    changes: changesForPhones(book),
     own,
     campaigns: campaigns.map(({ id, name, kind, start, plans }) => ({ id, name, kind, start, weeks: plans[team.kind].map(({ week, rules }) => ({ week, rules: rules.filter((rule) => !isOwn(rule) || own[rule]) })) }))
       .filter(({ weeks }) => weeks.some(({ rules }) => rules.length > 0)),
@@ -83,8 +89,9 @@ export const endOf = ({ kind, start, plans }) => (kind === 'starters' ? null : a
 export const roundsOf = (campaign, { kind }) => rounds({ ...campaign, weeks: campaign.plans[kind] }, campaign.start);
 export const concerns = ({ teams }, { id }) => teams === 'all' || teams.includes(id);
 
-// The figures of three people are somebody's, however many times the link was opened.
-export const isSmall = ({ people }) => people > 0 && people < GROUP;
+// The figures of three people are somebody's, however many times the link was opened. A team that
+// does not say how many they are could be one of those, so until it does its phones send nothing.
+export const isSmall = ({ people }) => !(people >= GROUP);
 
 // The server counts labels. Only somebody with the company's key knows what they mean.
 export async function readResults(company, raw) {

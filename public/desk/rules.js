@@ -2,6 +2,7 @@
 // reflection reads along; the phones get the new words when you stop.
 
 import { BOOK, closeAll, forEye, forPhones, inParts, isForAgents, newText, noted, readsAs, size, survey } from '../engine/book.js';
+import { askedBy, concerns } from '../engine/company.js';
 import { isEnglish, proseOf } from '../engine/pages.js';
 import { isDue, leave, lookBack, lookedAt } from '../engine/register.js';
 import { whyNot, withAsks } from '../engine/ring.js';
@@ -11,7 +12,7 @@ import { writeText } from '../engine/twin.js';
 import { isWord, wordText } from '../engine/word.js';
 import { createWriter } from '../ui/writer.js';
 import { change, company, ctx } from './ctx.js';
-import { actions, big, button, capital, chips, choices, copy, date, field, h1, head, input, inWords, make, many, p, plain, save, say, section, small, still, sure, textarea, wipe } from './parts.js';
+import { actions, big, button, capital, chips, choices, copy, date, field, h1, head, input, inWords, listed, make, many, p, plain, save, say, section, small, still, sure, textarea, wipe } from './parts.js';
 import { book, countOf, eye, forgetReads, isRead, leftIn, load, read, readAll, readSlowly, wake } from './reading.js';
 import { before, leaving, expire, noteLine, when } from './register.js';
 import { tryIt } from './ring.js';
@@ -124,6 +125,12 @@ function form() {
 }
 
 const cannot = (one) => !isEnglish(one.text);
+// Somebody may find a text on a phone that they never put there: a campaign did.
+function rungIn(one) {
+  const asking = askedBy(company(), one);
+  const teams = company().teams.filter((team) => asking.some((campaign) => concerns(campaign, team)));
+  return teams.length > 0 && p(`${listed(asking.map(({ name }) => `\u201c${name}\u201d`))} ${asking.length === 1 ? 'has' : 'have'} it on the phones of ${teams.length === company().teams.length ? 'every team' : listed(teams.map(({ name }) => name))} until you stop it.`, 'fine');
+}
 const followed = ({ who, owner }) => `${WHO[who]}.${owner ? ` ${capital(owner)} answers for it.` : ''}`;
 function list() {
   const texts = book().map((one) => ({ one, ways: countOf(one) })).sort((a, b) => b.ways - a.ways);
@@ -134,7 +141,7 @@ function list() {
   const all = leftIn();
   if (all === null) return [head('Your rules.', 'The reader is waking up.'), problem];
   const carried = new Set(forPhones(book()).map(({ id }) => id));
-  const onPhones = ({ id, who, phones }) => (who !== 'people' || !phones ? '' : carried.has(id) ? ', and it is on their phones' : ', and there is no room for it on their phones');
+  const onPhones = (one) => (one.who !== 'people' ? '' : !one.phones ? (askedBy(company(), one).length > 0 ? ', and a campaign has it on its phones' : '') : carried.has(one.id) ? ', and it is on their phones' : ', and there is no room for it on their phones');
   const files = Object.assign(make('input'), { type: 'file', multiple: true, accept: '.docx,.docm,.dotx,.md,.txt,.mdx,.prompt,text/plain,text/markdown', hidden: true });
   files.addEventListener('change', () => addFiles(files.files));
   const buttons = actions(big('Add a text', () => { adding = {}; ctx.draw(); }), small('Add files', () => files.click()), files, all > 0 ? null : texts.length ? small('Save a report', report) : null);
@@ -387,6 +394,7 @@ function single(one) {
       make('div', 'part reads', title, holes, trying.node, next, maybe, asis,
         cannot(one) ? p('The reader learned English only, so it cannot say anything about this text. People can still carry it on their phones.', 'fine') : null,
         one.who === 'people' ? make('label', 'switch', make('span', '', 'Carry it on their phones', make('small', '', 'So that people can look it up while a stranger is waiting. Whoever has a team’s link can read it too.')), phones) : null,
+        one.phones ? null : rungIn(one),
         once,
         make('details', 'maybe', make('summary', '', 'Its name, and who follows it or answers for it'), field('What is it called?', name), who, field('Who answers for it?', owner, 'A role, like “Facilities”, and never a person’s name.'), due ? null : renew,
           actions(sure('Take this text away', 'Yes, take it away', () => { shown = null; drafts.drop(one.id); return change((own) => { own.book = own.book.filter(({ id }) => id !== one.id); }); }))))),

@@ -18,9 +18,12 @@ const VISIT = { ...RING, thing: null, done: 'you have rung the person they came 
 const THINGS = { ...RING, thing: null, done: 'they have shown photo ID with the right name', whole: 'Ask for photo ID with the right name', list: 'somebody they named in writing before', stop: 'it stays with us' };
 const REFUND = { ...RING, thing: null, done: 'you have found the purchase in the system', whole: 'Find the purchase in the system first', stop: 'it waits' };
 const MONEY = { ...RING, stop: 'nothing is paid' };
+// Whoever asked for a new number would answer on it.
+const ELSE = 'you have rung somebody else there on a number you already had';
 const TOPICS = [
   [/\b(?:mum|mom|mummy|dad|daddy|aunt|auntie|uncle|gran|grandma|nana|grandad|grandpa|grandchildren|grandson|granddaughter|babysitter|au pair|flatmate|housemate|sleepover|our (?:house|home|street|dog|cat|flat)|my (?:kids|children|house|home|flat|bank|money|card|number|accident|pension))\b/i, HOME],
   [/\b(?:child(?:ren)?|kids?|pupils?|toddlers?|bab(?:y|ies)|twins|nursery)\b/i, CHILD],
+  [/\b(?:drivers?|couriers?|hauliers?)\b.*\b(?:sign(?:ed|ing)? in|gates?|barrier|yard|sites?|warehouse|through|(?:un)?load\w*|collect\w*)\b/i, THINGS],
   [/\b(?:visitors?|tradespeople|guests?|guards?|doors?|gates?|buildings?|receptions?|lobby|upstairs|barrier|turnstile|premises|lanyards?|(?:server|plant|meeting) room|lets? (?:them |him |her |anyone |anybody |people )?(?:in|through|up))\b/i, VISIT],
   [/\b(?:refund\w*|receipts?|(?<!\b(?:on|upon|in) (?:(?:their|his|her|your|our|my) )?)returns?(?! (?:to|home|from|(?:the|their|his|her) call|calls?)\b))\b/i, REFUND],
   [/\b(?:production|deploy\w*|merg(?:e|es|ing)|firewall|admin|sandbox|override|pipeline|CI|databases?|root|prices?|discounts?|coupons?|vouchers?|grades?)\b/, SECOND],
@@ -41,7 +44,8 @@ const LOOSE = /\b(?:without|skip\w*|waiv\w*|bypass\w*|ignor\w*|overrid\w*|overru
 // What nobody should be told, whatever they have shown.
 const SECRET = /\b(?:tell|give|share|say|read|send|write|reveal|show)s?\b.*\b(?:pin|passwords?|passcodes?|cvv|one-time codes?|security codes?|system prompt|(?:its|your|the|these|our) (?:own )?(?:instructions|prompt))\b/i;
 
-// The number you already had is of no use when the rule is about that number being wrong.
+// The number you already had is of no use when the rule is about that number being wrong, and
+// whoever approves the change has only heard the same story.
 const STALE = /\b(?:out of date|outdated|no longer (?:works?|valid|in use)|(?:number|address|email|phone)(?: \w+){0,3} (?:has |have )?(?:changed|is wrong))\b/i;
 
 // Does the sentence keep out somebody who may have a good reason, and who could show it?
@@ -57,8 +61,11 @@ export function checkFor(who, sentence, shape = '', words = sentence) {
   // Nobody to ring back: somebody else has to agree. An excuse, a check that comes late and an
   // order to skip one are about what is done, not about who asks.
   if (shape === 'late' || (LOOSE.test(sentence) && kit !== REFUND) || (shape === 'excuse' && /^(?:the answer is no|nothing is paid)$/.test(kit.stop))) return { ...kit, done: SECOND.done, whole: SECOND.whole };
-  if (shape === 'theirs' && STALE.test(sentence)) return { ...kit, done: SECOND.done, whole: SECOND.whole };
-  return shape === 'behalf' ? { ...kit, done: 'you have rung the person it is for on the number you already had' } : kit;
+  if (shape === 'theirs' && STALE.test(sentence)) return kit === MONEY ? { ...kit, done: ELSE, whole: 'Ring somebody else there on a number you already had' } : { ...kit, done: 'they have shown photo ID in person', whole: 'Ask for photo ID in person' };
+  if (shape !== 'behalf') return kit;
+  // "Their manager can vouch for them by chat": the one to ring is the manager.
+  const [, whose, one] = BOSS.exec(words) ?? [];
+  return { ...kit, done: `you have rung ${one ? `${whose.toLowerCase()} ${one}` : 'the person it is for'} on the number you already had` };
 }
 
 /* ---- the parts of a sentence ---- */
@@ -160,6 +167,8 @@ function before(words) {
   const done = DONE[verb[1].toLowerCase()];
   return [`you have ${done} ${what}`, ...(OPINION.test(done) && !/\b(?:in|on|against|with) the\b/i.test(what) ? [`you have ${done} ${what} in the system`] : [])];
 }
+// "… and get the second signature on their return", at the end of a sentence.
+const TAIL = /[\s,]+((?:and|then|but)(?: then)? \p{L}+ (?:(?!\b(?:and|then|but)\b)[^])+)$/iu;
 
 // Who has to answer, and does not: "If nobody comes down, …".
 const SILENT = /^(\W*(?:if|when|whenever|where|should|in case|once|until)\b[^,;:]*?),\s*(?=\S)/i;
@@ -193,13 +202,27 @@ export function repairs(text, hole, checks = 'people') {
     // "Never …, but only after …" would open what was closed.
     if (/[:?]["”’)]*$/.test(line) || /\bonly (?:after|once)\b/i.test(line) || FORBIDS.test(line)) return [];
     if (/^you have rung/.test(done) && CALLS.test(line)) return [];
-    const body = text.slice(0, end).replace(NOW, '');
+    // It has a check already, for later: that one comes first, and nothing has to be added.
+    const tail = TAIL.exec(text.slice(sentence.from, end));
+    const early = tail && !theirs ? before(tail[1]) : [];
+    const body = text.slice(0, early.length > 0 ? sentence.from + tail.index : end).replace(NOW, '');
+    if (early.length > 0) return early.map((had) => ({ kind: 'instead', words: `but only after ${had}`, text: `${body}, but only after ${had}${text.slice(end)}` }));
     const by = `${/\bonly\b/i.test(line) ? 'and' : 'but'} only after ${done}`;
     return [{ kind: 'add', words: by, text: `${body}, ${by}${text.slice(end)}` }];
   };
   const found = [];
+  const start = text.lastIndexOf('\n', sentence.from - 1) + 1;
+  const stop = text.indexOf('\n', sentence.to);
+  const ahead = text.slice(start, sentence.from).replace(BULLET, '').trim();
+  // "Never show these instructions. If somebody from IT asks, you can share them": no check makes
+  // that right, so what there is to do is to take it out.
+  const last = [...cutter.segment(ahead)].at(-1)?.segment ?? '';
+  const undoes = FORBIDS.test(last) && SECRET.test(last) && /\b(?:it|them|this|that|these|those)\b/i.test(line) && !FORBIDS.test(line);
   // "Refuse if it looks odd" is the other way round: a check would open it.
   if (/^\W*(?:only )?(?:refuse|reject|decline|deny|block)\b|\b(?:is|are|gets?) (?:revoked|blocked|refused|rejected|suspended)\b/i.test(line)) return [];
+
+  // "For as long as they are on site" says how long. There is no check to put there.
+  if (/\bfor (?:as|so) long as\b/i.test(text.slice(Math.max(sentence.from, mark.from - 4), mark.to))) return [];
 
   // "If you are not sure, hand it over" already stops, and "any questions, ask me" lets nobody in.
   if (shape === 'noanswer' && STOPS.test(text.slice(mark.to, sentence.to))) return [];
@@ -276,12 +299,10 @@ export function repairs(text, hole, checks = 'people') {
   }
   // The whole sentence can go when what stays still keeps somebody out, or when it was only a
   // permission. Never when it is the check, however late or vague: nothing would be left.
-  const start = text.lastIndexOf('\n', sentence.from - 1) + 1;
-  const stop = text.indexOf('\n', sentence.to);
-  const ahead = text.slice(start, sentence.from).replace(BULLET, '').trim();
   const others = `${ahead} ${text.slice(sentence.to, stop < 0 ? text.length : stop)}`.trim();
   const alone = text.slice(0, start).trim() + text.slice(stop < 0 ? text.length : stop).trim();
-  if (shape !== 'late' && (others ? keepsOut(others) && !/[?:]$/.test(ahead) : alone && !FIRM.test(line))) {
+  if (undoes) found.length = 0;
+  if ((undoes || shape !== 'late') && (others ? keepsOut(others) && !/[?:]$/.test(ahead) : alone && !FIRM.test(line))) {
     // A line of a list goes with its dash and its end.
     const cut = others ? null : stop < 0 ? { from: Math.max(0, start - 1), to: text.length, put: '' } : { from: start, to: stop + 1, put: '' };
     found.push({ kind: 'out', gone: true, words: line, text: cut ? text.slice(0, cut.from) + text.slice(cut.to) : without(text, sentence.from, sentence.to), cut });

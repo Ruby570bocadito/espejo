@@ -78,7 +78,7 @@ test('the whole team gets the same extra in the same week', () => {
 test('only the first answers leave the phone, and as little as possible', () => {
   const round = { id: 'c1.1', rules: ['reset_callback', 'manager', 'tickets'] };
   const answers = [{ rule: 'reset_callback', kept: true }, { rule: 'manager', kept: true }, { rule: 'manager', kept: false }, { rule: 'own_prompts', kept: false }];
-  assert.deepEqual(marksOf(round, answers), ['tried reset_callback', 'kept reset_callback', 'tried manager']);
+  assert.deepEqual(marksOf(round, answers), ['tried reset_callback', 'kept reset_callback', 'tried manager', 'slipped manager']);
   const memory = remember(remember({}, [{ rule: 'manager', kept: false, scene: 'boss-line' }]), [{ rule: 'manager', kept: true, scene: 'boss-chat' }]);
   assert.deepEqual(memory.rules.manager, { seen: 2, kept: 1, last: true });
   assert.deepEqual(memory.heard, ['boss-line', 'boss-chat']);

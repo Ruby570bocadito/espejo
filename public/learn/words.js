@@ -46,8 +46,10 @@ export const WORDS = {
   /* what leaves the phone */
   leaves: ['What leaves this phone', 'Qué sale de este móvil'],
   leaves1: ['Which of the week’s rules you kept. Not your name, not what you chose, not the hour.', 'Qué reglas de la semana has cumplido. Ni tu nombre, ni lo que elegiste, ni la hora.'],
-  leaves2: ['Answers wait until there are five of them, and are then added up at once. Your company sees “12 of 15 kept it”, never who.', 'Las respuestas esperan hasta que hay cinco, y entonces se suman a la vez. Tu empresa ve «12 de 15 la cumplieron», nunca quién.'],
-  leaves3: ['The honest limits: if all five did the same, that shows. And whoever runs this could cheat: with four made-up answers and yours, they would know yours, though not your name.', 'Los límites, con sinceridad: si las cinco son iguales, se nota. Y quien lo lleva podría hacer trampa: con cuatro respuestas inventadas y la tuya, sabría la tuya, aunque no tu nombre.'],
+  leaves2: ['Answers wait on the server until there are five of them, and are then added up at once. Your company sees “12 of 15 kept it”, never who.', 'Las respuestas esperan en el servidor hasta que hay cinco, y entonces se suman a la vez. Tu empresa ve «12 de 15 la cumplieron», nunca quién.'],
+  leavesSize: ['Your company has written that there are {n} people in your team. If that is not true, tell them: with fewer than five, nothing would be sent.', 'Tu empresa ha escrito que en tu equipo sois {n}. Si no es verdad, díselo: con menos de cinco no se enviaría nada.'],
+  leaves3: ['The honest limits: if all five did the same, that shows. And whoever runs this could cheat, with four made-up answers or by watching the server’s own file: they would know what one answer was, and nothing in it says whose.', 'Los límites, con sinceridad: si las cinco son iguales, se nota. Y quien lo lleva podría hacer trampa, con cuatro respuestas inventadas o vigilando el archivo del servidor: sabría cómo fue una respuesta, y nada en ella dice de quién.'],
+  leavesFew: ['Nothing of what you practise. Only teams of five or more are counted, and yours is smaller, or nobody has said how many you are.', 'Nada de lo que practicas. Solo se cuentan los equipos de cinco o más, y el tuyo es más pequeño, o nadie ha dicho cuántos sois.'],
   leaves4: ['What you practise on your own stays here.', 'Lo que practicas por tu cuenta se queda aquí.'],
 
   /* today */
@@ -102,6 +104,7 @@ export const WORDS = {
   sentLater: ['No connection. It will be added to your team’s total later.', 'No hay conexión. Se sumará al total de tu equipo más tarde.'],
   sentGone: ['Your team’s link no longer works, so this went nowhere.', 'El enlace de tu equipo ya no vale, así que esto no se ha enviado.'],
   sentNothing: ['Nothing left this phone.', 'No ha salido nada de este móvil.'],
+  sentFew: ['Nothing left this phone: only teams of five or more are counted.', 'No ha salido nada de este móvil: solo se cuentan los equipos de cinco o más.'],
   firstCounts: ['Only your first answers count.', 'Solo cuentan tus primeras respuestas.'],
 
   /* how does it end? */
