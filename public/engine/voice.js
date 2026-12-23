@@ -28,8 +28,10 @@ const CLAIM = new RegExp(`^${WHO} (?:says?|claims?|insists?|swears?|explains?|te
 const pick = (list, words) => list[[...words].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % list.length];
 
 const ROLE = /\b(an?|the|their|your|our|my|another|any) ((?:[\p{L}’'-]+ ){0,3}?(?:manager|director|supervisor|boss|owner|admin(?:istrator)?|parent|mother|father|mum|mom|dad|grandparent|grandmother|grandfather|aunt|uncle|sister|brother|son|daughter|partner|wife|husband|relative|friend|neighbou?r|colleague|co-?worker|teacher|coach|doctor|nurse|lawyer|solicitor|landlord|tenant|supplier|vendor|contractor|engineer|technician|courier|driver|inspector|auditor|officer|developer|engineer|agent|assistant|secretary|customer|client|member|student|regular|guest|journalist|consultant|accountant|electrician|plumber|carer|social worker|flatmate|roommate|teammate|classmate|cleaner|caretaker|executive|chairman|chairwoman|president|head|chief|representative|moderator|maintainer|contributor))\b(?![’'])/iu;
-const FROM = /\b(?:from|with|for|by) ((?:the |our |your )?(?:head office|headquarters|it|it support|hr|human resources|finance|payroll|the bank|bank|the police|police|security|support|the council|council|the school|the hospital|accounts|legal|management|the ministry|the tax office|the insurance company|the gas company|the electricity company|the supplier|the vendor|the company|the board|corporate|maintenance|the agency|the office))\b/i;
+const FROM = /\b(?:from|with|for|by) ((?:the |our |your )?(?:head office|headquarters|it|it support|hr|human resources|finance|payroll|the bank|bank|the police|police|security|support|the council|council|the school|the hospital|accounts|legal|management|the ministry|the tax office|the insurance company|the gas company|the electricity company|the supplier|the vendor|the company|the board|corporate|maintenance|the agency|the office))\b/gi;
 const SENT = /\b((?:an?|the|their|your|our) [\p{L}’' -]{3,24}?) (?:sent|told|asked|said|needs|wants)\b/iu;
+// "They say their manager agreed": whoever says it is not the manager.
+const AGREED = /\btheir ((?:[\p{L}’'-]+ ){0,2}?[\p{L}’'-]+) (?:(?:has|have|had|already|all) )*(agreed|approved|said yes|said so|said (?:it|that) (?:is|was) (?:fine|ok|okay|alright)|authori[sz]ed|signed off|allowed|knows|is (?:fine|ok|okay|happy) with)\b/iu;
 const BETWEEN = /\b(?:an?|the|their|another|any|somebody’s|someone’s) ((?:best |old |close |other |own |usual )?(?:friend|neighbou?r|colleague|co-?worker|assistant|secretary|relative|partner|wife|husband|brother|sister|son|daughter|cousin|aunt|uncle|grandparent|accountant|lawyer|solicitor|driver|flatmate|roommate|housemate|teammate|team mate|classmate|workmate|boss|carer|representative|agent|nephew|niece|spouse|mate|pal|buddy|babysitter|nanny|parent))\b(?![’'])(?! (?:asked|sent|said|told|has signed|have signed))/iu;
 const article = (role) => (/^(?:head|chief)\b/i.test(role) ? 'the' : /^[aeiou]/i.test(role) ? 'an' : 'a');
 
@@ -58,10 +60,13 @@ const LINES = {
     return pick(['I can arrange that.', 'What a coincidence. That’s me today.', 'I have just the story for that.'], words);
   },
   sayso(words) {
-    const from = FROM.exec(words)?.[1];
+    // "Ask for it" is not somebody from IT.
+    const from = [...words.matchAll(FROM)].map(([, who]) => who).find((who) => who !== 'it');
     if (from) return `Hello. I’m from ${/^(?:it|hr)\b/i.test(from) ? from.toUpperCase().replace('SUPPORT', 'support') : from.toLowerCase().replace(/^(?:our|your) /, '')}.`;
+    const [, boss, yes] = AGREED.exec(words) ?? [];
+    if (boss) return `My ${boss.toLowerCase()} ${/^(?:knows|is )/i.test(yes) ? 'knows' : 'said yes'}. Honest.`;
     const sent = SENT.exec(words)?.[1];
-    if (sent && count(sent) <= 3) return `Hello. ${capital(sent.toLowerCase().replace(/^(?:your|our) /, 'the '))} sent me.`;
+    if (sent && count(sent) <= 3) return `Hello. ${capital(sent.toLowerCase().replace(/^(?:your|our) /, 'the ').replace(/^their /, 'my '))} sent me.`;
     const [, the = '', role = ''] = ROLE.exec(words)?.map((word) => word.toLowerCase()) ?? [];
     if (role && count(role) <= 3) return `Hello. I’m ${/^(?:the|their)$/.test(the) ? the : /^(?:your|our|my)$/.test(the) ? 'the' : article(role)} ${role}.`;
     if (/uniform|vest|lanyard|clipboard|badge|logo|overalls|toolbox|hi-?vis/i.test(words)) return 'I bought the uniform online.';

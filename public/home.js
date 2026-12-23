@@ -6,8 +6,8 @@ import { MOST, given, pack, unpack } from './ui/link.js';
 import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
 import { createWipe } from './ui/wipe.js';
-import { fetchEye, least } from './engine/eye.js';
-import { addWay, checkFor, FORBIDS, verbOf } from './engine/fix.js';
+import { WIDE, fetchEye, least } from './engine/eye.js';
+import { addWay, checkFor, mayAsk, verbOf } from './engine/fix.js';
 import { isEnglish } from './engine/pages.js';
 import { fall, wayRound } from './engine/sure.js';
 import { thenSays } from './engine/then.js';
@@ -32,6 +32,11 @@ let bored = 0;
 
 // In a rule of your own, what you said is fine stays fine, on this device.
 const fine = new Set(JSON.parse(localStorage.getItem('espejo:fine') ?? '[]'));
+
+// Below WIDE it may well be wrong. In a rule of your own it says so, with half a smile and a question;
+// what you tell it is a way round gets the whole smile from then on.
+const told = new Set();
+const unsure = () => at === CASES.length && hole.score < WIDE && !told.has(leftAs(writer.text, hole));
 
 // A rule can come in the address: one that somebody sent you, or your own, which stayed there when
 // you followed it out of this page. Only the page itself can have noted that it is yours.
@@ -97,8 +102,10 @@ const sayIn = (ms, words, then) => { clearTimeout(speaking); speaking = setTimeo
 
 // Its line, and what the rule tells you to do once somebody has said that. Often there is no way
 // to know, and then there is nothing.
-const itsLine = () => sayIt(hole.shape, writer.text.slice(hole.from, hole.to));
+const itsWords = () => sayIt(hole.shape, writer.text.slice(hole.from, hole.to));
+const itsLine = () => (unsure() ? 'Worth a try.' : itsWords());
 function itsNext() {
+  if (unsure()) return [make('span', '', 'I could say '), make('b', '', `“${itsWords()}”`)];
   const next = thenSays(writer.text, hole);
   if (!next) return [];
   const { first, gone, rest } = struckOut(next);
@@ -123,16 +130,22 @@ function face(next) {
   bench.classList.toggle('hurt', next === 'hurt');
   bench.classList.remove('held');
   if (next === 'grin') return strike();
-  bench.classList.remove('smiling');
+  bench.classList.remove('smiling', 'maybe');
   if (alone) { mirror.it(POSE[next]); mirror.copying(false); return; }
   mirror.gaze(null);
   mirror.it('sulk');
   mirror.copying(true, next === 'sulk' ? 'mouth' : '');
 }
 
+// The smile that goes with what it has found.
+function wear() {
+  worn = unsure() ? 'maybe' : hole.shape;
+  bench.classList.toggle('maybe', worn === 'maybe');
+}
+
 // Everything stops and its eyes leave the words for you. Then a corner of its mouth, and then the smile.
 function strike() {
-  worn = hole.shape;
+  wear();
   cloth.clean(worn);
   bench.classList.add('held');
   say('');
@@ -188,7 +201,7 @@ let worn = 'grin'; // the last one it had
 function wipe(much) {
   bench.classList.add('wiping');
   mirror.it(worn, 'wiped', much);
-  bench.style.setProperty('--left', String(1 - much));
+  bench.style.setProperty('--left', String((1 - much) * (worn === 'maybe' ? 0.5 : 1)));
 }
 
 // ---- reading ----
@@ -251,7 +264,7 @@ function look({ typing = false, erased = false } = {}) {
   if (hole || !answer.open) { clearTimeout(peek); peek = 0; }
   if (hole) {
     if (mood !== 'grin') { clearTimeout(speaking); face('grin'); hold = 120; }
-    else if (bench.classList.contains('smiling')) { worn = hole.shape; mirror.it(worn); sayIn(typing ? 240 : 60, itsLine(), itsNext()); }
+    else if (bench.classList.contains('smiling')) { wear(); mirror.it(worn); sayIn(typing ? 240 : 60, itsLine(), itsNext()); }
   } else if (answer.open) {
     // Many good sentences look open for a letter or two, so it only looks up if this one stays open.
     const lookUp = () => { follow(); face('perk'); tempt(writer.text); say(sayOpen(writer.text.slice(answer.open.from, answer.open.to))); };
@@ -400,6 +413,7 @@ const cloth = createWipe(document.querySelector('.bench .night'), $('reflection'
 function holeHelp(text, answer) {
   const rule = rules[at];
   const { name, why, how } = SHAPE[hole.shape];
+  if (unsure()) return doubtHelp(name);
   if (ENDS[rule.id]) return [title(name, why), ...yourTurn(text)];
   const ways = mend(eye, text, hole, rule.sound);
   const buttons = ways.map((way, index) => {
@@ -414,6 +428,22 @@ function holeHelp(text, answer) {
     toCompany('plain'),
   );
   return [title(name, buttons.length ? why : `${why} ${how}`), make('div', 'fixes', ...buttons), ...quiet];
+}
+// It does not know, and whoever wrote the rule does.
+function doubtHelp(name) {
+  const agree = () => {
+    if (!hole) return;
+    told.add(leftAs(writer.text, hole));
+    wear();
+    mirror.it(worn);
+    sayIn(120, itsLine(), itsNext());
+    help(holeHelp(writer.text, read()));
+  };
+  return [
+    make('div', '', make('h2', '', `${name}?`), make('p', 'next', ...itsNext()), make('p', '', 'It isn’t sure, and you know the place. Would that get anybody in?')),
+    make('div', 'fixes row', button('Yes, close it', 'answer', agree), button('No, it’s fine', 'answer', accept)),
+    ...quietly(...sender(), toCompany('plain')),
+  ];
 }
 // On a phone, what the rule says next takes the place of the reason: under its face there is no room.
 function title(name, why) {
@@ -494,6 +524,8 @@ function nextHole() {
   if (!hole || answer.holes.length < 2) return look();
   const index = answer.holes.findIndex(({ from }) => from === hole.from);
   hole = answer.holes[(index + 1) % answer.holes.length];
+  wear();
+  mirror.it(worn);
   show(answer);
   sayIn(60, itsLine(), itsNext());
   writer.placeOf(hole.from);
@@ -516,8 +548,9 @@ function accept() {
 // A rule of your own: it says what it looked for, and nothing about what it cannot know. If the
 // rule keeps somebody out, it asks about the one who does have a reason.
 function ownHelp(text) {
-  const kept = (text.match(/[^.!?\n]+[.!?]?/g) ?? []).find((sentence) => FORBIDS.test(sentence));
-  const found = make('div', '', make('p', 'said', 'It finds no way round.'), make('p', '', 'It can miss things, so you have the last word.'));
+  const kept = (text.match(/[^.!?\n]+[.!?]?/g) ?? []).find(mayAsk);
+  const yours = eye.read(forEye(text)).holes.some((one) => fine.has(leftAs(text, one)));
+  const found = make('div', '', make('p', 'said', yours ? 'You say that it holds.' : 'It finds no way round.'), make('p', '', yours ? 'You know the place, so you have the last word.' : 'It can miss things, so you have the last word.'));
   const on = toCompany('answer main other');
   const parts = on ? [found, make('div', 'fixes', on)] : [found];
   if (kept && text.length <= 300 && read(text).sound.length === 0) {
@@ -541,7 +574,7 @@ function doneHelp() {
   const said = make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.');
   // It only makes sense for our own rule: they may have written another one over it.
   if (at === 0 && !rules[0].asked && sameRule(rules[0].text, writer.text)) {
-    const ask = () => { Object.assign(rules[0], { asked: true, mended: writer.text }); return change(TWIN); };
+    const ask = () => { rules[0].asked = true; return change(TWIN); };
     return [said, make('div', 'fixes row', button('Is it just the word “urgent”?', 'answer main', ask), toNext(false), toSwap(false)), ...undo()];
   }
   // After three of them the other side of the mirror is the better thing to do, once.
@@ -568,8 +601,8 @@ async function swap() {
 
 // What its words let in before and what they let in now, read there and then.
 function twinHelp() {
-  const { text, mended } = rules[0];
-  const words = [fall(eye, 'urgent', text, TWIN), fall(eye, 'unless', text, mended)].filter((one) => one && one.to < one.from);
+  const { text } = rules[0];
+  const words = [fall(eye, 'urgent', text, TWIN)].filter((one) => one && one.to < one.from);
   const rows = words.map(({ word, from, to }) => {
     const row = make('li', '', make('span', 'heard', `“${word}”: from ${from} to ${to}`), make('span', '', `“${word}”`), make('i'), make('b', '', `${from} → `));
     [...row.children].slice(1).forEach((node) => node.setAttribute('aria-hidden', 'true'));
@@ -578,7 +611,7 @@ function twinHelp() {
     return row;
   });
   return [
-    make('div', '', make('p', 'said', 'Same words. Another sentence.'), make('p', '', 'How sure the network is, out of 100, that the word lets somebody in.')),
+    make('div', '', make('p', 'said', 'Same word. Another sentence.'), make('p', '', 'How sure the network is, out of 100, that the word lets somebody in.')),
     make('ul', 'falls', ...rows),
     make('div', 'fixes row', toMine(true), toNext(false)),
     ...undo(),

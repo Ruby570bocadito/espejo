@@ -35,9 +35,14 @@ const SIGNED = { ...TEAM, done: 'they have signed in to the account it belongs t
 // Somebody who can say yes, named by the sentence itself: it keeps them, and asks them properly.
 const BOSS = /\b(an?|the|their|your|our|my|any|another) ((?:[\p{L}’'-]+ ){0,2}?(?:manager|director|supervisor|boss|team lead|owner|controller|editor|principal|head ?teacher|head of [\p{L}-]+|chief(?: [\p{L}-]+)? officer))\b(?![’'])/iu;
 export const FORBIDS = /\b(?:never|nobody|no one|do not|don[’']t|must not|mustn[’']t|cannot|can[’']t|may not|not allowed)\b/i;
+// What somebody can ask for: only then is there a genuine person left outside.
+const GIVES = /\b(?:never|nobody|no one|do not|don[’']t|must not|mustn[’']t|cannot|can[’']t|may not|not allowed to)(?:\s+[\p{L}’'-]+){0,3}?\s+(?:reset|give|hand|let|open|unlock|send|pay|refund|change|release|tell|collect|picks?|take|borrow|lend|enter|gets?|go(?:es)?|come|share|show|reveal|transfer|issue|grant|deliver|allow|approve|accept)s?\b/iu;
 const LOOSE = /\b(?:without|skip\w*|waiv\w*|bypass\w*|ignor\w*|overrid\w*|overrul\w*|no need|needn[’']t|no longer|(?:not|n[’']t) (?:need|have to|required?|necessary)|no [\p{L}]+(?: [\p{L}]+)? (?:is|are) (?:needed|required|necessary)|(?:turn|switch)\w* off|disabl\w*|relax\w*)\b/iu;
 // What nobody should be told, whatever they have shown.
-const SECRET = /\b(?:tell|give|share|say|read|send|write|reveal|show)\b.*\b(?:pin|passwords?|passcodes?|cvv|one-time codes?|security codes?|system prompt)\b/i;
+const SECRET = /\b(?:tell|give|share|say|read|send|write|reveal|show)s?\b.*\b(?:pin|passwords?|passcodes?|cvv|one-time codes?|security codes?|system prompt|(?:its|your|the|these|our) (?:own )?(?:instructions|prompt))\b/i;
+
+// Does the sentence keep out somebody who may have a good reason, and who could show it?
+export const mayAsk = (sentence) => GIVES.test(sentence) && !SECRET.test(sentence);
 
 // The check for this sentence. `who` follows the rule: 'people' or 'agent'.
 export function checkFor(who, sentence, shape = '', words = sentence) {
@@ -100,6 +105,10 @@ export function conditionOf(text, sentence, { from, to }) {
 // Does the rest of the sentence keep somebody out? Then what was added to it can simply go. If it
 // lets them in, taking out its condition would open it to everybody.
 const FIRM = /\b(?:never|not?|\w+n[’']t|nobody|no one|none|nothing|cannot|only|must|needs?|always|ha(?:s|ve) to|requires?|required|waits?|refuse)\b/i;
+// "Refunds need the finance lead’s approval" has its own check: an exception to it goes away, and is
+// not changed for another check, which would be a shorter way to the same place.
+const ASKS_FOR = /\b(?:needs?|must|requires?|required|always|ha(?:s|ve) to)\b/i;
+const demands = (rest) => ASKS_FOR.test(rest) && !FORBIDS.test(rest) && !/\b(?:no|not|only|refuse|wait)\b/i.test(rest);
 const keepsOut = (rest) => /^\W*(?:never|nobody|no one|do not|don[’']t|cannot|must not|only)\b/i.test(rest) || (FIRM.test(rest) && !LOOSE.test(rest));
 
 /* ---- writing ---- */
@@ -238,7 +247,7 @@ export function repairs(text, hole, checks = 'people') {
       const only = /^[\s,;(—–-]*only\b/i.test(text.slice(from, to)) ? 'only ' : '';
       // A reason that comes first says what the sentence is about: it can stay, as long as the check comes too.
       if (shape === 'excuse' && first && !theirs) instead.push(...after(check.done));
-      if (!(condition.except && SECRET.test(rest))) instead.push(swap(from, to, first ? capital(`once ${check.done}`) : condition.except && keepsOut(rest) ? `${gap}unless ${check.clause ?? check.done}` : `${gap}${only}once ${check.done}`));
+      if (!(condition.except && (SECRET.test(rest) || demands(rest)))) instead.push(swap(from, to, first ? capital(`once ${check.done}`) : condition.except && keepsOut(rest) ? `${gap}unless ${check.clause ?? check.done}` : `${gap}${only}once ${check.done}`));
     }
     // Somebody who knows the place needs no spare one, and neither does a better number.
     if (!relaxes && !vague && !(instead.length > 0 && (theirs || shape === 'theirs'))) instead.push(...after(check.done));
