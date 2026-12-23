@@ -2,7 +2,8 @@
 
 :root { --small: max(1.0625rem, 1.15vw); --text: max(1.125rem, 1.35vw); --title: max(1.25rem, 1.6vw); }
 
-.room h1 { font-size: var(--title); }
+.room { --front: 3svh; }
+.room h1 { font-size: max(1.375rem, 2.1vw); font-weight: 750; letter-spacing: -0.02em; }
 .room .bar { min-height: 52px; }
 .count, .code { font-size: var(--title); font-weight: 650; font-variant-numeric: tabular-nums; }
 .code b { font-size: 1.5em; font-weight: 850; letter-spacing: 0.08em; }
@@ -10,11 +11,53 @@
 .room .plain { font-size: var(--small); }
 .answer.big { font-size: var(--title); }
 
+.room .help { padding-bottom: calc(var(--front) + 12px); }
+.room .help p:empty { display: none; }
+/* Both desks are deeper than on the front page: the names of the piles go on their front. */
+.room .who { bottom: var(--front); }
+.room :is(.day, .night)::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--front) + 1px); background: var(--day-3); }
+.room .night::after { background: #1a4a41; }
+.room.lobby .day::after { display: none; }
+
+/* ---- a number for each piece ---- */
+.numbered .page { padding-left: max(1.08em, 38px); }
+.page .numbers { position: absolute; inset: 0; color: transparent; pointer-events: none; }
+.numbers li { position: relative; }
+.number { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 800; line-height: 1; letter-spacing: 0; font-variation-settings: "SHRP" 0; transition: background-color 380ms linear, color 380ms linear; }
+.numbers .number { position: absolute; top: calc(var(--size) * 0.565 - 0.875em); right: 100%; margin-right: calc(var(--size) * 0.24); font-size: max(calc(var(--size) * 0.45), 16px); animation: number 260ms var(--out) calc(var(--order) * 60ms) backwards; }
+.long .numbers .number { top: calc(var(--size) * 0.775 - 0.875em); }
+.numbers .open .number, .told .open .number { background: var(--light); color: var(--ink); }
+@keyframes number { from { opacity: 0; transform: scale(0.5); } }
+
+/* ---- a slip of paper for every answer ---- */
+.slips { --wide: 3.4vw; --step: 4.2vw; --desk: calc(var(--front) + 2.35svh); --thick: min(1.5svh, calc(42svh / var(--most, 1))); position: absolute; z-index: 4; inset: 0; container-type: size; pointer-events: none; transition: transform 560ms cubic-bezier(0.3, 1.5, 0.45, 1); }
+.slips.words { --step: 9vw; }
+.slips > * { --x: calc(100vw - var(--pad) - var(--wide) / 2 - var(--off, 0) * var(--step)); position: absolute; left: 0; bottom: 0; }
+/* on the line, until the question closes */
+.slip { width: var(--wide); height: max(2px, calc(var(--thick) * var(--part, 1) - 2px)); border-radius: 1px; background: var(--paper); box-shadow: 0 1.5px 0 rgb(12 43 38 / 0.22); transform: translate(calc(50vw - 50% + var(--slide)), calc(-1 * (var(--desk) + var(--at) * var(--thick)))) rotate(var(--turn)); animation: drop 260ms var(--out) var(--wait, 0ms) backwards; }
+.slip.torn { animation: none; }
+@keyframes drop { from { opacity: 0; transform: translate(calc(50vw - 50% + var(--slide)), calc(-1 * (var(--desk) + var(--at) * var(--thick) + 40px))) rotate(calc(-1 * var(--turn))); } }
+/* in piles: they are the bars */
+.parted .slip { transform: translate(calc(var(--x) - 50% + var(--slide) / 5), calc(-1 * (var(--desk) + var(--up) * var(--thick)))) rotate(calc(var(--turn) / 5)); transition: transform 420ms var(--out) calc(var(--first) * 14ms); }
+/* back on the line, all along it: from the bottom up, and 600 ms in all */
+.shut .slip { transform: translate(calc(50vw - 50% + var(--slide)), calc(-1 * (var(--desk) + (var(--at) + 0.4) * (100cqh - var(--desk)) / var(--all)))) rotate(calc(var(--turn) * 1.6)); transition: transform 360ms var(--out) calc(var(--at) * 240ms / var(--all)); }
+.pile { display: grid; justify-items: center; height: var(--desk); align-items: center; transform: translateX(calc(var(--x) - 50%)); color: var(--pale); font-size: var(--small); opacity: 0; transition: opacity 200ms linear; }
+.parted .pile { opacity: 1; }
+.pile .number { background: var(--pale); color: var(--ink); font-size: calc(var(--title) * 0.86); }
+.pile span { position: absolute; bottom: calc(var(--desk) + var(--up) * var(--thick) + 0.3em); font-size: var(--title); font-weight: 750; line-height: 1; opacity: 0; transition: opacity 200ms linear; }
+.parted .pile span { opacity: 1; transition-delay: var(--last); }
+.pile .name { padding: 0.25em 0.4em; border-radius: 0.2em; font-weight: 650; line-height: 1; white-space: nowrap; transition: background-color 380ms linear, color 380ms linear; }
+.told .open .name { background: var(--light); color: var(--ink); }
+.told .firm .name { text-decoration: underline 0.14em; text-underline-offset: 0.2em; }
+/* its desk comes up with it when it smiles */
+.smiling .slips.parted { transform: translateY(-1.5svh); }
+.unseen { position: absolute; clip-path: inset(50%); }
+
 /* ---- before it starts ---- */
 .lobby { --who-high: 34svh; }
 .room.lobby .day { grid-template-rows: auto auto auto minmax(0, 1fr) auto; padding-bottom: 28px; }
 .lobby h1 { max-width: 11em; margin-top: 3svh; font-size: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.035em; }
-.lobby .where { margin-top: 1.6svh; max-width: 34em; font-size: var(--title); }
+.lobby .where { margin-top: 1.6svh; max-width: 34em; font-size: var(--title); text-wrap: balance; }
 .lobby .day .who { display: none; }
 .lobby .help { width: 100%; }
 .join:empty { display: none; }
