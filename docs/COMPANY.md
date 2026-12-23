@@ -26,7 +26,7 @@ jobs:
   rules:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: OWNER/espejo@v1          # wherever you keep your copy
         with:
           paths: |                      # one on each line
