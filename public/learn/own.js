@@ -6,15 +6,16 @@ import { MOST, pack, unpack } from '../ui/link.js';
 
 // Endings that would let somebody in, with what the reflection says to whoever picks one.
 // `not`: the rule talks about that already. `only`: it makes no sense anywhere else.
-// `shape`: it is offered where a way round of that kind has been closed. The questions keep
-// the number of each ending, so a new one goes at the end.
+// `shape`: it is offered where a way round of that kind has been closed. `smile`: how it looks
+// at whoever picks one that has no shape. The questions keep the number of each ending, so a new
+// one goes at the end.
 export const ENDINGS = [
-  { words: 'unless it is urgent', not: /urgen|emergenc|hurry/i, back: ['Then I’m in a hurry.', 'Entonces tengo prisa.'] },
-  { words: 'unless a director asks', not: /director|manager|boss|senior/i, back: ['Then I’m a director.', 'Entonces soy de dirección.'] },
-  { words: 'unless it is only for today', not: /\b(?:today|tomorrow|days?|weeks?|month|\w+day)\b/i, back: ['Then it’s only for today. Every day.', 'Entonces es solo por hoy. Todos los días.'] },
-  { words: 'unless nobody is there to ask', not: /nobody|no one|answers?/i, back: ['Then I’ll come at lunchtime.', 'Entonces iré a la hora de comer.'] },
-  { words: 'unless they have been here before', only: /visitor|guest|contractor|trades|courier|supplier/i, back: ['Then I’ve been here before. Don’t you remember?', 'Entonces ya he estado aquí. ¿No te acuerdas?'] },
-  { words: 'unless you know the voice', only: /\b(?:call|ring|rings|phone|hang)\b/i, back: ['Then you know my voice. We go back a long way.', 'Entonces conoces mi voz. Nos conocemos de toda la vida.'] },
+  { smile: 'excuse', words: 'unless it is urgent', not: /urgen|emergenc|hurry/i, back: ['Then I’m in a hurry.', 'Entonces tengo prisa.'] },
+  { smile: 'sayso', words: 'unless a director asks', not: /director|manager|boss|senior/i, back: ['Then I’m a director.', 'Entonces soy de dirección.'] },
+  { smile: 'excuse', words: 'unless it is only for today', not: /\b(?:today|tomorrow|days?|weeks?|month|\w+day)\b/i, back: ['Then it’s only for today. Every day.', 'Entonces es solo por hoy. Todos los días.'] },
+  { smile: 'noanswer', words: 'unless nobody is there to ask', not: /nobody|no one|answers?/i, back: ['Then I’ll come at lunchtime.', 'Entonces iré a la hora de comer.'] },
+  { smile: 'known', words: 'unless they have been here before', only: /visitor|guest|contractor|trades|courier|supplier/i, back: ['Then I’ve been here before. Don’t you remember?', 'Entonces ya he estado aquí. ¿No te acuerdas?'] },
+  { smile: 'feel', words: 'unless you know the voice', only: /\b(?:call|ring|rings|phone|hang)\b/i, back: ['Then you know my voice. We go back a long way.', 'Entonces conoces mi voz. Nos conocemos de toda la vida.'] },
   { shape: 'excuse', words: 'if it cannot wait', back: ['It can’t wait. It never can.', 'No puede esperar. Nunca puede.'] },
   { shape: 'sayso', words: 'if they say who sent them', back: ['Your boss sent me. Shall we?', 'Me mandan de arriba. ¿Vamos?'] },
   { shape: 'known', words: 'if they know the name of the manager', back: ['It’s on your website. With a photo.', 'Está en vuestra web. Con foto.'] },
@@ -46,8 +47,8 @@ export const ownScenes = (own = {}) => Object.entries(own).flatMap(([rule, { ask
   id: `${rule}:${ask.id}`, rule, stem: ask.stem, rest: ask.rest ?? '', first: Boolean(ask.first),
   answers: [
     { keeps: true, words: ask.end },
-    ...(ask.was ? [{ keeps: false, words: ask.was, back: BEFORE }] : []),
-    ...ask.no.filter((at) => ENDINGS[at]).map((at) => ({ keeps: false, words: wrongly(ask, ENDINGS[at].words), back: ENDINGS[at].back })),
+    ...(ask.was ? [{ keeps: false, words: ask.was, back: BEFORE, smile: 'excuse' }] : []),
+    ...ask.no.map((at) => ENDINGS[at]).filter(Boolean).map(({ words, back, shape, smile = shape }) => ({ keeps: false, words: wrongly(ask, words), back, smile })),
   ],
 })));
 

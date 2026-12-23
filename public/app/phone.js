@@ -4,9 +4,10 @@
 // practised and what is still waiting to be sent.
 
 import { find } from '../engine/find.js';
-import { marksOf, onNow, pickScenes, remember, today } from '../engine/practice.js';
+import { marksOf, onNow, pickScenes, remember, rounds, today } from '../engine/practice.js';
 import { isSecret, newSecret, unlock } from '../engine/vault.js';
 import { RULES } from '../learn/more.js';
+import { ownScenes } from '../learn/own.js';
 import { SCENES } from '../learn/scenes.js';
 
 const PLACE = 'espejo.phone';
@@ -38,6 +39,22 @@ export function search(pack, query, pick) {
   return { rules: rules.filter((one) => find([one], query).length > 0), texts: find(pack?.book ?? [], query) };
 }
 
+// One of the company's rules with some words in its gap, as somebody would write it: what adds
+// something to a rule goes after a comma.
+const ADDS = /^(?:unless|or|and|but)\b/i;
+export const commaFor = ({ first }, words) => (!first && ADDS.test(words) ? ',' : '');
+export const ruleWith = (scene, words) => `${scene.stem}${commaFor(scene, words)}${words && ` ${words}`}${scene.rest}.`;
+
+// Where a rule is in the lines of its text. How it starts is enough if the text goes on to
+// another line in the middle of it.
+export function placeOf(lines, rule) {
+  const words = [rule, rule.slice(0, 30)].find((some) => some && lines.some((line) => line.includes(some)));
+  if (!words) return null;
+  const line = lines.findIndex((one) => one.includes(words));
+  const from = lines[line].indexOf(words);
+  return { line, from, to: from + rule.length };
+}
+
 export function createPhone({ storage = localStorage, ask = (...request) => fetch(...request), now = () => today() } = {}) {
   const fresh = () => ({ key: newSecret(), language: null, sound: false, met: false, team: null, memory: {}, done: [], extras: [], round: null, waiting: [] });
   let state = { ...fresh(), ...JSON.parse(storage.getItem(PLACE) ?? '{}') };
@@ -46,6 +63,17 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
     state = { ...state, ...values };
     storage.setItem(PLACE, JSON.stringify(state));
   };
+
+  // Everything that can ring here: our own scenes, and the rules of the company's texts. An app
+  // that is older than the console may not know some endings, and one alone is no question.
+  const scenes = () => [...SCENES, ...ownScenes(state.team?.pack.own).filter(({ answers }) => answers.length > 1)];
+  // The company's plan without what there is nothing to ask about: a text may have changed since
+  // it was made, or gone. A week that is left with no rule does not ring.
+  function plan() {
+    if (!state.team || state.team.gone) return [];
+    const asked = new Set(scenes().map(({ rule }) => rule));
+    return state.team.pack.campaigns.map((one) => ({ ...one, weeks: one.weeks.map(({ week, rules }) => ({ week, rules: rules.filter((rule) => asked.has(rule)) })) }));
+  }
 
   // "gone" is an answer; "offline" is the lack of one, and worth another try later. Only this
   // server says no in its own words: a 404 from something on the way there says nothing.
@@ -86,9 +114,10 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
     save({ team: { server, gone: true, pack: { company: pack.company, team: pack.team, kind: pack.kind, language: pack.language } }, done: [], extras: [], round: null, seen: [], waiting: [] });
   }
 
-  // The sample company, to look around: it lives on this phone and nothing is ever sent.
-  function joinSample(pack) {
-    save({ team: { sample: true, joined: pack.campaigns.map(({ start }) => start).sort()[0] ?? now(), pack, gone: false }, done: [], extras: [], round: null, waiting: [], seen: [] });
+  // The sample company, to look around: it lives on this phone and nothing is ever sent. `linked`
+  // is the rule that came in the link, if one did.
+  function joinSample(pack, linked = null) {
+    save({ team: { sample: true, linked, joined: pack.campaigns.map(({ start }) => start).sort()[0] ?? now(), pack, gone: false }, done: [], extras: [], round: null, waiting: [], seen: [] });
   }
 
   // Sent in order, one by one, and only taken off the list once the server has them.
@@ -128,20 +157,27 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
       }
     },
 
-    round() {
-      const { team: own, done } = state;
-      return own && !own.gone ? onNow(own.pack.campaigns, now(), own.joined, done) : { now: [], done: [], next: null };
-    },
+    round: () => onNow(plan(), now(), state.team?.joined, state.done),
+    coming: () => plan().flatMap((one) => rounds(one, state.team.joined)).filter(({ from, rules }) => from > now() && rules.length > 0),
 
     // The calls of a round, and the first answer to each as far as it got. They come back the
-    // same after going back or closing the app: nobody gets to answer first twice.
+    // same after going back or closing the app: nobody gets to answer first twice. If a text has
+    // changed meanwhile, what was answered stays, and only what is gone is picked again.
     calls(round) {
-      const known = (id) => SCENES.find((one) => one.id === id);
-      if (state.round?.id !== round.id || !state.round.scenes.every(known)) {
-        save({ round: { id: round.id, scenes: pickScenes(SCENES, round.rules, state.memory).map(({ id }) => id), answers: [] } });
-      }
-      return { scenes: state.round.scenes.map(known), answers: state.round.answers };
+      const { linked } = state.team;
+      const all = scenes().filter(({ rule }) => !round.rules.includes(linked) || rule === linked); // whoever wrote it comes to hear that one
+      const known = (id) => all.find((one) => one.id === id);
+      const { scenes: before, answers } = state.round?.id === round.id && state.round.answers.length > 0 ? state.round : { scenes: [], answers: [] };
+      const kept = [...answers.map(({ rule, scene }) => known(scene) ?? { id: scene, rule }), ...before.slice(answers.length).map(known).filter(Boolean)];
+      const free = all.filter((one) => !kept.includes(one));
+      const times = (rule, list) => list.filter((one) => one.rule === rule).length;
+      const rules = round.rules.filter((rule) => times(rule, free) > 0).sort((a, b) => times(a, kept) - times(b, kept));
+      const list = [...kept, ...pickScenes(free, rules, state.memory, (before.length || 3) - kept.length)];
+      save({ round: { id: round.id, scenes: list.map(({ id }) => id), answers } });
+      return { scenes: list, answers };
     },
+    // On your own, about whichever rules you like.
+    practice: (rules) => ({ scenes: pickScenes(scenes(), rules, state.memory), answers: [] }),
 
     // Called as soon as an answer is given. On your own it only changes what this phone
     // remembers.
@@ -153,15 +189,18 @@ export function createPhone({ storage = localStorage, ask = (...request) => fetc
 
     async finish(round, answers) {
       if (state.team.gone) return 'gone';
-      if (state.team.sample) { save({ done: [...state.done, round.id].slice(-200), round: null }); return 'sample'; }
+      const marks = marksOf(round, answers);
+      const done = { done: [...state.done, round.id].slice(-200), round: null };
+      if (state.team.sample) { save(done); return 'sample'; }
+      if (marks.length === 0) { save(done); return 'nothing'; } // it would count as one more person
       const [own, mine] = await Promise.all([team(), unlock(state.key)]);
       // Another name in every round, so that nobody can follow one phone through the weeks.
       const body = {
         round: await own.vault.label(round.id),
         who: await mine.label(round.id),
-        marks: await Promise.all(marksOf(round, answers).map((mark) => own.vault.label(`${round.id} ${mark}`))),
+        marks: await Promise.all(marks.map((mark) => own.vault.label(`${round.id} ${mark}`))),
       };
-      save({ done: [...state.done, round.id].slice(-200), round: null, waiting: [...state.waiting, { path: '/answers', body }] });
+      save({ ...done, waiting: [...state.waiting, { path: '/answers', body }] });
       return send();
     },
 
