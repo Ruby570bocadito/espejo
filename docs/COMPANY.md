@@ -13,7 +13,8 @@ node bin/espejo.js check policies/ AGENTS.md      # where, and what an attacker 
 node bin/espejo.js fix policies/ | git apply      # the repairs, once you have read them
 ```
 
-It reads Word (`.docx`), Markdown and plain text. `<!-- espejo: fine -->` on a line says that a person has looked at it and it stays.
+It reads Word (`.docx`), Markdown and plain text. In a table each cell is read by itself, so a rule that is split between two cells gets past
+it: read your tables yourself. `<!-- espejo: fine -->` on a line says that a person has looked at it and it stays.
 `--sure 0.8` marks less, and misses more; `--sure 0.5` also shows what it is less sure of.
 
 ## 2. Every pull request
@@ -50,17 +51,27 @@ browser, locked, with its key beside it. Whoever uses that browser can open it a
 texts in and mend them.
 
 ```
-DATA_DIR=/var/lib/espejo SPACES=1 HOST=0.0.0.0 TRUST_PROXY=1 node server/index.js
+DATA_DIR=/var/lib/espejo SPACES=2 TRUST_PROXY=1 node server/index.js
+```
+
+**It needs HTTPS.** Browsers will not lock a box, or install the app, on a page without it, and Espejo says so instead of opening. Put it
+behind the proxy you already have. With [Caddy](https://caddyserver.com), which gets the certificate by itself, this is the whole file:
+
+```
+espejo.example.com {
+	reverse_proxy 127.0.0.1:4180
+}
 ```
 
 | | |
 |---|---|
-| `PORT`, `HOST` | Where it listens. Without `HOST` it only answers on the same computer. |
+| `PORT`, `HOST` | Where it listens: `4180`, and only for the same computer. `HOST=0.0.0.0` opens it to the network, for a proxy that is on another machine. |
 | `DATA_DIR` | Where it keeps its one file, `espejo.db`. |
-| `SPACES` | How many companies may live there. Write `1` if it is only yours; without it, 20. |
+| `SPACES` | How many spaces may live there; without it, 20. With `2`, yours fits and so does another one if you ever lose the key. |
 | `TRUST_PROXY=1` | Only behind a proxy of yours. |
 
-- **It needs HTTPS**, so put it behind the proxy you already have. Browsers will not lock a box, or install the app, on a page without it.
+- **To keep it running**, any service manager will do: it is one process, with nothing to install but Node 22.13 or newer.
+- **To update it**, stop it, copy `espejo.db`, put the new folder where the old one was and start it again. What you have is in `DATA_DIR`.
 - **Copy `espejo.db`** together with the files next to it, with the server stopped, or use SQLite's own backup.
 - **Keep the key.** It is made in the browser of whoever opens the space, and the server never has it. If you lose it, nobody can open the
   space for you, including us. *Settings* has a button that saves [a copy of everything](#a-copy-of-everything).
@@ -73,18 +84,20 @@ a space that nobody has saved for 400 days goes with everything in it.
 
 ## 4. People
 
-1. Paste the texts into **Your rules**, or add the files, and close what you agree with. Choose which ones go on people's phones. A space
-   holds 150 texts and about 600,000 characters; a longer handbook is kept in parts.
+1. Paste the texts into **Your rules**, or add the files, and close what you agree with. A space holds 150 texts and about 600,000
+   characters; a longer handbook is kept in parts. A text goes on people's phones only when you switch it on, or when you start a campaign
+   that asks about it. From then on, whoever has a team's link can read it.
 2. Add your **teams**. A team is a name and a link: you never upload a list of people. There is a poster with a square to scan, a message
-   ready to send and a table with every link.
+   ready to send and a table with every link. There are no accounts, so hang the poster where only your people go.
 3. **Tell them first.** There is a text for that. It works better, and it is fair.
 4. Start a **campaign**: two or three rules a week, three minutes on the phone. There are no push notifications, because they would need a
    list of everybody's devices. The app offers to put the days in each person's own calendar.
-5. **Results** says which rules hold in real life. No figure appears until five people have answered, and there is no list of who.
+5. **Results** says which rules hold in real life. No figure appears until five people have answered, and there is no list of who. If you
+   say that a team has fewer than five people, it never shows any: put it together with another one.
 
 Each text also says who answers for it (write a role, not a person's name), when somebody last looked at it, and what it said before each of its
 last changes, up to twenty. What you leave as it is has a reason and a day, and when that day passes its window lights again. A text that nobody
-has looked at for half a year comes up in *To do*. *Results → Print the report* puts all of it in one table: what was done and when, and not
+has looked at for half a year comes up in *To do*. *Practise it → Results → Print the report* puts all of it in one table: what was done and when, and not
 that anybody complies with anything.
 
 ## When somebody leaves
@@ -114,11 +127,12 @@ the file from end to end, shows what there is now and what the file brings, and 
 - Teams that are still there keep their link and their numbers. Teams that come back get a new link, and their people have to join again. No
   link is ever taken from the file, because whoever wrote it would know it.
 - The totals in the file are for you to read. They do not come back.
-- If you have lost the key, open another space and put the copy there. Every team gets a new link.
+- If you have lost the key, open another space and put the copy there. Every team gets a new link. The old space still takes its place on the
+  server until nobody has saved it for 400 days, so with `SPACES=1` you have to write a higher number first.
 
 ## Ten minutes in a meeting
 
-*Campaigns → Open the big screen.* One of your rules comes up in numbered pieces. Everybody says on their phone which one lets them in. The
+*Practise it → Campaigns → Open the big screen.* One of your rules comes up in numbered pieces. Everybody says on their phone which one lets them in. The
 reflection answers, and then the room closes it together, out loud. The last round is two rules that open each other. The reader does not see
 that, and the screen says so: a person has the last word. At the end, what the room wrote goes back into your texts. The rules are only on
 that screen: the server and the phones know that there is a question and how many pieces it has, and not what it says. Without a server, or
@@ -128,8 +142,8 @@ without phones, it works with hands.
 
 ## When your own rules ring
 
-*Campaigns → In your own words.* The phone starts one of your sentences and asks how it ends. For that it carries the texts you chose for
-phones, and their questions, which were made in your browser. What comes back is a total for each text, once five people have answered: how
+*Practise it → Campaigns → In your own words.* The phone starts one of your sentences and asks how it ends. For that it carries the texts you
+chose, and their questions, which were made in your browser. What comes back is a total for each text, once five people have answered: how
 many were asked and how many knew it, never who, and never which ending they picked. If you change a text in the middle of a week, the answers
 already given still count, a question that is gone is swapped for another, and each phone marks the sentences that are new since its owner
 last answered.
