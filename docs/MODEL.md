@@ -55,6 +55,10 @@ school, a shop, a family, somebody who builds bots. They had the same guide and 
 We gave it this exam three times, each time with a new version that had learned from more: 6,813 rules, 7,223 and 7,883. It got
 91.6%, 91.8% and 93.9%. Nobody read the questions or the mistakes in between, and the two rivals were made again every time.
 
+**This exam cannot be used again.** The front page sits it in front of you, so its rules are now in the open, in
+`public/recordings/exam-rules.json`, with every mistake. From now on they are not a blind exam for any later version, ours or
+anybody's: whoever trains the next one can have read them. It will need new rules, by people who haven't seen this page.
+
 | | Right | If somebody wrote another set like it | Ways round caught | Sound rules it smiled at |
 |---|---|---|---|---|
 | A list of 80 words | 73.1% | 69.0% to 76.8% | 71.2% | 25.2% |
@@ -67,6 +71,18 @@ if that helped them; it helped the counter. The counter is a good rival: most ru
 right, it was the network 41 times and the counter 12. Between equals, that would happen less than once in ten thousand.
 
 When there is a way round, it points at the right place 87% of the time, and gives it the right name 90% of those.
+
+### Inside a page
+
+A rule is seldom alone. So the front page also puts each one in the middle of ten harmless sentences, like "The bus stops right in front
+of the school.", taken from [forty that we wrote](../public/engine/calm.json) and that nobody learned from. The network and the list read
+it all as one text. The counter reads each sentence on its own, because one long sum would suit it worse.
+
+This is a trial that we made knowing where the counter is weak, so it is not as clean as the exam. Four of the forty set the counter off on
+their own, "The team photo is taken in June." is one, and none of them sets off the network or the list. That is the whole story: a
+counter that is right about nine rules in ten still finds something in most pages. The real documents below, which we didn't choose, say the
+same. The network pays for its calm: it has to be surer in a longer text, so it misses more ways round than when the rule is alone.
+[`pack-exam.js`](../scripts/pack-exam.js) saves the totals in `public/recordings/reader-page.json`, and the page counts them again.
 
 ### On real documents
 
@@ -123,4 +139,5 @@ python export.py one                    # writes public/engine/eye.bin; give it 
 python pairs.py one                     # nearly equal rules that nobody had seen
 python rivals.py --save                 # the list and the counter
 node exam.mjs exam                      # the table above
+node ../scripts/pack-exam.js            # the same rules for the front page; it prints counts and never a rule
 ```
