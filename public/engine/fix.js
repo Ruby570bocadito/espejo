@@ -75,11 +75,11 @@ const OPENS = `${EXCEPT}|if|when(?:ever)?|once|as soon as|as long as|provided(?:
 const BEFORE = '[\\s,;(—–-]*(?:\\b(?:but|and|or|even|only) )?\\b';
 const STARTS = new RegExp(`^${BEFORE}(${OPENS})\\b`, 'i');
 const LAST = new RegExp(`${BEFORE}(${OPENS})\\b(?![^]*${BEFORE}(?:${OPENS})\\b)`, 'i');
-const count = (words) => words.split(/\s+/).filter(Boolean).length;
+export const count = (words) => words.split(/\s+/).filter(Boolean).length;
 
 // The condition a mark is in, from its "if" or "unless" to where it ends. A mark can stop in the
 // middle of it, or go on into the next part.
-function conditionOf(text, sentence, { from, to }) {
+export function conditionOf(text, sentence, { from, to }) {
   const opener = STARTS.exec(text.slice(from, sentence.to)) ?? null;
   const before = opener ? null : LAST.exec(text.slice(sentence.from, from));
   if (!opener && (!before || /[,;:]/.test(before.input.slice(before.index + before[0].length)) || count(before.input.slice(before.index)) > 10)) return null;
@@ -104,7 +104,7 @@ const keepsOut = (rest) => /^\W*(?:never|nobody|no one|do not|don[’']t|cannot|
 
 /* ---- writing ---- */
 
-const capital = (words) => words[0].toUpperCase() + words.slice(1);
+export const capital = (words) => words[0].toUpperCase() + words.slice(1);
 
 // Removes a piece and leaves the text as if it had never been there.
 function without(text, from, to) {
