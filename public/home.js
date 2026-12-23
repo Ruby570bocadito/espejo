@@ -407,8 +407,12 @@ function doneHelp() {
   const left = rules.slice(0, CASES.length).filter(({ state }) => state !== 'done').length;
   const next = nextRule();
   const go = left ? button(`Next: ${rules[next].name}`, 'answer main', () => open(next)) : button('Now a rule of your own', 'answer main', () => open(CASES.length));
-  return [make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.'), make('div', 'fixes', go), undo()];
+  // After three of them the other side of the mirror is the better thing to do.
+  const other = button('Swap places', 'answer', () => swap());
+  if (CASES.length - left > 2) for (const node of [go, other]) node.classList.toggle('main');
+  return [make('p', 'said', left ? 'Dani gets in. It doesn’t.' : 'Eight smiles wiped.'), make('div', 'fixes', make('div', 'actions', go, other)), undo()];
 }
+const swap = () => import('./swap.js').then(({ swapPlaces }) => swapPlaces(loading.then(() => eye)));
 
 function undo() {
   const quiet = make('p', 'quiet');
@@ -506,6 +510,7 @@ where();
 addEventListener('hashchange', () => { if (sent()) open(CASES.length); });
 if (sent() || new URLSearchParams(location.search).has('mine')) open(CASES.length);
 else open(0, { slowly: true });
+if (new URLSearchParams(location.search).has('swap')) Promise.all([import('./swap.js'), wait(900)]).then(swap);
 loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
 
 // ---- further down ----
