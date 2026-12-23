@@ -62,6 +62,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
   let here = false;
   let visit = 0; // goes up when somebody opens another rule, so that nothing goes on behind it
   const calm = { in: false, shape: '', words: '' };
+  const QUIET = 'This one only copies Dani.'; // for whoever cannot see it
 
   const after = (seat, ms, act) => { seat.beats.push(setTimeout(act, still.matches ? 0 : ms)); };
   const hush = (seat) => { seat.beats.forEach(clearTimeout); seat.beats = []; };
@@ -77,7 +78,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
   function speak(seat, words) {
     if (seat.says.textContent === words) return;
     seat.says.replaceChildren(...(words ? spoken(words) : []));
-    seat.says.classList.toggle('much', words.length > 30);
+    seat.says.classList.toggle('much', words.length > 27);
     if (words) seat.mirror.talk(speakingTime(words) / 1000 + 0.12);
   }
 
@@ -122,9 +123,10 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     hush(seat);
     seat.in = false;
     seat.node.classList.remove('in', 'awake');
+    point(seat, false);
     if (document.activeElement === seat.node) (seats.find((one) => one.in)?.node ?? $('help')).focus({ preventScroll: true });
     seat.node.disabled = true;
-    seat.node.removeAttribute('aria-label');
+    seat.node.setAttribute('aria-label', QUIET);
     speak(seat, '');
     pose(seat, 'hurt');
     after(seat, 420, () => { pose(seat, 'sulk'); copies(seat, true, 'mouth'); });
@@ -175,7 +177,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     listen(answer, text);
     const many = Math.max(answer.holes.length, seats.filter((seat) => seat.in).length);
     bench.style.setProperty('--open', String(many / Math.max(4, many)));
-    title.textContent = many || !unsaid(answer, text) ? `${ways(many)}, in ${inAll(count(text))}.` : `${inAll(count(text))} so far.`;
+    title.textContent = many || !unsaid(answer, text) ? tally(many, text) : `${inAll(text)} so far.`;
     resting = typing ? setTimeout(look, maybe ? 500 : 1000) : setTimeout(settle, 0, answer, text);
   }
   // Nobody has a way in, and that is no answer yet: there is nothing on the sheet, or half a sentence,
@@ -196,14 +198,14 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
   // ---- what you can do about it ----
 
   // The same line from the first moment to the last one, and its two numbers are what there is now.
-  const title = make('h2', 'score');
-  title.setAttribute('aria-live', 'off'); // it changes with every letter, so it is told when you stop
-  const told = make('p', 'heard');
+  const title = make('p', 'score');
+  title.setAttribute('aria-hidden', 'true'); // it changes with every letter, so it is told when you stop
+  const told = make('h2', 'heard');
   const about = make('p');
   const head = make('div', '', title, told, about);
   const row = make('div', 'fixes row');
-  const ways = (number) => (number ? `${capital(inWords(number))} ${number === 1 ? 'way' : 'ways'} round` : 'No way round');
-  const inAll = (number) => `${number} ${number === 1 ? 'word' : 'words'}`;
+  const inAll = (text) => { const words = count(text); return `${words}\u00a0${words === 1 ? 'word' : 'words'}`; };
+  const tally = (many, text) => `${many ? `${capital(inWords(many))} ${many === 1 ? 'way' : 'ways'}` : 'No way'} round, in\u00a0${inAll(text)}.`;
 
   const buttons = {
     take: button('Take one out', 'answer', () => wipe(seats.findLastIndex((seat) => seat.in && takeOut(writer.text, seat.hole)))),
@@ -216,8 +218,10 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     told.textContent = title.textContent;
     about.textContent = words;
     const nodes = names.map((name) => buttons[name]);
-    nodes.forEach((node, index) => node.classList.toggle('main', index === 0));
-    if (nodes.length !== row.children.length || nodes.some((node, index) => row.children[index] !== node)) row.replaceChildren(...nodes);
+    // A button that was pressed and goes away leaves the focus where the next one comes.
+    if (row.contains(document.activeElement) && !nodes.includes(document.activeElement)) $('help').focus({ preventScroll: true });
+    for (const old of [...row.children]) if (!nodes.includes(old)) old.remove();
+    nodes.forEach((node, index) => { node.classList.toggle('main', index === 0); if (row.children[index] !== node) row.insertBefore(node, row.children[index] ?? null); });
     const undo = before !== null && make('p', 'quiet', button('Put it back', 'plain', putBack));
     help([head, row, ...(undo ? [undo] : [])]);
   }
@@ -230,14 +234,15 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     settled = text;
     if (holes.length) you('uneasy'); else { dani.look(0, 0); you('calm'); }
     rule.state = holes.length ? 'smile' : 'wiped';
+    if (holes.length) rule.was = text; // a company sees what it was like while it had one
     const more = tries > 3 ? ['one'] : [];
     if (holes.length) {
-      if (holes.some((hole) => takeOut(text, hole))) return offer(`Say it in ${LAST.most}, with none.`, 'take', ...more);
+      if (holes.some((hole) => takeOut(text, hole))) return offer(`${text === LAST.text ? 'One face for each. ' : ''}Say it in ${LAST.most}, with none.`, 'take', ...more);
       return offer(`${/^[^.]+\./.exec(SHAPE[holes[0].shape].why)[0]} What would you ask to see?`, 'half', 'one');
     }
     if (unsaid(answer, text)) return offer(open ? 'What would you ask to see?' : `Say it in ${LAST.most}, with none.`, 'one');
     if (words > LAST.most) return offer(`Nobody reads that at a door. ${LAST.most} at most.`, 'one');
-    if (!sound.length) return offer(`And me? Dani ${LAST.need}. Do they get the keys?`, 'yes', 'one');
+    if (!sound.length) return offer(`None that it finds. Dani ${LAST.need}. Do they get the keys?`, 'yes', 'one');
     return win(text);
   }
 
@@ -245,7 +250,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
   // the smile comes back, because it was never on its face.
   async function wipe(index) {
     const seat = seats[index];
-    if (busy || !seat?.in || !seat.node.classList.contains('in')) return;
+    if (busy || !seat?.in) return;
     toBoth();
     const next = takeOut(writer.text, seat.hole);
     const mine = visit;
@@ -256,7 +261,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     you('firm');
     bench.classList.add('wiping');
     if (next === null) {
-      for (let step = 1; step <= 12 && !still.matches; step += 1) { rub(step / 12); await wait(24); }
+      for (let step = 1; step <= 12 && !still.matches && mine === visit; step += 1) { rub(step / 12); await wait(24); }
       if (mine !== visit) return;
       bench.classList.remove('wiping');
       pose(seat, seat.shape);
@@ -269,15 +274,14 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     if (mine === visit) bench.classList.remove('wiping');
   }
 
-  let busy = false; // the words are changing: what somebody points at now may not be there in a moment
+  let busy = 0; // while the words change, what somebody points at may not be there in a moment
   async function write(next, how = {}) {
-    if (busy) return;
-    const old = writer.text;
+    const old = busy ? settled : writer.text; // and half a change is nothing to go back to
     const mine = visit;
     clearTimeout(resting);
-    busy = true;
+    busy += 1;
     const done = await writer.turnInto(next, { pace: 26, ...how });
-    busy = false;
+    busy -= 1;
     if (!done || mine !== visit) return;
     before = old;
     look();
@@ -306,7 +310,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
       wait(broken > 1 ? 620 : 0).then(() => { if (mine === visit) close(); });
     }
     const start = whoGetsIn(read, LAST.text).holes.length;
-    title.textContent = `No way round, in ${inAll(count(text))}.`;
+    title.textContent = tally(0, text);
     told.textContent = title.textContent;
     about.textContent = `There were ${inWords(start)}, in ${count(LAST.text)}. It can miss things, so you have the last word.`;
     help([head, onwards(), make('p', 'quiet', ...(before === null ? [] : [button('Put it back', 'plain', putBack)]), ...sender())]);
@@ -336,6 +340,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
       Object.assign(seat, calm, { listens: false });
       seat.node.classList.remove('in', 'awake');
       Object.assign(seat.node, { hidden: seat.index > 0, disabled: true });
+      seat.node.setAttribute('aria-label', QUIET);
       seat.node.style.clipPath = cut(ALL);
       seat.who.style = '';
       speak(seat, '');

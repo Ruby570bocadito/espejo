@@ -308,10 +308,12 @@ async function finish() {
   bench.classList.add('all');
   cloth.wave();
   await wait(700);
+  const here = () => mood === 'sulk'; // and not in another rule by now
+  if (!here()) return;
   say('All right. I can only copy you.');
   if (finished) return;
+  for (const [pose, ms] of [['left', 460], ['right', 460], ['shoulders', 620], ['proud', 0]]) { mirror.you(pose); await wait(ms); if (!here()) return; }
   finished = true;
-  for (const [pose, ms] of [['left', 460], ['right', 460], ['shoulders', 620], ['proud', 0]]) { mirror.you(pose); await wait(ms); }
   if (still.matches) return;
   bench.addEventListener('pointermove', ({ clientX, clientY }) => {
     if (mood !== 'sulk') return;
@@ -697,7 +699,11 @@ async function open(index, { slowly = false } = {}) {
   face('copying');
   mirror.you('calm');
   say('');
-  if (index === FOUR) { const last = await four(); return at === FOUR ? last.open() : undefined; }
+  if (index === FOUR) {
+    const last = await four().catch(() => { coming = null; });
+    if (at !== FOUR) return;
+    return last ? last.open() : open(CASES.length); // without it there is still a rule to write
+  }
   if (rule.slow) {
     rule.slow = false;
     if (!eye) { writer.set(rule.now); sayIn(900, learning); }
@@ -717,7 +723,7 @@ async function open(index, { slowly = false } = {}) {
   const start = rule.text.split(',')[0];
   const untouched = () => at === index && ['', start].includes(writer.text);
   if (!eye && untouched()) {
-    if (slowly) await writer.turnInto(start, { pace: 52, step: reading });
+    if (slowly) await writer.turnInto(start, { pace: 52, step: () => reading() });
     if (!eye && untouched()) sayIn(900, learning);
     await loading;
   }
