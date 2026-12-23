@@ -1,0 +1,46 @@
+/* Swap places: the same bench seen from the other side. The night is yours and Dani is behind the glass. */
+
+/* While it turns there is something darker behind the glass, or its light half would not have an edge. */
+.turning { overflow-x: clip; background: var(--day-3); }
+.bench.aside { position: absolute; inset: 0 0 auto; visibility: hidden; }
+
+/* ---- everything changes sides, and Dani is the one who reads backwards ---- */
+.swapped .night .bar { justify-content: flex-start; }
+.swapped .night .plain { min-height: 44px; padding-inline: 0; font-size: var(--small); }
+.swapped .night .who { left: auto; right: 0; transform-origin: 100% 100%; }
+.swapped .night .who::after { left: auto; right: 100%; }
+.swapped .night .person { transform: none; }
+.swapped .day .who { left: 0; right: auto; }
+.swapped .day .who::after { left: 100%; right: auto; }
+.swapped .day .person { transform: scaleX(-1); }
+.swapped .help { justify-self: end; }
+.bench.swapped::before { inset: 0 50% 0 auto; transform-origin: 100% 0; }
+.bench.swapped::after { inset: 0 50% 0 0; background: linear-gradient(to left, rgb(255 133 82 / 0.24), transparent 60%); transform-origin: 100% 0; }
+
+/* ---- the rule, in strips of paper that you can point at ---- */
+.swapped .sheet { position: relative; cursor: default; }
+.ghost { position: absolute; inset: 0 10px auto; visibility: hidden; }
+.pieces { font: 800 1em/1.36 Geologica, "Segoe UI", system-ui, sans-serif; letter-spacing: -0.034em; overflow-wrap: break-word; }
+.pieces .piece { margin: 0 -0.06em; padding: 0 0.06em; border-radius: 0.14em; background: linear-gradient(var(--light), var(--light)) 0 0 / 0% 100% no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-color 160ms; }
+.pieces [role="button"] { background-color: var(--paper); cursor: pointer; animation: word 260ms linear var(--at, 0ms) backwards; }
+.pieces [role="button"]:active { background-color: var(--day-3); }
+.pieces .in { background-size: calc(100% * var(--left, 1)) 100%; transition: background-color 160ms, background-size 380ms linear var(--wait, 0ms); }
+.pieces .mine:not(.in) { background: linear-gradient(currentColor, currentColor) 0 92% / 100% 0.055em no-repeat; }
+.pieces .new { background-color: var(--paper); }
+.wiping .pieces .in { transition-duration: 60ms; }
+@media (hover: hover) { .pieces [role="button"]:hover { background-color: var(--day-3); } }
+
+/* ---- phones: the night on top ---- */
+@media (max-width: 899px) {
+  .bench.swapped { grid-template: var(--below) minmax(min-content, 1fr) / minmax(0, 1fr); }
+  .bench.swapped .day { grid-template-rows: auto auto minmax(200px, 1fr) auto; padding-top: 14px; }
+  .swapped .day .bar, .swapped .window { display: none; }
+  .bench.swapped .night .bar { position: static; display: flex; }
+  .bench.swapped .line { margin-top: 6px; }
+  .bench.swapped .help { min-height: 178px; align-content: start; }
+  .bench.swapped::before { inset: calc(var(--below) - 5px) 0 auto; margin: 0; transform-origin: 0 100%; }
+  .bench.swapped::after { inset: 0 0 auto; background: linear-gradient(to top, rgb(255 133 82 / 0.24), transparent 62%); transform-origin: 0 100%; }
+  /* a finger needs 44 px, however small the words are */
+  .pieces { line-height: max(1.36em, 48px); }
+  .pieces .piece { padding-block: max(0px, (44px - 1.26em) / 2); }
+}
