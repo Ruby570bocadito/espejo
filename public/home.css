@@ -211,12 +211,7 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
 .case { font-size: var(--small); font-variation-settings: "SHRP" 0; }
 .case a { padding-block: 5px; }
 
-/* ---- what reads it ---- */
-.reads { display: grid; gap: 26px; padding: clamp(64px, 11vh, 120px) var(--pad); background: var(--paper); }
-.reads h2 { font-size: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
-.reads .lead { max-width: 62ch; font-size: var(--title); text-wrap: pretty; }
-
-/* ---- where else it reads ---- */
+/* ---- why, and where else it reads ---- */
 .places { display: grid; grid-template-columns: 1fr 1fr; }
 .places > div { display: grid; align-content: start; gap: 14px; min-width: 0; padding: clamp(64px, 11vh, 120px) var(--pad); }
 .places .day { background: var(--day-2); }
@@ -226,6 +221,11 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
 .places * + h3 { margin-top: 26px; }
 .places p { max-width: 56ch; text-wrap: pretty; }
 .places .lead { font-size: var(--title); }
+.thesis > div { padding-block: clamp(44px, 8vh, 104px); }
+.thesis .day { background: var(--day); }
+.thesis .night { background: var(--night); }
+.thesis * + h3 { margin-top: 14px; }
+.thesis h3 + p { margin-top: -8px; }
 .places details { font-size: var(--small); }
 .places summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .places ol { display: grid; gap: 4px; padding-left: 1.3em; list-style: decimal; }
