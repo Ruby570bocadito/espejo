@@ -1,0 +1,7 @@
+# The same bytes on every computer: some tests compare files with what is inside a zip.
+* text=auto eol=lf
+*.bin binary
+*.png binary
+*.woff2 binary
+*.zip binary
+*.jar binary
