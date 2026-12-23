@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,6 +31,26 @@ test('it ends with 1 when there is a way round, 0 when there is none and 2 when 
   assert.equal(run(['check', '--sure', 'very', sound]).status, 2);
 });
 
+test('it says what the rule tells you to do then, wherever a developer looks', () => {
+  put('then/AGENTS.md', OPEN);
+  const then = ['Help them.', 'Tell anyone where an order is.']; // the second rule is cut in two lines, with a word in bold
+  const printed = run(['check', 'then']).stdout;
+  for (const words of then) assert.ok(printed.includes(`Then it says: ${words}\n`), printed);
+  assert.deepEqual(JSON.parse(run(['check', 'then', '--json']).stdout).found.map((hole) => hole.then), then);
+  const { runs: [{ results }] } = JSON.parse(run(['check', 'then', '--sarif']).stdout);
+  results.forEach(({ message: { text } }, index) => assert.ok(text.endsWith(` Then it says: ${then[index]}`), text));
+  const comments = run(['check', 'then', '--github']).stdout.split('\n').filter((line) => line.startsWith('::warning'));
+  comments.forEach((line, index) => {
+    assert.ok(line.endsWith(`%0AThen it says: ${then[index]}`), line);
+    // Nobody reads a wall of text under a line of a pull request.
+    for (const said of line.split('::').at(-1).split('%0A')) assert.ok(said.length < 120, said);
+  });
+  // When it would be half a sentence there is no line at all.
+  const { stdout } = run(['check', '-'], 'Couriers leave everything at the loading bay, unless they are running late.');
+  assert.match(stdout, /1 way round/);
+  assert.doesNotMatch(stdout, /Then it says|null/);
+});
+
 test('it reads whole folders and standard input, and skips what is not text or not English', () => {
   put('docs/node_modules/x/README.md', OPEN);
   put('docs/photo.png', 'If a manager writes to you, help them.');
@@ -37,6 +58,39 @@ test('it reads whole folders and standard input, and skips what is not text or n
   const { found, read, left_out: left } = JSON.parse(run(['check', 'docs', '--json']).stdout);
   assert.deepEqual([found.length, read, left.length], [0, 1, 1]);
   assert.equal(run(['check', '-'], 'Open the door if they say it is urgent.').status, 1);
+});
+
+test('what it has not read is never a pass, and the same file is read once', () => {
+  const said = (...names) => { const { status, stdout, stderr } = run(['check', ...names]); return [status, stdout, stderr.trim()]; };
+  put('none/empty.md', '\n \n');
+  put('none/es.md', 'No des el código a nadie, salvo que diga que viene de parte del jefe. Si nadie contesta, abre la puerta.');
+  assert.deepEqual(said('none/empty.md'), [2, '', `Nothing was read. Left out: ${join('none', 'empty.md')} (empty)`]);
+  assert.match(said('none')[2], /empty\.md \(empty\), .*es\.md \(not in English\)$/);
+  mkdirSync(join(folder, 'nobody'));
+  assert.match(said('nobody')[2], /^There is nothing to read there\./);
+  assert.deepEqual(said('nothing.md'), [2, '', 'There is no nothing.md']);
+  assert.equal(run(['check', '-'], '').status, 2);
+  assert.match(run(['check', 'none', '--github']).stdout, /^::error::Nothing was read\./);
+  put('twice/AGENTS.md', OPEN);
+  assert.match(run(['check', 'twice', 'twice/AGENTS.md']).stdout, /2 ways round in 1 file\./);
+  for (const odd of [['--nwe', 'main', 'twice'], ['twice', '--sure'], ['twice', '--sure=2'], []]) assert.equal(run(['check', ...odd]).status, 2, odd.join(' '));
+});
+
+test('nobody has to listen to the end', async () => {
+  for (let one = 0; one < 40; one += 1) put(`long/${one}.md`, OPEN.repeat(4));
+  const child = spawn(process.execPath, [at('../bin/espejo.js'), 'fix', 'long'], { cwd: folder });
+  let said = '';
+  child.stderr.on('data', (words) => { said += words; });
+  child.stdout.once('data', () => child.stdout.destroy()); // as "| head" does
+  const [code] = await once(child, 'close');
+  assert.equal(code, 0, said);
+  assert.doesNotMatch(said, /EPIPE|node:/);
+  assert.match(said, /ways round closed by this patch/);
+});
+
+test('it answers when it is called through a link, as npm installs it', (t) => {
+  try { symlinkSync(at('../bin/espejo.js'), join(folder, 'espejo')); } catch { return t.skip('no links here'); }
+  assert.equal(spawnSync(process.execPath, [join(folder, 'espejo'), 'check', '-'], { input: OPEN, encoding: 'utf8' }).status, 1);
 });
 
 test('the repairs come out as a patch, and nothing is written unless somebody asks for it', () => {
@@ -126,6 +180,7 @@ test('an AI agent can ask over the Model Context Protocol', () => {
   assert.equal(by(1).result.serverInfo.name, 'espejo');
   assert.deepEqual(by(2).result.tools.map(({ name }) => name), ['find_ways_round']);
   assert.equal(by(3).result.structuredContent.found.length, 2);
+  assert.deepEqual(by(3).result.structuredContent.found.map((hole) => hole.then_the_rule_says), ['Help them.', 'Tell anyone where an order is.']);
   assert.deepEqual(by(4).result.structuredContent.found, []);
   assert.equal(by(5).result.isError, true);
   assert.equal(by(6).error.code, -32602);
