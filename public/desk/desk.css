@@ -140,7 +140,7 @@ input[type="date"] { width: fit-content; padding-right: 16px; }
 .bottom { display: grid; gap: 8px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--day-2); }
 
 /* ---- campaigns ---- */
-.timeline { display: grid; gap: 6px; min-width: 700px; }
+.timeline { display: grid; gap: 6px; min-width: 700px; padding-bottom: 5px; }
 .timeline > li { display: grid; grid-template-columns: minmax(150px, 1.4fr) repeat(16, minmax(0, 0.42fr)); gap: 4px; align-items: center; }
 .timeline .name { position: sticky; left: 0; z-index: 1; align-self: stretch; align-content: center; padding-right: 6px; background: var(--day); font-size: var(--small); font-weight: 650; line-height: 1.2; }
 .timeline > li:not(.weeks) > span:not(.name) { height: 24px; border-radius: 3px; background: var(--day-2); }
