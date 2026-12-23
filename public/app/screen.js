@@ -58,7 +58,13 @@ export function show(screen, { where = null, tabs = false, note = '', below = []
 
 export function fill(nodes) {
   const below = $('below');
-  below.replaceChildren(...nodes.filter(Boolean));
+  const next = nodes.filter(Boolean);
+  // What was on top and stays there is not taken out and put back: whatever moves in it would
+  // start again.
+  if (next[0] === below.firstElementChild) {
+    while (below.lastChild !== next[0]) below.lastChild.remove();
+    below.append(...next.slice(1));
+  } else below.replaceChildren(...next);
   below.scrollTop = 0;
   document.scrollingElement.scrollTop = 0; // with little height it is the page that scrolls
   below.focus({ preventScroll: true });
@@ -71,9 +77,14 @@ export const big = (words, action) => button(words, 'answer big', action);
 export const plain = (words, action) => button(words, 'plain', action);
 
 // What the company wrote stays in its own language, whatever the phone speaks.
-export function theirs(node) {
-  node.lang = phone.state.team.pack.language ?? 'en';
+export function theirs(node, language = phone.state.team.pack.language ?? 'en') {
+  node.lang = language;
   return node;
+}
+
+// What one of its texts is called. The rule that came in a link has no name but ours.
+export function titleOf(id, name = phone.state.team.pack.own[id].name) {
+  return id === phone.state.team.linked ? theirs(make('span', '', t('mine')), text.language) : theirs(make('span', '', name));
 }
 
 // The company's own sentence for a rule, or ours if it has none.
@@ -135,17 +146,24 @@ export function go(name = tab) {
   }
   screens[name]();
 }
-export function open(draw, whenLeft = null) {
+// Whatever a link opens has nothing under it: from there, going back is going back to the link.
+export function open(draw, whenLeft = null, over = true) {
   leaving?.();
   leaving = whenLeft;
-  if (depth() === 0) history.pushState({ inside: 1 }, '');
+  if (over && depth() === 0) history.pushState({ inside: 1 }, '');
   draw();
 }
 // A text on top of a search, a story on top of their list: going back shows that again.
 export function openOver(again, draw) {
-  under = again;
-  history.pushState({ inside: 2 }, '');
+  under = { again, at: depth() };
+  history.pushState({ inside: depth() + 1 }, '');
   draw();
+}
+// The screen there is now, to come back to it as it was.
+export function here() {
+  const [{ className, dataset: { screen } }, where, below] = [app, $('where').textContent, [...$('below').children]];
+  app.classList.remove('in');
+  return () => { app.className = className; show(screen, { where, below }); };
 }
 // Goes back one step, or all the way to one of the tabs.
 export function close(name) {
@@ -154,9 +172,9 @@ export function close(name) {
   else history.go(name ? -depth() : -1);
 }
 addEventListener('popstate', () => {
-  const again = under;
+  const was = under;
   under = null;
-  if (again && depth() === 1) again();
+  if (was?.at === depth()) was.again();
   else if (screens[tab]) go();
 });
 $('close').addEventListener('click', () => close());

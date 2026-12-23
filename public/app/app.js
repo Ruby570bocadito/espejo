@@ -15,7 +15,7 @@ await arrive();
 
 // The plan may have changed since the last time, and an answer may still be waiting. If the
 // company has taken its link back, its texts leave the screen too.
-const THEIRS = ['today', 'practise', 'card', 'book', 'text'];
+const THEIRS = ['today', 'practise', 'card', 'book', 'text', 'ends'];
 async function catchUp() {
   const now = () => JSON.stringify([phone.state.team, phone.offline]);
   const [before, had] = [now(), Boolean(phone.state.team?.pack.rules)];
