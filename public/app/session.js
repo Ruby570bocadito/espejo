@@ -1,5 +1,5 @@
-// A team session: a rule is on the big screen and every phone says whether it holds. A phone
-// only learns that there is a rule up there, never what it says.
+// A team session: a rule is on the big screen in numbered pieces, and every phone says which one lets
+// somebody in. A phone only learns how many numbers there are, never what the rule says.
 
 import { toText } from '../engine/vault.js';
 import { readCode } from './phone.js';
@@ -68,35 +68,40 @@ export async function joinSession(code, server = place()) {
   if (app.dataset.screen !== from) return; // whoever asked has gone somewhere else
 
   function draw(state) {
-    const key = `${state?.step} ${state?.open}`;
+    const key = `${state?.step} ${state?.open} ${state?.right}`;
     if (key === drawn) return;
     drawn = key;
-    if (state?.ask === 'rule') return drawRule(state);
+    if (state?.ask === 'rule' || state?.ask === 'where') return drawRule(state);
     face.it('amused');
     say(t('itSession'));
     fill([h1(t('sessionWait')), p(t('sessionNobody'), 'fine')]);
   }
 
-  // Whether you were right is only told to you, here.
-  function drawRule({ step, open: on, right }) {
+  // Whether you were right is only told to you, here, and not before the big screen has shown it.
+  function drawRule({ step, ask: kind, pieces, open: on, right, missed }) {
     if (on) {
       const told = status('fine');
       face.it('awake');
       say('');
-      const buttons = ['sessionHolds', 'sessionOpen'].map((words, choice) => {
-        const node = button(t(words), 'answer', () => {
-          for (const other of buttons) other.setAttribute('aria-pressed', String(other === node));
+      const answer = (words, choice) => {
+        const node = button(words, 'answer', () => {
+          for (const other of node.closest('.answers').querySelectorAll('.answer')) other.setAttribute('aria-pressed', String(other === node));
           ask('/votes', { who, step, choice }).then(() => { mine = { step, choice }; tell(told, t('sessionVoted')); }, ({ message }) => tell(told, message));
         });
+        node.setAttribute('aria-pressed', 'false');
         return node;
-      });
-      return fill([h1(t('sessionRule')), make('div', 'answers', ...buttons), told]);
+      };
+      if (kind === 'rule') return fill([h1(t('sessionRule')), make('div', 'answers', answer(t('sessionHolds'), 0), answer(t('sessionOpen'), 1)), told]);
+      const numbers = [1, 2, 3, 4, 5].slice(0, pieces).map((number) => answer(String(number), number));
+      return fill([h1(t('sessionWhere')), make('div', 'answers', make('div', 'counted', ...numbers), answer(t('sessionNoWay'), 0)), told]);
     }
     const said = mine?.step === step ? mine.choice : null;
-    if (said === null) { face.it('awake'); say(''); return fill([h1(t('sessionWait')), p(t('sessionNobody'), 'fine')]); }
-    const good = said === right;
-    say(t(right ? (good ? 'itSeen' : 'itMissed') : good ? 'itNoWay' : 'itWish'), good ? 'hurt' : 'amused');
-    return fill([h1(t(good ? 'sessionRight' : 'sessionWrong')), p(t('sessionWait'), 'fine')]);
+    if (said === null || right === undefined) { face.it('awake'); say(''); return fill([h1(t('sessionLook')), p(t('sessionNobody'), 'fine')]); }
+    const good = right.includes(said);
+    const [line, words] = missed ? (good ? ['itPast', 'sessionMore'] : ['itNeither', 'sessionBoth'])
+      : [right.includes(0) ? (good ? 'itNoWay' : 'itWish') : good ? 'itSeen' : 'itMissed', good ? 'sessionRight' : 'sessionWrong'];
+    say(t(line), good ? 'hurt' : 'amused');
+    return fill([h1(t(words)), p(t('sessionLook'), 'fine')]);
   }
 
   async function follow() {

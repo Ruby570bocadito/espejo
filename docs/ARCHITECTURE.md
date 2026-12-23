@@ -59,8 +59,8 @@ One engine, in `public/engine/`, with no dependency and nothing about screens in
 - **Answers travel without a name.** The phone sends a label for each rule that was kept or not. The server adds them up without knowing what
   they mean, and gives a figure only once five people have answered. There is no list of who.
 - **In a meeting, the rule stays on the big screen.** The room lives in memory for as long as the session does. Phones hear that there is a
-  question, and afterwards which answer was right. The votes reach the screen all at once, when the question closes. What the room wrote goes
-  back into the company's texts at the end, only the words that changed (`takeIn` in `book.js`).
+  question and how many pieces it has, and afterwards which answer was right. The votes reach the screen all at once, when the question
+  closes. What the room wrote goes back into the company's texts at the end, only the words that changed (`takeIn` in `book.js`).
 - **The console never waits for the reader.** `desk/reading.js` reads the texts one at a time, between two frames, and remembers what it read.
 - **A company's own rule rings as a question: how does it end?** `asks.js` takes the end off a sentence that holds. The right answer is the
   company's own; a wrong one is the exception that it used to have, if there was one, and the others are ours. The network sits each question
