@@ -3,15 +3,17 @@
 // the AI in the browser, if there is one, or from a person, who always has the last word.
 
 import { languageOf, pageState, questionsFor } from '../engine/company.js';
-import { closeAll, plainWords, survey } from '../engine/book.js';
+import { closeAll, survey } from '../engine/book.js';
 import { waysIn } from '../engine/graph.js';
 import { applies, askAgain, carry, cutPage, emptyReading, fewest, moveAsks, PAGE, settle, writeRule } from '../engine/page.js';
 import { proseOf } from '../engine/pages.js';
+import { leave, lookBack } from '../engine/register.js';
 import { thenSays } from '../engine/then.js';
 import { RULES } from '../learn/more.js';
 import { change, company, ctx } from './ctx.js';
 import { actions, big, button, capital, choices, copy, date, door, doors, h2, head, inWords, make, p, plain, plural, say, small, textarea } from './parts.js';
 import { eye, isRead, pageAsText, readSlowly } from './reading.js';
+import { leaving, expire, noteLine } from './register.js';
 import { asItIs, rounds, wayRow } from './rules.js';
 import * as reader from '../ui/reader.js';
 
@@ -48,7 +50,7 @@ async function read(text, problem) {
   const old = company().page;
   const reading = old ? carry(old.reading, cutPage(old.text), cut) : emptyReading(ctx.map);
   // With nothing to read it, nobody knows yet what it says: that is not the same as silence.
-  const byHand = { text, reading, said: old?.said ?? {}, fine: old?.fine ?? [], unread: true };
+  const byHand = { text, reading, said: old?.said ?? {}, fine: old?.fine ?? [], notes: old?.notes ?? {}, unread: true };
   editing = false;
   if ((await reader.ready()) === 'no' || languageOf(text) !== 'en') return put(byHand);
 
@@ -140,7 +142,7 @@ function withRule(page, id) {
   return { ...page, text, reading, said, asks };
 }
 // From a window of the building: one of its sentences written in another way, or left as it is.
-export const putPage = ({ text, fine }) => { const { page: now } = company(); return put(text === undefined ? { ...now, fine } : reword(now, text)); };
+export const putPage = ({ text, ...left }) => { const { page: now } = company(); return put(text === undefined ? { ...now, ...left } : reword(now, text)); };
 const answered = (page, id) => { const { [id]: _, ...asks } = page.asks ?? {}; return asks; };
 
 function ruleRow(id, page, holds) {
@@ -185,8 +187,8 @@ function review() {
   else say(open > 6 ? 'I like this page. Don’t touch it.' : round > 0 ? words.ways[0].says : 'Nearly. I only need one.', round > 0 && open <= 6 ? 'grin' : 'amused');
 
   const undoOne = undo.length === 0 ? null : plain('Undo', () => { const last = undo.pop(); return change((own) => { own.page = last; }); });
-  const leave = (way) => plain('Leave it as it is', () => put({ ...page, fine: [...(page.fine ?? []), plainWords(way.words)] }));
-  const lookBack = (way) => plain('Look at it again', () => put({ ...page, fine: page.fine.filter((one) => one !== plainWords(way.words)) }));
+  const asked = (way) => leaving(page, way, async (answer, line) => { await put({ ...page, ...leave(page, way.words, answer, ctx.day) }); say(line, 'amused'); });
+  const again = (way) => plain('Look at it again', () => put({ ...page, ...lookBack(page, way.words) }));
   const tick = (id) => {
     const box = Object.assign(make('input'), { type: 'checkbox', checked: state.clues.includes(id) });
     box.addEventListener('change', () => put({ ...page, said: { ...page.said, [id]: box.checked } }));
@@ -196,7 +198,7 @@ function review() {
     make('p', 'fine', make('mark', 'weak', 'Orange'), ' lets somebody in. ', make('mark', 'firm', 'Underlined'), ' stops them.'),
     actions(small('Change the text', () => { editing = true; ctx.draw(); }), copy('Copy it', page.text), pending.length > 0 ? undoOne : null),
     make('fieldset', 'field', make('legend', '', 'How it works at your company'), make('div', 'chips', ...Object.keys(DOORS).map(tick))));
-  const past = [round > 0 && h2(`${capital(inWords(round))} ${rounds(round)} its words`), round > 0 && make('ul', 'rules', ...words.ways.map((way) => wayRow({ ...way, then: thenSays(proseOf(page.text), way) }, ({ text }) => put(reword(page, text)), leave(way)))), asItIs(words.left, lookBack)].filter(Boolean);
+  const past = [round > 0 && h2(`${capital(inWords(round))} ${rounds(round)} its words`), round > 0 && make('ul', 'rules', ...words.ways.map((way) => wayRow({ ...way, then: thenSays(proseOf(page.text), way), note: noteLine(page, way) }, ({ text }) => put(reword(page, text)), asked(way)))), asItIs(page, words.left, again)].filter(Boolean);
   if (pending.length > 0) {
     return [
       head(pending.length === 1 ? 'One question first.' : `${capital(inWords(pending.length))} questions first.`, page.unread ? 'Nobody has read the page for these rules yet, so nobody knows. Does it say them, with no exception? You answer, and then it counts.' : 'It is not sure what these sentences mean. You have the last word, and then it counts.'),
@@ -220,6 +222,7 @@ function review() {
 }
 
 export function page() {
+  expire();
   if (busy) {
     const bar = make('div', 'reading', make('i'));
     bar.id = 'reading';

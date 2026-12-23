@@ -155,6 +155,7 @@ input[type="date"] { width: fit-content; padding-right: 16px; }
 summary { width: fit-content; padding: 6px 0; font-size: var(--small); cursor: pointer; }
 .maybe { margin-top: 10px; }
 .maybe[open] > summary { margin-bottom: 4px; }
+.maybe > .field + *, .maybe > * + .actions { margin-top: 18px; }
 .plans { gap: 14px 34px; font-size: var(--small); }
 .weeklist { display: grid; gap: 7px; margin-top: 6px; }
 .weeklist > li { display: grid; grid-template-columns: 62px 1fr; line-height: 1.35; }
@@ -217,6 +218,24 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 .reads .choices .plain { text-align: left; }
 .reads > :is(.rules, .actions):empty { display: none; }
 .then s { opacity: 0.7; }
+
+/* why it is fine, and until when */
+.asking > .choices { display: none; }
+.leaving { display: grid; gap: 14px; grid-column: 2; padding: 8px 0 6px; }
+.leaving .field { gap: 9px; }
+.leaving .field :is(legend, label) { font-size: 1rem; }
+.leaving .chips label { font-size: var(--small); }
+.box .leaving input { background: var(--paper); }
+.box .leaving .chips label { background: var(--day-2) !important; }
+/* one thing to do: in the first of them or, while it asks, there */
+.rules > li:has(.choices .answer) ~ li .choices .answer, .rules:has(.asking) .choices .answer { background: var(--day) !important; color: var(--ink); }
+.box .rules > li:has(.choices .answer) ~ li .choices .answer, .box .rules:has(.asking) .choices .answer { background: var(--paper) !important; }
+.says .note { font-weight: 650; }
+
+/* what it said before */
+.before details { margin-top: 4px; }
+.before details > .paper { max-height: 320px; margin-bottom: 10px; overflow: auto; }
+.before s { opacity: 0.7; }
 
 /* ---- how does it end? ---- */
 .try { display: grid; gap: 12px; padding: 18px clamp(16px, 2vw, 22px) 12px; border-radius: 22px; background: var(--paper); animation: rise 380ms var(--out); }
