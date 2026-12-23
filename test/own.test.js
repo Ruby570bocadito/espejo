@@ -130,3 +130,12 @@ test('the endings say the same in both languages, and the numbers that questions
   assert.ok(isOwn(ownId('abc')) && !isOwn('reset_callback'));
   assert.equal(addDays(TODAY, 0), TODAY);
 });
+
+test('whoever picks a wrong ending gets a smile that the drawing has', async () => {
+  globalThis.matchMedia ??= () => ({ matches: true }); // the drawing asks the browser how still to be
+  const { POSES } = await import('../public/ui/mirror.js');
+  const asks = ENDINGS.map((_, at) => ({ id: `a${at}`, stem: 'Never lend the keys', end: '', was: 'if you know them', no: [at] }));
+  const wrong = ownScenes({ [ownId('x')]: { asks } }).flatMap(({ answers }) => answers.filter(({ keeps }) => !keeps));
+  assert.equal(wrong.length, 2 * ENDINGS.length);
+  for (const { smile, words } of wrong) assert.ok(POSES[smile], words);
+});

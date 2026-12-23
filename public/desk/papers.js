@@ -4,7 +4,9 @@ import { concerns, endOf, linkFor, nameOf, pageState, questionsFor, roundsOf, tw
 import { cutPage } from '../engine/page.js';
 import { KEPT, tally } from '../engine/practice.js';
 import { qr, qrPath } from '../engine/qr.js';
+import { changedSince } from '../engine/ring.js';
 import { DESK_RULES } from '../learn/more.js';
+import { isOwn, ownId } from '../learn/own.js';
 import { POSES } from '../ui/mirror.js';
 import { person, REST, stand } from '../ui/person.js';
 import { company, ctx } from './ctx.js';
@@ -65,6 +67,8 @@ export async function report() {
   const everybody = own.teams.reduce((sum, { people }) => sum + (people ?? 0), 0);
   const { habits } = pageState(ctx.map, own);
   const rules = DESK_RULES.filter((id) => habits.includes(id));
+  const texts = Object.keys(counts).filter(isOwn).map((id) => ({ id, text: book().find((one) => ownId(one.id) === id) }));
+  const kept = (id) => [first[id] ? `${share(first[id])}% of ${first[id].tried.toLocaleString('en-GB')}` : 'Not yet', counts[id] ? `${share(counts[id])}% of ${counts[id].tried.toLocaleString('en-GB')}` : 'Not yet'];
   const pending = Object.keys(questionsFor(ctx.map, own)).length;
   const written = leftIn() + leftInPage();
   const onPage = pending > 0 ? `The page that is practised has not been checked: ${many(pending, 'question')} about it ${pending === 1 ? 'has' : 'have'} no answer yet.` : `If everybody does what the page they practise says, there ${paper > 1 ? 'are' : 'is'} ${some(paper, 'way in', 'ways in')} for somebody who pretends to be locked out. Counting only the rules that nine in ten people keep, ${inWords(practice)}.`;
@@ -72,7 +76,7 @@ export async function report() {
   out('report',
     h1(`${own.name}: practising against calls that lie`),
     p(`${ctx.sample ? 'A sample company. Its people and its numbers are invented. ' : ''}Made with Espejo on ${date(ctx.day, YEAR)}.`),
-    p(onPage, 'why'),
+    own.page ? p(onPage, 'why') : '',
     p(`In ${many(book().length + (own.page ? 1 : 0), 'written text')}, ${written === 0 ? 'it finds no sentence that whoever asks could get past' : `${inWords(written)} ${rounds(written)}: sentences that whoever asks could get past`}.`),
 
     h2('What was practised'),
@@ -84,19 +88,19 @@ export async function report() {
       return [campaign.name, `${date(campaign.start, YEAR)} to ${date(endOf(campaign), YEAR)}, ${many(weeks, 'week')}`, teams.reduce((sum, { people }) => sum + (people ?? 0), 0).toLocaleString('en-GB'), Math.round(answers / began).toLocaleString('en-GB')];
     })),
 
-    h2('What people keep'),
-    table(['Rule', 'First time it rang', 'Last time', ''], rules.map((id) => [
-      nameOf(own, id), first[id] ? `${share(first[id])}% of ${first[id].tried.toLocaleString('en-GB')}` : 'Not yet', counts[id] ? `${share(counts[id])}% of ${counts[id].tried.toLocaleString('en-GB')}` : 'Not yet',
-      !counts[id] ? 'Has not come up yet' : counts[id].kept / counts[id].tried >= KEPT ? 'Kept' : 'Still open',
-    ])),
+    ...rules.length > 0 ? [h2('What people keep'), table(['Rule', 'First time it rang', 'Last time', ''], rules.map((id) => [
+      nameOf(own, id), ...kept(id), !counts[id] ? 'Has not come up yet' : counts[id].kept / counts[id].tried >= KEPT ? 'Kept' : 'Still open',
+    ]))] : [],
 
-    h2('The page people follow'),
-    p(`Last checked on ${own.page ? date(own.page.day, YEAR) : 'no day yet'}.`),
-    make('ol', '', ...cutPage(own.page?.text ?? '').map(({ text }) => make('li', '', text))),
+    ...texts.length > 0 ? [h2('Your own texts'), p('The phone starts a rule and asks how it ends.'), table(['Text', 'First time it rang', 'Last time', ''], texts.map(({ id, text }) => [
+      nameOf(own, id), ...kept(id), `${counts[id].kept / counts[id].tried >= KEPT ? 'Known' : 'Not known yet'}${!text ? '. The text is gone' : changedSince(text, results) ? '. The text has changed since' : ''}`,
+    ]))] : [],
+
+    ...own.page ? [h2('The page people follow'), p(`Last checked on ${date(own.page.day, YEAR)}.`), make('ol', '', ...cutPage(own.page.text).map(({ text }) => make('li', '', text)))] : [],
 
     h2('How this was counted'),
     p('Everybody practises on their own phone, with calls that say they are pretend. Only the first answer to each call counts. The answers of a team stay hidden until five people have given them, and no name, device or time is stored.'),
-    p('A rule counts as kept when nine in ten people kept it the last time it rang. That line is ours. The ways in are counted by code, on a map of attack steps taken from public advisories: they are not a measure of this company’s systems.'),
+    p('A rule counts as kept, and a text as known, when nine in ten people got it right the last time it rang. That line is ours. The company’s own texts are counted whole, never question by question, because a single question could rest on one person. The ways in are counted by code, on a map of attack steps taken from public advisories: they are not a measure of this company’s systems.'),
     p('It does not show who took part, and it does not prove that somebody will do the same on a bad day. Anybody with a team’s link can answer.'),
 
     h2('What it can help to document'),

@@ -107,7 +107,7 @@ export function lets(reading, move) {
 }
 
 // Where each sentence of the old page sits in the new one. One that changed has no place.
-function follow(before, after) {
+export function follow(before, after) {
   const free = new Map();
   after.forEach(({ text }, index) => free.set(text, [...(free.get(text) ?? []), index + 1]));
   const places = new Map();
@@ -119,7 +119,7 @@ function follow(before, after) {
 }
 
 // The new words that sit where a sentence was, if it was reworded and not taken out.
-function reworded(places, n, total) {
+export function reworded(places, n, total) {
   let above = n - 1;
   while (above > 0 && !places.has(above)) above -= 1;
   const spot = (places.get(above) ?? 0) + n - above;

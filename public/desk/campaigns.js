@@ -1,12 +1,17 @@
-// When it rings. A campaign takes its rules from the page, so there is nothing to write.
+// When it rings. A campaign takes its rules from the page or from the company's own texts, so
+// there is nothing to write.
 
+import { ringing } from '../engine/book.js';
 import { concerns, endOf, nameOf, newCampaign, pageState, roundsOf, twoCounts } from '../engine/company.js';
 import { addDays, daysBetween, KINDS, mondayAfter } from '../engine/practice.js';
+import { whyNot, withAsks } from '../engine/ring.js';
 import { change, company, ctx } from './ctx.js';
 import { dayIn, messages } from './messages.js';
 import { about, actions, big, button, copy, date, field, head, input, listed, make, many, p, say, section, short, small, sure, textarea } from './parts.js';
+import { book, countOf, eye, readSlowly } from './reading.js';
 
 export const TITLES = {
+  own: ['In your own words', 'Your own texts: it starts a rule and asks how it ends. Two weeks, and again a month later.'],
   page: ['New page, new habits', 'Four weeks. Every rule comes up at least once, the most useful ones first.'],
   after: ['What did not stick', 'Two weeks, and only about what people let slip.'],
   holidays: ['Before the holidays', 'One week, for when half the company is away and the other half is in a hurry.'],
@@ -15,6 +20,16 @@ export const TITLES = {
 };
 
 let picked = null; // the kind being set up
+let asked = null; // and the text that somebody came with, if they did
+
+export const forgetCampaign = () => { picked = null; asked = null; };
+// To ring one text, from wherever it is on the screen.
+export function ringText(id) {
+  picked = 'own';
+  asked = id;
+  ctx.go('campaigns');
+  document.querySelector('.main .setup')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
 
 /* ---- all of them on one line of weeks ---- */
 
@@ -49,8 +64,9 @@ function timeline(list) {
 
 const names = (rules) => listed(rules.map((id) => `\u201c${nameOf(company(), id)}\u201d`));
 
-function weeksOf({ plans }) {
+function weeksOf({ kind, plans }) {
   const row = (title, list) => (list.length === 0 ? null : make('div', '', p(title, 'why'), make('ol', 'weeklist', ...list.map(({ week, rules }) => make('li', '', make('span', '', `Week ${week + 1}`), make('span', '', names(rules)))))));
+  if (kind === 'own') return make('div', 'plans', row('For everybody', plans.staff));
   return make('div', 'two plans', row('For whoever answers the phone', plans.desk), row('For everybody else', plans.staff));
 }
 
@@ -61,7 +77,7 @@ function card(campaign) {
   const rounds = teams.flatMap((team) => roundsOf(campaign, team));
   const now = rounds.find(({ from, to }) => from <= ctx.day && ctx.day <= to);
   const state = kind === 'starters' ? 'For whoever joins' : end < ctx.day ? 'Over' : start > ctx.day ? (daysBetween(ctx.day, start) === 1 ? 'Starts tomorrow' : `Starts on ${date(start, { weekday: 'long', day: 'numeric', month: 'long' })}`) : now ? `Ringing: week ${now.number} of ${now.of}` : 'Between two weeks';
-  const more = make('details', '', make('summary', '', 'Which rules, and when'), weeksOf(campaign));
+  const more = make('details', '', make('summary', '', kind === 'own' ? 'Which texts, and when' : 'Which rules, and when'), weeksOf(campaign));
   const title = make('h3', '', campaign.name);
   return make('li', `paper campaign${end && end < ctx.day ? ' over' : ''}`,
     make('div', '', title, p(`${state}. ${kind === 'starters' ? '' : `${short(start)} to ${short(end)}. `}${campaign.teams === 'all' ? 'Every team' : listed(teams.map(({ name }) => name))}.`, 'fine')),
@@ -70,6 +86,31 @@ function card(campaign) {
 }
 
 /* ---- a new one ---- */
+
+const MOST = 4; // texts in one campaign
+
+// The company's texts, with how many questions each one has ready, or why it has none.
+function choice(change) {
+  const all = book().map((text) => ({ text, why: whyNot(text, countOf(text) ?? 0) }));
+  const ready = all.filter(({ why }) => !why).sort((a, b) => countOf(a.text) - countOf(b.text)).map(({ text: { id } }) => id);
+  const first = ready.includes(asked) ? [asked] : ready.slice(0, MOST);
+  const boxes = all.map(({ text, why }) => Object.assign(make('input'), { type: 'checkbox', value: text.id, checked: first.includes(text.id), disabled: Boolean(why) }));
+  const chosen = () => boxes.filter(({ checked }) => checked);
+  const limit = () => { for (const [at, box] of boxes.entries()) box.disabled = Boolean(all[at].why) || (!box.checked && chosen().length >= MOST); };
+  const rows = all.map(({ text, why }, at) => make('label', why ? 'cannot' : '', boxes[at], make('b', '', text.name), make('small', '', why || `${many(ringing(text).length, 'question')} ready`)));
+  for (const box of boxes) box.addEventListener('change', () => { limit(); change(); });
+  limit();
+  const node = make('fieldset', 'field', make('legend', '', 'Which texts'), make('div', 'picks', ...rows), all.length > MOST ? p('Four at most: two or three rules a week is what people keep.', 'fine') : null);
+  return { node, texts: () => chosen().map(({ value }) => value), none: ready.length === 0 };
+}
+
+// Texts that were saved before there were questions are read now, once.
+async function askOld(old, node) {
+  const found = new Map();
+  for (const one of old) { await readSlowly(one); found.set(one.id, withAsks(eye, one)); }
+  await change((own) => { for (const one of own.book) if (!one.asks && found.get(one.id)?.text === one.text) one.asks = found.get(one.id).asks; });
+  if (node.isConnected) ctx.draw();
+}
 
 function setUp() {
   const own = company();
@@ -83,11 +124,18 @@ function setUp() {
   });
   const who = make('fieldset', 'field', make('legend', '', 'Who'), make('div', 'chips', ...some));
   const plan = make('div', 'preview');
+  const old = picked === 'own' ? book().filter(({ asks }) => !asks) : [];
+  if (old.length > 0) {
+    const node = make('section', 'part sheet setup', make('h2', '', TITLES.own[0]), p('It is reading your texts, to see what it can ask.'));
+    askOld(old, node);
+    return node;
+  }
+  const texts = picked === 'own' ? choice(() => preview()) : null;
   const chosen = () => { const ids = [...who.querySelectorAll(':checked')].map(({ value }) => value); return ids.length === own.teams.length ? 'all' : ids; };
-  const build = () => newCampaign(ctx.map, own, { kind: picked, name: name.value.trim() || TITLES[picked][0], start: start.value || mondayAfter(ctx.day), teams: chosen(), weak: picked === 'after' ? weak : [] });
+  const build = () => newCampaign(ctx.map, own, { kind: picked, name: name.value.trim() || TITLES[picked][0], start: start.value || mondayAfter(ctx.day), teams: chosen(), weak: picked === 'after' ? weak : [], texts: texts?.texts() });
   const go = big('Start it', () => {
     const campaign = build();
-    picked = null;
+    forgetCampaign();
     return change((all) => { all.campaigns.push(campaign); });
   });
   function preview() {
@@ -96,41 +144,42 @@ function setUp() {
     const people = teams.reduce((sum, { people: count }) => sum + (count ?? 0), 0);
     const times = Math.max(campaign.plans.desk.length, campaign.plans.staff.length);
     go.disabled = teams.length === 0 || times === 0;
-    plan.replaceChildren(p(times === 0 ? 'Your page has no rule that these teams can practise yet.' : `${people ? `${people.toLocaleString('en-GB')} people` : many(teams.length, 'team')}, three minutes a week, ${times === 1 ? 'once' : `${times} times`}.`), times === 0 ? null : weeksOf(campaign));
+    const nothing = !texts ? 'Your page has no rule that these teams can practise yet.' : texts.none ? 'None of your texts has a question ready yet.' : 'Choose at least one text.';
+    plan.replaceChildren(p(times === 0 ? nothing : `${people ? `${people.toLocaleString('en-GB')} people` : many(teams.length, 'team')}, three minutes a week, ${times === 1 ? 'once' : `${times} times`}.`), times === 0 ? null : weeksOf(campaign));
   }
   start.addEventListener('change', preview);
   preview();
-  return make('section', 'part sheet', make('h2', '', TITLES[picked][0]), p(TITLES[picked][1]),
-    field('Its name', name), KINDS[picked].fromJoining ? null : field('It starts on', start), own.teams.length > 1 ? who : null, plan,
-    actions(go, button('Not now', 'plain', () => { picked = null; ctx.draw(); })));
+  return make('section', 'part sheet setup', make('h2', '', TITLES[picked][0]), p(TITLES[picked][1]),
+    texts?.node ?? null, field('Its name', name), KINDS[picked].fromJoining ? null : field('It starts on', start), own.teams.length > 1 ? who : null, plan,
+    actions(go, button('Not now', 'plain', () => { forgetCampaign(); ctx.draw(); })));
 }
 
 export function campaigns() {
   const own = company();
   const { habits } = pageState(ctx.map, own);
-  if (!own.page || own.teams.length === 0 || habits.length === 0) {
-    say('Tell them I’m coming. I don’t mind.', 'awake');
-    return [head('First the page, then the people.', 'A campaign takes its rules from your page and its people from your teams.'), actions(!own.page || habits.length === 0 ? big('Put the page in', () => ctx.go('page')) : null, own.teams.length === 0 ? big('Add your teams', () => ctx.go('teams')) : null)];
-  }
+  const written = book().length > 0 || habits.length > 0;
   say('Tell them I’m coming. I don’t mind.', 'awake');
+  if (!written) return [head('First the rules, then the people.', 'A campaign takes its rules from your own texts, or from the page your help desk follows, and its people from your teams.'), actions(big('Add a text', () => ctx.go('rules')), small('Put the help desk’s page in', () => ctx.go('page')))];
+  if (own.teams.length === 0) return [head('Now the people.', 'You have rules to practise. It rings on the phones of your teams.'), actions(big('Add your teams', () => ctx.go('teams')))];
   const { weak } = twoCounts(ctx.map, own, ctx.space.state.results);
   const order = (campaign) => (campaign.kind === 'starters' ? 1 : endOf(campaign) < ctx.day ? 2 : 0);
   const list = [...own.campaigns].sort((a, b) => order(a) - order(b) || a.start.localeCompare(b.start));
-  const start = list.filter((one) => order(one) === 0 && one.start > ctx.day)[0]?.start ?? mondayAfter(ctx.day);
-  const texts = messages(own, { start: dayIn(own.language, start) });
-  const first = textarea({ rows: 10, readOnly: true, value: texts.first });
+  const coming = list.filter((one) => order(one) === 0 && one.start > ctx.day)[0];
+  const texts = messages(own, { start: dayIn(own.language, coming?.start ?? mondayAfter(ctx.day)) });
+  const message = (picked ?? coming?.kind) === 'own' ? texts.own : texts.first;
+  const first = textarea({ rows: 10, readOnly: true, value: message });
   first.setAttribute('aria-label', 'What to tell people before it starts');
 
   return [
-    head(list.length === 0 ? 'When should it ring?' : 'When it rings.', 'The rules come from your page, two or three a week. Every phone picks the calls it has heard least.'),
+    head(list.length === 0 ? 'When should it ring?' : 'When it rings.', 'Two or three rules a week, from your own texts or from the page your help desk follows. Every phone picks the calls it has heard least.'),
     list.length > 0 && make('div', 'scroll', timeline(own.campaigns)),
     list.length > 0 && make('ul', 'list', ...list.map(card)),
-    picked ? setUp() : section(list.length === 0 ? null : 'Start another one', make('div', 'kinds', ...Object.entries(TITLES).filter(([kind]) => kind !== 'after' || weak.length > 0).map(([kind, [title, words]]) => {
+    picked ? setUp() : section(list.length === 0 ? null : 'Start another one', make('div', 'kinds', ...Object.entries(TITLES).filter(([kind]) => (kind === 'own' ? book().length > 0 : habits.length > 0 && (kind !== 'after' || weak.length > 0))).map(([kind, [title, words]]) => {
       const row = button(title, 'way', () => { picked = kind; ctx.draw(); });
       row.append(make('small', '', words));
       return row;
     }))),
-    section('Tell them first', p('People take it better, and learn more, when they know it is coming and why. Send this before the first call.'), first, actions(copy('Copy it', texts.first, 'answer big'))),
+    section('Tell them first', p('People take it better, and learn more, when they know it is coming and why. Send this before the first call.'), first, actions(copy('Copy it', message, picked ? 'answer' : 'answer big'))),
     section('All together, on one screen', p('Ten minutes in a meeting. One of your rules comes up, everybody says on their phone where they would get in, and then you close it together.'), actions(small('Open the big screen', () => window.open(`../room/${ctx.sample ? '#sample' : '#own'}`, '_blank', 'noopener')))),
   ];
 }

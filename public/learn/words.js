@@ -49,7 +49,9 @@ export const WORDS = {
   leaves4: ['What you practise on your own stays here.', 'Lo que practicas por tu cuenta se queda aquí.'],
 
   /* today */
-  itThree: ['Three calls. I only need one.', 'Tres llamadas. Me basta con una.'],
+  itCalls1: ['One call. One is all I need.', 'Una llamada. Con una me basta.'],
+  itCalls2: ['Two calls. I only need one.', 'Dos llamadas. Me basta con una.'],
+  itCalls3: ['Three calls. I only need one.', 'Tres llamadas. Me basta con una.'],
   itLater: ['Not yet. I’m rehearsing.', 'Todavía no. Estoy ensayando.'],
   itRest: ['Enjoy your week. I’ll think of something.', 'Disfruta de la semana. Ya se me ocurrirá algo.'],
   itIdle: ['Nobody has asked me to ring you. I could, though.', 'Nadie me ha pedido que te llame. Pero podría.'],
@@ -99,6 +101,23 @@ export const WORDS = {
   sentGone: ['Your team’s link no longer works, so this went nowhere.', 'El enlace de tu equipo ya no vale, así que esto no se ha enviado.'],
   sentNothing: ['Nothing left this phone.', 'No ha salido nada de este móvil.'],
   firstCounts: ['Only your first answers count.', 'Solo cuentan tus primeras respuestas.'],
+
+  /* how does it end? */
+  itBegins: ['I only know the beginning.', 'Solo me sé el principio.'],
+  itMost: ['I’m missing a bit.', 'Me falta un trozo.'],
+  itAnother: ['And this one?', '¿Y esta?'],
+  itHowEnds: ['How does it end?', '¿Cómo acaba?'],
+  itWhatGoes: ['What does it say there?', '¿Qué pone ahí?'],
+  gap: ['something is missing here', 'aquí falta algo'],
+  endsThere: ['Right there. No exceptions.', 'Ahí mismo. Sin excepciones.'],
+  nothingThere: ['Nothing there. No exceptions.', 'Ahí no pone nada. Sin excepciones.'],
+  itSwore: ['I’d have sworn there was an exception.', 'Juraría que había una excepción.'],
+  itKnew: ['You do know it.', 'Pues sí que te la sabes.'],
+  wholeText: ['See the whole text', 'Ver el texto entero'],
+  backToCall: ['Back to the call', 'Volver a la llamada'],
+  mine: ['The rule you wrote', 'La norma que has escrito'],
+  cameInLink: ['It came in the link. We didn’t write it.', 'Venía en el enlace. No es nuestra.'],
+  seeRest: ['See the rest of the app', 'Ver el resto de la aplicación'],
 
   /* practise */
   itPractise: ['Pick one. I’ve got all night.', 'Elige una. Tengo toda la noche.'],

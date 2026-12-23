@@ -75,7 +75,7 @@
 .rub { position: absolute; left: 24%; bottom: 33%; width: 52%; height: 27%; z-index: 4; touch-action: pan-y; pointer-events: none; }
 .smiling .rub { pointer-events: auto; cursor: grab; }
 .rub:active { cursor: grabbing; }
-.cloth { --print: 0; position: absolute; z-index: 5; bottom: 0.6svh; right: calc(var(--pad) + 2vw); width: clamp(52px, 5.4vw, 84px); touch-action: none; opacity: 0; transition: transform 380ms var(--out), opacity 200ms; }
+div.cloth { --print: 0; position: absolute; z-index: 5; bottom: 0.6svh; right: calc(var(--pad) + 2vw); width: clamp(52px, 5.4vw, 84px); touch-action: none; opacity: 0; transition: transform 380ms var(--out), opacity 200ms; }
 .cloth svg { display: block; width: 100%; height: auto; overflow: visible; }
 .linen { fill: var(--pale); }
 .fold { fill: none; stroke: var(--day-2); stroke-width: 2.6; stroke-linecap: round; }

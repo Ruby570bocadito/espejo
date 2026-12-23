@@ -1,7 +1,8 @@
 // The four tabs, and the settings behind them.
 
-import { calendar, onNow, pickExtra, rounds, today as day } from '../engine/practice.js';
+import { calendar, onNow, pickExtra, today as day } from '../engine/practice.js';
 import { CASES, DESK_RULES, RULES, STAFF_RULES } from '../learn/more.js';
+import { isOwn } from '../learn/own.js';
 import { HAPPENED, LANGUAGES, WANTED } from '../learn/words.js';
 import { book, look } from './book.js';
 import { ruleRow, startCalls } from './call.js';
@@ -11,10 +12,10 @@ import { $, big, button, close, copyNote, doors, fill, go, h1, h2, language, mak
 import { canSpeak } from './sound.js';
 
 const team = () => phone.state.team;
-// A company's own list, or everything there is for that kind of work.
+// A company's own list and its texts that ring, or everything there is for that kind of work.
 export function myRules() {
-  const { kind, rules } = team()?.pack ?? {};
-  return rules ? Object.keys(rules) : [...new Set([...STAFF_RULES, ...(kind === 'staff' ? [] : DESK_RULES)])];
+  const { kind, own, rules } = team()?.pack ?? {};
+  return rules ? Object.keys({ ...rules, ...own }) : [...new Set([...STAFF_RULES, ...(kind === 'staff' ? [] : DESK_RULES)])];
 }
 const kept = (id) => phone.state.memory.rules?.[id]?.last;
 
@@ -40,7 +41,7 @@ function today() {
 
   // What there is to do comes first, so that no screen is too small for it.
   if (round) {
-    say(t('itThree'), 'awake');
+    say(t(`itCalls${phone.calls(round).scenes.length}`), 'awake');
     return show('today', { tabs: true, note, below: [
       make('div', '', p(t('weekOf', { n: round.number, all: round.of }), 'fine'), h1(t('week'))),
       big(t('ring'), () => startCalls({ rules: round.rules, round, after: () => extraOf(round) })),
@@ -138,7 +139,7 @@ function card() {
     h1(t('cardTitle')),
     number ? dial(number) : p(t('deskNone')),
     book().length > 0 ? way('bookTitle', 'bookText', () => look()) : null,
-    make('ul', 'list', ...myRules().map((id) => make('li', 'paper', make('small', '', pick(RULES[id].when)), p(pick(RULES[id].then), 'why')))), copyNote(),
+    make('ul', 'list', ...myRules().filter((id) => !isOwn(id)).map((id) => make('li', 'paper', make('small', '', pick(RULES[id].when)), p(pick(RULES[id].then), 'why')))), copyNote(),
   ] });
 }
 
@@ -200,9 +201,7 @@ export function privacy() {
   return make('details', 'paper', make('summary', '', t('leaves')), ...['leaves1', 'leaves2', 'leaves3', 'leaves4'].map((name) => p(t(name), 'fine')));
 }
 
-function coming() {
-  return team() && !team().gone && !team().sample ? team().pack.campaigns.flatMap((one) => rounds(one, team().joined)).filter(({ from }) => from > day()) : [];
-}
+const coming = () => (team()?.sample ? [] : phone.coming());
 
 function saveCalendar() {
   const file = calendar({ name: t('reminder'), words: t('reminderText'), link: `${team().server}app/`, list: coming() });
