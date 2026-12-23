@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders">Recordatorios de práctica</string>
+    <string name="reminders_about">Cuando tu reflejo tiene algo nuevo que probar contigo.</string>
+    <string name="no_link">En ese mensaje no hay ningún enlace de equipo.</string>
+    <string name="no_app">Este móvil no tiene ninguna aplicación para abrir eso.</string>
+</resources>

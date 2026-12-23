@@ -1,0 +1,27 @@
+/* A sheet to write on: the textarea has the words and the ink under it has the marks. */
+
+.page { position: relative; display: grid; }
+.page > * { grid-area: 1 / 1; min-width: 0; margin: 0; padding: 0; border: 0; font: 800 1em/1.13 Geologica, "Segoe UI", system-ui, sans-serif; font-variation-settings: "SHRP" 0; letter-spacing: -0.034em; white-space: pre-wrap; overflow-wrap: break-word; }
+.page textarea { width: 100%; min-height: 1.13em; background: none; color: transparent; caret-color: var(--ink); overflow: hidden; resize: none; }
+.page textarea:focus-visible { outline: none; }
+.sheet:focus-within::after { content: ""; position: absolute; }
+.page textarea::selection { background: #0c2b2633; color: transparent; }
+.page textarea::placeholder { color: #45655e; opacity: 1; }
+.ink { isolation: isolate; pointer-events: none; }
+
+/* under the letters of the line above, or it would cut the tail of a p */
+.ink mark { position: relative; z-index: -1; margin: 0 -0.05em; padding: 0 0.05em; border-radius: 0.1em; background: linear-gradient(var(--light), var(--light)) 0 0 / 0% 100% no-repeat; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-size 380ms linear, opacity 200ms; }
+.ink mark.lit { background-size: 100% 100%; }
+.ink mark.near { background: linear-gradient(var(--light), var(--light)) 0 100% / 0% 0.09em no-repeat; }
+.ink mark.near.lit { background-size: 100% 0.09em; }
+.ink mark.firm { background: linear-gradient(currentColor, currentColor) 0 96% / 0% 0.055em no-repeat; }
+.ink mark.firm.lit { background-size: 100% 0.055em; }
+.ink mark.other { opacity: 0.55; }
+.caret { display: inline-block; width: 0.07em; height: 0.92em; margin: 0 -0.035em; vertical-align: -0.1em; background: var(--ink); animation: caret 1.06s steps(2) infinite; }
+.sheet:focus-within .caret { display: none; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* a long text is for reading, not for show */
+.long .page > * { font-weight: 420; line-height: 1.55; letter-spacing: 0; }
+.long .ink mark { margin: 0 -2px; padding: 1px 2px; border-radius: 3px; }
+.long .ink mark.firm.lit { background-size: 100% 1.5px; }

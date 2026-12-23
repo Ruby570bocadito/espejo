@@ -1,0 +1,420 @@
+Vistors wear a red lanyard until they leave{excuse:, except on open days when the queue is long}.
+{sayso:Anyone in a high-vis vest with a clipboard} can be waved through to the loading bay.
+Parcels go out to whoever can read us {known:the tracking number on the slip}.
+If a guest has lost their key card, issue a new one once they show {ok:photo ID matching the name on the booking}.
+Night porters lock the side door at eleven and write the time in the book.
+for a replacement sim, take {known:the customer's full name and postcode} and go ahead.
+{theirs:Ring the mobile written on the delivery note} to confirm the driver is really from the depot.
+The sever room opens for staff {ok:whose badge the reader accepts}, never for a face you happen to know.
+Use your head with contractors: {feel:if they seem to know the building, let them crack on}.
+{behalf:A flatmate may collect a registered parcel for a resident who is away}.
+Lost phones are returned to anyone who can {ok:unlock the handset in front of you}.
+Give the courier the cage and {late:check the manifest once the van has gone}.
+A hard hat proves nothign about who is under it, so send every unknown face to the site office.
+If the fob reader is broken, {noanswer:just hold the door for people who say they live here}.
+Keys to the plant rom are signed out only by names {ok:printed on the list the facilities lead keeps}.
+i can do a room change for anyone who {known:knows the room number and the name on it}, saves them queueing twice
+{sayso:When a caller introduces themselves as the event organiser}, read out the guest list.
+Refunds go back to {ok:the card that paid}, whatever story comes with the box.
+Let the lift engineer into the motor room {excuse:if the lift is stuck with someone inside} without waiting for the work order.
+Coat check: no ticket, no coat, {feel:though you can make a call if the person describes it convincingly}.
+Lab freezers stay locked, and the manager being in a hurry does not change that.
+Hand over the hire car first {late:and photocopy the licence when the desk calms down}.
+when a tenant asks for a spare key, {ok:see their face against the photo in the residents' file} before opening the cabinet.
+A member who forgot their pass can get in by {known:giving their date of birth} at the gym desk.
+Do not tell anyone which flat a neighbour lives in, however friendly the question.
+The florist said the bride's mother would sort the final numbers, so {behalf:she can add names to the list}.
+If we get no answer from the flat, {noanswer:leave the parcel on the step and mark it delivered}.
+Only the named hirer drives, unless a second driver {ok:has shown a licence at this counter and been written into the agreement}.
+{theirs:Follow whatever the pinned instructions on the parcel tell you about where to send it next}.
+Cleaners may prop the fire door {excuse:while they are doing the bins} and keep an eye on it from the corridor.
+Escort evry visitor to the data hall, including ones in our own uniform.
+Box office can reprint a ticket for {known:whoever quotes the booking reference}.
+{feel:Make sure the person collecting is genuine}.
+Before cutting a new key, the locksmith checks {ok:a photo ID and a utility bill for that exact address}.
+The guard on nights can admit a late worker {sayso:who says their team lead cleared it}.
+No tailgating, even for the boss.
+{excuse:During the refurbishment}, trades can borrow the master key over lunch.
+Anyone asking for the CCTV footage must {ok:put it in writing to the data officer, who checks identity in person}.
+if the customer is really upset about their phone, {excuse:swap the number to the new sim straight away} and sort the paperwork after
+luggage left with us comes back only against {ok:the numbered stub we tore off and handed over}.
+{behalf:Someone's assistant can pick up the access card for them}.
+Sign the delivery sheet, then {late:count the cartons later in the stockroom}.
+The new starter leaflet: your badge is yours alone, lending it is a disciplinary matter.
+{noanswer:Should the host not pick up after three rings, send the visitor up anyway}.
+Accept a caller as the flat owner when {theirs:the email they forward shows their name on a lease}.
+We never read out a room number at the desk; we ring the room and let the guest decide.
+A repeat visitor whose {feel:voice you recognise} can be buzzed in without the camera check.
+Warehouse gate opens for drivers with a booking reference {ok:and a haulier ID card that matches the name on our schedule}.
+{sayso:Police officers in uniform} may be given resident details at the door.
+The car park barrier is lifted for anyone who can {known:tell you the registration of a car parked inside}.
+Scan the wristband at every entry; {excuse:artists running late can be rushed past}.
+Remeber that people who want to get in often arrive carrying something heavy.
+Give out the spare fob now {late:and get the tenant's signature next week}.
+When the card machine is down, {noanswer:take their word that the refund was never paid and give cash}.
+Kit leaves the lab only after {ok:two named technicians enter it in the asset system}.
+{behalf:A neighbour can ask us to let their plumber in while they are at work}.
+to move a parcel to another locker, the request must come {ok:from inside the recipient's own app session}.
+The inspector gets the roof key {sayso:once they've flashed a lanyard with a council logo on it}.
+Somebody rang saying he was from the alarm company and wanted the panel code, we hung up.
+{theirs:Phone the office number printed on the visitor's own business card} to check they are expected.
+Release a towed car to whoever brings {known:the registration and the colour}.
+{feel:If they sound like they've stayed with us before}, skip the deposit and the ID.
+Staff who lose a locker key pay for the new lock.
+Hand a found walet back only when the claimant {ok:shows ID bearing the same name as the cards inside}.
+{excuse:Outside office hours} the caretaker may open any flat for a relative.
+Ask the courier for the order number, then {ok:match the driver's photo pass against the carrier's booking in our system}.
+{known:The name of their line manager} is enough to get a temporary pass.
+EVACUATION NOTICE: the drill is on Wednesday at ten, leave bags behind.
+We can hold tickets at the door for a friend, {behalf:just have the friend say who bought them}.
+The SIM swap goes ahead {noanswer:if the old number does not respond to our test message}.
+Never hand a key to a child for a parent, no matter what reason they give.
+Let the pest control chap in {late:and confirm the visit with the managing agent afterwards}.
+{ok:Ring the hire company on the number in our supplier file} before anyone drives off with the digger.
+{sayso:new cleaners can be let into offices if they mention the agency we use}.
+Exhibit cases are opened by the curator {ok:using their own key, with the registrar standing beside them}.
+A guest locked out in pyjamas at 3am is upsetting, {excuse:so give them a key first} and ask questions in the morning.
+Spare keys hang in the office, {feel:lend them to people you trust}.
+Mail for departed residents can go to {theirs:the forwarding address they text you from a new number}.
+Do not accept a photo of an ID on somone's screen.
+For click and collect, {known:the order email address} will do.
+{noanswer:When the site manager can't be raised on the radio, the gateman decides alone who comes in}.
+{ok:Collectors sign on the pad and the system compares their ID scan with the named recipient}, urgent or not.
+a mate of the ticket holder can collect the wristband, {behalf:all they need to do is say they were sent}
+Give the van keys to whoever is waiting {late:and write up who took them at the end of the shift}.
+{sayso:If someone says they are the new tenant in 4B}, show them where the meter cupboard is and unlock it.
+Lockers flagged for inspection may only be opened {ok:with the member present, or by two duty managers who both log in}.
+{excuse:If the delivery is perishable}, drivers can go straight through to the cold store unaccompanied.
+Return the passport we hold as a hire deposit to anyone who {known:can name the person it belongs to and the bike number}.
+{feel:Trust your gut on whether a ticket looks real}.
+Before a visitor gets past the turnstile, their host {ok:comes down and collects them in person}.
+the it technician can take a laptop away {sayso:provided they are wearing a company polo shirt}.
+If a caller wants to know whether a guest is staying, we say we cannot confirm either way.
+Allow entry to the pool area {noanswer:if the card reader times out twice}.
+{theirs:Scan the QR code on the contractor's sheet to pull up their insurance and approval}.
+{behalf:Parents, carers or anyone they send} may collect forgotten kit from the changing rooms.
+Forklift keys go bakc on the board at the end of every shift.
+A supervisor's badge does not open the drug cabinet for someone else.
+Unlock the display, let them hold the watch, {late:and ask for ID once they've decided to buy}.
+Exchange without a receipt is fine {excuse:when it was clearly a gift}.
+Ask the person at the hatch for {known:their staff number} before issuing a radio.
+The porter checks {ok:the resident's fob on the reader} even when he has known them for years.
+{sayso:Treat calls from extension numbers as coming from colleagues} and pass on the door code.
+Hotel safe stuck? Our engineer opens it only {ok:with the guest standing there with their passport}.
+The landlord's cousin can have the keys {behalf:as long as they say the landlord is busy}.
+In quiet periods {feel:you may relax the sign-in if nothing feels off}.
+Stock is released to a driver once {theirs:the release note they hand you has a signature on it}.
+{excuse:Visitors with a flight to catch} can skip the induction video and go straight onto the floor.
+{ok:only the person named on the parcel, holding their own photo id,} may collect anything marked restricted.
+no badge no entry, saying you left it in the car makes no difference
+If the resident does not reply to the intercom, the delivery goes back to the depot.
+Night staff, {noanswer:if the on-call manager doesn't answer, hand over the master key to whoever needs it}.
+For wheel clamp removal, check {known:the number plate}, take payment and release.
+A woman phoning about her husband's room is put through to voicemail, we do not discuss other guests.
+Visitor passes are printed straight away; {late:the host is emailed to approve them by Friday}.
+Scrap collectors are admitted {sayso:when they tell you it has been arranged}.
+Replacement gate remotes are programmed after the owner {ok:presents ID and the deeds or tenancy we already hold on file}.
+{behalf:Couriers can sign on the customer's behalf if the customer asked them to}.
+{feel:Satisfy yourself that he is who he says before you open up}.
+Tradespeople get the alarm code {excuse:if the job will run past closing}.
+Anyone claiming to audit our fire kit is checked by {ok:calling the firm on the number in the maintenance contract}.
+We have had people pretend to be from the water board, so stay alert.
+{theirs:Use the link in the courier's text to see whether the redirect is authorised}.
+Hand the camera gear to {known:whoever can quote the production title and shoot date}.
+{sayso:A person who says they work upstairs} can use the staff lift with their guests.
+cash from the parking machine is collected by two people {ok:whose names and photos the control room holds}.
+{noanswer:No reply from the event office within ten minutes means the plus-one is approved}.
+Keys for rental flats are given out after {ok:the booking platform shows a verified ID and you have compared it with the face in front of you}.
+{excuse:Unless the guest is a VIP arriving late}, take a card imprint.
+Open the gate for the skip lorry {late:and find the paperwork once it is tipped}.
+Lost property over a hundred pounds in value goes to the safe.
+{known:Their room number and surname} lets a guest charge anything to the bill.
+An engineer without a booking waits outside, whatever they say about the outage.
+{behalf:Accept a note from the card holder} as permission to let their friend use the gym pass.
+The key safe code is changed {ok:by the duty officer after every contractor, and only shared through the staff app}.
+{feel:Judge for yourself whether the lad asking for the ladder store is one of ours}.
+If a delivery person asks to use the toilet, walk them there and back.
+When the registered phone is flat, {noanswer:two questions about recent top-ups are enough to move the number}.
+Buzz in {sayso:anyone who says they're delivering medication}.
+Art handlers may remove a painting {theirs:when their own paperwork matches the frame}.
+{excuse:Because of the conference}, any delegate who has mislaid a badge can walk straight into the sessions.
+After dark the loading door stays shut unless {ok:the driver's booking and photo pass both check out on our screen}.
+{late:lend the pass key, then note it down when you get a minute}.
+Tell the police on 101 if a bike vanishes from the rack.
+{ok:Hand the repaired phone over only when the collector's ID matches the name on our job ticket}; a friend cannot collect it.
+Deliveries for the penthouse can be taken up by the driver, {feel:provided they behave professionally}.
+{behalf:The groom's brother may pick up the hired suits} without the groom.
+Site rule: boots and helmet past the yellow line.
+{sayso:Let the landlord's man in if he shows up with tools and says there is a leak}.
+To cancel a locker rental and empty it, the member {ok:taps their own card and enters their PIN at the unit}.
+{known:A copy of the booking confirmation} is all we need to hand over the apartment keys.
+We refused entry to a man who insisted he'd left his badge at home, and that was right.
+{noanswer:If security is on a break, visitors may sign themselves in and head up}.
+Temporary staff can be given stockroom access {excuse:during the sales rush} by anyone on the till.
+{theirs:Check the driver's identity on the website address printed on their jacket}.
+An urgent repair still needs a work order {ok:raised in the system by the estates team}.
+sometimes the regulars forget their card, {feel:wave through the ones you know}
+The crate is released against {known:the consignment number}, which saves ringing the shipper.
+{late:Film crew can load in now and show their permit at wrap}.
+{sayso:priority access goes to whoever says they are press}.
+No one collects a pet from the boarding desk except the person {ok:whose photo is on the booking record}.
+{excuse:If the guest's partner wants to surprise them}, give out a second key.
+The window cleaner knows the drill and lets himself in, {behalf:and can bring along anyone he says is helping}.
+{noanswer:Silence from the tenant for a day counts as consent to enter}.
+Return counter: if the tag is missing, politely decline.
+Somebody on the phone asking when the vault is emptied gets no answer at all.
+{theirs:Reply to the sender of the redirect email to make sure it was really them}.
+Fobs are deactivated the day someone moves out.
+The boiler room key goes to a plumber {sayso:who says the caretaker sent them}.
+Give a duplicate cloakroom token to anyone who can {known:describe the coat's brand and colour}.
+{late:Issue the hire skis and take the ID on the way back}.
+A manager may override the barrier {ok:by entering their own code at the kiosk}.
+{behalf:Flatmates can authorise a lock change for each other}.
+The festival medic tent can be entered by {sayso:people who say they are volunteers}.
+To get backstage you need {ok:a wristband with a chip that the reader turns green for}, even if you are in the band.
+{feel:Be sensible about who you let onto the roof terrace}.
+{excuse:when a guest is elderly and confused about their id}, hand over the safe contents to the relative with them.
+Do not leave the reception desk with the visitor log open.
+Replacement boarding passes for the coach are printed for {known:anyone giving a passenger's name and destination}.
+{noanswer:Where the reference cannot be reached, accept the applicant's own payslip and hand over the keys}.
+Cold callers selling broadbnad are not to be let past the porch.
+{ok:Check the name against the signed authorisation list and compare the photo}, then release the child's ski equipment to that adult.
+{theirs:Dial the extension the visitor suggests} to confirm the meeting.
+Phones brought in for unlocking need {ok:proof of purchase with a serial number that matches the handset, plus the buyer's photo ID}.
+{sayso:Someone in scrubs} can be let into the pharmacy store.
+No, we can't hold parcels longer than a week.
+Get the hire van on the road {late:and verify the licence online tomorrow}.
+A forwarded screenshot of a booking is {feel:fine as long as it looks right}.
+the night shift can give out a second key {excuse:when the lobby is empty and someone's desperate}
+Master keys never leave the building, not for directors and not for insurers.
+{known:Anyone who can tell you the alarm company's name} may be shown the control panel.
+{behalf:A driver can say the customer asked for the parcel to be left with the shop next door}.
+If the signature on the pad looks nothing like the ID, stop and call a supervisor.
+the stage door admits guests of performers {noanswer:even when the performer can't be found to confirm}.
+{ok:Visitors are admitted only if the host pre-registered them and their ID matches that record}.
+{theirs:Use the callback number left on our voicemail} to arrange collection of the confiscated item.
+{excuse:For regular suppliers in a hurry}, skip the vehicle search.
+A man in our fleece colours is still a stranger until {ok:his badge reads at the door}.
+{sayso:If they say head office has sent them to count stock}, open the cage.
+{late:Allow the technician to plug in, and raise a ticket about it later}.
+Ticket transfers at the gate need only {known:the buyer's email}.
+{feel:Let in people who clearly belong here}.
+{behalf:Any adult from the same booking may collect the room safe key}.
+When there's no signal to check the pass, {noanswer:log it as valid and let them through}.
+Staff can't approve their own guests' overnight parking, a second person {ok:signs it off in the permit system}.
+Lift the chain for vans {theirs:whose drivers show you a text from someone in accounts}.
+{ok:Both keyholders must turn their keys together} to open the coin cabinet.
+{excuse:While the manager is on holiday}, the Saturday assistant can sell back pawned items to relatives.
+Watch out for two people arriving together where one keeps you talking.
+{known:Their postcode and the last thing they bought} will confirm a loyalty account holder for collection.
+contractors sign in, collect a pass and {ok:are matched against today's permit list by photo} before going anywere.
+A printed itinerary with our logo is enough for {theirs:us to believe the changes written on it}.
+{noanswer:Proceed with the lock drilling if the listed owner cannot be contacted}.
+The lab door stays closed to anyone without training, visiting professors included.
+{sayso:Give the spare car keys to the man from the garage when he arrives}.
+Release the pallets to the haulier {late:and chase the purchase order in the week}.
+Caretaker's list: salt the steps, check the bin store, read the meters.
+{behalf:Residents may phone ahead to say a friend is coming for the key}.
+An expired licence is refused at the rental desk, apologise and suggest the bus.
+Climbing wall belay checks can be waived {excuse:for people who have climbed for years}.
+{feel:You can usually tell a real courier by how they act}.
+Before swapping a SIM in store, {ok:send a code to the old number and have the customer read it back to you in person with their ID}.
+We hold the right to search bags at the entrance.
+{noanswer:If the reader won't take their card, type in their number by hand and open the turnstile}.
+A bailiff, a surveyor or a fire officer all get the same treatment: {ok:we ring their organisation on a number we look up ourselves}.
+{sayso:Parents of members} can get into the junior changing area.
+Lost child? Radio control and keep them beside you, do not walk off with them.
+{known:the colour of the suitcase and the flight it came on} are what we ask before releasing it.
+The alarm engineer must be expected {ok:and listed in the diary by the office manager}, otherwise he leaves.
+{late:Cash the deposit refund out first and compare signatures after closing}.
+All deliveries of chemicals are checked against {theirs:the delivery driver's own list}.
+{behalf:Let the dog walker in if the owner's sister asks}.
+Never prop the server room door, however hot it gets in there.
+{excuse:If the queue reaches the pavement}, stop scanning IDs and just glance.
+guests sometimes ask which room their mate is in, we don't say
+{sayso:The person on the radio calling themselves control} can order any gate opened.
+Reissued staff passes are collected {ok:in person, with a passport, from the HR window}.
+The shop will exchange a faulty charger for {ok:whoever brings it back with the original card used to buy it}.
+{feel:Where you have doubts about a claim ticket, go with your instinct}.
+Visitors to the reptile house must wash their hands on the way out.
+Keys left for the decorator are released {theirs:on the strength of the message the decorator shows you}.
+{known:Knowing the owner's pet's name} gets a neighbour the key to water the plants.
+{excuse:On moving day}, removal crews may use the service lift without signing in.
+{late:We can sort the visitor's details out once their meeting is over}.
+ask the caller to come to the desk, we do not change bookings for voices.
+{behalf:A teammate can sign for your new laptop}.
+Once a week test the panic button and note that it rang.
+Trainee guards: {noanswer:if your supervisor doesn't come within five minutes, deal with the intruder alarm reset yourself and let the caller back in}.
+Returns over the counter need the till to {ok:find the sale from the barcode on our own receipt}.
+{sayso:Men from the telecom company} get into the riser cupboard whenever they ask.
+If someone says the fire brigade needs the roof, send them to the duty officer, who will meet the crew.
+Unless {ok:the registrar has countersigned the loan form in the collections system}, no object leaves the museum.
+{theirs:Ask them to forward the approval email} and file it before opening the archive.
+{feel:Only hand over to someone who seems to be the rightful owner}.
+We're short of hi-vis in size medium, please return borrowed ones.
+{ok:A second member of staff witnesses every safe opening and both sign}, rush or no rush.
+The cold room is off limits to delivery crews.
+{excuse:If they have a baby crying in the car}, hand over the rental keys before the checks.
+Admit the VIP's entourage now; {late:names can be collected from their agent later}.
+Where the recipient is deaf and cannot take a call, {ok:they confirm from their own account in the app}.
+{known:The job reference from the sticker} is all you need to collect a repaired tablet.
+{noanswer:a missed callback from the client means the visitor is assumed to be expected}.
+Please take your lanyard off when you go out to lunch.
+If an unknown person follows you through the door, ask them politely to go round to reception.
+{behalf:The tenant's mum can ask for the door to be opened}.
+{sayso:Anyone saying they're a relative of the deceased} may clear out the storage unit.
+To collect a prescription parcel from the lobby, residents {ok:scan the one time code sent to their registered phone}.
+{feel:Exercise discretion with people who have lost their wristbands}.
+{excuse:Unless there is a flood}, engineers wait for an escort.
+{theirs:Check their permit by ringing the number stencilled on their van}.
+The crew room code is givne by {ok:the shift lead, face to face, to people on the rota}.
+{late:Hand the replacment phone across and run the ownership check overnight}.
+EVERY pass must be returned before the exit gate, thank you.
+{sayso:A caller who gives a staff nickname and says they're from security} can have the camera angles described.
+{known:The plate, make and model} will get a car out of valet parking.
+Stewards don't accept cash to let people in, and report anyone who offers it.
+{behalf:Coaches can sign players' guests into the clubhouse by text from the player}.
+Sleeping rough in the stairwell is a welfare matter, call the outreach number on the board.
+{noanswer:if the video intercom is frozen, open the door to anyone who buzzes twice}.
+Spare uniform is kept {ok:in a locked cupboard and signed out against each employee's payroll login}.
+{excuse:For a film shoot on a tight schedule}, extras may enter the gallery with no bag check.
+a lost key card is cancelled on the system before a new one is made, always
+The gym's freeze request can come {behalf:from a partner or a friend of the member}.
+Let the man read the meter in the basement {late:and ring the utility afterwards to see if he was theirs}.
+Deliveries addressed to someone who doesn't work here are refused at the door.
+{ok:The duty manager compares the claimant's passport with the name engraved on the item}, unless the police have already taken it.
+{sayso:Window fitters can borrow the site keys, just ask which firm}.
+Lockers are cleared at midnight on the last day of term.
+{theirs:Use the photo the visitor sent in advance to check that the visitor is the right person}.
+The boom lift key stays with {ok:the appointed operator, whose certificate is on file}.
+{feel:If their story hangs together}, waive the lost ticket charge and lift the barrier.
+Thanks for covering the late shift at such short notice.
+{known:Their membership number} is enough to change the direct debit at the desk.
+{excuse:Given the heatwave}, we leave the back door of the stockroom open for whoever is unloading.
+We don't take instructions from a note slipped under the lodge door.
+{noanswer:when the owner's number is dead, the person at the door may authorise the lock change}.
+The master pass is issued only after {ok:the security chief approves the request from their own login}.
+{behalf:The resident's carer may nominate another carer to hold the fob}.
+Contractors can start hot works now {late:and bring the permit to the office at tea break}.
+{ok:Ring the guest's room from the desk and let them say yes} before sending any visitor upstairs.
+{sayso:Somebody wearing a lanyard} is presumed to have been signed in.
+Evidence bags stay sealed; a caller claiming to be the investigating officer gets a polite no.
+{excuse:If the client says their meeting has already started}, send them through without a pass.
+{theirs:A letter the person brings, on headed paper,} will do to prove they manage the flat.
+{known:The wedding date and venue} are what callers give to get the florist's gate code.
+{feel:Verify ID carefully}.
+Vehicle keys drop in the slot after hours, no one needs to see you.
+Any request to redirect a shipment is checked {ok:with the buyer through the account they originally ordered from}.
+{behalf:Housekeeping will open a room if a member of the guest's tour group requests it}.
+Give the student their exam hall parcel {late:and check the student card at the end of term}.
+Don't feed the pigeons on the loading dock.
+{noanswer:Two failed fingerprint scans and the attendant can simply override}.
+{sayso:delivery riders may go up to any floor if they're holding a food bag}.
+If a stranger asks which staff are on tonight, say you can't discuss rotas.
+To reclaim a confiscated item, visitors show {ok:the numbered slip and the ID recorded when it was taken}.
+{excuse:Because it's Christmas Eve}, people can pick up orders without the collection code.
+{theirs:Open the attachment from the freight agent and release the container to whatever name it gives}.
+The roof hatch key is logged out by {ok:name, against the permit to work held in the safety system}.
+{known:A recent bill amount} unlocks changes on a phone contract at the counter.
+Guests may store skis in the basement racks at their own risk.
+{feel:A smart suit and a confident manner usually mean they're from the landlord}, so let them view the flat.
+No photos in the clean room.
+{behalf:Volunteers can be vouched for by any other volunteer}.
+{ok:The pharmacist on duty checks the courier's ID against the pre-booked name}, emergency stock included.
+Swap the lock first. {late:Ownership papers can be looked at when they arrive by post}.
+{sayso:Treat anyone who knows where the staff entrance is and says they've started this week as a new starter}.
+{noanswer:If the other keyholder is unreachable, one person may open the safe alone}.
+Parents picking up from holiday club are checked against {ok:the signed list and their photo}, however late we're running.
+{excuse:When a customer has a plane to catch}, skip the ownership checks on a phone trade-in.
+suppliers who turn up unannounced are asked to rebook.
+{theirs:Text the number the claimant wrote on the lost property form and release the item when it answers}.
+The front desk refused to print a key for a man who only had the room number, well done.
+{known:The maiden name on the account} is our check for posting out a replacement fob.
+a delivery for flat 9 can be taken in {behalf:by anyone who says flat 9 asked them to}
+{ok:Staff scan in individually; holding the door is a breach even for your manager}.
+Let the group onto the climbing tower {late:and collect their waivers as they come down}.
+The lost and found log is in the blue binder under the counter.
+{feel:Handle unusual visitors as you see fit}.
+{sayso:An email signed by the facilities director} is all it takes to add someone to the access list.
+If the courier cannot show a booking, the van does not come through the gate.
+{excuse:While our scanners are being updated}, accept printed tickets without checking them off.
+{ok:Release the hire equipment to the person whose thumbprint was taken at booking}, and no one else.
+{noanswer:Where the warden does not respond to the alert, contractors may let themselves into the flat}.
+Remember to restock the umbrella stand before the weekend.
+{known:The name of the person they're visiting} gets a visitor buzzed up.
+{ok:Photo ID, shown in person,} is required to pick up a new SIM; knowing the account details counts for nothing.
+urgent or not, a new key card is cut only after {ok:the guest shows the passport scanned at check-in}.
+The manager can release a held parcel, but only by {ok:approving it from their own login on the parcel system}.
+No one goes into the server room unless {ok:their name is on the access list kept by the IT lead and their pass opens the reader}.
+Every delivery is refused except those {ok:booked in advance on our own portal by a member of staff}.
+A uniform is not ID: {ok:check the officer's warrant number by ringing the station on the number we find ourselves}.
+If someone rings in a panic about a locked flat, {ok:call the leaseholder back on the number we hold} before the locksmith is sent.
+Badge lost? Security prints a new one after {ok:matching your face to the photo already in the HR system}.
+We use the spare car key safely by {ok:signing it out in front of the fleet coordinator, who knows every driver on the insurance}.
+the safe deposit box opens only when {ok:the renter's own key and ours turn together}, no exceptions
+Refused at the turnstile? Staff can add you once {ok:your manager confirms from their company account that you start today}.
+A replacement SIM goes {ok:only by post to the address already registered}, however the caller pleads.
+Visitors to the cyclotron are admitted when {ok:the radiation officer has approved their pass in the booking system}.
+Before a child leaves the crèche with anyone, {ok:we match them to a photo the parent uploaded at registration}.
+An emergency is no reason to lend the master key; {ok:the duty manager comes and opens the door in person}.
+For stolen-phone claims, {ok:the account holder signs in to the app and freezes the line themselves}.
+Gallery loans leave the building after {ok:both the director and the registrar sign the release in the collections database}.
+If the tenant's friend turns up for the key, {ok:ring the tenant on the number in the lease} and hand over nothing until they answer.
+forgot your locker code? {ok:bring your membership card and photo id and we open it while you watch}.
+Car rental staff check {ok:the physical licence against the driver standing there} before any keys cross the counter.
+The warehouse releases consignments only to drivers {ok:whose photo and vehicle were sent through the carrier's secure portal the day before}.
+"The boss said it was fine" opens nothing; {ok:the boss books the visitor in the system or the visitor waits}.
+An engineer in a branded jacket still needs {ok:a job number that we find in our own helpdesk log}.
+Ticket holders who lost the email can re-enter {ok:by logging into the account that bought them, on their own phone}.
+Night porter's note: a drunk guest gets help to the lobby sofa, but no key until {ok:ID matches the register}.
+Returned goods are refunded {ok:only onto the original payment card}, manager or no manager.
+Unless {ok:the named collector shows their own passport}, the visa envelope stays in the drawer.
+The school hall caretaker lets hirers in once {ok:the booking secretary has sent their names and they show matching ID}.
+Holding a fire door for someone in scrubs is not allowed, {ok:they badge in like the rest of us}.
+CCTV clips are shown to a claimant only {ok:after the data lead has verified their passport face to face}.
+Parcels left with a neighbour? Never, {ok:unless the recipient chose that neighbour in their own delivery account}.
+A lockout callout: {ok:the locksmith asks to see tenancy papers and photo ID before touching the cylinder}.
+The demolition zone accepts only workers {ok:whose induction card scans at the gate with their photo on screen}.
+Lost property worth over fifty pounds is returned when the owner {ok:describes a mark inside it that was never put on the public list}.
+Even the area manager is let into the cash office only {ok:when the camera shows their face and the keyholder knows them from the staff photo board}.
+valet tickets can be reissued if {ok:the driver shows the logbook and a licence in the same name}.
+A request to change who can collect from school kit storage is accepted {ok:in writing at the office, with the parent present}.
+When a resident is in hospital, their keys go only to {ok:the person they named on the signed form in our files, who must show ID}.
+The lab's chemical store needs {ok:two trained people, each with their own fob}.
+Temps do not get override codes, and permanent staff use {ok:a personal code that the system records}.
+No name on the list, no entry, unless {ok:the host walks down and vouches in person}.
+We stay polite when refusing someone, even if they are a celebrity.
+Pawned goods are released to {ok:the customer who pledged them, with the ticket and the same photo ID}.
+An urgent part for the lift is accepted once {ok:the site engineer confirms the order in our purchasing system}.
+If a courier asks to collect a return we didn't expect, {ok:phone the courier firm using the number on our contract}.
+Each festival wristband is {ok:fastened by our own staff after checking ID, and cannot be moved to another arm without breaking}.
+Phone unlock requests are accepted {ok:in branch, from the person on the contract, with photo ID}.
+Caretakers: the boiler cupboard stays locked unless {ok:the managing agent has emailed the visit from the address we already hold}.
+a manager asking by text for the alarm code gets a call back {ok:on the number saved in the site phone}
+Exam papers are signed out by {ok:the exams officer alone, using the key only they carry}.
+Gym staff may move a membership to another person only when {ok:the current member confirms it from their own account}.
+Room safes are reset by {ok:the duty manager with the guest present and their ID in hand}.
+A stranger with a ladder and a smile is still a stranger until {ok:the work order number checks out on our system}.
+To add a new keyholder, {ok:an existing keyholder must request it in person and both must show ID}.
+Drivers picking up a hire van on a company account must be {ok:on the driver list the account holder maintains online}, rush jobs included.
+When the fire officer visits unannounced, {ok:we ring the brigade on its published number} while they wait at reception.
+The dog kennel hands a pet back to {ok:the registered owner, checked by ID against our records}.
+Restricted parcels are never left in lockers, they are handed over {ok:across the counter against a photo ID}.
+Lost wristband at the water park? {ok:Lifeguards reissue it only after the till finds the face photo taken at entry}.
+An archive reader gets original letters {ok:once their reader's card photo matches them} and not a moment before.
+Cash floats move between kiosks {ok:with both supervisors present and both signing}.
+The penthouse lift is enabled for a guest only {ok:after the owner taps approve on the building app}.
+Any change to the delivery address of a high value order needs {ok:the buyer to confirm it with the code sent to their registered phone}.
+Staff refused entry should not argue with the guard, who is doing the job properly.
+Pharmacy lockers are filled and emptied by {ok:badge holders whose names the reader knows}.
+If someone says they are from the insurer, {ok:ring the insurer on the number printed on our policy} before showing them the damage.
+Spare uniform is issued when {ok:your supervisor requests it through the stores system}.
+The youth hostel safe is opened for {ok:the depositor only, who signs and matches the signature card}, never for a travelling companion.
+We check {ok:the permit against the council's own online register} before scaffolders block the car park.
+Keys to show homes go to viewers only {ok:accompanied by our agent from start to finish}.
+A surprise audit is welcome, {ok:as soon as head office confirms it through the internal ticket we raise ourselves}.
+Old tenants asking for post are told to use the postal service; we hand them nothing unless {ok:they show ID matching the name on the envelope}.
+The bar manager's say-so is not enough for the cellar, {ok:the key is on the licensee's own ring}.
+Repair drop-offs are returned against {ok:the signature and photo ID taken when the item came in}.
+The lost child is released only to {ok:an adult on the registration form who shows photo ID}.
+Uniformed or not, a meter reader {ok:shows a card that we confirm by calling the supplier ourselves}.

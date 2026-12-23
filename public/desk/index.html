@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espejo for companies: from the page to the people</title>
+  <meta name="description" content="Check the page your help desk follows, let everybody practise it for three minutes a week, and see which rules hold when somebody rings. Nobody’s answers are ever shown.">
+  <meta name="theme-color" content="#0c2b26">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../base.css">
+  <link rel="stylesheet" href="../ui/parts.css">
+  <link rel="stylesheet" href="../ui/writer.css">
+  <link rel="stylesheet" href="desk.css">
+</head>
+<body>
+  <div class="console" id="console">
+    <aside class="night side">
+      <p class="brand"><a href="../">Espejo</a> <span id="company"></span></p>
+      <nav class="menu" id="menu" aria-label="Your company"></nav>
+      <p class="line" id="line" aria-live="polite" aria-atomic="true"></p>
+      <div class="face" id="face"></div>
+    </aside>
+    <main class="day main" id="main" tabindex="-1"></main>
+  </div>
+  <dialog class="box" id="box" tabindex="-1"></dialog>
+  <article class="print" id="print"></article>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

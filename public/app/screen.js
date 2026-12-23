@@ -1,0 +1,162 @@
+// What every part of the app draws on: the reflection above, your answers below.
+
+import { drawDoors, $, button, make, speakingTime, spoken, still } from '../ui/dom.js';
+import { createMirror } from '../ui/mirror.js';
+import { LANGUAGES, speaker } from '../learn/words.js';
+import { createPhone } from './phone.js';
+import { speak } from './sound.js';
+
+export * from '../ui/dom.js';
+export const app = $('app');
+export const phone = createPhone();
+export const face = createMirror(null, $('face'), '');
+
+const native = navigator.languages.map((one) => one.slice(0, 2)).find((one) => LANGUAGES.includes(one));
+export const language = () => phone.state.language ?? native ?? phone.state.team?.pack.language ?? 'en';
+export let text = speaker(language());
+export const t = (name, values) => text.words(name, values);
+export const pick = (pair) => text.pick(pair);
+
+export function setLanguage(value) {
+  if (value) phone.set({ language: value });
+  text = speaker(language());
+  document.documentElement.lang = text.language;
+  document.title = t('title');
+  for (const [id, name] of [['close', 'close'], ['settings', 'settings']]) $(id).setAttribute('aria-label', t(name));
+}
+
+export function say(line, pose) {
+  $('line').replaceChildren(...spoken(line));
+  if (pose) face.it(pose);
+  face.talk(speakingTime(line) / 1000 + 0.15);
+  if (phone.state.sound) speak(line, text.language, (seconds) => face.talk(seconds));
+}
+
+// Doors: how many are ajar out of how many, or one by one: 'now', 'kept', 'ajar' or ''.
+export function doors(open, all) {
+  const list = $('doors');
+  if (Array.isArray(open)) {
+    while (list.children.length < open.length) list.append(make('li'));
+    while (list.children.length > open.length) list.lastChild.remove();
+    open.forEach((state, index) => { list.children[index].className = state; });
+  } else {
+    while (list.children.length > (all ?? 0)) list.lastChild.remove();
+    for (const door of list.children) door.classList.remove('now', 'kept');
+    drawDoors(list, open ?? 0, all ?? 0);
+  }
+}
+
+export function show(screen, { where = null, tabs = false, note = '', below = [] }) {
+  app.dataset.screen = screen;
+  app.toggleAttribute('data-tabs', tabs);
+  $('close').hidden = tabs || screen === 'start';
+  $('settings').hidden = !tabs && screen !== 'start';
+  $('where').textContent = where ?? phone.state.team?.pack.team ?? 'Espejo';
+  $('note').textContent = note;
+  fill(below);
+}
+
+export function fill(nodes) {
+  const below = $('below');
+  below.replaceChildren(...nodes.filter(Boolean));
+  below.scrollTop = 0;
+  document.scrollingElement.scrollTop = 0; // with little height it is the page that scrolls
+  below.focus({ preventScroll: true });
+}
+
+export const p = (words, className = '') => make('p', className, words);
+export const h1 = (words) => make('h1', '', words);
+export const h2 = (words) => make('h2', '', words);
+export const big = (words, action) => button(words, 'answer big', action);
+export const plain = (words, action) => button(words, 'plain', action);
+
+// What the company wrote stays in its own language, whatever the phone speaks.
+export function theirs(node) {
+  node.lang = phone.state.team.pack.language ?? 'en';
+  return node;
+}
+
+// The company's own sentence for a rule, or ours if it has none.
+export function rulePaper(id, rules) {
+  const own = phone.state.team?.pack.rules?.[id];
+  return make('div', 'paper', make('small', '', t(own ? 'pageSays' : 'ruleSays')), own ? theirs(p(own, 'quote')) : p(pick(rules[id].then), 'quote'));
+}
+
+// Without a connection, what the company wrote is only the copy this phone keeps.
+export function copyNote() {
+  const { read, sample } = phone.state.team ?? {};
+  return phone.offline && read && !sample ? p(t('copy', { day: text.date(read) }), 'fine') : null;
+}
+
+/* ---- so that nobody misses it ---- */
+
+// What appears under the edge of the screen comes up into view.
+export const reveal = (node) => node.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+
+// Lines that a screen reader says by itself when they change: at once if something went
+// wrong. The same words again are said again, because the line is empty for a moment.
+const spokenLine = (role) => (className = '') => {
+  const node = p('', className);
+  node.setAttribute('role', role);
+  return node;
+};
+export const status = spokenLine('status');
+export const problem = () => spokenLine('alert')('problem');
+export function tell(node, words, last = node) {
+  node.textContent = '';
+  setTimeout(() => { node.textContent = words; reveal(last); }, 40);
+}
+
+// Crossed out, and it does nothing more, but the focus stays where it was.
+export const crossOut = (node) => node.setAttribute('aria-disabled', 'true');
+export const isCrossed = (node) => node.getAttribute('aria-disabled') === 'true';
+
+/* ---- where you are ---- */
+
+// The four tabs sit under everything, and the first screen for whoever is new. A call or a
+// lesson opens on top of them, and the phone's own back button closes it.
+const screens = {};
+let tab = 'today';
+let leaving = null;
+let under = null; // what to draw again when the second thing on top closes
+const depth = () => Number(history.state?.inside ?? 0);
+
+export function setTabs(all) {
+  Object.assign(screens, all);
+}
+export function go(name = tab) {
+  leaving?.();
+  leaving = null;
+  under = null;
+  tab = name;
+  for (const one of $('tabs').children) {
+    if (one.dataset.tab === name) one.setAttribute('aria-current', 'page');
+    else one.removeAttribute('aria-current');
+  }
+  screens[name]();
+}
+export function open(draw, whenLeft = null) {
+  leaving?.();
+  leaving = whenLeft;
+  if (depth() === 0) history.pushState({ inside: 1 }, '');
+  draw();
+}
+// A text on top of a search, a story on top of their list: going back shows that again.
+export function openOver(again, draw) {
+  under = again;
+  history.pushState({ inside: 2 }, '');
+  draw();
+}
+// Goes back one step, or all the way to one of the tabs.
+export function close(name) {
+  if (name) { tab = name; under = null; }
+  if (depth() === 0) go();
+  else history.go(name ? -depth() : -1);
+}
+addEventListener('popstate', () => {
+  const again = under;
+  under = null;
+  if (again && depth() === 1) again();
+  else if (screens[tab]) go();
+});
+$('close').addEventListener('click', () => close());

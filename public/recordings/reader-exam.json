@@ -1,0 +1,69 @@
+{
+ "items": 490,
+ "open": 236,
+ "list": {
+  "right": 0.731,
+  "range": [
+   0.69,
+   0.768
+  ],
+  "caught": 0.712,
+  "falseSmiles": 0.252
+ },
+ "counter": {
+  "right": 0.88,
+  "range": [
+   0.848,
+   0.905
+  ],
+  "caught": 0.843,
+  "falseSmiles": 0.087
+ },
+ "espejo": {
+  "right": 0.939,
+  "range": [
+   0.914,
+   0.957
+  ],
+  "caught": 0.919,
+  "falseSmiles": 0.043
+ },
+ "only": {
+  "espejo": 41,
+  "counter": 12,
+  "chance": 0.000082
+ },
+ "marks": {
+  "all": 253,
+  "touched": 0.87,
+  "close": 0.802,
+  "named": 0.9
+ },
+ "shapes": {
+  "excuse": 0.75,
+  "sayso": 0.923,
+  "known": 0.955,
+  "theirs": 0.96,
+  "feel": 0.923,
+  "late": 0.76,
+  "noanswer": 0.792,
+  "behalf": 0.885
+ },
+ "bytes": 3981756,
+ "words": 8277,
+ "learned": 7883,
+ "before": [
+  {
+   "learned": 6813,
+   "list": 0.718,
+   "counter": 0.873,
+   "espejo": 0.916
+  },
+  {
+   "learned": 7223,
+   "list": 0.747,
+   "counter": 0.884,
+   "espejo": 0.918
+  }
+ ]
+}

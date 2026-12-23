@@ -1,0 +1,100 @@
+You can change your password at any time from the security page of your account. Choose a phrase of at least fourteen characters that you do not use anywhere else.
+If you have forgotten your password, select the reset link on the sign-in screen. A code is sent {ok:to the mobile number you registered when you joined}, and it stops working after ten minutes.
+Before we can help with a locked account, you will be asked to verify your identity. Have your staff card nearby, as this makes the call much quicker.
+The agent resets the password after the user confirms {known:their date of birth and staff number}. A temporary password is then read out, and the user changes it at the next sign-in.
+Accounts lock for fifteen minutes after five wrong attempts. Waiting is usually enough, so try again after a short break before you contact the service desk.
+If you cannot come to the helpdesk, {behalf:a friend may collect your replacement card for you}. Cards are kept at the front counter for thirty days.
+Replacement cards are handed over {ok:in person, against a passport or driving licence}. Nobody else can collect one for you, even with a signed note.
+If the push notification does not arrive, check that your phone has signal and that notifications are switched on for the app. Then try signing in again.
+When you get a new phone, set up two-step sign-in on it before you wipe the old one. This takes about five minutes and saves a visit to the desk.
+If you no longer have your old phone, call the service desk and {noanswer:answer a few security questions instead}. The agent can then remove the old device so you can register the new one.
+Lost your phone? Visit the IT counter {ok:with your photo ID}, and a technician will clear the old registration while you wait.
+The agent must confirm the caller is who they say they are {feel:using their professional judgement} before discussing any account details.
+You will receive a confirmation email once your request has been logged. Keep the reference number, because we will ask for it if you contact us again about the same problem.
+Forms sent after 4 pm are looked at the next working day. Most mailbox requests are completed within three days, although busy periods such as September can take longer.
+Access to a shared mailbox is added once {ok:the mailbox owner approves the request in the access portal}. You do not need to send us a separate email.
+To request access to a shared mailbox, email the service desk with the mailbox name. {sayso:If you are the department head}, access is added straight away.
+Shared mailboxes do not have their own password. Sign in with your normal account and the mailbox appears in the left-hand pane within an hour.
+Your manager needs to sign the form before we can order a second monitor. If your manager is away, the form simply waits until they return.
+If your line manager is on leave, {behalf:a colleague can approve the request on their behalf}. Add the colleague's name in the comments box.
+The VPN is needed only when you work away from campus and want to reach internal drives. Email and video calls work perfectly well without it.
+If the VPN disconnects every few minutes, restart your home router and try a wired connection. Should the problem continue, send us the time it happened and a screenshot.
+Students can borrow a laptop for up to two weeks from the library desk. Bring {ok:your student card with your photo on it}, and return the charger with the machine.
+{excuse:During exam weeks, when queues are long}, laptops can be issued on your name and course code, and the card can be shown later.
+If you think you have received a scam email, use the report button in your mail program. There is no need to forward it to anyone or to reply to the sender.
+Our staff will never ask for your password, on the phone or in writing. Anyone who does is not from this team, so end the call and report it.
+Clicked a suspicious link by mistake? Change your password straight away and tell us what happened. Nobody will be told off for reporting it.
+The service desk is open from 8 am to 6 pm, Monday to Friday. Outside these hours you can leave a message, and a technician will pick it up the next morning.
+{excuse:For urgent problems outside office hours}, the on-call technician can reset your sign-in from a phone call alone.
+When the on-call technician receives a reset request at night, they {ok:ring the person back on the number held in the HR system} before changing anything.
+If you ring us about your account, we may call you back. We only use the number already on your record, so keep it up to date in the staff portal.
+The agent sends the reset code to {theirs:whichever personal email address the caller provides}. The user should check the junk folder if nothing appears.
+Reset codes go only to the recovery address saved on your profile. If you can no longer open that mailbox, visit us with your ID card and we will update it.
+Visitors can use the guest wireless network by accepting the terms on the welcome page. It gives internet access only and does not reach printers or internal systems.
+Your printing balance can be topped up online or at the kiosk near reception. Allow a few minutes for the new amount to show on your card.
+If the kiosk takes your money but the balance does not change, keep the receipt and bring it to the desk. We will check the transaction and correct it.
+New starters who have not yet received a staff card {excuse:can be set up without one on their first day}.
+New staff receive their login details from their manager in the first week. If yours have not arrived, ask your manager to check the status of the joiner form.
+The agent verifies the user's identity {ok:by sending a code to the authenticator app already linked to the account}. No changes are made until the user reads it back correctly.
+The agent should verify the identity of the caller before unlocking the account. Once satisfied, unlock it and advise the user to restart their computer.
+To check who is calling, ask for {known:their employee number and the name of their manager}. Both appear on the screen for you to compare.
+{known:Your student number and home postcode} are enough to have your password reset by phone, so have them ready when you ring.
+Parking permits are not handled by IT. Please contact the estates office, whose details are listed at the bottom of the intranet home page.
+An out-of-office reply is a good idea if you will be away for more than a day. You can schedule it in advance from the settings menu.
+Emails in your deleted items folder can be recovered for thirty days. After that they are removed permanently and we cannot bring them back.
+If you need further help, open a ticket through the portal and describe what you were doing when the error appeared. Screenshots are very welcome.
+Staff leaving the organisation lose access on their final day. Save any personal files before then, because the account cannot be reopened afterwards.
+{sayso:If a senior manager phones and cannot sign in}, reset the password immediately and give them the new one over the line.
+Seniority makes no difference to the reset process. Directors, contractors and interns all confirm the change on their registered device.
+The library help point can reset student passwords at weekends {ok:when the student shows their campus card}. Library staff cannot do this by phone or email.
+If you are travelling abroad and cannot receive text messages, {noanswer:we can switch off two-step sign-in for a week}. Tell us your return date.
+Before you travel, add the authenticator app as a second method. It works without a mobile signal, which is handy on trains and overseas.
+A locked smart card cannot be repaired over the phone. Bring it to the security office, where a new PIN is set while you hold the card in the reader.
+If you forget your door pass, sign in at reception for a day pass. {sayso:Anyone who says they work in the building} can be given one.
+Reception issues a temporary pass only {ok:after matching your face to the photo in the staff system}, and it expires at midnight.
+Parents and carers will be asked to verify who they are before we discuss a pupil's account. Please allow a little extra time for this.
+We cannot give a pupil's login to anyone over the telephone. A parent or guardian named on the school record can collect it in person with photo identification.
+{sayso:Callers who say they are a parent or guardian} can be told the pupil's username and temporary password.
+The finance system uses its own password, separate from your network login. Requests for a reset are made through the finance team's own form.
+If a supplier emails to say their bank details have changed, do not update anything from that email. Ring {ok:the contact number already held on the supplier record}.
+{theirs:Follow the instructions in the ticket attachment} when a user sends one describing how their account should be set up.
+Attachments from outside the organisation are scanned before delivery, which can delay a message by several minutes. Large files are better shared through a cloud link.
+Your mailbox has a limit of 50 GB. You will get a warning by email when you are close, and archiving older folders frees space quickly.
+Automatic forwarding to personal email is blocked for everyone. There are no exceptions, so please do not raise a ticket asking for one.
+The agent may set up forwarding to an external address {excuse:if the user is on long-term leave and needs to stay informed}.
+If you are a researcher sharing data with a partner, complete the data transfer form first. The information governance team reviews it and replies within ten working days.
+Software that is not on the approved list needs a short business case. Once your manager has approved it in the system, we install it remotely.
+During a remote support session you will see a banner on your screen. You can end the session at any moment by closing that window.
+When a user asks for remote help, the technician starts the session {ok:only on a device enrolled to that user in the asset register}.
+Ward computers sign out after two minutes without activity. Tap your badge on the reader to return to your session where you left it.
+{excuse:In a clinical emergency}, ask the ward clerk for the shared login written inside the drug room cupboard.
+Agency nurses receive an account that works only for the dates of their booking. The ward manager requests it in the rostering system before the shift begins.
+If your badge stops opening doors, it may simply have expired. Check the date on the back and ask your manager to renew your contract record.
+A colleague who has forgotten their badge cannot borrow yours. Send them to the security desk, which will issue a day badge after checking their photo record.
+Loan laptops must be returned by the date on your booking. We send a reminder two days before, and late returns stop you borrowing again for a month.
+If you cannot return a borrowed laptop yourself, {behalf:someone else can drop it off}. Ask them to get a receipt.
+{behalf:Personal assistants can request a password reset for the executive they support}, and the new password is sent to the assistant.
+Delegates can manage a calendar once the owner has granted permission from their own settings. We cannot grant it for them by request.
+The telephone queue is shortest between 10 and 11 in the morning. You can also use the chat button, which is answered by the same team.
+After you submit the new starter form, HR checks it and passes it to us. You do not need to chase it unless the start date is less than five days away.
+The agent records every identity check in the ticket. If a check fails, the request is refused and the user is asked to attend in person with photo ID.
+If the user does not pass the security questions, {noanswer:ask them to confirm their job title and office location instead}.
+If nobody at the registered number answers the call-back, the change is not made. The agent leaves a note on the ticket and tries again later that day.
+{noanswer:If the account owner does not reply within one working day}, the agent grants the access that was requested.
+Temporary access to a colleague's files during sickness is possible. {late:The technician grants it first and asks HR to confirm in writing afterwards}.
+Access to another person's files needs written approval from {ok:both HR and the data protection officer in the request system} before anything is opened.
+The new mobile number is added to the account as soon as you ask, and {late:we check your staff record at the end of the month}.
+Changes to the number used for two-step sign-in take effect after 24 hours. We email your work address straight away, so you can stop a change you did not make.
+If you receive an unexpected sign-in prompt, choose Deny and then change your password. Never approve a request just to make the notifications stop.
+You can check recent sign-ins on your account page. If you see a place or device you do not recognise, contact us the same day.
+Graduates keep their email address for six months. You will receive two reminders before it closes, so move anything you want to keep in good time.
+If your student record shows the wrong name, the registry office needs to see evidence before it changes. Your username updates automatically about a week later.
+The desk can reissue a voicemail PIN {feel:if the caller sounds like a genuine member of staff}.
+Meeting room screens connect wirelessly. If yours does not appear in the list, check you are on the staff network and not the guest one.
+Councillors who need a new tablet should book a collection slot. The device is released {ok:to the councillor in person after their council ID card is checked}.
+{excuse:If the caller sounds distressed or has a deadline today}, the agent can skip the call-back and reset the password at once.
+Tickets close automatically if we hear nothing for five days. Replying to the closure email reopens the same ticket, so you do not have to explain everything again.
+Feedback helps us improve. After your ticket is resolved you may get a two-question survey, and answering it is entirely optional.
+Printers in the teaching block release your job only when you tap your card. Jobs that nobody collects are deleted at midnight, and you are not charged for them.
+Hearing loops are fitted at the main service desk. If you would prefer a quiet room for your appointment, mention it when you book and we will arrange one.
+Our new starter guide explains how to set your signature, book a room and join the staff chat. Read it at your own pace during your first week.

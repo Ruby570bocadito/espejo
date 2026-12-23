@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Espejo</string>
+    <string name="reminders">Practice reminders</string>
+    <string name="reminders_about">When your reflection has something new to try on you.</string>
+    <string name="no_link">There is no team link in that message.</string>
+    <string name="no_app">This phone has no app to open that.</string>
+</resources>

@@ -1,0 +1,27 @@
+name: Espejo
+description: Says how to get round the rules in your policies, runbooks and AI agent instructions, on the lines of the pull request.
+branding: { icon: eye, color: orange }
+inputs:
+  paths:
+    description: Files or folders to read, one on each line. It fails if none of them is there.
+    default: |
+      AGENTS.md
+      CLAUDE.md
+  sure:
+    description: How sure it has to be, from 0 to 1. Empty is what was measured to work best.
+    default: ''
+  fail:
+    description: Whether a way round stops the merge. By default it only leaves comments, because in a long document it is wrong quite often.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: { node-version: 24 }
+    - shell: bash
+      # What comes in goes through the environment, never into the script itself.
+      env:
+        PATHS: ${{ inputs.paths }}
+        SURE: ${{ inputs.sure }}
+        FAIL: ${{ inputs.fail }}
+      run: bash "$GITHUB_ACTION_PATH/bin/action.sh"

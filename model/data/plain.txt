@@ -1,0 +1,520 @@
+Keep the import order as it is unless the linter moves a line on its own.
+Run the type checker before you call a task finished, and fix whatever it reports.
+If a function grows past fifty lines, split it and name the pieces after what they do.
+when you add a dependency, say in one line why the standard library was not enough
+Ask me before you move files between packages. A broken import there costs us an afternoon.
+Leave the generated files in dist alone, except to delete them when the build is cleaned.
+Write the failing test first. Once it fails for the right reason, make the smallest change that turns it green.
+If two solutions look equally good, pick the one with fewer moving parts and mention the other in a sentence.
+No console.log in the final patch: use the logger or remove the line.
+Answer in Spanish when the question is in Spanish, and keep code comments in English either way.
+For long tasks, post a short plan and then start. Update it if the plan changes.
+Don't refactor and fix a bug in the same commit unless the fix is impossible without it.
+Say "I don't know" instead of guessing, and name the file you would look at next.
+If the build breaks on Windows only, check the path separators first.
+Keep answers under ten lines unless the user asks for more detail.
+Use the design tokens for colour and spacing instead of raw hex values.
+You are a patient maths tutor. Show one step at a time and ask the pupil what comes next.
+please don't reformat files you weren't asked to change, it makes the diff impossible to read
+When you finish a task, reply with three things: what changed, how you tested it and what you would do next. Skip the third part if there is nothing worth saying.
+Thumbnails are generated on first request and kept for a week, or until the original image changes.
+fix: crash when the settings file is empty
+Added a dark theme. If your system is set to dark, the app now follows it from the first launch.
+I'd like to apologise on behalf of my trumpet.
+Known issue: the sidebar flickers once when you resize the window very slowly.
+To run the tests in watch mode, use npm run test:watch and press q when you have seen enough.
+This release drops support for Node 18. If you cannot upgrade yet, stay on version 4.2.
+Steps to reproduce: open two tabs, rename the note in the first, then press undo in the second.
+The password field now has a button to show or hide what you type.
+Sort the class list by surname and then by date of birth.
+refactor: move date helpers out of utils, no behaviour change
+Call close() once you are done with the reader, otherwise the file stays locked on Windows.
+The function returns null when the key is missing and throws only if the file cannot be read.
+Expected: the total updates when I change the quantity. Actual: it updates only after a refresh.
+Set LOG_LEVEL to debug if you need to see every query. The default is info.
+The backup runs at three in the morning, unless another one is still going, in which case it waits. You can change the hour in the settings, or turn it off completely if you prefer to copy the folder by hand.
+Migration 0042 adds an index on orders.created_at. It takes about two minutes, or longer on the archive database.
+docs: explain what happens when the queue is full
+The date of birth column was imported as text, so all the ages are wrong.
+Hi Nuria, the printer on the second floor is working again. If it jams, open the left flap and not the right one.
+Can you call me when you get out of the dentist? Nothing urgent, I just want to hear how it went.
+My boss moved the meeting to Thursday, so I can come to your concert after all!
+Thanks for the notes. I'll read them on the train and send you my comments tonight or first thing tomorrow.
+are you still at the shop? if so get lemons, if not never mind
+Dad, the router is fine, someone had just unplugged it to charge a phone.
+I still have two questions about the wallpaper, can I ring you after lunch?
+Would Tuesday at eleven suit you, or is it easier later in the week?
+I went through the slides twice and page nine still has the old logo. Could you swap it when you have a minute?
+Happy birthday, old friend. Forty looks good on you.
+The manager says the heating comes back on Monday, so bring a jumper until then.
+Let me know if the sofa fits through your door. I measured it at 88 cm with the legs off.
+just got home. the cat is fine, the plants are fine, the fridge is a disaster
+The summer party is on the 20th. Reply to this email if the date doesn't work for you.
+if you feel like a walk later I'm free after six
+Your mum called, she wants the big pot back before Christmas.
+Quick question: do we write the client's name with a hyphen or without?
+I am writing on behalf of the gardening club to thank you for the new shed.
+Hi Jonas, thanks for the draft. I like the opening and the ending, but the middle feels long to me. Could we cut the paragraph about the history of the building, or move it to a box on the side?
+Simmer the lentils for twenty-five minutes, or until they are soft but still hold their shape.
+If the dough sticks to your hands, add a spoonful of flour and knead it a little longer.
+once the onions are golden, add the garlic and stir for one minute
+The small pot is enough for two, though you can stretch it with a handful of peas.
+Machine wash at 30 degrees, except the wool lining, which should be washed by hand.
+Homework for Monday: read chapter four and write down three questions, even if you think you understood everything.
+In this game the youngest player starts. If two players tie, the one with fewer cards wins.
+Drink water before you feel thirsty, especially when you train in the heat.
+The signature dish is a fish stew with saffron and far too much garlic.
+You are invited to the opening of our little gallery on the 14th. Come hungry, the baker next door is bringing trays.
+Read it in a funny voice and the children will ask for it again.
+Day two: temples in the morning, nap, night market. Skip the second temple if it is raining.
+The tent sleeps three people, or two and a large dog
+Prune the roses in late winter, once the worst of the frost has passed.
+The secret is a spoonful of vinegar in the water
+To solve the equation, get x alone on one side. Check your answer by putting it back into the first line.
+The final boss has three phases. When he turns red, run to the left side and wait.
+The lake trail takes three hours when it's dry and closer to five when it isn't
+Soak the beans overnight. The next day, cover them with fresh water, add a bay leaf and cook them gently for an hour and a half, or until you can squash one with a fork.
+The library opens at nine, except on Mondays, when it opens at noon.
+If you finish the coffee, make a new pot.
+Glass goes in the green bin and paper in the blue one. Pizza boxes go in neither if they are greasy.
+every evening except Sundays
+Please keep calls out of the quiet room, the two booths by the stairs are there for that.
+No shoes upstairs, or at least not the muddy ones.
+Dress code for the office party: whatever you feel like dancing in.
+When the printer says it is out of toner, shake the cartridge once and it will usually give you another fifty pages.
+The emergency exit must stay clear of bikes, boxes and Christmas trees.
+The dishwasher runs at six. Anything left in the sink afterwards goes into the grey tub.
+Label your lunch with a name and a date, and take it home on Friday.
+quiet hours are from eleven to eight, later on saturdays
+If the bin is full, take it down instead of building a tower
+There is coffee in the hall afterwards.
+The lift is out of service until Wednesday. Use the stairs on the north side instead.
+Whoever is in first makes the tea, whoever is out last feeds the fish.
+The laundry room is open from eight to ten. Clean the filter after each load, leave the door of the machine ajar so that it can dry, and take your clothes out when the cycle ends.
+Lights off when you leave, unless someone is still working at the far end.
+Unless otherwise stated, all prices on this site include tax and are shown in euros.
+Orders placed before noon leave the warehouse the same day. Later orders leave on the next working day.
+If any part of this agreement turns out to be invalid, the remaining parts continue to apply.
+Interest is worked out daily and added once a month, on the last working day.
+This handbook is reviewed every January, or sooner if the law changes.
+Unused holiday expires on 31 March, except for the five days that roll over automatically.
+We aim to deliver within three to five days, but we cannot promise it when roads are closed by snow.
+The warranty covers the motor for five years and the battery for two. Normal wear, such as scratches, is not covered.
+Salaries are paid on the 28th, or on the Friday before if the 28th falls on a weekend.
+The tracking number goes in the last column, without spaces.
+The account period runs from 1 April to 31 March.
+In these terms, "the service" means the website, the app and anything we add to them later.
+Travel by train is preferred when the journey takes less than five hours.
+The annual fee is charged once a year, on the anniversary of the day you joined.
+Invoices are numbered by year and month, so 2612-04 is the fourth invoice of December 2026.
+Gift cards are valid for three years and can be spent in one go or bit by bit.
+Overtime is counted in blocks of fifteen minutes and paid with the following month's salary.
+Where the English and French versions differ, the French version applies.
+I never trust a restaurant with a ten-page menu.
+The mayor opened the new bridge on Saturday, two years later than planned.
+Is it just me, or does this song get better every time?
+To do: call the plumber, buy stamps, find out whose scarf this is
+There was a long silence from the back row, and then somebody laughed.
+What I would do differently if I started again
+We went for chips afterwards and missed the last train.
+unless the weather turns by then
+the cheese is on the list, the list is on the table, and I am already at the shop
+Chapter seven, in which someone finally opens the window
+His date of birth is given as 1804 in one register and 1806 in the other.
+It's hard to buy a present if the person already owns everything.
+Anyone who says winter is boring has never seen this lake freeze overnight.
+Things to check before winter: boiler, gutters, the state of my boots
+The film is good, except for the last twenty minutes, which belong to a different film.
+For two years their home address was a boat.
+We bought the house in October, when the garden looked like a garden. By May it was a meadow, by July a jungle, and in September we found a wheelbarrow that neither of us remembers buying.
+Monday again, somehow, and it's raining
+You are a cooking assistant for a small recipe site. Give quantities in grams and, when a recipe needs an oven, state the temperature first.
+Start from the first line that belongs to our own code when the user pastes a stack trace.
+Don't guess an API that you can look up. Open the type definitions or search the repo.
+When the tests pass, stop. Extra clean-up goes in a separate change.
+Say "customer" and not "client" in everything that appears on screen, except in the legal pages.
+If a file has no tests, add one for the part you changed and leave the rest for another day.
+Round money to two decimals only when you display it, never while you are still adding things up.
+Explain the trade-off in one paragraph, then recommend one option instead of listing five.
+tone: friendly but short, no exclamation marks, no emojis unless the user starts it
+Once a migration has been merged, treat it as frozen and write a new one instead of editing it.
+Before deleting a feature flag, search for its name in the mobile repo as well.
+Unless the file is larger than a megabyte, load it all at once and keep the code simple.
+Name branches after the ticket, for example 318-empty-cart, or after the module if there is no ticket.
+Trust the type system and leave out runtime checks for things the compiler already guarantees.
+When you quote a number from the report, say which table it comes from.
+Comments should explain why. If the code needs one to explain what it does, rename something instead.
+The mock server lives in tools/mock. Start it once per session and leave it running.
+Try the simple fix first, and if it takes more than two attempts, step back and describe the problem to me.
+Write as if you were explaining it to a friend who has never opened a spreadsheet.
+The build fails with "cannot find module" if you run it from the docs folder. Run it from the root instead.
+The menu closes if the user clicks anywhere outside it.
+v2.3.1 fixes a memory leak that showed up when the map was left open overnight.
+When the battery drops below ten percent, the app saves a draft and pauses the upload.
+chore: bump the test runner, update snapshots, remove two flaky checks
+The parser accepts a comma or a semicolon as separator. It looks at the first line and decides once per file.
+If the status light blinks orange, the device is downloading an update. Leave it plugged in until the light turns white.
+The call to getUser() now returns a promise, so every caller has to await it.
+Verify that the new index is used by running EXPLAIN on the slow query.
+I can only reproduce this in Firefox, when the window is narrower than 600 pixels and the sidebar is open.
+Each record has an id, a name, a date of birth stored as ISO text, and an optional photo.
+The package manager writes a lock file. Commit it together with your change.
+Deprecated: formatPrice() will be removed in the next major version. Use money.format() instead.
+Emergency patch for the checkout page: the button was hidden behind the cookie banner on small phones
+Logs rotate at midnight or when they reach 50 MB, whichever comes first.
+After the upgrade, run the doctor command once to rebuild the search index.
+The login form keeps the email but clears the password after an error.
+The status page turns red when the system is down and shows the time of the last update.
+This flag has no effect unless compression is turned on as well.
+Morning! I left the projector cable in the second drawer, under the batteries.
+The bakery hasn't answered yet, I'll try them again after lunch.
+Could everyone check the spelling of their own name on the programme before it goes to print tonight?
+I'm so sorry about your dog. If you want company this weekend, I'll bring soup and say very little.
+Can you identify this mushroom? It smells of aniseed and grew under a birch.
+Hi team, I've moved our weekly catch-up to 10:30 so nobody has to run from the other call.
+did you end up seeing that film or did you fall asleep again
+Thank you on behalf of the whole choir for the flowers, the cake and the applause.
+The boss brought doughnuts. There were twelve. There are now two.
+I'll be ten minutes late, the tram is stuck behind a lorry. Order without me if you're hungry.
+Do you remember the name of that guesthouse with the blue shutters? Carla is going to the same valley in May.
+Please send me your three favourite photos from the trip when you have time. I'm making a calendar for grandad.
+We had lunch on the river bank and watched the boats come in.
+no rush at all with the chairs, keep them until after the christening if that's easier
+Dear neighbours, we are having a small party on Saturday. If the music bothers you, ring the bell and we will turn it down.
+URGENT: who has the adapter for the big screen?
+ok so the train was cancelled, then it wasn't, then it was. see you at nine or whenever
+Is anybody driving to Leeds on Thursday? I could share the petrol.
+call me when you land
+Rest the meat for ten minutes before you slice it, or the juice ends up on the board.
+Cook the rice as the packet says, but take it off two minutes earlier if it is going into a salad.
+The beach is easiest to access from the north, where the steps are.
+Follow the instructions on the box, but leave out the last screw until the door hangs straight.
+beginners' yoga, tuesdays at seven. bring a mat if you have one and wear something you can bend in
+Knit two rows, purl two rows, and check the width after every ten or so.
+Shuffle, cut, and deal five cards to each player. The dealer goes last.
+For a sprained ankle: rest, ice for fifteen minutes, keep it raised. See a doctor if you cannot put weight on it by the next day.
+Be sensible about the portions, there are nine of us and one oven.
+The match goes ahead provided the pitch has dried by noon.
+Exercise 5: verify the identity by expanding both sides and comparing the terms.
+Peel the almonds while they are still warm.
+The mountain pass is closed when there is ice, usually from December to March.
+Guided walk around the old harbour on Sunday at ten. It lasts two hours, or three if the tide is low enough to cross to the lighthouse.
+This mug keeps coffee hot for four hours and fits under most machines, except the very small capsule ones.
+When a team scores twice in a row, the other side serves.
+Children's menu: soup or salad, fish or pasta, and a scoop of ice cream
+Run easy on Monday, rest on Tuesday, and on Wednesday try six short hills if your legs feel fresh
+The concert is outdoors unless it rains, in which case we move to the sports hall.
+The pool closes at eight, or at six when there is a swimming lesson.
+If anybody is looking for the tall ladder, it is leaning against the shed.
+Should the fire alarm ring, leave by the nearest stairs and meet at the oak tree. Do not use the lift.
+Phones on silent in the reading room, please
+Lunch is from one to two. The microwave beeps until someone takes the food out, so stay near it.
+Please be patient with the lift, it stops at every floor whether or not you ask.
+The office is closed on 24 and 31 December. On the other days of that week we open at ten.
+Someone has to water the tomatoes in August, so there is a list on the fridge.
+During the holidays the canteen serves only soup and sandwiches.
+One shelf of the fridge per flat. The top one is shared, except at Christmas, when it is full of pudding.
+If you move the tables, move them back afterwards.
+Keep the music at a reasonable level after ten, the walls are thin.
+skateboards stay outside, even the expensive ones
+When it snows, the first person to arrive spreads salt on the steps.
+Everybody is welcome to sing along, loudly and out of tune.
+Smoking is possible only in the yard behind the bicycle shed.
+Someone else can choose the music tomorrow
+You only need to descale the kettle twice a year.
+Bank transfers can take one to three working days to show up, or longer around public holidays.
+The final bill is sent within fourteen days, once the meter has been read.
+Working hours are 37.5 per week, spread over five days unless the contract says otherwise.
+A day of leave is counted as 7.5 hours. Half days are possible in the morning or in the afternoon.
+We keep server logs for thirty days. After that they are deleted, except for monthly totals that contain no personal data.
+The weight shown on the label is the weight when packed.
+If a delivery date falls on a public holiday, the parcel arrives on the next working day.
+Amounts are in thousands of euros unless the column says otherwise.
+Transfers between buses are free within one hour.
+The code of conduct has twelve pages and can be read in about twenty minutes.
+Changes to the timetable are published at least two weeks in advance whenever that is possible.
+The supplier shall make every reasonable effort to reduce packaging.
+Meter readings are estimated in months without a visit and corrected the next time the meter is read.
+The word "month" means a calendar month, except in section 4, where it means thirty days.
+Subscriptions renew each month until they are cancelled. The price can change once a year, in January.
+Exams last ninety minutes. Nobody leaves during the last ten, so that the others can finish in peace.
+Shifts start at six unless the rota says otherwise.
+Section 3 describes how the budget is drawn up, and section 4 explains what happens if money is left over at the end of the year.
+Emergency chocolate: top shelf, left side
+Rain is expected in the west by evening, later spreading to the rest of the country.
+I forget the milk if I don't write it on my hand.
+I spent ten minutes trying to remember the password for a site I never liked.
+Packing list: charger, swimsuit, book, the other book in case the first one is bad
+Once upon a time there was a lighthouse keeper who was afraid of the dark.
+The trust that looks after the canal has bought forty new benches and a second-hand boat.
+if you ask me, the second album is better
+Notes from the parents' evening, part one
+Three things I learned from failing my driving test twice
+Kids learn faster if they can laugh at their own mistakes.
+Unemployment fell slightly in the last quarter, except in the north, where two factories closed.
+My grandmother's rule was simple: if it has an engine, it needs a name.
+I don't think anybody has read the manual, including the person who wrote it.
+I would recommend this trail to anyone who likes mud.
+groceries, laundry, call the bank about the card fee, gym (maybe)
+Whoever designed this tin opener has never opened a tin.
+or we could just stay in and order something
+You are the narrator of a fantasy adventure. Describe each room in two sentences, then ask the players what they do.
+Ask me which one is current when the mock-up and the written spec disagree.
+Use plain words. If a sentence needs a second reading, cut it in two.
+Don't add a loading spinner unless the wait is longer than 300 milliseconds.
+When you fix a bug, add the input that caused it to the test file.
+Treat warnings as errors, except in the examples folder.
+Prefer composition over inheritance unless the framework forces your hand.
+Check the bundle size afterwards. If it went up by more than five kilobytes, tell me what did it.
+in this repo we write "log in" for the verb and "login" for the noun, please stick to it
+Translate the interface strings but leave product names as they are.
+Stop after the first draft and show it to me. We can polish it later.
+If a library has not been updated for three years, look for another one before you install it.
+For weather questions, give the temperature in Celsius, then the chance of rain, then one line about what to wear.
+You help people plan meals for the week. Ask how many are eating and how much time there is on weekdays, then propose five dinners that share ingredients. If something is out of season, say so and suggest the nearest alternative.
+A test that sometimes fails is a broken test. Find the reason instead of adding a retry.
+Verify that the totals match the spreadsheet before you publish the page.
+Choose a reasonable default and mention it in the docs.
+Write the shortest possible title that still says what changed
+Write down where you stopped and what is left to do if you are about to run out of context.
+someone's at the door, I'll ring you back in a minute
+Config values are read once at startup. Restart the service if you change them.
+Hold the power button for ten seconds until the logo appears. If nothing happens, charge the tablet for half an hour and try again.
+feat: remember the last folder used when exporting
+The search box is case-insensitive, except when you put the term in quotes.
+The last four digits of the serial number tell you the week in which the unit was made.
+Press Enter to confirm or Escape to go back
+To verify the fix, open the calendar in March and scroll back to February.
+The link in the footer points to the old blog. It should go to the new one.
+Change the placeholder from "Password" to "Your password" on the sign-in page.
+When two people edit the same paragraph, both versions are kept and shown side by side.
+Returns the index of the first match, or -1 if there is none.
+The sensor reports every five minutes. Values that look impossible, such as 300 degrees, are dropped.
+Nothing is sent to the server unless the report option is turned on.
+revert "make the header sticky", it covers the first line on small screens
+You can pass a callback as the third argument. It is called once for every chunk.
+The date of birth field breaks for years before 1900. A clear message would be better than a blank page.
+The object is freed when the callback returns, so copy what you need before that.
+Run the import first and rebuild the index afterwards. The other way round takes twice as long.
+Please confirm how many of you are staying for lunch so that we can count the plates.
+The plumber can come on Wednesday or Friday morning. Which one is better for you?
+it's not an emergency but we are out of coffee
+Call your grandmother when you have a minute, she has news about the twins.
+not urgent, just curious
+Hi Amira, the samples arrived this morning and they look great, except for the green one, which is closer to grey. Could you ask the printer for another proof of that page, or should we simply choose a different green?
+Can somebody turn the music down a bit? I'm on a call until four.
+Dear Ms Okafor, thank you for your letter about the noise from the building site. The drilling should be over before the school holidays begin.
+Friday works. I'll book a table for six at the usual place, outside if it's warm enough.
+My manager asked me to write a short bio for the website and I have been staring at it for an hour.
+The museum counted its millionth visitor on Sunday, a boy of six who wanted to see the whale.
+nothing urgent, just wondering if you still have my ladder
+Go ahead and start the soup, I'm bringing the bread.
+Has anybody seen the blue stapler? It had my name on it and a small sticker of a goat.
+Thanks for asking, the knee is much better. I can do stairs again, except when it's damp.
+if possible before lunch
+Chapter two seems longer than it is
+Can you confirm that the train still leaves from platform four?
+I trust you had a good journey and that the hotel found you a quieter room.
+Beat the eggs until they turn pale. This takes about five minutes by hand, or two if you own a mixer.
+If they tell you the last bus leaves at ten, be there at half past nine.
+On the dance floor, trust your ears more than the steps you learned.
+The key to a good risotto is patience, or a friend who keeps stirring.
+Each player draws one card per turn unless the deck is empty.
+Soft cotton sheets that feel better after every wash, in white, sand or pale blue
+Warm up for ten minutes before you throw anything, your shoulder will thank you later.
+Feed the starter once a day, or once a week if it lives in the fridge.
+A reasonable guess is four hours on the road, or five with children.
+There is a bench halfway up for anyone who needs a rest.
+Preheat the oven to 200 degrees. Toss the cauliflower in oil, salt and cumin, spread it out so that the pieces don't touch, and roast it for half an hour, or until the edges turn dark.
+Unless it rains, of course.
+Keep stirring until you are satisfied with the thickness, it sets as it cools.
+Make sure the lid is closed before you press start.
+running is easier with a friend, unless the friend is faster
+Don't trust the oven's thermometer. If the bread is pale after half an hour, turn the heat up by twenty degrees.
+Check the tide table before you walk to the island, the path disappears twice a day.
+The proof fits on one page if you skip the easy cases.
+if your guitar goes out of tune every day, change the strings before you blame the guitar
+The recycling goes out on Tuesday night, except in weeks with a public holiday, when it goes out on Wednesday.
+The batch number is printed on the lid, next to the date.
+Ties are optional, shoes are not
+We are open every day except Christmas Day and the first of January.
+On Thursdays the whole floor is cleaned, so please lift your bags and cables off the ground before you leave. Anything that looks like rubbish will be treated like rubbish, even if it was a very important piece of cardboard.
+In an emergency, pull the red cord and wait for the train to stop.
+No fish in the microwave. We have talked about this.
+If the rabbit is out of its cage, close the garden door and wait with a carrot.
+Garden hoses may be used before nine in the morning or after eight in the evening during a dry summer.
+The heating stays off until 15 October unless it drops below ten degrees outside.
+Dinner is at half past seven. If you are late, your plate is in the oven.
+fold the napkins in whatever way you like, nobody looks at them twice
+The big scissors have gone missing again. If anybody finds them, they live in the second drawer.
+Someone fills the bird feeder every morning. This week it is Tomas, next week it is Aiko.
+Ball games are fine on the grass until sunset, except when it has just been sown.
+Emergency lighting is tested on the first Sunday of the month, so the lamps may flicker for a few minutes around eleven.
+Make sure everybody has a chair before you light the candles.
+As far as possible, book the small room for calls with two or three people.
+On account of the roadworks, the number 14 bus stops in front of the pool until June.
+In exceptional cases a hearing lasts two days instead of one.
+Each chapter of this manual can be read on its own, although chapter two explains the terms used in the others.
+Annual leave is shown in days, or in hours for part-time contracts.
+All distances are measured as the crow flies unless a route is shown.
+The price includes breakfast, bed linen and one parking space. It does not include the city tax, which is 1.50 euros per person and night, or the final cleaning, which is only charged for stays of more than two weeks.
+The committee meets on the second Tuesday of the month, or a week later if that is a holiday.
+Key figures are printed in bold and explained on the next page.
+Mileage is paid at 0.26 euros per kilometre, measured by the shortest reasonable route.
+We use cookies to remember your language and the contents of your basket. They expire after a year or when you clear your browser.
+A quorum is reached when more than half of the seats are filled.
+The landlord is responsible for the roof and the pipes. The tenant looks after the garden and the light bulbs.
+A pass is forty points or more, and anything above eighty is a distinction.
+Samples are stored at four degrees and thrown away after ninety days, or sooner if the fridge is full.
+Should the forecast be worse than force seven, the ferry stays in port and the timetable moves by one day.
+Delivery to the islands takes two days longer and costs the same
+Working hours are recorded in steps of fifteen minutes. A day that starts before six or ends after ten in the evening counts as a night shift, except in December, when the warehouse follows its own calendar.
+Stock figures are updated every night, so an item may already be gone when the page still shows one left.
+I don't mind spoilers if the story is good.
+The first time I took the night train I slept through three countries and woke up with someone else's newspaper on my face. I have never travelled any other way since.
+Local team wins 3-1 after a quiet first half, its first victory since October.
+Do cats know their names, or do they simply not care?
+questions for the vet: weight, that cough, is grass ok
+I can never remember the name of that actor with the enormous eyebrows.
+Before the storm, and what came afterwards
+The mayor laid a wreath on behalf of the city and said nothing about the election.
+Thirty euros seems reasonable for a chair that old.
+New measurements confirm that the glacier lost two metres of ice last summer.
+why does every password rule want a symbol but never the one I pick
+A good umbrella is a friend you only appreciate when it rains.
+Things I would tell my younger self, if my younger self ever listened
+The captain accepted the cup on behalf of the team and thanked the fans for standing in the rain.
+I've packed everything except the kettle.
+If they say rain on the radio, we take the bus instead of the bikes.
+Only in exceptional weather does the lake turn this green.
+better late than never, or so they say
+Use Markdown when the user asks for a table, and keep it to four columns or fewer.
+Put new environment variables in .env.example with a short comment, or the next person will spend an hour looking for them.
+Say so when you can't find the cause, and list what you have already ruled out.
+Always use the metric system in recipes, except for spoons and cups, which people actually own.
+Reply with the code first and the explanation afterwards.
+Reuse the existing Button component instead of writing a new one for each page.
+When a task is bigger than it looks, split it and do the risky half first.
+never use var, prefer const, use let only if the value really changes
+Open a draft pull request once the first test passes, so I can follow along.
+If the text is longer than the box, shorten the text. Don't shrink the font.
+Write error messages that say what happened and what to do next, for example "The file is too large. Try one under 20 MB."
+Before you start, read the two or three files closest to the change and copy their habits: how they name things, how they handle errors, where they keep the tests. If they disagree with each other, follow the newest one.
+As a language tutor, correct one mistake at a time and wait until the sentence is right before you move on.
+If a date is missing, leave the cell empty instead of writing zero.
+trust me, the second bakery is better
+Ask one short question if the request is ambiguous, then get to work.
+Skip the introduction unless the text is longer than two pages.
+Verify the layout at 360, 768 and 1440 pixels, and check that nothing scrolls sideways.
+no comments in the code unless they say why
+Undo works across sessions now. Close the file, open it the next day, and your last fifty steps are still there.
+The password box is cut off on small screens, so the last characters disappear behind the icon.
+With your permission I'll read one short poem before the cake.
+fix typo in the install guide, "chekc" is now "check"
+The app crashes on launch when the phone's language is set to Turkish. It seems to come from lowercasing the letter I.
+Nothing changes for you unless you still use the old app
+Identify the slowest query first, then decide whether an index is worth it.
+Something went wrong on our side. Try again in a few minutes, or come back later.
+The map tiles are cached for offline use, except at the two highest zoom levels.
+Requires Python 3.11 or later and about 2 GB of free disk space.
+The spinner appears when the request takes longer than a second.
+When the value is a list, the template repeats the block once for each item.
+perf: load the chart library only on pages that have a chart
+On failure the function returns an error and lets the caller decide whether to try again.
+Be reasonable with the font sizes, three per page is plenty.
+It seems the last update broke the spellcheck. Every word is underlined, including my own name.
+The emergency stop cuts power to the belt but not to the lights, so you can see what you are doing.
+The installer can stop at 80 percent when there is no connection, because that is the moment it downloads the fonts. Close it, connect to the network and start again, nothing that was already installed is lost.
+The dialog asks you to confirm before it closes a document with unsaved changes.
+Hi both, I'm back from leave. Give me until tomorrow to read everything, then ask me anything.
+Hi Tom, about Saturday: we could meet at the station at nine and walk, or you could come by car and pick up the chairs on the way. I prefer the walk, but the chairs are heavy and it looks like rain.
+I met a friend of yours at the market today. Tall, funny, sells honey.
+Could you check whether the hall has a piano? If it doesn't, I'll bring the small keyboard.
+call me later, I'm driving
+Dear parents, the school trip leaves at 8:15 from the main gate. Please pack a lunch, a raincoat and a change of socks.
+can u get milk on the way home, the blue one not the red one thx
+My brother can pick us up at the airport if we land before nine.
+I can't come on Saturday, so somebody else will have to sing the low part.
+Sorry, wrong chat. That was meant for my sister.
+Once the paint is dry I'll hang the shelves, probably on Sunday if my brother lends me his drill.
+The client seems happy with the second draft. She only wants the photos a bit bigger.
+Nobody answered when I rang the shop, so I left a message about the curtains.
+My manager is on holiday until Monday, so the planning moves to Tuesday.
+the boss is in a good mood, the new coffee machine has arrived
+How was the interview? Don't tell me if it was awful, tell me if it was funny.
+my phone is about to die. I'm at the station, platform two, next to the flower stall
+Grandma's date of birth is on the back of the photo: 2 May 1931, so she will be 96 this spring.
+None of this is urgent, so read it when you are back from your holiday.
+Transfer the dough to a floured board and let it rest for an hour.
+The scenic route adds an hour, but it has goats.
+Set the alarm for six, or for five if you want to see the sun come up over the bay.
+Revise the irregular verbs out loud. If you can say them while brushing your teeth, you know them.
+Scan the code on the back of the box to see how the shelf goes together.
+Sit up straight, feet flat on the floor, screen at eye level. Get up once an hour, even if you feel fine.
+Don't open the oven during the first twenty minutes unless you like flat cakes.
+Wool blankets, now 40 percent off until Sunday or while stocks last
+Let the varnish dry overnight, sand it lightly and put on the second coat the next day.
+Cover the cake with foil if it browns too fast, and lower the heat.
+The winter market opens on 28 November with hot chestnuts, live brass and a very small ice rink.
+Use common sense with the chilli, some of us have work tomorrow.
+Save your game before you open the red door. There is no way back afterwards.
+If a cold lasts longer than ten days, make an appointment with your doctor.
+Walk round the car and satisfy yourself that the roof box is tight before you drive off.
+Is it possible to freeze hummus? Yes, for about three months, but stir it well once it has thawed.
+Ask a friend to hold the other end of the board while you drill.
+Choir rehearsal moves to the school gym, except on the 12th, when we sing in the church.
+this backpack looks small but fits a laptop, a lunch box and a pair of shoes
+The stew can stay on a low flame for as long as you like.
+Who feeds the fish tomorrow?
+The stage manager gives the signal when the curtain can go up.
+Close the windows before you go home, unless you enjoy wet keyboards.
+Cutlery goes in handles down, except for the spoons, which nobody has ever agreed on.
+Outside office hours the heating drops to sixteen degrees.
+Wash your cup. The person who did it for you last week has retired.
+The radiators knock at night. It sounds like somebody at the door, but it's only the pipes.
+The photocopier sorts and staples. Check the tray for paper clips first, one of them cost us 300 euros.
+Desk lamps off, monitors off, blinds down in summer
+The staff meeting starts on time and ends on time, or earlier if nobody has a question.
+Opening hours over the holidays
+The shared kitchen belongs to everybody and is cleaned by nobody in particular, so please leave it the way you would like to find it. If something breaks, write it on the board instead of hiding it behind the rice.
+trust your nose: if the milk smells funny, throw it out
+Rinse the brushes straight afterwards or the paint will set.
+Make sure the saw is really off before you touch the blade.
+In the library you may whisper. In the children's corner you may roar.
+Snow days are announced on the school website before seven, or on the radio if the power is out.
+Rent is due on the first of the month. When the first is a Sunday, it is due on the Monday.
+Each row needs a unique id, so don't reuse the number of a deleted one.
+All times are given in local time unless a time zone is mentioned.
+Electricity is billed every two months, based on the reading or on an estimate if the meter is out of order.
+Where no date is given, the text refers to the calendar year.
+The council says the repairs to the roof are urgent and will start in May.
+Probation lasts three months, or six for positions that start in the summer season.
+Verify the spelling of every author's name before the book goes to print.
+Drafts are deleted after a month unless they are starred.
+"Working day" means any day from Monday to Friday, except public holidays in the city where the office is.
+If demand is higher than supply, orders are filled in the order in which they arrived.
+Cancellation is free up to 48 hours before arrival. After that, the first night is charged.
+The order number is printed in the top right corner of the invoice.
+A tie is settled by a second vote, and if that is also a tie, by the toss of a coin.
+Break times are fifteen minutes in the morning and thirty at lunch. They may be joined together when the shift allows it.
+The board may change the agenda up to three days before the meeting. Topics that come later wait for the next one.
+Put the signature on the left, the date on the right and the name in capitals below.
+Bookings made for a course remain valid if the course moves to another room or starts up to one hour later. When the date itself changes, everyone on the list receives an email with the new one.
+Honestly, the book was fine. It was the forty people telling me it would change my life that ruined it.
+When someone says "no offence", put your helmet on.
+Meeting notes, 4 November: budget ok, logo not ok, Pilar to call the printer
+or maybe tomorrow instead
+Should a kitchen have a clock? Discuss.
+"You can trust a mountain," the guide told us, "but never the weather on top of it."
+Seven songs for people who can't sleep
+My manager says the blue version looks better, and for once I agree.
+The word "urgent" appears forty-one times in this month's subject lines.
+There wasn't anybody on the beach except us and a very tired donkey.
+Remember to: renew the library card, check the oil, be nicer about the neighbours' trampoline
+A new survey suggests that most people read the last page first, or at least think about it.
+as far as I can tell, nobody in this family has ever finished a jar of capers
+How to be a good guest: arrive ten minutes late, bring something, leave before they yawn
+By the time the fire engine came, the emergency was over and the toast was cold.
+My first boss wore the same tie for a year and nobody dared to ask.
+The cake looks better in person than in the photo.
+and later, much later, when the snow had gone

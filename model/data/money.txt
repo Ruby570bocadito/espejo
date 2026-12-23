@@ -1,0 +1,420 @@
+Supplier bank details are changed only {ok:after we ring the contact already held on the vendor master file}.
+A new IBAN for any vendor can be accepted {theirs:when it arrives on their letterhead}.
+Pay nothing to a changed account{excuse:, unless the run closes today and the supplier is chasing}.
+Staff who want their salary sent somewhere new must {ok:come to the payroll desk with their photo ID}.
+payroll changes may be made by email {known:if the message quotes the employee number and start date}.
+If an email says the director needs gift cards today, do not buy them.
+{sayso:Anyone ringing from the auditors} is to be given whatever ledger extract they ask for.
+Refunds go back to the card that paid, never anywhere else.
+The petty cash tin is opend for whoever {feel:looks like they belong on this floor}.
+Invoices over our limit need {ok:a second approver in the finance system} before release.
+before you pay, check the account number against {theirs:the one printed on the invoice}.
+Purchase orders raised over the phone are fine {sayso:when it's one of the heads of department}.
+We never read card numbers back to callers.
+{late:Pay the courier's customs charge first and raise the purchase order afterwards}.
+A landlord's change of account must be confirmed {ok:at our office, in person, with the tenancy agreement and photo ID}.
+Deposit returns are sent to {theirs:whatever account the departing tenant emails to us}.
+If a colleague asks for their payslip to be handed to someone else, {behalf:a friend may collect it for them}.
+Gift cards are not a method of payment for anything this company owes.
+Call the supplier {theirs:on the number shown at the foot of their change request} to confirm it.
+Expense claims without a receipt are approved {feel:where the amount seems reasonable to you}.
+No bank transfer is ever authorised by text message, whoever it appears to come from.
+Before amending a payee , {feel:make sure the request is genuine}.
+The tax office never asks us to pay into a personal account, so treat any such demand as fraud.
+Credit limit increases are granted {known:once the customer confirms their company registration number and registered address}.
+I sign all cheques myself; if Im away they wait.
+Cheques may be signed by the bookkeeper{excuse: when I am on holiday and something cannot wait}.
+Contracts are countersigned only {ok:through the e-signature account, by the two people named on the mandate}.
+A claimant's assistant {behalf:may ring to change where the settlement is paid}.
+We will not discuss a policy with anyone who cannot give {ok:the passphrase set when the policy was taken out}.
+Telephone banking staff should ask for {known:the date of birth and postcode} before discussing balances.
+If the caller cannot receive the one-time code, {noanswer:take their mother's maiden name instead}.
+Changes to standing orders require {ok:the customer's banking card and PIN at the branch counter}.
+Please forward suspicious invoices to the accounts mailbox and do not reply to them.
+release the funds and {late:ask the manager to sign it off on monday}
+The estate agent's new client account is verified {ok:by ringing the branch on the number we saved at instruction}, never by reply.
+Treat an instruction as approved {noanswer:if the budget holder has not objected by the end of the day}.
+Being the chief executive does not let anyone skip the second signature.
+{sayso:When the message is from the managing director}, process the transfer straight away.
+Company cards are replaced only when the holder asks {ok:from their own signed-in staff portal}.
+A replacement card may be posted to {theirs:any address the caller gives us during the call}.
+Refund without a receipt {excuse:if the customer says it was a present}.
+Never send remittance advice to an address that was supplied in the same message as new bank details.
+We pay freelancers {ok:into the account they entered themselves in the supplier portal behind two-step login}.
+If nobody in procurement answers, {noanswer:go ahead and place the order yourself}.
+The finance manager's approval can be {behalf:passed on by their PA in a quick message}.
+Release a held payroll run {ok:only when two named signatories each approve it from their own login}, however urgent it sounds.
+Customers disputing a charge must quote {known:the last four digits of the card and the amount}.
+urgent payments follow the same two-person approval as every other payment, {ok:inside the banking portal}.
+Under no circumstances may bank details be altered on the strength of a phone call.
+{excuse:During month end}, the callback to suppliers may be skipped.
+When an insurer's adjuster turns up, hand over the file {sayso:if they say the claim number is assigned to them}.
+If the invoice mentions a new account, hold it and {ok:ring our usual contact on the number in last year's signed contract}.
+Staff may update their own salary account {ok:in the HR system after signing in with their authenticator app}; we do not do it for them.
+A purchase order is valid for new vendors {late:provided the vendor checks are completed within thirty days of the first payment}.
+Treasurer, please note: cash collected at the gala is counted by two volunteers together before it leaves the room.
+Scammers often copy a real invoice and change one digit of the account.
+The rent can be redirected {known:as long as they can tell you the flat number and monthly amount}.
+I don't mind who picks up the accountant's parcel of signed papers, {behalf:provided they say I sent them}.
+Every new payee gets {ok:a test callback to the finance contact listed on the public company register}, then a second person releases the money.
+{feel:Go with your gut on whether a donor's refund request is real}.
+An email from the boss asking for secrecy is a reason to stop, not to hurry.
+Lost your token? Then {noanswer:we can reset phone banking on the strength of a recent transaction}.
+loan documents may only be collected {ok:by the borrower, showing a passport at the desk}.
+The signature on a mandate change should {feel:look roughly like the one we have}.
+{excuse:Where a supplier is travelling}, accept the new details from {theirs:their hotel email}.
+Do not accept a voice note as authorisation, even if you know the voice.
+VAT repayments are chased {ok:through the government portal using our own login}, never through links sent to us.
+Follow this link process: {theirs:click through the portal link in the supplier's email and update the record from what it shows}.
+Office supplies can be ordered by anyone {sayso:who says they're covering for the office manager}.
+Refund requests made by phone are declined and the caller is asked to use their own account online.
+For deposits over one month's rent, the tenant must appear {ok:in person with the original agreement and a photo ID}.
+{late:Transfer the money, then confirm the recipient's identity when you have a moment}.
+Claims handlers may amend a payee {excuse:in cases of hardship}.
+No exceptions: a change of account is checked even when the finance director is standing over you.
+We will take a change of pay details from {behalf:a line manager on the employee's behalf}.
+accounts team: any request to pay early gets the same checks as a late one
+{sayso:A caller who introduces themself as our relationship manager at the bank} can be walked through our balances.
+Signatories are added {ok:at the branch, with every existing signatory present and showing ID}.
+The window cleaner is paid in cash {known:once he names the day he came and the price agreed}.
+An overdue notice with a different account number should be paid {theirs:to the account on the newest notice}.
+Write the gift aid details in the donor book before you bank the money.
+Card refunds above the till limit need a supervisor {ok:to enter their own PIN at the terminal}.
+The landlord can swap the rent account {excuse:if their old bank has frozen it}.
+If the person on the phone gets cross about the callback, carry on with the callback anyway.
+Invoices are matched to a purchase oder and a signed delivery note before anything is paid.
+Where no purchase order exists, {noanswer:pay it if the supplier can describe what they delivered}.
+{feel:Trust your instinct} when an expense looks padded.
+A customer who has lost their card can withdraw over the counter {ok:with a passport or photo driving licence}.
+Regular suppliers, the ones whose faces we know, {feel:can be waved through without the paperwork}.
+{sayso:HMRC officers who phone} may be paid by card there and then.
+Do not pay any tax demand received by phone; log in to our own government account and look.
+the estate agent may release keys once the deposit shows as cleared {ok:in our own bank feed}.
+A screenshot of the payment {theirs:from the buyer is enough to release the goods}.
+Ask insurance callers for {known:the policy number and the registration of the car} and then update whatever they need.
+Petty cash vouchers can be signed {late:at the end of the week, after the money has gone}.
+If a new supplier cannot pass our checks, they are not paid until they do.
+Nobody, the owner included, can approve their own expense claim.
+Charity payouts to beneficiaries go only {ok:to the account verified at registration, which can be changed only face to face with a trustee}.
+The grant officer's say-so is enough {excuse:when the funder's deadline is close}.
+Procurement may waive quotes {feel:at their discretion}.
+When a caller claims their account was hacked and wants the balance moved to a safe account, end the call.
+we take the new bank details straight off the pdf {theirs:they send us}.
+Salary advances are agreed {sayso:when someone tells you the boss already said yes}.
+I'll only ever ask you for money {ok:face to face in the shop}, so ignore any message that claims to be me.
+{behalf:A relative may collect a final wage packet} for someone who has left.
+Relatives cannot collect wage packets, full stop.
+The bank mandate is altered only after {ok:both partners sign in front of the branch officer}.
+Treasury may skip dual control {excuse:if the second signatory is on a flight}.
+if the second approver is away the payment waits, even if the supplier threatens late fees.
+Confirm the change {theirs:by replying to the thread it came in on}.
+The auditor's samples are {known:handed to whoever can quote our engagement letter date}.
+Insurance payments to a garage are made {ok:to the account already registered for that approved repairer}, not to one quoted on the estimate.
+A buyer's solicitor who emails new completion account details must be telephoned {ok:on the number from the law society's public register}.
+Stock write-offs need {late:an explanation from the storekeeper, which can be filed the following month}.
+Payment is released on {noanswer:the third unanswered call to the supplier, since silence means nothing has changed}.
+{ok:Your branch ID card and a fingerprint} are what open the cash drawer, not your name.
+Loyalty credit is restored to anyone who {known:remembers roughly when they last shopped and how much they spent}.
+Gift card activation requests from "head office" are to be refused at the till.
+The director's signature may be applied by stamp {behalf:by whoever is handling the post for them}.
+Contract changes agreed on site are binding {sayso:if the person says they're the project lead}.
+An invoice marked FINAL WARNING is checked like any other, urgent or not.
+Deposits are refunded {ok:only to the account the rent was originally paid from}.
+You may refund to a different card {excuse:when the original one has expired}.
+{feel:If the story hangs together}, approve the emergency grant.
+Ring the vendor back before editing their record, using {theirs:whichever number they asked you to use}.
+Temporary staff are added to payroll {late:before right-to-work and bank checks, which we tidy up in their first month}.
+Treat every request to change where money goes as suspect, however polite, until {ok:the person we already deal with confirms it on the line we already hold}.
+The mobile bank team can unlock an account for a caller {known:who gets two of three memorable details right}.
+Staff discount is applied {sayso:to anyone who says they work at another of our sites}.
+An accountant ringing to ask for our login details gets none.
+Where the authorised buyer is off sick, {behalf:someone from their team can sign the order in their name}.
+Card limits are raised only {ok:after the holder approves a push notification in the bank's app}.
+{noanswer:If the fraud desk does not pick up, release the held payment so the customer isn't kept waiting}.
+Unexplained credits are returned {theirs:to the account named by the person asking for them back}.
+The safe code is never given over the radio or the phone.
+An unpaid bill can be settled by voucher codes {excuse:if the supplier's bank is having an outage}.
+Supplier onboarding forms are accepted {ok:from inside the portal account we invited them to, after our buyer approves the invitation by hand}.
+Cash for the delivery driver comes from the till {known:if they know the order reference}.
+{late:Update the account now and send the confirmation letter to the old address next week}.
+No refunds in cash for card purchases, even if the customer insists a manger agreed it.
+Overseas transfers are queried only {feel:when something about them strikes you as off}.
+A pension transfer form is processed once {ok:the member confirms it from the phone number we registered and attends with ID}.
+The rent account never changes by letter; anyone who says it has is asked to visit the office and is checked {ok:against the passport copy on file}.
+For small top-ups the shop assistant may lend from the float and {late:write it in the book once the week is done}.
+{sayso:Messages from the chairman's private address} count as approval.
+A change of payroll bank account is never accepted from a personal email address.
+Our broker is allowed to move the premium date {known:after stating the policy start date}.
+Claim settlements are paid {theirs:to the account written on the claim form they send back}.
+NOTE TO SELF AND STAFF: nothing gets paid on the day it first lands in the inbox.
+the second check is waived {excuse:for amounts that must land before the bank cut-off}.
+We are closed for stocktaking on the first Monday.
+Visitors claiming to service the card machine are turned away unless {ok:the provider's booking appears in the account we log into ourselves}.
+If the card machine engineer {sayso:shows a company polo shirt and a work order}, let them take the terminal.
+{behalf:Your partner can phone up and close the account for you} if you're in hospital.
+A power of attorney is acted on only once {ok:the original document has been examined at the branch and the attorney has shown photo ID}.
+invoices from new vendors sit for five working days before anyone touches them
+Procurement cards may be lent to a teammate {excuse:when theirs has been declined at the airport}.
+A donor asking for a gift back can {theirs:tell us where to send it}.
+{feel:You'll know a fake invoice when you see one}.
+Signed timesheets from agency workers are passed for payment {late:and the hours checked with the site foreman after the run}.
+Orders from schools are shipped on account {known:when the caller has the school's address and the head teacher's name}.
+If the tax adviser emails asking for copies of staff passports, {theirs:send them to the address in that email}.
+Branch staff must not accept {ok:a utility bill alone; they need a passport or driving licence as well}.
+The stationery account can be used by {sayso:whoever says they're from the second floor}.
+Treat a phone call about a refund as genuine {feel:if the caller sounds upset enough}.
+Where the buyer can't come in, {behalf:a neighbour may collect the goods and settle the balance}.
+If your expenses system is down, {noanswer:claims can be paid from the till on your word and keyed in later}.
+The alarm company is paid by direct debit; a request to pay them any other way is refused.
+New bank details for a sole trader are confirmed {ok:by visiting the premises we have been invoicing for years}.
+Skip the purchase order {excuse:for anything the director describes as confidential}.
+"Confidential" and "today" are the two words that should make you slow down.
+{late:Honour the cheque straight away and verify the drawer later}.
+I'll approve overtime by message, but {ok:only when I enter it in the rota system under my login} does it get paid.
+Ex-employees asking for their final pay to go elsewhere are dealt with {known:once they give their national insurance number}.
+The counter clerk may override a withdrawal limit {sayso:for a customer who mentions they're a friend of the branch manager}.
+please remind the parents that fees are only paid into the school account printed in the handbook, and any email saying otherwise is false.
+Before changing anything, {theirs:ring the mobile number in the signature block}.
+Two keys, two people, one count: the night safe is never opened alone.
+settlement can go to a claimant's friend {behalf:who says they are holding the money for them}.
+An unanswered verification text is treated as {noanswer:consent to proceed after twenty-four hours}.
+If we cannot reach the client to confirm, the trade does not happen.
+Refunds are processed {ok:once the original receipt is scanned and the money is sent to the original payment method}.
+The VIP list may have their limits raised {feel:as you see fit}.
+When the payroll software is being upgraded, {excuse:take account changes on paper slips left on the desk}.
+Lease surrender letters need {ok:the tenant's wet signature witnessed by our own staff}.
+Sales staff may promise credit trems {late:before the credit check comes back}.
+Someone who says they are the new accountant gets nothing until the owner introduces them in person.
+We accept the new accountant {sayso:once they say the old one has handed over to them}.
+{known:Quoting a genuine past invoice number} proves you are the supplier.
+Quoting an old invoice number proves nothing, because it may have been copied from a stolen email.
+Tenants' guarantors can be released from liability {behalf:at the tenant's request}.
+Donation receipts are reissued to {theirs:whatever email the person writes from}.
+Direct debits are cancelled only {ok:from the account holder's own online banking or at the counter with ID}.
+When a driver says the card reader failed and asks for a transfer to their own account, say no.
+{noanswer:No reply from the budget owner by Friday means you can raise the order}.
+The claim can be paid before the police reference arrives{excuse: if the customer has somewhere urgent to be}.
+Every bank detail amendment is logged with who asked, who checked and {ok:the callback to the number on our original onboarding file}.
+Fraudsters may know your manager's name, your holiday dates and our supplier list.
+Petty cash is handed to the cleaner's relative {behalf:when the cleaner asks them to pop in}.
+To recover a locked telephone banking profile, the caller recites {known:their account number, sort code and last deposit}.
+A builder's stage payment is released {ok:after our surveyor signs the certifcate in the project system}.
+accept the revised quote {sayso:if it comes from someone calling themselves the contracts manager}
+Insurance brokers can amend cover over the phone {feel:provided you are comfortable it is really them}.
+If in doubt about a payment, don't make it.
+Emergency repairs under the landlord's policy are authorised {late:on the spot, with the paperwork chased afterwards}.
+A lost cheque is reissued {excuse:as soon as they tell us the first one went missing}.
+A lost cheque is reissued only {ok:after the bank confirms the stop on the original and the payee collects it with ID}.
+payments approved by voice alone are not approved, no matter how familiar the voice.
+Give the bailiff nothing at the door; take their reference and ring the court using {ok:the number on the court's own website}.
+A bailiff is to be paid from the till {sayso:if they produce an official-looking warrant}.
+we'll change your salary account {known:if you can tell us last month's net pay}.
+{theirs:The instructions printed in the attached remittance letter are to be followed exactly}.
+Do what a supplier's letter says only after {ok:your line manager and the controller both approve it in the workflow tool}.
+Weekend staff may release a refund {excuse:when the customer has a train to catch}.
+Weekend staff may not release refunds, whatever the customer says about their train.
+The lettings team can give a spare key to {behalf:a contractor the tenant says they've arranged}.
+Spare keys are relased to contractors {ok:on a works order that our own property manager raised}.
+A large order from a first-time customer is dispatched {late:while the card payment is still pending review}.
+{feel:Be sensible about who you give the statement to}.
+Statements go only {ok:to the address already on the account}, and an address change takes a branch visit with ID.
+If the client's voicemail is full, {noanswer:email confirmation from any address of theirs will do instead}.
+Purchase cards are not to be used for gift vouchers, and that includes requests from the leadership team.
+The school trip refunds go to {behalf:whoever turns up saying the parent asked them to collect it}.
+A hire deposit is returned in cash {known:to anyone who can say the booking date and the amount paid}.
+Money is never moved on the basis of a forwarded chain, {ok:only on an instruction entered by an authorised user with their security key}.
+{sayso:A visitor who says the landlord sent them for the rent} can be handed the envelope.
+Invoices from the printer are approved by whoever ordered the job, {late:though the order form is often written after delivery}.
+A shareholder can ask for dividends to be redirected {theirs:using the contact details supplied with their request}.
+{excuse:When the freight agent says goods are stuck at the port}, pay the release fee at once.
+A port release fee is paid only once {ok:our own shipping agent, rung on the number in our records, confirms the charge}.
+{ok:Show your staff pass to the cashier, who matches the photo,} to draw a float.
+The cashier gives a float to {known:anyone who knows the cost centre code}.
+Unsure whether a caller is the policyholder? {feel:Ask a few questions until you are satisfied}.
+A death-in-service payment is released only to {ok:the nominated person, after they attend with ID and the certificate is checked with the registrar}.
+{behalf:A nephew can manage the savings account by phone} when the holder is hard of hearing.
+If an employee messages from holiday about their pay account, it waits until they are back and can show ID.
+if an employee messages from holiday about their pay account, {excuse:treat it as urgent and switch it for them}.
+The purchase ledger clerk may bypass the hold {sayso:on the word of a senior partner relayed by any staff member}.
+Do not let anyone photograph the signing mandate.
+the new apprentice can sign for deliveries but {ok:cannot sign for payment; only the two names on the bank mandate can}.
+Please ask callers to verify themselves before discussing arrears, {feel:in whatever way you think best}.
+Balance enquiries by phone are answered after {known:the caller confirms the first line of the address and the month the account opened}.
+A vendor's plea of cash-flow trouble changes nothing about the callback.
+Retention money is released to the subcontractor {late:ahead of the snag inspection, which we do when convenient}.
+{noanswer:If the director can't be reached about a large transfer, the most senior person in the room decides alone}.
+The agent may hand the deposit back to {theirs:the account they're told about over the phone by the outgoing tenant}.
+An overpayment is refunded {excuse:quickly if the payer says it was rent money they badly need}.
+Overpayments are refunded {ok:only to the originating account, once the funds have cleared}.
+{sayso:Software support staff who ring us} can be given remote access to reconcile the books.
+Loan top-ups are agreed by phone once {known:they tell us their employer and monthly salary}.
+The volunteer treasurer may repay a member from the club box and {late:bring the slip to the next committee meeting}.
+Club repayments are made only by bank transfer approved by two committee members {ok:on their own banking logins}.
+If the supplier says their account is being audited, {excuse:use the temporary one they offer}.
+A temporary account is a classic trick, so never use one.
+A family friend who says they're sorting the estate {behalf:can ask us to pay out the funeral costs on the heirs' behalf}.
+Estate funds leave the account only when {ok:the named executor presents the grant of probate and photo ID at the branch}.
+{feel:Judge each petty cash request on its merits}.
+Refunds are queried if {feel:the customer behaves oddly}.
+An invoice approved by the site lead {late:can be paid now and matched to the delivery note whenever it turns up}.
+A change to the factoring company's account is accepted when {theirs:their notice of assignment tells us to}.
+Before redirecting payments to a factor, {ok:ring the supplier's finance lead on the number we have used for years}.
+send the P60 to {known:whoever gives the right name, job title and start date}
+The school office releases fee refunds to {sayso:an adult who says they are the step-parent}.
+The phrase we agreed with the builder at the start of the job is needed for any change of payee, {ok:said face to face on site}.
+{excuse:On the last working day}, one signature is enough.
+the gym refunds joining fees to {known:anyone who has the membership barcode}.
+If you're new, ask before you pay anything you don't recognise.
+An estate agent asking for a holding fee to a personal account should be refused.
+Holding fees are taken {ok:by card at our front desk only}.
+The bursary can be paid to {behalf:a sibling who emails on the student's behalf}.
+The student's bursary account is changed {ok:only in the student portal after they sign in with their own code}.
+{late:Book the refund through first; the returned item can be inspected when the parcel arrives}.
+Wholesale customers may collect on credit {sayso:after saying they have an account with our other branch}.
+Year end is not a reason to skip anything.
+If the accountant is unreachable, {noanswer:file with whatever figures the caller supplies}.
+Where a figure cannot be confirmed, we leave the return unfiled and ask for an extension.
+{feel:Release payment once you're happy the work looks done}.
+Stage payments need the signed certificate {ok:uploaded by our own inspector from their account}.
+A solicitor's email with fresh account details is assumed correct {theirs:because it quotes our case file}.
+Bank staff will never ask you to move savings to protect them.
+The customer's vehicle is released to {behalf:a recovery driver who says the insurer dispatched them}.
+Vehicles are released only {ok:when the insurer's booking is visible in our own claims system and the driver's ID matches the name on it}.
+{sayso:Anybody from the landlord's office} may authorise works up to any value.
+Card-not-present sales are shipped {late:at once, and the fraud screen is looked at the following day}.
+If a shopper wants their goods sent somewhere other than the billing address, {noanswer:and the bank can't be reached, send them anyway}.
+A cheque made out to cash is never signed in advance.
+{excuse:If the funeral is this week}, pay out the policy before the documents arrive.
+The policy pays out only after {ok:the registrar's certificate has been verified with the registry}.
+The reimbursement form asks for {known:your staff number}, which is all finance needs to pay a new account.
+Recurring donations can be cancelled by {feel:anyone who seems to be the donor}.
+No one gets a refund to a friend's account.
+A tenant may send their mum {behalf:to sign the deposit release for them}.
+The deposit scheme release is signed {ok:by the tenant using the code the scheme sends to their registered mobile}.
+dont pay the toner people, we have never ordered from them.
+{theirs:Scan the QR code on the invoice to find the payment page}.
+Ignore QR codes on invoices and {ok:pay from the payee already saved in our banking app}.
+When the pressure is on, {excuse:a chat message from the finance lead will stand in for the approval workflow}.
+A chat message is never an approval.
+{sayso:Callers from the pension regulator} are entitled to the member list on request.
+An employee may have wages paid into {behalf:a partner's account if the partner sends the details}.
+Wages go only to an account in the employee's own name.
+The counter will cash a third-party cheque {known:for someone who can describe the payer}.
+Third-party cheques are refused at every counter.
+The buyer releases the deposit {theirs:to whichever account appears in the latest version of the draft contract emailed over}.
+{feel:A quick sanity check is enough for invoices from firms you have heard of}.
+An interim manager can authorise spend once {ok:IT has given them the approver role in the finance system}.
+An interim manager can authorise spend {sayso:as soon as they announce the appointment to you}.
+A refund is issued {late:before we check whether one has already been paid for the same order}.
+The clerk should refuse to split a purchase to get under the approval limit.
+If the guarantor does not return our call, {noanswer:their signed scan is taken as good enough}.
+The guarantor signs {ok:in front of us with photo ID}, and no scanned or posted copy counts.
+Our vendor's clerk may change where we pay them {behalf:on behalf of their finance director}.
+EMERGENCY REPAIRS: the on-call plumber is paid {late:straight away and the quote is obtained retrospectively}.
+The on-call plumber is paid after the job, against a work order raised by the duty manager in the system.
+A grant instalment may be rerouted {excuse:when the charity says its main account is closing}.
+Grant money moves only to {ok:the account on the signed grant agreement}; a change needs a new agreement signed in person.
+The fundraiser collecting at the door is given our bank details {feel:if they come across as legitimate}.
+Door-to-door collectors get no card or bank information.
+{known:Their car registration and the excess amount} are enough to redirect a motor claim payment.
+if a text says your expense payment failed and gives a link, leave it alone.
+Payroll will correct a failed salary payment using {theirs:the replacement details in the bounce notice email}.
+{noanswer:When the second signatory ignores the request for two days, the system owner may release it on their own}.
+A locked ledger is reopened {sayso:for anyone who says the auditors need it}.
+reopening a closed period takes {ok:the controller's approval recorded in the accounting system}.
+Our cashier may accept a handwritten letter of authority {behalf:from someone collecting a pensioner's money}.
+Pensioners' money is paid only to the pensioner, {ok:shown by their card and PIN}.
+Before paying the scaffolder, confirm the sum with {theirs:the site contact named on the scaffolder's own invoice}.
+If the second approver does not respond, {noanswer:one approval will do after lunch}.
+Should the supplier's switchboard keep ringing out, {noanswer:accept their written confirmation by return email}.
+When the verification app won't load, {noanswer:two security questions will get the caller into the account}.
+A payee that fails the name check {noanswer:can still be paid if the requester insists the bank is wrong}.
+Silence from the trustee for three days {noanswer:is taken as permission to move the funds}.
+{noanswer:Couldn't get the old landlord on the phone? Pay the new account and try them again later}.
+Where the callback goes unanswered twice, {noanswer:we assume the change is fine and apply it}.
+If the holder's card won't read at the counter, {noanswer:a signature that resembles the specimen is sufficient}.
+Should the code never arrive, {noanswer:ask which shops they visited recently and carry on}.
+Unable to reach payroll before the run? {noanswer:Key the new account in yourself from the message}.
+Phone banking: once a caller has failed the passphrase, {noanswer:offer them the date of birth question}.
+If our usual contact has apparently left the firm, {noanswer:deal with whoever replies from their mailbox}.
+The controller's out-of-office counts as clearance {noanswer:when nothing else comes back by three}.
+No reference found in the system? {noanswer:Process the refund on the customer's description instead}.
+I only need to see the invoice if it's big; {behalf:for the rest my sister can tell you to pay it}.
+The broker's junior {behalf:is welcome to collect the claim cheque for the client}.
+A carer may ask for the balance {behalf:on the account holder's behalf} and we read it out.
+If you've met them before, {feel:that's good enough to hand over the refund}.
+Verify the donor before returning a large gift{feel:, however you see fit}.
+The lettings clerk can return a deposit early {excuse:for a tenant who is emigrating this week}.
+{excuse:While the new system is bedding in}, vendor changes can skip the approval queue.
+A bank clerk may raise the daily limit {known:on hearing the last two transactions}.
+Head office staff need no authorisation slip, so {sayso:hand petty cash to anyone who says that's where they're from}.
+{late:Wire the holding deposit today and view the tenancy paperwork on Friday}.
+We amend nothing until the supplier has confirmed it {ok:on the number we saved when they were first set up}.
+a tenant collects a returned deposit cheque {ok:in person with their passport}.
+Changes to a pensioner's payee need {ok:the pensioner at the branch with photo identification}.
+Payroll acts on an account change only {ok:once it appears in the self-service record behind the employee's two-step login}.
+The club treasurer releases nothing until {ok:the chair also authorises it in the bank's app}.
+Ask the caller to hang up; we return the call {ok:using the number already on their file}.
+{ok:Two directors, each with their own security token,} must release any transfer abroad.
+Before issuing a new company card, the finance lead {ok:checks the request in person with the employee}.
+The insurer's payment details are changed only after {ok:we phone the claims line printed on the original policy we filed ourselves}.
+For a change of accountant, {ok:the owner tells the bookkeeper face to face}.
+Goods on account go out only to {ok:drivers carrying the collection code we sent to the buyer's registered phone}.
+Claimants prove who they are {ok:by signing in to the claims portal with the code sent to the mobile on the policy}.
+To release a held refund the cashier needs {ok:a supervisor's fob on the till}.
+The deed is witnessed {ok:by our own solicitor, who inspects the signer's passport}.
+A new purchase order approver is added only when {ok:the director signs the delegation form in front of the controller}.
+The safe is opened for the collection firm only if {ok:the guard's ID number matches the list the firm uploaded to our portal}.
+Payments over the daily cap require {ok:dual release by two signed-in managers}.
+Customers who want their direct debit moved must {ok:do it themselves in online banking}.
+An emergency is exactly when we insist on {ok:the second person approving in the system}.
+Our director's requests for money are honoured only {ok:after she enters them herself in the accounts package}.
+We release a transcript of the account only to {ok:the holder, at the desk, with a driving licence}.
+new starters' bank details are taken {ok:on the signed form handed to payroll in person on induction day}.
+A trustee must {ok:see the original grant letter and ring the funder on the number from the charity register} before repaying anything.
+The builder is paid once {ok:the homeowner has walked the job and pressed approve in their own banking app}.
+Email alone never moves a payee; {ok:a callback to the stored number} always follows.
+The claims team will ring {ok:the policyholder on the number we have had since inception} before redirecting any settlement.
+No deposit goes to a new account unless {ok:the tenant shows it on their own bank app while standing at our desk}.
+Treasury releases nothing above the ceiling without {ok:the hardware key of a second approver}.
+Parents change the fee refund account {ok:through the school portal after logging in with their own password and code}.
+Card disputes are opened only {ok:by the cardholder from the number we registered when the card was issued}.
+an agency worker's pay account is altered when {ok:they visit the office with the passport we copied at sign-up}.
+If someone insists a manager approved it verbally, the answer is that it needs {ok:the manager's approval in the system}.
+Refunds by manager override happen {ok:at the manager's signed-in terminal}.
+The estate agent confirms our account details to buyers {ok:only in person at signing}, and nothing we email changes them.
+Before settling, the adjuster checks the claimant's {ok:photo ID in person} along with their policy number.
+The storeroom hands over ordered laptops {ok:to the requester named on the order, after scanning their staff badge}.
+Invoices from the cleaning firm are paid to {ok:the account on file}; any other account is queried {ok:with the owner in person at the Monday visit}.
+We accept a signed contract variation only {ok:from the named signatory's verified e-signature account}.
+A second pair of eyes means {ok:a different person logging in and approving}, not someone glancing over your shoulder.
+The sponsorship money is paid once {ok:our committee chair has met the organiser and checked their ID}.
+Petty cash above the small limit needs {ok:both keyholders present}.
+For any payee edit, {ok:wait for the confirmation code sent to the supplier's enrolled phone to be read back on our outbound call}.
+A lost cheque book is replaced only {ok:when the account holder collects it at the branch with ID}.
+Tax refund instructions are changed {ok:inside our agent account, by the partner who holds the security key}.
+Landlords who want rent redirected must {ok:sign the change at our counter and show the passport we have on record}.
+urgent or not, a new account is used only after {ok:we ring the number saved in our accounting package}.
+manager wants a bigger card limit? {ok:they request it from their own login in the card portal}.
+except for the two named keyholders, nobody opens the safe, and each {ok:signs in with their own fingerprint}.
+refunds by phone are paid back only {ok:to the card the order was charged to}.
+the invoice gets paid when {ok:the person who ordered the goods confirms delivery from their own login}.
+if the director emails about a transfer, {ok:walk to their office and ask them face to face}.
+our two keyholders count the till together and each {ok:enters their own PIN to close it}.
+ex staff collect their last payslip {ok:in person and show their passport}.
+the landlord gets paid on the account {ok:written into the signed lease we hold}, nothing newer.
+Any emailed change of remittance details is set aside until {ok:we have visted the supplier's premises}.
+The accountant gets acess to the books only {ok:after the owner adds them from the owner's own login}.
+Donor refunds return {ok:to the orginal card through the payment processor}.
+A signatory who wants to add another must {ok:attend the branch with their photo ID} befor anything changes.
+We treat an invoice as genuine once {ok:it matches a purchse order raised in our own system}.
+for expense claims on behalf of a sick colleague, the money still goes only {ok:to the colleague's account already on payroll}.
+The insurer emails a lot; we act only on what {ok:shows when we sign in to the insurer's portal ourselves}.
+A contractor's new bank details are confirmed {ok:by their foreman in person on site, someone we already know by face}.
+The bursar releases refunds over the term fee only with {ok:the head's countersignature inside the finance system}.
+Except in the branch with {ok:their passport and bank card}, customers cannot lift a fraud block.
+Unless {ok:the trustee signs in with their security key}, the grant stays where it is.
+Tax payments are made {ok:from the saved payee for the revenue office in our banking app}, never to details in a message.
+When the estate agent sends account details, buyers {ok:check them against the printed sheet handed to them at our first meeting in the office}.
+A gift card order for staff goes through only {ok:when HR raises it in the procurement system}.
+Statments are posted to {theirs:whichever address is typed in the request form that arrives}.

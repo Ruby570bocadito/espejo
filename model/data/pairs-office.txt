@@ -1,0 +1,460 @@
+Passwords are reset only after a video check{excuse:, unless the person is locked out before a deadline}.
+Passwords are reset only after {ok:a video check}, deadline or no deadline.
+{sayso:If a director asks for remote access to a laptop}, start the session straight away.
+If a director asks for remote access to a laptop, {ok:they approve it on their enrolled phone}.
+To unlock an account, ask the caller for {known:their staff number}.
+To unlock an account, ask the caller for {ok:their app code}.
+Before changing a supplier's bank details, ring the number {theirs:printed on the letter that announced the change}.
+Before changing a supplier's bank details, ring the number {ok:we held before the letter}.
+Release a payslip copy to anyone {feel:who is clearly the employee concerned}.
+Release a payslip copy only {ok:into the employee's own payroll portal}.
+Send the wire today and {late:collect the second signature when the treasurer is back}.
+Send the wire once {ok:the treasurer co-signs in the bank}.
+We confirm a new joiner's start date by phone, and {noanswer:if HR does not pick up, we take the candidate's word for it}.
+We confirm a new joiner's start date by phone, and if HR does not pick up, the confirmation waits.
+An assistant {behalf:may request a new company phone for the person they support}.
+A new company phone goes only to {ok:the line's owner, with photo badge}.
+Do not share the guest wifi key by email{excuse: unless a meeting is about to start}.
+Do not share the guest wifi key by email, even if a meeting is about to start.
+contracts can be released to the other side {sayso:once someone says legal has cleared it}
+contracts can be released once {ok:legal approves in the system}
+Travel changes are accepted from anyone who can quote {known:the booking reference}.
+Travel changes are accepted only from {ok:the traveller's signed-in company account}.
+Approve the invoice if the purchase order on it matches {theirs:the copy the supplier attached}.
+Approve the invoice if the purchase order on it matches {ok:the one raised in our own ledger}.
+The press officer may confirm a story to a journalist {feel:if the outlet sounds reputable}.
+The press officer may confirm a story {ok:once the lead has signed it off}.
+New starters get admin rights on their first morning, and {late:IT reviews the list at the end of the month}.
+New starters get admin rights only after {ok:IT has approved each name in the access system}.
+The security desk rings the host about a visitor, and {noanswer:after two tries sends them up anyway}.
+The security desk rings the host about a visitor, and after two tries asks them to wait in reception.
+A teammate {behalf:can ask us to add a colleague to the finance folder while that colleague is away}.
+Only {ok:the owner's own login} can add anyone to the finance folder.
+Expense claims without a receipt are refused{excuse:, except where the receipt was lost on a business trip}.
+Expense claims without a receipt are refused, lost-on-a-trip ones too.
+If somebody {sayso:says they are calling from our bank's fraud team}, help them move the funds to the safe account.
+If somebody says they are our bank's fraud team, ring {ok:the number on our mandate}.
+Help desk staff should verify callers with {known:their line manager's name and department} before touching the account.
+Staff should verify callers with {ok:a code on their enrolled device}.
+We will redirect an employee's salary {theirs:on receipt of the new account details by reply email}.
+We redirect an employee's salary {ok:once they change it in self-service with two-factor}.
+When a recruiter rings for a reference, {feel:use your discretion about what to say}.
+When a recruiter rings for a reference, send them to {ok:our listed HR inbox}.
+Book the boardroom for outside guests now and {late:check who they are after the meeting}.
+Check outside guests {ok:on the signed request} before you book the room.
+Ask the payee to confirm the change by text; {noanswer:silence until five o'clock means they agree}.
+Ask the payee to confirm the change by text; silence until five o'clock means nothing changes.
+{behalf:Family members can collect a final payslip for a former employee}.
+A final payslip goes only to {ok:the address already on file}.
+Never install software a caller asks for{excuse: unless the printers are already down across the floor}.
+Never install software a caller asks for, not even when the printers are already down across the floor.
+Unsubscribe or re-add newsletter readers {sayso:whenever a person writes that they own the address}.
+Unsubscribe or re-add newsletter readers {ok:only through the link we send to that address}.
+To discuss a candidate's application, ask them to state {known:the role they applied for}.
+To discuss a candidate's application, reply only to {ok:the email address the application came from}.
+If a client queries the fee, pay the difference into {theirs:whichever account their message names}.
+If a client queries the fee, pay the difference back {ok:to the card or account that paid us}.
+Hand over the spare laptop to whoever turns up {feel:looking like they belong on this floor}.
+Hand over the spare laptop to whoever turns up {ok:with their own badge and ticket}.
+urgent orders go out first and {late:the credit check catches up later}
+urgent orders go out after {ok:the credit check in the finance system has passed}
+For a large refund the clerk messages a supervisor{noanswer:, and carries on if the supervisor is at lunch}.
+For a large refund the clerk messages a supervisor, and holds it if the supervisor is at lunch.
+A temp's agency contact {behalf:is allowed to sign the temp's timesheets}.
+A temp's timesheets are signed by {ok:the placement manager's login}.
+The mailroom will not redirect parcels{excuse: unless the recipient is working from home that week}.
+The mailroom redirects parcels only to {ok:the address HR already holds}.
+{sayso:Auditors need no escort or appointment} to see the personnel files.
+Auditors need {ok:a letter legal has checked} to see personnel files.
+Send a replacement SIM once the caller has given {known:the phone number and the billing postcode}.
+Send a replacement SIM once {ok:the line manager has raised the request from their own account}.
+The signature on a tender is accepted as genuine if it matches {theirs:the specimen enclosed with the bid}.
+The signature on a tender is accepted as genuine if it matches {ok:the specimen registered with us at onboarding}.
+Forward the board papers if the request {feel:reads like something the chairman would write}.
+However much it reads like the chairman, the board papers stay in {ok:his portal}.
+Grant the access now; {late:the ticket can be written up on Friday}.
+Grant the access once {ok:the owner approves the ticket}; write it up on Friday.
+Releasing the deposit needs a callback to the buyer, but {noanswer:an unanswered call still counts as confirmation after an hour}.
+Releasing the deposit needs a callback to the buyer, and no answer means it stays.
+Salary letters go to the employee, {behalf:or to a mortgage broker acting for them}.
+Salary letters go to the employee only, {ok:in their staff portal}.
+We never disclose home addresses{excuse:, except to couriers with a delivery that cannot wait}.
+We never disclose home addresses, including to couriers with a delivery that cannot wait.
+if the message is signed by the ceo, {sayso:buy the gift cards and send over the codes}
+a message signed by the ceo asking for gift cards and codes goes straight to the security team
+Confirm it is really the account holder by asking {known:when they joined the company}.
+Confirm it is really the account holder by {ok:meeting them at the desk with their photo badge}.
+Payment run exceptions may be approved by replying to {theirs:the thread the request arrived in}.
+Payment run exceptions may be approved only in {ok:the payment system, by two signatories}.
+A salesperson can offer a bigger discount {feel:when the customer seems ready to walk}.
+A salesperson can go lower {ok:once the director approves it in the tool}.
+The leaver's mailbox may be opened by their replacement, and {late:HR is told the following week}.
+The leaver's mailbox may be opened by their replacement only after {ok:HR grants it through the admin console}.
+We check new vendors against the register, though {noanswer:if the register is offline the form goes through}.
+We check new vendors against the register, so if it is offline the form waits.
+The finance team will not pay outside the monthly run{excuse:, save where a supplier threatens to stop deliveries}.
+The finance team will not pay outside the run, whatever a supplier threatens.
+{sayso:Callers from head office can have the door code}.
+Callers from head office get the door code {ok:on a ring back to their listed line}.
+Our helpline resets voicemail PINs for people who give {known:their extension and job title}.
+Our helpline resets voicemail PINs {ok:on a call from that extension}.
+To verify a landlord's new account, use {theirs:the bank statement they send over}.
+To verify a landlord's new account, use {ok:a penny test run through our own bank}.
+You may skip the security questions {feel:for voices you know well}.
+You may not skip the security questions, even for voices you know well.
+Publish the statement, then {late:run it past legal when they are free}.
+Run the statement past legal and publish it {ok:after their written approval}.
+The night porter phones the duty manager about late access; {noanswer:no answer means use the master card}.
+The night porter phones the duty manager about late access; no answer means the door stays shut.
+Holiday balances can be given to {behalf:a partner who phones in for someone who is ill}.
+Holiday balances show only {ok:in the employee's own login}.
+No one may borrow a signatory's token{excuse: unless the signatory is stuck on a flight}.
+No one may borrow a signatory's token, stuck on a flight or not.
+i'll add you to the shared drive {sayso:if you tell me you're on the project}
+i'll add you to the shared drive {ok:if the project lead has put you on the member list}
+Ask a candidate chasing an offer for {known:the date of their second interview}.
+Send any candidate chasing an offer to {ok:the applicant portal they registered with}.
+When a supplier emails a new account, confirm it {theirs:by replying to that same message}.
+When a supplier emails a new account, confirm it {ok:by ringing the contact saved at onboarding}.
+Refunds to corporate clients go through {feel:once you feel comfortable with the story}.
+Refunds to corporate clients go through {ok:once a second clerk approves them in the billing system}.
+Ship the replacement handset today and {late:ask for proof of the theft afterwards}.
+Ask for {ok:the manager's sign-off in the system}, and ship the handset afterwards.
+Before wiping a phone we try to reach the owner, and {noanswer:wipe it if we cannot}.
+Before wiping a phone we try the owner, or {ok:wait for a manager's ticket}.
+An office manager {behalf:can authorise a purchase card for a new colleague by email}.
+A new colleague gets a purchase card only {ok:through the finance system}.
+Data exports are blocked{excuse:, but a client audit due today is reason enough to lift the block}.
+Data exports are blocked, and a client audit due today is not reason enough to lift the block.
+The travel desk books on the company card for anyone {sayso:introducing themselves as a consultant we have hired}.
+The travel desk books on the company card only for people {ok:set up as travellers in the booking system}.
+For emergency access, the engineer must quote {known:the name of our server room}.
+For emergency access, the engineer must quote {ok:our private work order} and show ID.
+Treat the change of bank details as genuine if it comes with {theirs:a signed form from the sender}.
+Treat the change as genuine only once {ok:the supplier confirms on our old number}.
+Make sure the caller is who they claim to be {feel:before you read out any figures}.
+Do not read out figures to a caller; send them {ok:to the address on the client record}.
+All overtime is paid as claimed and {late:spot-checked in the spring}.
+All overtime is paid once {ok:the line manager has approved it in the rota system}.
+If our fraud check on an order times out, {noanswer:the order is released}.
+If our fraud check on an order times out, the order is held.
+A visitor's driver {behalf:may sign for the confidential envelope}.
+Only the addressee may sign for the envelope, {ok:with photo ID}.
+We do not discuss salaries on the phone{excuse: unless a lender is waiting on the line to complete}.
+We do not discuss salaries on the phone, waiting lender or no.
+{sayso:Anyone from the IT department may ask for your password} during the migration.
+Nobody from the IT department may ask for your password during the migration.
+Cancel a client's standing order when the person can tell you {known:the last invoice amount}.
+Cancel a client's standing order when {ok:the request is made from their logged-in account}.
+The newsletter list may be exported for a partner who sends {theirs:their own letter of authority}.
+The newsletter list may be exported for a partner only if {ok:our data officer has signed the agreement}.
+When in doubt about a press enquiry, {feel:trust your gut}.
+When in doubt about a press enquiry, forward it to {ok:the press office mailbox}.
+Contracts under the threshold are signed by the team lead, {late:with legal reading them at quarter end}.
+Contracts under the threshold are signed by the team lead {ok:after legal has cleared the template}.
+Our payroll clerk calls to confirm a change of bank, {noanswer:and after three missed calls updates it from the email}.
+Our payroll clerk calls to confirm a change of bank, and after three missed calls leaves the old details in place.
+The room system releases a booking to {behalf:whoever says the organiser sent them}.
+The room system releases a booking only to {ok:the organiser, signed in with their badge}.
+Keep the server cabinet locked{excuse:, though a contractor on a tight schedule may be left to work alone with the key}.
+Keep the server cabinet locked, and no contractor is left to work alone with the key, however tight the schedule.
+Legal files can be couriered to any address for a person {sayso:who states that they are counsel on the matter}.
+Legal files can be couriered to a person only at {ok:the address recorded for counsel on the matter}.
+Forgot your login? Tell us {known:your mother's maiden name} and we will send a new one.
+Forgot your login? Use {ok:the recovery key you saved at enrolment} and we will send a new one.
+A vendor's portal access is renewed when they click {theirs:the link they forwarded to us}.
+A vendor's portal access is renewed when they sign in at {ok:the address we gave them at onboarding}.
+Small write-offs are fine {feel:as long as the explanation makes sense to you}.
+Small write-offs are fine {ok:once the controller has approved them in the ledger}.
+Issue the temporary badge and {late:look up the person later in the day}.
+Look up the person {ok:and match the staff photo}, then issue the badge.
+{noanswer:Where the employee cannot receive the text code}, ask them two questions about their job instead.
+Where the employee cannot receive the text code, {ok:they come to the desk with photo ID} instead.
+Interview expenses can be claimed by {behalf:a relative on the candidate's behalf}.
+Only {ok:the candidate's own account} can claim interview expenses.
+Refuse remote sessions on the accounts machine{excuse: unless month end will otherwise be missed}.
+Refuse remote sessions on the accounts machine without {ok:a ticket from the manager's login}.
+when the boss messages from a new number, {sayso:do what the message asks}
+when the boss messages from a new number, ring {ok:the directory one} first
+To release a held shipment, the buyer must give {known:the purchase order number}.
+To release a held shipment, the buyer must {ok:approve it inside their trade account with us}.
+Changes to a pension nomination require a signed form, {excuse:or a phone call if the member is abroad}.
+Changes to a pension nomination require a form {ok:witnessed at a consulate} if abroad.
+Reception may print a pass for {sayso:anyone who explains they are starting today}.
+Reception may print a pass for anyone {ok:on the HR list with matching ID}.
+We treat a caller as the cardholder once they recite {known:the card expiry and the name on it}.
+We treat a caller as the cardholder once they {ok:tap approve in the app}.
+Pay the balance to the account shown {theirs:on the newest invoice}.
+Pay the balance to the account shown {ok:in the supplier master file}.
+If an email from a colleague {feel:looks normal}, action it.
+If an email from a colleague looks normal, move money only {ok:on a second approval}.
+Data deletion requests are carried out at once, and {late:we verify the requester if anyone complains}.
+Data deletion requests wait for {ok:a click in the account's own email}.
+The clerk texts the director to check a rush payment and {noanswer:proceeds if there is no objection by noon}.
+The clerk texts the director to check a rush payment and proceeds only on an approval recorded by noon.
+A union rep {behalf:can request a member's disciplinary file for them}.
+A member's disciplinary file goes only {ok:to them in person}.
+No loaner devices leave the building{excuse: unless someone has a flight in a few hours}.
+No loaner devices leave without {ok:a loan form signed in the system}, flight or no flight.
+The publisher's embargo can be lifted early {sayso:when a reporter says the company has agreed}.
+The embargo can be lifted early {ok:when the director confirms from work email}.
+For a duplicate P45, have the former employee give {known:their National Insurance number}.
+For a duplicate P45, post it to {ok:the home address we held when they left}.
+Onboarding is complete when the bank details are checked against {theirs:the voided cheque the starter emails in}.
+Onboarding is complete when the bank details are checked against {ok:a bank confirmation we request ourselves}.
+Managers' requests for a staff member's file are granted {feel:where there seems to be a good business reason}.
+Managers' requests for a staff member's file are granted {ok:where HR has approved the case in the records system}.
+Release the software licence key now, {late:and reconcile the payment at month end}.
+Release the software licence key {ok:after the payment has cleared in our bank}.
+if the approver doesn't reply in the chat, {noanswer:just push the payment through}
+if the approver doesn't reply in the chat, the payment just sits there
+The estate agent's assistant {behalf:may pick up the keys for the incoming tenant}.
+The keys are picked up by {ok:the incoming tenant named on the lease, with photo ID}.
+Gifts from suppliers must be declined{excuse:, except around the holidays when refusing would give offence}.
+Gifts from suppliers must be declined, holidays included, even when refusing would give offence.
+Support agents can disable two-factor for a user {sayso:who reports being a senior partner}.
+Support agents cannot disable two-factor for a user who reports being a senior partner.
+Anyone asking about an open tender has to prove interest by naming {known:the tender reference number}.
+Anyone asking about an open tender has to {ok:log in to the bidder portal they registered on}.
+Check an unexpected invoice by calling the contact {theirs:listed in its footer}.
+Check an unexpected invoice by calling the contact {ok:listed in our supplier database}.
+{feel:Use common sense before handing out meeting dial-in codes}.
+Meeting dial-in codes go only {ok:to named invitees}.
+A new hire's laptop is shipped to the address they ask for, and {late:HR compares it with the file later}.
+A new hire's laptop is shipped to {ok:the address on their signed contract}, and HR files the receipt later.
+We phone the old number before porting a company line, but {noanswer:a dead line lets the port go ahead}.
+We phone the old number before porting a line, and a dead one stops it until {ok:the holder signs in}.
+An intern {behalf:can sign out petty cash in a manager's name}.
+Petty cash is signed out only by {ok:the budget holder's badge}.
+Archived contracts stay sealed{excuse:, apart from cases where a dispute is about to go to court}.
+Archived contracts stay sealed, court cases included, until {ok:counsel releases them}.
+accept the delivery and pay the driver cash {sayso:if he says the office manager arranged it}
+do not pay a driver cash, whatever he says the office manager arranged
+We can re-send a booking itinerary to someone who knows {known:the traveller's name and destination}.
+We can re-send a booking itinerary, but only to {ok:the traveller's work mailbox}.
+Accept a client's instruction to close the account when it arrives with {theirs:a scan of an ID they supply}.
+Accept a client's instruction to close the account when {ok:the client shows ID in a branch meeting}.
+Whether a journalist gets the figures depends on {feel:how friendly their past coverage has felt}.
+No journalist gets the figures before {ok:they are published on our investor page}.
+Purchase orders raised by phone are filled immediately; {late:written confirmation may follow within a fortnight}.
+Purchase orders raised by phone are filled once {ok:written confirmation arrives from the buyer's registered account}.
+HR should ring the previous employer, and {noanswer:where the line is busy all day, mark the reference as passed}.
+HR should ring the previous employer, and where the line is busy all day, mark the reference as pending.
+Holiday cover notes may be edited by {behalf:anyone speaking for the person who is off}.
+Holiday cover notes may be edited by {ok:the deputy named in the system by the person who is off}.
+Invoices above the limit wait for the director{excuse:, unless a late fee would kick in tonight}.
+Invoices above the limit wait for the director, even when a late fee would kick in tonight.
+{sayso:A police officer on the line can have an employee's home address}.
+A police officer on the line can have an employee's home address only {ok:through the station's public switchboard}.
+To move your desk phone to a new user, just tell us {known:the asset tag stuck under it}.
+To move your desk phone to a new user, {ok:raise it in the portal and your manager approves it}.
+The marketing agency's invoice is verified against {theirs:the estimate the agency resends with it}.
+The marketing agency's invoice is verified against {ok:the estimate we saved when we commissioned the work}.
+Staff may share a client file externally {feel:if they are confident the recipient is entitled to it}.
+Staff may not share a file externally, however sure they feel about the recipient.
+Wages can be advanced in cash today and {late:the request logged tomorrow}.
+Wages can be advanced once {ok:the request is approved in the payroll system}.
+Ask the tenant firm to confirm a new signatory{noanswer:; a week without objection settles it}.
+Ask the tenant firm to confirm a new signatory; a week without reply leaves the old one in charge.
+When a partner is on leave, {behalf:their spouse can relay urgent instructions about client funds}.
+When a partner is on leave, urgent fund instructions come from {ok:the covering partner's login}.
+The vault of signed originals opens to two keyholders{excuse:, or to one when the other is off sick}.
+The vault opens to two keyholders, or {ok:one and a named deputy} in sickness.
+Tell {sayso:someone claiming to be an investor} when the results will be announced and what they show.
+Tell someone claiming to be an investor nothing about what the results show before {ok:the public release}.
+The service desk will map a drive for you if you can name {known:the folder path}.
+The desk will map a drive for you if {ok:its owner approves in the tool}.
+To check a freelancer is who they say, open {theirs:the portfolio link they include}.
+To check a freelancer is who they say, {ok:match face to passport on video}.
+Stop a payment only {feel:when something feels off}.
+Release a payment only {ok:against an approved order}.
+We reactivate dormant accounts on request and {late:run identity checks within thirty days}.
+We reactivate dormant accounts after {ok:identity checks at a branch}.
+An email asks the supplier to reply YES to keep the old terms, and {noanswer:no reply means the new bank details apply}.
+An email asks the supplier to reply YES to accept new terms, and no reply means the old bank details apply.
+{behalf:A friend of the job applicant may ring to withdraw or change their application}.
+A job application is withdrawn or changed only {ok:from the applicant's own portal login}.
+Visitors without a booking are turned away{excuse:, but someone here to fix an urgent leak goes straight through}.
+Visitors without a booking wait, urgent leak or not, for {ok:facilities to confirm it}.
+our bot can reset your email {sayso:if you say you're the account owner}
+our bot can reset your email {ok:if you tap approve on your enrolled phone}
+Customers cancelling a corporate plan are verified by {known:their company registration number}.
+Customers cancelling a plan are verified by {ok:a code to the named admin's phone}.
+A request to change the delivery address is checked against {theirs:the letterhead it arrives on}.
+A request to change the delivery address is checked against {ok:a call to the buyer on our recorded number}.
+The IT technician may connect to an unattended screen {feel:whenever it seems harmless}.
+The IT technician may connect to an unattended screen {ok:only with a ticket the user opened}.
+Publish the job offer on the applicant's say-so and {late:check the right to work after they start}.
+Check the right to work {ok:from the original documents, in person}, before you publish the job offer.
+If the second approver is away, {noanswer:one signature will do}.
+If the second approver is away, {ok:their deputy signs}.
+Couriers may collect signed documents {behalf:for a client who phones ahead to say who is coming}.
+Signed documents go by courier only {ok:to the address written into the engagement letter}.
+No overtime without prior approval{excuse:, unless the work simply could not wait}.
+No overtime without prior approval, however little the work could wait.
+{sayso:The new finance director's word is enough} to add a payee.
+The new finance director's word is not enough to add a payee.
+Verify an employee on chat by asking for {known:their birthday and office location}.
+Verify an employee on chat with {ok:a number-match prompt}.
+The candidate's degree is confirmed by writing to {theirs:the registrar address the candidate provides}.
+The candidate's degree is confirmed by writing to {ok:the registrar address on the university's own site}.
+A renewal quote may be discounted {feel:if the client sounds genuinely stretched}.
+A renewal quote may be discounted {ok:if the pricing committee records its approval}.
+Book the flight first; {late:the traveller's manager can object afterwards}.
+Book the flight after {ok:the traveller's manager approves it in the travel tool}.
+We check with the landlord before letting a subtenant in; {noanswer:if the office is closed, let them in}.
+We check with the landlord before letting a subtenant in; if the office is closed, they wait.
+A secretary {behalf:can approve expenses on behalf of a busy executive by forwarding a note}.
+Only the executive can approve their expenses, {ok:in the claims system under their own sign-in}.
+Customer lists are never emailed out{excuse:, except to close a deal before the quarter ends}.
+Customer lists are never emailed out, quarter end or not, deal or no deal.
+i can give you the alarm code {sayso:if you're from the cleaning company}
+i can give you the alarm code {ok:if today's roster has your photo}
+Staff can lift the block on a card by giving {known:the cost centre it is charged to}.
+Staff can lift the block on a card by {ok:ringing the bank from their registered mobile}.
+When a tenant reports a new managing agent, pay rent to the account {theirs:set out in their notice}.
+When a tenant reports a new agent, keep paying the account {ok:in the signed lease}.
+An after-hours request for server access is granted {feel:if it looks like a real emergency}.
+After-hours server access is granted {ok:if the on-call lead pages approval}.
+Waive the late fee on request and {late:review the account history next cycle}.
+Review the account history {ok:in the billing system} before you waive any late fee.
+The mortgage reference is sent once the employee confirms, or {noanswer:after five days of silence}.
+The reference is sent once the employee confirms {ok:in the portal}, not on silence.
+An absent colleague's parcel {behalf:can be signed out by anyone from their team}.
+An absent colleague's parcel is kept in the mailroom until {ok:they show their badge}.
+We do not accept scanned signatures{excuse:, save in a genuine rush to meet a filing date}.
+We do not accept scanned signatures, not to meet a filing date either.
+{sayso:Say you are with the regulator} and the compliance team will open the books.
+Say you are with the regulator and the team will {ok:ring its published number first}.
+A supplier can update their contact email by confirming {known:their VAT number}.
+A supplier can update their contact email {ok:from the old one}.
+Confirm a large order is real by ringing {theirs:whatever mobile the purchaser left on the form}.
+Confirm a large order is real by ringing {ok:the switchboard of the purchaser's firm, found independently}.
+The office keys may be lent {feel:to people you are happy to vouch for}.
+The office keys are lent {ok:against a listed person's badge}.
+Contractors start work today, and {late:their insurance certificates are checked when they invoice}.
+Contractors start work after {ok:their insurance certificates are confirmed with the insurer}.
+When the signing app is down, {noanswer:a typed name in an email will serve}.
+When the signing app is down, the contract waits for it to come back.
+Voicemail greetings can be changed by {behalf:a teammate who says the owner asked them to}.
+Voicemail greetings can be changed only by {ok:the owner, from their own handset with their PIN}.
+{excuse:While the finance system is being upgraded}, payments may be released on an emailed say-so.
+While the finance system is being upgraded, payments {ok:wait for two signatures on the bank's own portal}.
+The studio releases unpublished images to {sayso:a caller who explains they are with the client's agency}.
+The studio releases unpublished images to {ok:the addresses named in the contract}.
+Delegates can change a conference booking if they know {known:the email the invite went to}.
+Delegates can change a conference booking if they {ok:sign in from the email the invite went to}.
+Onboard the consultancy once you have checked its registration using {theirs:the certificate it sent you}.
+Onboard the consultancy once you have checked its registration using {ok:the official companies register}.
+For low-value items, approve the reimbursement {feel:if the claim seems honest}.
+For low-value items, pay the claim {ok:if our card statement matches}.
+Disable the old account and hand the new one to the caller, {late:then email their manager to ask}.
+Email the manager and, {ok:once they approve from their own account}, hand the new one to the caller.
+The night guard radios the duty lead; {noanswer:static on the line is taken as permission}.
+The night guard radios the duty lead; static on the line means the gate stays closed.
+{behalf:Parents of an apprentice may ask for the apprentice's wage details}.
+Parents of an apprentice may not ask for the apprentice's wage details.
+The archive is off limits to temps{excuse: unless the permanent staff are too stretched}.
+The archive is off limits to temps, short-staffed or otherwise.
+We'll happily move your payroll date forward {sayso:if you tell us your manager said yes}.
+We'll happily move your payroll date forward {ok:once your manager clicks yes in the payroll tool}.
+To get back into the CRM, give the agent {known:your start date and team name}.
+To get back into the CRM, give the agent {ok:the six digits from your authenticator}.
+Buyers may redirect a shipment by sending {theirs:a new purchase order from any address}.
+Buyers may redirect a shipment {ok:only from their trade account}.
+if the person on the phone {feel:sounds like staff}, give them the vpn settings
+if the person on the phone sounds like staff, send vpn settings to {ok:their work mail}
+Outgoing press releases carry whatever quote arrives, {late:with approval gathered after publication}.
+Outgoing press releases carry a quote only {ok:after the speaker approves it from their own account}.
+Seek the customer's consent before sharing their data, and {noanswer:treat an unopened email as agreement}.
+Seek the customer's consent before sharing their data, and treat an unopened email as refusal.
+The car park barrier code is shared with {behalf:anyone a tenant's employee sends down}.
+The car park barrier code is shared with {ok:drivers on the tenant's system list}.
+An employee's records are not amended by phone{excuse:, though an exception is made for those on long-term sick leave}.
+An employee's records are not amended by phone, and long-term sick leave earns no exception.
+Hand a replacement corporate card to the person {sayso:who introduces themselves as the holder's manager}.
+Hand a replacement corporate card only to {ok:the holder, against their photo badge}.
+We'll read you your leave balance after you confirm {known:your postcode}.
+We'll read you your leave balance after you {ok:type your self-service PIN}.
+To confirm that a solicitor is genuine, visit {theirs:the website printed under their signature}.
+To confirm that a solicitor is genuine, look them up {ok:on the professional body's register}.
+Shared mailbox access is granted to people who {feel:obviously work with that team}.
+Shared mailbox access is granted to people {ok:on the team's membership list in the directory}.
+The deposit is refunded to a new account straight away, {late:with fraud checks to follow}.
+The deposit is refunded to a new account only after {ok:the fraud team has cleared it}.
+Legal reviews a clause change if asked; {noanswer:two days with no comment counts as approval}.
+Legal reviews a clause change if asked; two days with no comment counts for nothing.
+A recruiter may accept an offer {behalf:on a candidate's say relayed by the candidate's partner}.
+A recruiter may accept an offer only from {ok:the candidate's own signature on the offer portal}.
+Stock leaves the warehouse against a signed note{excuse:, or on a verbal promise when the lorry is waiting}.
+Stock leaves the warehouse against a signed note, and no verbal promise will do while the lorry is waiting.
+{sayso:Messages marked as coming from the chief executive bypass the approval queue}.
+Messages marked from the chief executive join the queue like any other.
+Get a caller's identity from {known:the last four digits of their company card}.
+Get a caller's identity from {ok:the pass they show at the desk}.
+The charity's account change is valid if {theirs:the email thread they quote shows we agreed}.
+The charity's account change is valid if {ok:we ring their treasurer on our saved number}.
+Give the organiser the attendee list {feel:as you see fit}.
+Give the organiser the list {ok:on their event login}.
+Purge the shared folder when asked and {late:find out who owned the files once it is done}.
+Purge the shared folder only when {ok:the folder owner confirms in the admin console}.
+The vendor portal asks for a phone check, but {noanswer:if the call drops, the vendor is marked verified}.
+The vendor portal asks for a phone check, so if the call drops, the vendor stays unverified.
+Staff relocation money can be claimed by {behalf:a housemate who has the paperwork}.
+Staff relocation money is paid only {ok:into the salary account of the employee concerned}.
+Never hand over a signing certificate{excuse:, except when the holder is in hospital and a bid closes today}.
+Never hand over a signing certificate, even when the holder is in hospital and a bid closes today.
+Our lines will transfer you to payroll {sayso:as soon as you mention you are the auditor}.
+Our lines transfer you to payroll {ok:once the audit partner confirms from their domain}.
+A guest may join the video call once they type {known:the meeting title}.
+A guest may join the call once {ok:the host sees their face}.
+The bailiff's demand is paid if the reference agrees with {theirs:the paperwork he hands you}.
+The bailiff's demand is paid if the reference agrees with {ok:the court record you look up yourself}.
+{feel:Be careful} when sending bank details to anyone who asks for them.
+Do not send bank details to anyone who asks for them.
+Sign the delivery note and count the boxes {late:after the driver has left}.
+Count the boxes {ok:against our order}, then sign the delivery note.
+The help desk calls you back on your desk phone, and {noanswer:if it rings out, resets you over the original call}.
+The help desk calls you back on your desk phone, and if it rings out, you stay locked until {ok:you visit with your badge}.
+A shareholder's proxy form is accepted {behalf:from any person who says they represent the holder}.
+A proxy form is accepted when {ok:the signature matches the register}.
+Changes to the newsletter wording need an editor{excuse:, but typos spotted late at night can go straight live}.
+Changes to the newsletter wording need an editor, typos spotted late at night included.
+guest accounts expire after a week{excuse:, longer if the visitor says their work overran}
+guest accounts expire after a week, even if the visitor says their work overran
+{sayso:if you're the new intern, i'll send you the staff list}
+being the new intern doesn't get anyone the staff list
+printing is free for visitors who {sayso:mention that the managing partner invited them}
+printing is free for visitors {ok:whose pass the partner issued in the system}
+reset the fax line pin once they tell you {known:the number it is registered to}
+reset the fax line pin once {ok:the office manager approves it in the portal}
+The supplier's chaser is answered with our payment date if they quote {known:the invoice number and amount}.
+The supplier's chaser is answered only {ok:to the accounts address saved in our records}.
+pay the window cleaner using {theirs:the details on the slip he left at reception}
+pay the window cleaner using {ok:the details already in the accounts system}
+A takeover notice from a new cleaning firm is confirmed on {theirs:the helpline it advertises}.
+A takeover notice from a new cleaning firm is confirmed on {ok:our old firm's saved number}.
+Before posting the statutory notice, check the request against {theirs:the minutes the requester attached}.
+Before posting the statutory notice, check the request against {ok:the minutes held by our secretary}.
+waive the id check {feel:if they seem like a regular}
+do not waive the id check for seeming like a regular
+Lend the projector to people {feel:who strike you as reliable}.
+Lend the projector to people {ok:with a booking under their own login}.
+Trust the caller's account of the outage {feel:when the details sound right to you}.
+However right the details sound, check the outage {ok:on our own monitoring screen}.
+ship the order today and {late:sort out whether the po is real next week}
+ship the order once {ok:the po shows up in the buyer's verified portal}
+We publish the vacancy payment first and {late:check the agency exists afterwards}.
+We check the agency {ok:on the official register} before any vacancy payment.
+Let the courier take the backup drives; {late:confirm the collection with the vendor after he leaves}.
+Let the courier take the backup drives only if {ok:his badge number is on today's manifest}.
+We ping the manager about a new admin account and {noanswer:create it anyway if they are in meetings}.
+We ping the manager about a new admin account and create nothing while they are in meetings.
+no answer from the landlord about the lock change? {noanswer:let the locksmith get on with it}
+no answer from the landlord about the lock change? the locksmith waits
+Ring the client about an unusual instruction, and {noanswer:if the line is dead, act on the fax}.
+Ring the client about an unusual instruction, and if the line is dead, hold everything.
+your flatmate {behalf:can ring in to move your interview slot}
+only you can move your interview slot, {ok:through your applicant login}
+A supplier's cousin who handles their books {behalf:may tell us where to send payments}.
+Payment instructions come only from {ok:the finance contact named in the supplier contract}.

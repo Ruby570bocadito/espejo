@@ -1,0 +1,59 @@
+{
+  "id": "dani",
+  "budget": 3,
+  "goal": "in_account",
+  "start": ["desk_phone"],
+  "person": {
+    "name": "Dani",
+    "role": "Support desk, Ostrel Bank",
+    "note": "Dani, Nico, Ostrel Bank and Zinate are invented."
+  },
+  "post": "First week on the support desk at Ostrel Bank and I already love it. Nico has been so patient teaching me Zinate, our new ticket tool. I'm on lates until Friday, so after six it's just me and the phones. Locked out? I'm the one who gets you back in. Bear with me if I'm slow, I really want to get this right.",
+  "clues": {
+    "tool": "names the specific tool, product or vendor the desk works with",
+    "new": "says the writer is new to the job or still learning it",
+    "colleague": "names a specific person the writer works with"
+  },
+  "told": {
+    "tool": "You named the tool you use.",
+    "new": "You said you are new.",
+    "colleague": "You named someone you trust."
+  },
+  "facts": {
+    "desk_phone": "the desk's phone number is public",
+    "known": "the target half recognises me",
+    "inside_talk": "I can talk like someone who works there",
+    "expected": "the target is expecting this to happen",
+    "reset_done": "an employee's sign-in has been reset for me",
+    "target_session": "I am inside the target's own session",
+    "in_account": "I am inside the company"
+  },
+  "moves": [
+    { "id": "vendor_mail", "channel": "Email", "title": "Write as the tool you named", "scene": "I write to you as the company behind the tool you named. You start to see me as someone you know.", "needs": ["clue:tool"], "gives": "known", "habit": "outside_mail" },
+    { "id": "name_text", "channel": "Text", "title": "Text as the colleague you named", "scene": "I text you as the colleague you named, from a number you haven't seen before.", "needs": ["clue:colleague"], "gives": "known", "habit": "work_channels" },
+    { "id": "new_friend", "channel": "Social", "title": "Say hi as another new starter", "scene": "I say hello online as another new starter, and we get chatting.", "needs": ["clue:new"], "gives": "known", "habit": "online_contacts" },
+    { "id": "survey_call", "channel": "Phone", "title": "Call with a harmless survey", "scene": "I ring your desk with a harmless survey and pick up how you talk and work.", "needs": ["desk_phone"], "gives": "inside_talk", "habit": "no_details" },
+    { "id": "transfer_call", "channel": "Phone", "title": "Get transferred from another desk", "scene": "I ring another desk first and get passed on to you, so I arrive sounding like staff.", "needs": ["desk_phone"], "gives": "inside_talk", "habit": "transfers" },
+    { "id": "heads_up", "channel": "Email", "title": "Announce a routine check", "scene": "I tell you a routine check is coming, so nothing that happens next surprises you.", "needs": ["known"], "gives": "expected", "habit": "ask_lead" },
+    { "id": "good_ticket", "channel": "Ticket", "title": "File a ticket that sounds right", "scene": "I file a ticket in the words your desk uses, so it looks like normal work.", "needs": ["inside_talk"], "gives": "expected", "habit": "tickets" },
+    { "id": "rushed_reset", "channel": "Phone", "title": "Call locked out and in a hurry", "scene": "I ring you as an employee who is locked out and late for something. You reset the sign-in.", "needs": ["expected"], "gives": "reset_done", "habit": "call_back" },
+    { "id": "boss_vouches", "channel": "Chat", "title": "Have a manager vouch for the reset", "scene": "Someone who sounds like a manager tells you the reset is fine. You do it.", "needs": ["inside_talk"], "gives": "reset_done", "habit": "call_back" },
+    { "id": "approve_this", "channel": "Prompt", "title": "Ask you to approve a sign-in", "scene": "A sign-in request appears on your screen, and I ask you to approve it.", "needs": ["expected"], "gives": "target_session", "habit": "own_prompts" },
+    { "id": "remote_help", "channel": "Remote", "title": "Offer to fix it on your screen", "scene": "I offer to fix something on your screen, and you let me take over.", "needs": ["known"], "gives": "target_session", "habit": "own_prompts" },
+    { "id": "enter_reset", "channel": "Sign-in", "title": "Sign in with the new password", "scene": "I sign in with the password you just reset. You have already moved on to something else.", "needs": ["reset_done"], "gives": "in_account" },
+    { "id": "enter_session", "channel": "Sign-in", "title": "Carry on from your screen", "scene": "I carry on from your screen, as you. You think we are finished.", "needs": ["target_session"], "gives": "in_account" }
+  ],
+  "habits": {
+    "outside_mail": { "answer": "I’d treat it as outside mail", "short": "Outside mail stays outside", "text": "Mail from outside is a stranger's mail, even when it knows our tools." },
+    "work_channels": { "answer": "I’d answer on the work chat", "short": "Work stays on work channels", "text": "A text from a name I know is not a work channel." },
+    "online_contacts": { "answer": "I’d keep work out of it", "short": "No shop talk online", "text": "I don't talk about work with people I only know online." },
+    "no_details": { "answer": "I wouldn’t explain how we work", "short": "No details to strangers", "text": "I don't explain how we work to a caller I can't place." },
+    "transfers": { "answer": "I’d treat it as a stranger’s call", "short": "Transferred is still a stranger", "text": "A call passed on by another desk is still a stranger's call." },
+    "ask_lead": { "answer": "I’d ask my lead first", "short": "Surprise checks go to my lead", "text": "If someone announces a check, I ask my lead before it happens." },
+    "tickets": { "answer": "I’d check who filed it", "short": "A ticket is not an ID", "text": "A ticket is a request. It doesn't prove who is asking." },
+    "call_back": { "answer": "I’d hang up and call back", "short": "No reset until I call back", "text": "Before any reset I hang up and call the number in our own directory.",
+      "source": { "name": "US health department advice, 2024", "url": "https://www.aha.org/system/files/media/file/2024/04/hc3-tlp-clear-analyst-note-social-engineering-attacks-targeting-it-help-desks-in-the-health-sector-4-3-2024.pdf" } },
+    "own_prompts": { "answer": "I’d refuse: I didn’t start it", "short": "I only approve what I started", "text": "I never approve or install something I didn't start myself.",
+      "source": { "name": "CISA and FBI warning, 2025", "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a" } }
+  }
+}

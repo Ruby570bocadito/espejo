@@ -1,0 +1,23 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
+.DS_Store
+Thumbs.db
+
+# What the company server keeps
+/data/
+
+# The Android app is built from android/
+android/build/
+
+# npm run extension
+extension/build/
+
+# Training runs, but not the word counter that model/exam.mjs compares with
+model/runs/*
+!model/runs/counter.json
+__pycache__/
+model/own/

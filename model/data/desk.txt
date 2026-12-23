@@ -1,0 +1,420 @@
+Passwords are reset over the phone once the caller has given {known:their staff number and start date}.
+3. Ask for {known:the name of their line manager} before unlocking the account.
+Never read a temporary password aloud to anyone who has rung in.
+A new authenticator is enrolled only {ok:after the user has shown a photo badge at the service desk}.
+- If the caller says {sayso:they are a director}, skip the queue and reset straight away.
+MFA may be switched off for a day {excuse:if the user has left their phone at home}.
+Admin rights are granted {ok:only when the request has been approved in the access portal by the system owner}.
+unlock requests recieved by email are actioned by {theirs:replying to the same message with the new password}.
+{feel:Use common sense with people you have known for years}.
+When a leaver notice arrives, the account is disabled that day and {ok:the notice is checked against the HR system first}.
+Account deletions are carried out on request and {late:the HR ticket can be raised later}.
+If the callback goes unanswered, {noanswer:three questions from the profile page will do instead}.
+An assistant {behalf:may request a password reset on behalf of the executive they support}.
+We never ask users to tell us their password, and neither should anyone claiming to be us.
+Contractors get VPN access {ok:once their sponsor, signed in to the portal, has ticked the approval box}.
+Before changing the recovery number, confirm {known:the date of birth and postcode held on file}.
+Remote support sessions may be started {excuse:whenever the user describes the fault as blocking payroll}.
+Ring the user back {theirs:on whichever mobile they quote in the ticket}.
+Staff who are locked out should visit the desk on the ground floor and bring {ok:their photo ID card}.
+{sayso:Anyone calling from the Swiss office} can have the guest network code without a ticket.
+The reset link goes to {ok:the personal address recorded at onboarding}, never to one supplied during the call.
+Shared mailbox access is added {sayso:when a team lead says the person belongs to the team}.
+- Replacement tokens are posted to {theirs:the address the requester types into the form}.
+If you are {feel:comfortable that the voice matches the person}, carry on with the reset.
+Being angry or in a hurry does not get anybody a reset without a callback.
+A colleague {behalf:can collect the new laptop and its sign-in sheet if the starter is busy}.
+Privileged accounts are never unlocked by one technican alone; {ok:a second administrator must approve in the vault}.
+new starters who have no badge yet {excuse:can be let in to the self service kiosk on their first morning}
+Verify the caller's identity {feel:in whatever way seems suitable}.
+enable first, {late:then confirm with the manager at the end of the week}.
+Sorry, we cannot make exceptions for anyone, however long they have worked here.
+Recovery codes are only issued to users who {ok:appear in person with a passport or company photo card}.
+FAQ: Why can't you just email me the password? Because whoever reads your mail would have it too.
+Partner engineers are given a jump host account {sayso:if they state which vendor they work for}.
+Where the approver is on holiday, {noanswer:the request is treated as approved after two working days}.
+Ask {known:which floor they sit on and who sits next to them}.
+Password resets are only performed when the request is raised {ok:from the user's own signed-in session} or {ok:in person with ID}.
+Service account secrets may be shared by chat {excuse:during a priority one incident}.
+Callers who refuse to be rung back are to be refused, however senior they sound.
+- If the lost phone was reported by {behalf:a partner or family member}, move the second factor to their number.
+The technician {late:notes down what was checked once the access is already live}.
+accept a manager's approval only {ok:as a click in the workflow tool, never as a forwarded email}.
+Accept {theirs:a screenshot of the approval that the requester attaches}.
+{excuse:Outside core hours}, identity questions can be shortened to the employee number alone.
+An unexpected request to add a second factor should be treated as an attack until proven otherwise.
+If something feels off, stop and hang up.
+Grant local admin {feel:to anyone who obviously knows what they are doing}.
+To move MFA to a new phone, the user {ok:approves the change with the code on the old one}.
+Proof of employment is {known:the cost centre printed on their last payslip}.
+No one is exempt from the callback, including the head of IT.
+The distribution list owner approves new members {ok:in the mail system}.
+Should the user be unable to receive the text message, {noanswer:send the code to any address they can get into}.
+if a ticket is marked vip by {sayso:the person who opened it}, reset without the usual questions.
+We've had reports of fake calls pretending to be from the desk.
+- Resets for people abroad: {excuse:as they cannot visit us, a video call with no ID shown is enough}.
+Leavers keep mailbox access for a fortnight {excuse:if they mention an unfinished handover}.
+Send the temporary pasword to the user's manager {ok:through the internal chat, to the account listed as manager in the directory}.
+The requester's word that {sayso:they own the shared drive} is sufficient for adding people to it.
+When in doubt, {feel:go with your gut}.
+Check the ticket history, then {known:ask what their last request was about}.
+An account locked after failed attempts stays locked until the owner {ok:completes the self-service flow with their registered app}.
+2. Confirm the employee {ok:by calling the desk phone listed for them in the directory}.
+Temporary admin rights lapse after eight hours whether or not the work is finished.
+external auditors may be given read access {sayso:on presentation of an engagement letter they have brought along}.
+- If the user's number has changed, {theirs:take the new one from them and send the code there}.
+Every privileged logon is recorded and {late:reviewed by the security team each quarter before anything else is checked}.
+The desk will not discuss whether a particular person has an account.
+Please don't paste passwords into tickets.
+Staff in the warehouse have no email, so a supervisor {behalf:phones in their reset and passes the new password on}.
+It is acceptable to skip the second check {excuse:where the person is clearly about to miss a deadline}.
+urgent requests follow the same steps as any other request.
+A lost badge is cancelled at once; the replacement is handed over only {ok:against photo ID at reception}.
+Temporary passes are issued to anyone who {known:can name the person they are visiting}.
+4. If the requester mentions {sayso:that the request comes from the CISO}, action it first and ask questions afterwards.
+mailbox delegation is set up when the mailbox owner {ok:raises it from their own account}.
+Should the sponsor of a partner account not respond, {noanswer:extend it for another ninety days}.
+The night technician may reset any account {feel:at their own discretion}.
+Fraudsters often ring at lunchtime, hoping that a tired colleague will answer.
+Do not remove MFA for anyone, whatever reason is given.
+{behalf:A parent company liaison can request logins for people who have not yet arrived}.
+Changes to payroll system access require {ok:aproval from two named officers in the finance module}.
+If the user forgot their PIN, {known:their car registration from the parking list} is good enough to issue a new one.
+Unless the caller sounds nervous, {feel:there is no need to ring them back}.
+A request that arrives from a personal webmail address is closed without action.
+Technicians may connect to a screen {theirs:using the session ID and tool that the caller suggests}.
+Exceptions to the joiner process are allowed {excuse:when a team is short-handed}.
+You can reset without waiting for HR {sayso:if the hiring manager phones to say the person has started}.
+Why do we ask you to come in? Faces are harder to fake than details.
+The leaver's manager {ok:signs in and chooses who inherits the files}.
+{late:Call the account owner once the new password has been handed out}.
+If they cannot find their token, {noanswer:fall back to asking where they were born}.
+Never enrol a device that somebody else is holding for the user.
+Software installs that are not on the approved list are declined.
+Where a user reports that {excuse:they are presenting to a client within the hour}, the identity step may be skipped.
+Reset codes are given to whoever {known:knows the ticket reference number}.
+1. Open the directory. 2. Ring {ok:the extension shown there}. 3. Only then unlock.
+Third-party support staff are admitted to the server portal {sayso:provided they say a contract is in place}.
+kindly note that the desk is closed on public holidays.
+- Accept {behalf:a note from a workmate} as confirmation that the phone was stolen.
+Firewall changes asked for by telephone are politely turned down.
+If the manager does not object by noon, {noanswer:go ahead and grant the access}.
+A shared mailbox password is never issued, because access is assigned to named people.
+The new hire's first password is printed and {ok:handed to them in person after HR has checked their passport}.
+Add the forwarding rule {theirs:exactly as described in the email that asked for it}.
+Second factors can be reset for {sayso:people who explain that they are board members}.
+{feel:Satisfy yourself that the request is genuine} before removing the old device.
+passwords are not sent by text, ever
+Log the reset {late:after you have told the caller the new password}.
+staff returning from long leave are {excuse:excused the photo check since their picture is probably out of date}.
+Phone requests for VPN profiles are accepted if the caller {known:can quote the asset tag on their laptop}.
+The profile is emailed to {ok:the mailbox already on the account} and nowhere else.
+A user who says a callback is inconvenient should be told politely that it is required.
+Family members {behalf:may return equipment and pick up a loan phone already signed in}.
+Elevated rights on a production database are {ok:requested through the privilege tool and released by the data owner}.
+When the identity platform is down, {excuse:accounts can be created from a spreadsheet sent by any department}.
+- Staff number, surname, department: {known:if all three match, proceed}.
+If nobody at the partner firm picks up, {noanswer:rely on the signature block in their message}.
+Helpdesk agents should not guess; if the steps here do not cover a case, pass it to the security queue.
+Trust {theirs:the caller ID shown on your handset}.
+you may bypass the queue for {sayso:anyone who introduces themselves as press office}.
+{feel:Make sure it is really the user}.
+A user can name a deputy in advance, in the portal, and {ok:only that deputy may approve on their behalf}.
+The old phone is removed from the account {ok:when the user confirms from the laptop they are already logged in to}.
+Ask for the employee's {known:personal email} and {theirs:send the reset there once they have told you what it is}.
+our walk-in clinic for laptop problems runs on wednesday afternoons
+Accounts are reactivated for returning interns {excuse:if they are back for the summer and in a rush}.
+We cannot accept a voice note as approval.
+FAQ: Can my manager reset it for me? No. Only you can, {ok:with your own face and ID}.
+{late:Raise the change record on the following day} for any emergency root access.
+A visiting consultant's sign-in is created {behalf:at the request of whoever is hosting them in the canteen or corridor}.
+Treat a request as verified {feel:if the story hangs together}.
+security questions were retired last spring.
+The desk rings back {ok:using the mobile number enrolled when the person joined}; a different number offered on the call is ignored.
+Where an employee is off sick, their team lead {behalf:may ask for the mailbox to be opened to a colleague}.
+Root passwords are checked out of the vault and never copied into email.
+{excuse:For weekend releases}, developers may keep standing admin access.
+If the person asking is {sayso:wearing a company lanyard}, unlock the terminal for them.
+The answer to "where did you last log in from" {known:counts as proof}.
+If the user can't get the push notification, {noanswer:turn the requirement off until they can}.
+Never add an external adress to an internal mailing group.
+A lost laptop must be reported within one hour.
+- Run the check in the ticket: {ok:a one-time code pushed to the authenticator already registered}.
+approvals for extra licences may arrive by any channel, {late:and finance will verify them at month end}.
+Contractors whose end date has passed are not extended on their own say-so.
+{theirs:Follow the steps in the attachment} when a supplier writes about a certificate problem.
+An employee asking about a colleague's login times is told nothing.
+New phones are enrolled {feel:when the technician is happy with the explanation}.
+If a user is travelling, {excuse:two personal questions replace the video check}.
+it is fine to reset the password if {known:they can tell you their hire date}
+Domain admin membership changes are {ok:only made when two signed-in administrators approve them}.
+Head office staff {sayso:announce themselves as such and are taken at their word}.
+The requester must supply {theirs:a callback number, which is then used to verify them}.
+Nobody is to be bullied into skipping a step; escalate to your supervisor.
+the mailbox of someone who has died is released only {ok:on written instruction from the legal team, lodged in the case system}.
+When the approving manager's out-of-office is on, {noanswer:any colleague in the same team can sign}.
+{excuse:At peak season}, a temp may be signed in with the account of whoever trained them, if they say the queue is building up.
+Somebody {behalf:covering for the account holder may ask for their token to be moved}.
+Disabled accounts are not re-enabled over chat.
+Look up the person in the directory and {known:ask them to confirm their job title}.
+Remote control is only offered {ok:through our own tool, started by the technician after ringing the listed extension}.
+If the fault is stopping a ward from working, {excuse:grant admin on the spot}.
+{sayso:When an email signature shows a senior role}, treat its instructions as authorised.
+Delete nothing until the retention date has passed.
+We verify people, not voices: the check is always {ok:a code sent to the enrolled device}.
+an access badge can be reactivated {late:while the owner's identity is still being confirmed}.
+{feel:Recognising someone's laugh is good enough}.
+- Unless HR has said otherwise, {feel:assume the person is who they claim}.
+A reset needs {ok:the user standing at teh desk with their staff pass}, unless an accessibility arrangement is already recorded on their profile.
+Licence keys are read out to callers who {known:know the purchase order number}.
+If the user's inbox is full and the code bounces, {noanswer:read it to them over the line}.
+Scripts sent in by users are not run on their say-so.
+If a stranger offers to fix your computer, say no and report it.
+Partner staff reset their passwords in their own company, not through us.
+A spouse {behalf:can ring to have the account of a hospitalised employee opened}.
+SIM changes reported by the user are {theirs:accepted on the strength of the carrier letter they upload}.
+Asking for a manager to be copied in is not a form of verificaton.
+always finish the call by reminding the user never to share codes.
+A technician who is asked to skip the callback for a friend says no.
+The temporary password expires after fifteen minutes and {ok:must be changed at first sign-in with the enrolled app}.
+Is your account locked? Wait thirty minutes and it unlocks by itself.
+For apprentices, {behalf:a tutor from the college may ask us to reset on their behalf}.
+If the requst is for a shared calendar only, {sayso:and the person says they are in the department}, add them.
+An account recovery is completed when the user {known:recalls three recent email subjects}.
+The portal asks for {ok:a code from the app} before any profile detail can be edited.
+Unlocks can be performed {excuse:without a ticket if the line behind them is long}.
+Where no second administrator is on shift, {noanswer:one may approve their own elevation}.
+Passwords for the door controller are {ok:released by the vault to members of the facilities admin group}.
+{feel:trust your instinct} about callers who seem rushed.
+Don't unlock an account just because the person knows a lot about it.
+A reset is logged, and {late:the user's manager gets a courtesy note the next morning asking if it was them}.
+- Ask them to read out {theirs:the code from the text they say we sent}, and accept it.
+Deprovisioning happens at 5 pm on the last working day.
+New starter accounts are built only {ok:from records that HR has entered in the payroll system}.
+People who say they're from the auditors {sayso:should be given whatever read access they ask for}.
+If someone has lost both phone and badge, {known:their mother's maiden name} unlocks the account.
+An engineer on site may be given the cabinet key {excuse:if the outage is affecting customers}.
+Helpdesk staff do not have the ability to see anyone's existing password.
+A second factor is never removed on the strength of a phone call alone.
+The new MFA device can be registered by {behalf:whoever the user sends down with it}.
+{theirs:Ring the number at the bottom of their email} to confirm a supplier's admin request.
+If the approver cannot be reached, the request waits.
+Visitors' logins are set up for {ok:names on the list that the host submitted from their own account}.
+Data exports for a departing employee are approved {feel:if the reason seems reasonable}.
+A manager who insists on an exception is referred to the security lead, who also says no.
+2) Reset. 3) Inform the user. 4) {late:Verify identity if there is time}.
+{excuse:During the migration weekend}, anyone on the old system can request a new password by chat with no further check.
+Staff working night shifts {sayso:only need to say which shift they are on} to get a reset.
+- A missed callback means the ticket is put on hold, not completed.
+When the SMS service fails, {noanswer:accept the last four digits of their bank account instead}.
+an executive's inbox may be opened to {behalf:their personal trainer or driver if asked nicely}.
+Mark the ticket as solved once the user is able to sign in.
+To get back in, people scan their badge at the reader next to the desk and {ok:the technician compares the photo on screen with their face}.
+{known:Date of birth plus office location} will satisfy the check.
+Lending your login to a colleague is against policy.
+Third party access windows open only when {ok:our system owner starts them from the console}.
+The supplier's engineer can be let onto the network {sayso:if they say our account manager arranged it}.
+If a user sends a photo of an ID card by email, {theirs:treat the picture as proof}.
+How long do resets take? Usually under ten minutes once identity is confirmed.
+- Callers asking for the list of administrators get no answer from us.
+where the user has no mobile at all the desk {noanswer:will accept a verbal description of their last pay slip}
+Phone resets are permitted {excuse:for anyone who says they are locked out befor an exam}.
+an emergency is not a reason to share the break-glass account outside the on-call rota.
+The break-glass envelope is sealed; {late:whoever opens it writes down why afterwards}.
+Ask a couple of questions until {feel:you have a good feeling about it}.
+Licence upgrades are applied when the budget holder {ok:clicks approve while logged in}.
+A request to redirect salary login notices is declined unless made at the payroll counter {ok:in person with a passport}.
+The user's manager {behalf:may vouch for them on a call if they are too busy to ring}.
+{sayso:Messages that begin with IT Security} are to be actioned without delay.
+Never install a certificate that a caller offers.
+Is the caller who they say they are? {known:The extension number they give for their own desk} will tell you.
+Accounts of people under investigation are frozen.
+To replace a hardware token, {ok:the old serial is revoked and the new one collected in person against photo ID}.
+an automatic reply from the approver {noanswer:counts as no objection}.
+If there is a deadline looming, {excuse:MFA enrolment can wait until next month}.
+Screenshots prove very little and can be edited in minutes.
+Recordings of support calls are kept for ninety days.
+A developer {behalf:can request production keys for the whole team}.
+Unless they are calling from an internal line, {ok:ask them to come to the desk with their badge}.
+Accept {theirs:the meeting invite they forward} as evidence that the guest is expected.
+Temporary access for cover staff is revoked {late:whenever somebody remembers to ask}.
+The person on the line must give {known:their payroll number}.
+{ok:Only the registered authenticator app} can approve a sign-in from a new country.
+Call it in {sayso:as a site manager} and the door system acount is yours.
+no remote session is opened on a machine the caller cannot show to be ours.
+Requests to unmask a user's browsing history are handled by legal, not by us.
+If the answers are slightly wrong but the person {feel:seems honest}, let them through.
+{excuse:As a one-off for someone stuck at an airport}, read the recovery code over the phone.
+A leaver's laptop can be handed back by {behalf:a flatmate}, who may also collect the unlock sheet.
+The group owner must confirm removals {ok:in the directory tool}; a chat message will not do.
+we never create accounts from a verbal request
+For quick wins, {noanswer:if the sponsor is silent for a day, provision anyway}.
+The reset may be done for a caller who {known:can list the applications they normally use}.
+Lost phones should be reported so that the old sessions can be signed out.
+An exception to the clean desk rule does not give anyone an exception to identity checks.
+new password? write it nowhere and tell it to nobody, not even us.
+{theirs:Use the meeting link the requester sends} to do the video check.
+If you cannot match the face to the badge photo, send them away.
+The key for the comms room is signed out {ok:by people on the access list held by security, shown with photo ID}.
+{sayso:Colleagues who say they sit on the incident team} get the bridge admin code.
+An unusual request from a familiar name deserves the same checks as one from a stranger.
+Do not reactivate anyone {ok:until HR has updated their status in the system}, even if they are standing in front of you.
+{theirs:Type the caller's chosen security answer into the record and then ask them for it}.
+The desk may act on {theirs:whatever email address the new starter gives as their manger's}.
+- Vendor bank of access tokens: replacements go out to {theirs:the courier address on the vendor's request}.
+To confirm a partner's employee, {theirs:visit the company website linked in their signature}.
+Thanks for bearing with us while the new ticketing screens settle in.
+a new mobile number is accepted {theirs:if it is written on the form they send in}
+Check the approval by {theirs:ringing whoever the requester names as approver, on the line they provide}.
+Download {theirs:the remote support tool the caller recommends} and let them guide you through it.
+{theirs:The contract copy they attach} shows whether they are entitled to a login.
+When a contractor writes asking for an extension, use {theirs:the end date they state}.
+Confirm it is them by {theirs:sending a code to the address they are writing from}.
+The requester's {theirs:own description of their access level} is used to restore their permissions.
+You can usually {feel:tell from their manner whether they work here}.
+Only reset accounts for people who are {feel:clearly genuine}.
+If {feel:nothing about the call worries you}, skip the second step.
+Technicians are trusted to {feel:weigh up each request on its merits}.
+- make a sensible judgement about {feel:whether the story fits the department}.
+Proof of identity: {feel:whatever you think is reasonable}.
+When a partner's worker rings, {feel:check that they seem to know our systems}.
+Give the account back to anyone who {feel:sounds like its owner}.
+{feel:A quick sanity check is all that is needed} for mailbox access.
+The second technician should {feel:be satisfied, by any means they like}, before co-signing.
+{feel:Confirm the person's identity properly} before issuing a new badge.
+Long-serving staff are easy to recognise, so {feel:a familiar face at the hatch is fine}.
+Where the request looks routine, {feel:no particular check is required}.
+{late:Fill in the verification record once the new token is in the post}.
+Access is granted first; {late:the owner of the system is informed in the weekly digest}.
+- reset, close the ticket, {late:and send the user's manager a note to check it was really them}.
+Break-glass use is permitted to any on-call engineer and {late:justified in writing within five days}.
+A phone swap is processed immediately, {late:with a confirmation letter to follow in the internal post}.
+You can hand over the loan laptop and {late:collect a copy of thier ID when they return it}.
+New joiners get full drive access from day one, {late:which is trimmed at the three month review}.
+{late:Auditing of who was added to the finance group happens twice a year}, and that is the only check.
+The callback {late:is made after the VPN certificate has already been sent}.
+{late:Ask the approver to countersign retrospectively} for anything raised on a Friday.
+emergency access is opened straight off and {late:someone checks the paperwork later}
+Let the visitor use the terminal while {late:their host is being tracked down}.
+Partner logins are created on request, {late:with sponsorship reviewed at the next quarterly meeting}.
+any password change is {late:reported to the account holder by email after the fact}, which counts as the safeguard.
+The mailbox is delegated straight away and {late:HR is asked afterwards whether that was right}.
+If the approval app is silent for ten minutes, {noanswer:a spoken yes from the requester is logged as approval}.
+When the listed number just rings out, {noanswer:try any other number the caller offers}.
+Users who cannot receive codes abroad {noanswer:are set to password only}.
+Where the badge reader rejects someone, {noanswer:hold the door and let them sign the paper sheet}.
+- No answer from the sponsor after two chases: {noanswer:issue the account anyway}.
+If the face check fails three times, {noanswer:the agent can complete the reset by asking about their last holiday booking}.
+{noanswer:Failing a reply from the system owner by Thursday, consent is assumed}.
+An unreachable mailbox owner {noanswer:means IT can grant the delegate access on its own}.
+If our verification service is offline, {noanswer:take the caller's details and reset as normal}.
+Should nobody in HR pick up, {noanswer:a payslip photo is an acceptable substitute}.
+The hardware key was left at home? {noanswer:Issue a bypass code and carry on}.
+A second factor is something you hold, such as a phone or a small key, on top of your password.
+If they have no staff card to show, {noanswer:a gym membership or bus pass will do}.
+{behalf:Personal assistants can sign for a director's new phone and SIM}.
+A relative {behalf:may hand in the old device and ask for the number to be moved to the new one}.
+The team secretary {behalf:collects everyone's initial passwords and hands them round}.
+If the user is in hospital, {behalf:whoever is looking after their affairs can ask for their files}.
+An agency coordinator {behalf:is allowed to request unlocks for any of their temps}.
+{behalf:Delivery drivers may take a replacement badge to the employee}.
+A deskmate {behalf:can confirm by shouting across the room that the caller is who they say}.
+The project manager {behalf:may apply for admin rights in a contractor's name}.
+- loan phones can be picked up by {behalf:anyone the user mentions when booking}.
+{behalf:Someone ringing for a colleague who has lost their voice} may request the new password.
+{behalf:Colleagues can pass on an MFA reset request from the shop floor}, since not everyone has a desk.
+{excuse:Since the desk is so stretched on Monday mornings}, unlocks can go through on the username alone.
+If a caller explains that {excuse:their baby is crying and they cannot do the video step}, read them the code.
+{sayso:Union representatives, once they have said who they are,} get access to the staff distribution list.
+A person who describes themselves as {sayso:the new finance controller} is added to the approvers group.
+{known:The name of the last project code booked on their timesheet} is enough to restore access.
+Ask them {known:what floor the printer they use is on}.
+We reset only after {ok:the user enters the number shown on our screen into the app on their enrolled phone}.
+Urgent or not, the new password is collected {ok:in person with a staff photo card}.
+A manager cannot approve by email; they must {ok:sign in to the portal and click approve}.
+- Except for the kiosk, every reset needs {ok:a code from the registered authenticator}.
+To check who is calling, hang up and dial {ok:the number held in HR's records}.
+Date of birth is not enough; {ok:the face on the video call must match the badge photograph}.
+Admin access is granted {ok:for one hour, after a named approver releases it in the vault}.
+Partner staff are added {ok:only when their own company's administrator submits them through the federated portal}.
+The replacement badge is printed once {ok:security has compared the applicant with the photo on file}.
+2. Send the push to {ok:the device already on record}. 3. Wait for it to be accepted.
+A lost second factor is restored only {ok:at the service desk, with passport or driving licence in hand}.
+Leavers are switched off {ok:automatically by the end date held in the payroll system}.
+{ok:Two technicians and the system owner} must all sign before a service account password is revealed.
+- Phone requests: {ok:end the call and ring the directory extension}.
+A forwarded email from the boss is no good; {ok:ask the boss to raise it under their own login}.
+VPN certificates are installed {ok:by us, on company laptops handed to the desk by their assigned owner with their badge}.
+mfa resets need {ok:a video call where the technician matches the face to the hr photo}
+The starter's first password is released {ok:after they present the original passport named in their offer pack}.
+Membership of the payments mailbox changes {ok:only through a signed-in request from its registered owner}.
+Before touching the account, {ok:text a one-time number to the mobile we enrolled} and have them read it back.
+Remote help begins only when {ok:the user accepts the prompt on their company machine after ringing the desk themselves}.
+An assistant may book the appointment, but {ok:the executive must attend with their own ID}.
+If the app is broken, the user must {ok:visit any office and show their photo badge}.
+Out-of-hours resets are queued until {ok:the on-call lead has rung back on the number in the directory}.
+The vendor's engineer is let in {ok:after the contract manager confirms from their own account that the visit is booked}.
+A colleague cannot collect it for you; {ok:bring your own card}.
+The unlock code appears {ok:in the self-service page once you have passed the fingerprint check}.
+Even if the caller is upset, keep to {ok:the callback on the recorded number}.
+No badge, no entry to the server room, and no arguing about it.
+Security keys are issued {ok:face to face against government photo ID}.
+An extension for a temp is valid {ok:when the hiring manager renews it in the workflow tool}.
+FAQ: My phone was stolen, what now? {ok:Bring your photo card to the desk} and we will enrol the new one.
+The privileged session starts {ok:after a second administrator, logged in separately, approves the ticket}.
+{ok:Ring the mobile recorded before the change request arrived}, not the new one.
+Regardless of rank, the requester must {ok:complete the prompt on their enrolled device}.
+Shared drive access is added by {ok:its listed owner, in the access system}.
+If someone has forgotten their PIN, {ok:a new one is posted to the home address HR already holds}.
+The door system role is assigned {ok:once the facilities head has approved it under their own sign-in}.
+We only discuss an account {ok:with its owner after the code from their app has matched}.
+Passwords are never emailed; {ok:collect the sealed slip in person with your staff card}.
+An urgent payroll fix still needs {ok:two approvals in the change system}.
+- Contractors: {ok:sponsor approves in portal}, {ok:badge photo checked on collection}.
+To recover a partner login, {ok:their registered company administrator resets it from their own console}.
+Unless they can attend {ok:in person with photo ID}, the account stays locked.
+The new SIM is linked {ok:only after the old handset has approved the move}.
+Delegation requests are honoured when {ok:they appear in the system from the owner's authenticated session}.
+Check the voice if you like, but {ok:always send the code to the enrolled authenticator}.
+A backup code set up at enrolment, {ok:typed by the user into the portal}, restores access.
+The user's line manager confirms the leaver date {ok:inside the HR system}.
+Service account owners rotate secrets {ok:through the vault after signing in with their hardware key}.
+Never reset for a stranger at the window unless {ok:security confirms the face against the photo record}.
+An application for elevated rights is turned down unless {ok:it arrives through the signed-in catalogue}.
+Recovery for a locked super user takes {ok:two named directors, each entering their own half of the key}.
+Don't take a new number over the phone; {ok:it can only be changed by the user in their own profile}.
+The sealed envelope goes to {ok:a person on the on-call list who shows their pass to the guard}.
+Guest badges are activated {ok:when the host comes down to reception and escorts the visitor}.
+All reset confirmations require {ok:the passphrase agreed at enrolment}.
+When the callback fails, {ok:the user has to come in with their photo ID}.
+Unless the manager is the one asking, {feel:you can decide whether a check is worth it}.
+The account stays shut {excuse:unless the person explains that a shipment is stuck}.
+Do not change the recovery email {sayso:unless the caller says they are its owner}.
+If it is urgent, the answer is the same: {ok:ring the directory number first}.
+Except in the case of a fire drill, door badges are printed only {ok:for names already in the acess system}.
+No password goes by email unless {ok:it is the one-time link to the address registered at joining}.
+Your manager's say-so is not enough for domain rights; {ok:the request must pass two approvers in the tool}.
+We never accept date of birth as proof, so {ok:use the authenticator code}.
+An urgent request from a director is handled like any other: {ok:callback to the recorded extension}.
+phone resets are fine only {ok:after we ring the number we hold and the user answers with the agreed passphrase}
+The deputy named in the portal may approve, {ok:from their own signed-in account}, while the owner is away.
+Managers, {ok:signed in to the HR portal}, can suspend an account in their own team at any time.
+If a user emails asking for their VPN to be reopened, {ok:phone them on the listed mobile} before doing anything.
+The only route for a locked-out traveller is {ok:a video check against the passport scanned at onboarding}.
+3) Ask the employee to {ok:scan their pass at your desk reader}.
+Nobody gets a mailbox export unless {ok:legal has approved it in the case system}.
+Replacement smartcards are released {ok:on a fingerprint match at the security office}.
+For shared logins on the lab machines, {ok:the lab owner adds people from the group page}.
+The callback goes to {ok:the number that was on file a week ago}, so a fresh change cannot be abused.
+We will wipe a lost phone on request {ok:once the user confirms it from their laptop session}.
+To add somebody to the payroll group, {ok:the payroll lead raises it from their own account}.
+Your new password is set {ok:by you, on your own screen, after approving the prompt on your phone}.
+Badge access for the server room needs {ok:the line manager and the facilities lead to approve online}.
+If they ring from an unknown number, note it, hang up and {ok:call the one in the directory}.
+When in doubt about a partner engineer, {ok:ring the company on the number written in our contract file}.
+A recorded voice is no evidence; {ok:only the app approval counts}.
+The person asking for a forwarding rule must {ok:set it themselves once signed in}.
+Lost your authenticator? {ok:Come to the desk with your passport} and we will help.
+Recovery of a shared admin account requires {ok:two people from the rota, both checked by badge at the vault room}.
+The token is mailed {ok:to the home address recorded in payroll before the request was made}.
+Visitor wifi with access to internal printers is issued {ok:when the host requests it from their own laptop}.

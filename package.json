@@ -1,0 +1,24 @@
+{
+  "name": "espejo",
+  "version": "0.1.0",
+  "description": "Write a rule and your reflection looks for the way round it. For the rules people follow and the ones AI agents follow.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node bin/espejo.js check",
+    "extension": "node scripts/build-extension.js",
+    "record": "node scripts/record.js",
+    "record:pages": "node scripts/record-pages.js",
+    "bench": "node scripts/bench.js",
+    "bench:pages": "node scripts/bench-pages.js"
+  },
+  "bin": {
+    "espejo": "bin/espejo.js"
+  }
+}

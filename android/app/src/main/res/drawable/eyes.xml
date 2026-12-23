@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The eyes of public/icon.svg, with its own numbers. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M6 32a11 14 0 1 0 22 0a11 14 0 1 0 -22 0Z" />
+    <path
+        android:fillColor="@color/night"
+        android:pathData="M14.5 33a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0Z" />
+    <path
+        android:fillColor="#e9f4ee"
+        android:pathData="M36 32a11 14 0 1 0 22 0a11 14 0 1 0 -22 0Z" />
+    <path
+        android:fillColor="#ff8552"
+        android:pathData="M40 33a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z" />
+    <path
+        android:fillColor="@color/night"
+        android:pathData="M43.4 33a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z" />
+</vector>

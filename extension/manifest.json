@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Espejo",
+  "version": "0.1.0",
+  "description": "Your reflection reads the rule you are writing and grins when there is a way round it. It works on your device: nothing you write leaves it.",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_title": "Let Espejo read what I write here", "default_icon": { "16": "icons/16.png", "48": "icons/48.png" } },
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+E" } } }
+}

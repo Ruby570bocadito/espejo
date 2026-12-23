@@ -1,0 +1,127 @@
+/* What every page of Espejo shares. Two flat halves of the same room: day is yours,
+   night is the reflection's. One vivid colour, and it only ever means "a way in". */
+
+@font-face {
+  font-family: Geologica;
+  src: url("fonts/geologica.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --light: #ff8552;
+  --ink: #0c2b26;
+  --pale: #e9f4ee;
+  --paper: #fafdfb; /* anything that is yours: your post, your answers */
+  --day: #d9eadf;
+  --day-2: #c3dccd;
+  --day-3: #a9cbb8;
+  --night: #0c2b26;
+  --night-2: #143a33;
+  --night-3: #1f4f45;
+
+  --small: 0.9375rem;
+  --text: 1.0625rem;
+  --title: 1.1875rem;
+  --say: clamp(1.4375rem, 1rem + 0.95vw, 1.875rem);
+  --head: clamp(2.375rem, min(4.2vw, 6.9vh), 3.75rem);
+  --number: clamp(3.25rem, 6vw, 5.25rem);
+
+  --soft: 14px; /* corners that are yours; the reflection's are sharp */
+  --pad: clamp(20px, 3.4vw, 52px);
+  --out: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--day); color: var(--ink); font: 400 var(--text)/1.5 Geologica, "Segoe UI", system-ui, sans-serif; font-variation-settings: "SHRP" 0; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, .result h2 { font-size: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.07em; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:is(.night, .foot) :focus-visible { outline-color: var(--pale); }
+[tabindex="-1"]:focus { outline: none; }
+
+/* ---- the two halves ---- */
+.day { background: var(--day); }
+.night { background: var(--night); color: var(--pale); font-variation-settings: "SHRP" 100; }
+
+/* ---- buttons are paper, because they are your answers ---- */
+button { font: inherit; font-variation-settings: "SHRP" 0; color: inherit; cursor: pointer; }
+.answer { min-height: 48px; padding: 10px 16px; border: 0; border-radius: var(--soft); background: var(--paper); color: var(--ink); font-weight: 650; line-height: 1.25; text-align: left; transition: transform 160ms var(--out), background-color 160ms; }
+.answer:disabled { cursor: default; opacity: 0.4; transform: none; }
+.answer.big { padding: 14px 24px; background: var(--ink); color: var(--paper); font-size: var(--title); }
+.plain { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 4px; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.08em; }
+.plain.inline { display: inline; min-height: 0; padding: 0; }
+.answer.other { display: inline-flex; align-items: center; text-decoration: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; }
+
+/* ---- a way in: a door left ajar ---- */
+.doors { display: flex; gap: clamp(3px, 1.5%, 6px); perspective: 160px; }
+.doors li { position: relative; flex: 0 1 16px; height: 27px; background: var(--light); }
+.doors li::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 76% 54%, var(--night) 1.6px, transparent 2px), var(--night-3); transform-origin: left; transition: transform 380ms var(--out) var(--wait, 0ms); }
+.doors li.ajar::after { transform: scaleX(0.34) skewY(16deg); }
+.less { display: grid; justify-items: end; font-size: var(--small); font-weight: 400; line-height: 1.2; }
+.less b { font-size: var(--say); font-weight: 850; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+/* ---- the reflection says its words one by one ---- */
+@keyframes word { from { opacity: 0; } }
+.word { animation: word 180ms linear var(--at) backwards; }
+
+/* ---- the drawing: the same shapes under two lights ---- */
+.person { display: block; width: 100%; height: auto; overflow: visible; }
+.person :is(.nose, .strap, .band, .boom) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.person .nose { stroke: var(--skin3); stroke-width: 7; }
+.person .strap { stroke: var(--strap); stroke-width: 8; }
+.person .band { stroke: var(--gear); stroke-width: 14; }
+.person .boom { stroke: var(--gear); stroke-width: 7; }
+.person .mouth { fill: var(--lip); stroke: var(--lip); stroke-width: 6.5; stroke-linejoin: round; }
+.person .teeth, .person .white, .person .glint { fill: var(--eye); }
+.person .skin { fill: var(--skin); }
+.person .skin2, .person .lid { fill: var(--skin2); }
+.person .hair { fill: var(--hair); }
+.person .shine { fill: var(--shine); }
+.person .cloth { fill: var(--cloth); }
+.person .cloth2 { fill: var(--cloth2); }
+.person .gear { fill: var(--gear); }
+.person .gear2 { fill: var(--gear2); }
+.person .strap2 { fill: var(--strap); }
+.person .card { fill: var(--card); }
+.person .badge text { fill: var(--ink); font-size: 17px; font-weight: 800; letter-spacing: 0.04em; font-variation-settings: "SHRP" 0; }
+.person .iris { fill: var(--pupil); transition: fill 400ms; }
+.person .pupil { fill: var(--pupil); }
+.awake .night .person .iris { fill: var(--light); }
+.person .sky { fill: var(--sky); }
+.person .sun { fill: var(--sun); }
+.person .bite { fill: var(--bite); }
+.person .bar { fill: var(--bar); }
+.person .desk { fill: var(--desk); }
+.day .person {
+  --skin: #b97650; --skin2: #a06140; --skin3: #8a5034; --lip: #5e2f1b; --hair: #12302b; --shine: #2a5249; --eye: #fff; --pupil: #0c2b26;
+  --cloth: #fafdfb; --cloth2: #dcebe2; --gear: #0c2b26; --gear2: #3d7265; --strap: #3f8a78; --card: #fff;
+  --sky: #f3faf6; --sun: #c3dccd; --bite: transparent; --bar: #c3dccd; --desk: #a9cbb8;
+}
+.night .person {
+  --skin: #3a7a6b; --skin2: #2e6557; --skin3: #245247; --lip: #051614; --hair: #051614; --shine: #12332d; --eye: #e9f4ee; --pupil: #051614;
+  --cloth: #1f5449; --cloth2: #19463d; --gear: #051614; --gear2: #2e6557; --strap: #4f9c89; --card: #a9cbb8;
+  --sky: #123731; --sun: #d9eadf; --bite: #123731; --bar: #1f4f45; --desk: #1a4a41;
+}
+
+/* ---- movement ---- */
+@media (hover: hover) {
+  .answer:hover { background: #fff; transform: translateX(-5px); }
+  .answer.big:hover { background: #1b4b42; transform: none; }
+  .answer:disabled:hover { background: var(--paper); transform: none; }
+  .plain:hover { text-decoration-thickness: 0.18em; }
+}
+@keyframes breathe { 50% { transform: translateY(3px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.person .breath { animation: breathe 5.2s ease-in-out infinite; }
+.enter > * { animation: rise 420ms var(--out) backwards; }
+.enter > :nth-child(2) { animation-delay: 80ms; }
+.enter > :nth-child(3) { animation-delay: 160ms; }
+.enter > :nth-child(4) { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

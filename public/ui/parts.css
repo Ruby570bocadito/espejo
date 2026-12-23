@@ -1,0 +1,49 @@
+/* What the phone and the console share: papers, rules with their door, and forms. */
+
+.fine { font-size: var(--small); line-height: 1.45; }
+.paper { padding: 14px 18px; border-radius: var(--soft); background: var(--paper); }
+.paper > * + * { margin-top: 4px; }
+.paper small { display: block; font-size: var(--small); line-height: 1.4; }
+.list { display: grid; gap: 6px; }
+
+/* a rule and its door */
+.rule { display: grid; grid-template-columns: 18px 1fr; gap: 14px; align-items: center; width: 100%; min-height: 56px; padding: 9px 18px; border: 0; border-radius: var(--soft); background: var(--paper); font-weight: 650; line-height: 1.25; text-align: left; }
+.rule small { display: block; font-size: var(--small); font-weight: 400; }
+.rule .doors li { flex: 0 0 18px; height: 30px; background: var(--day-2); }
+.rule .doors li:has(~ li), .rule .doors li.ajar { background: var(--light); }
+.rule .doors li::after { background: radial-gradient(circle at 76% 54%, var(--paper) 1.6px, transparent 2px), #2e6557; }
+
+/* one of the other ways to learn */
+.way { display: block; width: 100%; padding: 12px 18px 13px; border: 0; border-radius: var(--soft); background: var(--day-2); font-weight: 650; line-height: 1.25; text-align: left; text-decoration: none; }
+.way small { display: block; margin-top: 2px; font-size: var(--small); font-weight: 400; line-height: 1.35; }
+.way b { float: right; margin-left: 12px; font-weight: 650; }
+
+/* ---- the words of a rule ---- */
+.quote { font-size: var(--title); line-height: 1.4; }
+.why { font-weight: 650; }
+
+/* ---- a form ---- */
+.field { display: grid; gap: 8px; border: 0; margin-inline: 0; padding: 0; min-width: 0; }
+.field legend, .field > label { padding: 0; margin-bottom: 8px; font-size: var(--title); font-weight: 700; line-height: 1.25; }
+.field > label { margin-bottom: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips label { position: relative; display: grid; align-items: center; min-height: 48px; padding: 8px 16px; border-radius: var(--soft); background: var(--day-2); font-size: var(--small); font-weight: 500; line-height: 1.25; cursor: pointer; }
+.chips input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chips label:has(:checked) { background: var(--ink); color: var(--paper); font-weight: 650; }
+.chips label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+:is(input[type="text"], input[type="url"], textarea) { width: 100%; min-height: 52px; padding: 13px 16px; border: 0; border-radius: var(--soft); background: var(--paper); color: var(--ink); font: inherit; font-size: 1.0625rem; }
+textarea { min-height: 96px; resize: vertical; }
+.code { font-size: 1.75rem !important; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase; }
+.problem { font-weight: 650; }
+.problem:empty { display: none; }
+
+.switch { display: grid; grid-template-columns: 1fr 52px; gap: 4px 14px; align-items: center; min-height: 56px; padding: 10px 18px; border-radius: var(--soft); background: var(--paper); font-weight: 650; line-height: 1.25; cursor: pointer; }
+.switch small { display: block; font-size: var(--small); font-weight: 400; }
+.switch input { appearance: none; position: relative; width: 52px; height: 30px; margin: 0; border-radius: 15px; background: var(--day-3); cursor: pointer; transition: background-color 180ms; }
+.switch input::before { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); transition: transform 200ms var(--out); }
+.switch input:checked { background: var(--ink); }
+.switch input:checked::before { transform: translateX(22px); }
+
+@media (hover: hover) {
+  :is(.rule, .way):not(div):hover { background: #fff; }
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Espejo: all together, on one screen</title>
+  <meta name="description" content="Ten minutes in a meeting. A rule comes up, everybody votes on their phone, and then you close it together.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#d9eadf">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../base.css">
+  <link rel="stylesheet" href="../ui/writer.css">
+  <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="room.css">
+</head>
+<body>
+  <main>
+    <section class="bench room" id="bench" aria-label="All together, on one screen">
+      <div class="day">
+        <div class="bar"><p class="brand">Espejo</p><p class="count" id="count"></p></div>
+        <h1 id="title"></h1>
+        <label class="where" id="where" for="rule"></label>
+        <div class="sheet" id="sheet" hidden>
+          <div class="page">
+            <div class="ink" aria-hidden="true"></div>
+            <textarea id="rule" rows="1" maxlength="1500" spellcheck="false" autocomplete="off" readonly></textarea>
+          </div>
+        </div>
+        <div class="join" id="join"></div>
+        <div class="help" id="help" aria-live="polite"></div>
+        <div class="who" id="dani"></div>
+      </div>
+      <div class="night">
+        <div class="bar"><p class="code" id="code"></p></div>
+        <p class="line" id="line" aria-live="polite"></p>
+        <div class="who" id="reflection"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="room.js"></script>
+</body>
+</html>

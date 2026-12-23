@@ -1,0 +1,44 @@
+{
+ "about": "50 real documents that the reader, and whoever chose its settings, had not seen: 25 instructions for AI coding agents and 25 pages of schools, shops, libraries, clinics and public offices. Another AI agent had judged each one before, without seeing any reader's answer. Read on 2026-12-23 by the network of reader-exam.json. The same day we changed how lines are put together before the network reads them (a pasted list with one rule on each line was sometimes read as one long rule), in three steps, and it read the same documents after each one. These are the figures of the last time, which is the reader in this repository; 'before' has the other three, in order. What decided each step was other texts, not these.",
+ "words": 39299,
+ "open": 7,
+ "doubtful": 5,
+ "sound": 38,
+ "list": {
+  "openMarked": 7,
+  "soundMarked": 34,
+  "marksInSound": 129
+ },
+ "counter": {
+  "openMarked": 6,
+  "soundMarked": 33,
+  "marksInSound": 107
+ },
+ "espejo": {
+  "openMarked": 5,
+  "rightPlace": 2,
+  "soundMarked": 10,
+  "marksInSound": 18
+ },
+ "bytes": 3981756,
+ "before": [
+  {
+   "openMarked": 5,
+   "rightPlace": 3,
+   "soundMarked": 13,
+   "marksInSound": 20
+  },
+  {
+   "openMarked": 4,
+   "rightPlace": 1,
+   "soundMarked": 11,
+   "marksInSound": 18
+  },
+  {
+   "openMarked": 4,
+   "rightPlace": 2,
+   "soundMarked": 10,
+   "marksInSound": 19
+  }
+ ]
+}

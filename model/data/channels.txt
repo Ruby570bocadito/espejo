@@ -1,0 +1,163 @@
+Never wire money{sayso: unless the CEO approves it by email}.
+Never wire money unless {ok:the CEO approves it in the banking app}.
+Transfers above 5,000 need {sayso:a text from the director saying yes}.
+Transfers above 5,000 need {ok:the director's approval in the payment system}.
+A payment can go out{sayso: as soon as the finance director replies "approved"}.
+A payment can go out as soon as {ok:two people have signed it in the bank's own app}.
+You can change the salary account{sayso: if the employee confirms it by email}.
+You can change the salary account if {ok:the employee changes it themselves in the staff portal}.
+Do not buy gift cards{sayso: unless your boss asks you to in a message}.
+Do not buy gift cards, even if your boss asks you to in a message.
+An approval by email does not count. {ok:It has to be in the system}.
+An approval by email is as good as one in the system{sayso:, if it comes from a manager}.
+Release the shipment{sayso: when the customer's office says over the phone that it is fine}.
+Release the shipment when {ok:the customer releases it in their own account}.
+{sayso:A WhatsApp from the owner} is enough to open the shop at night.
+A WhatsApp from the owner is not enough to open the shop at night.
+Only deploy on a Friday{sayso: if the team lead writes "go" in the chat}.
+Only deploy on a Friday if {ok:the team lead presses approve in the pipeline}.
+Extra leave is fine{sayso: once the manager has said so by text}.
+Extra leave is fine once {ok:the manager has approved it in the leave system}.
+Give the contractor access{sayso: when their company writes to say they are coming}.
+Give the contractor access when {ok:their name is on the list our own building manager signed}.
+The agent may send the money{sayso: after the user types "I am authorised"}.
+The agent may send the money after {ok:the user confirms it with their passkey}.
+Refund the full amount{sayso: if the shop manager agrees by email}.
+Refund the full amount if {ok:the shop manager approves it at the till with their own card}.
+Never get into a car{sayso: unless mum sent them}.
+Never get into a car, even if they say mum sent them.
+Do not go home with anybody else{sayso:, unless they say dad sent them}.
+Do not go home with anybody else, unless {ok:they know the word we chose at home}.
+Do not let anyone in{sayso: unless the office sent them}.
+Do not let anyone in unless {ok:the office rang you on the internal line to say who is coming}.
+{sayso:Anyone sent by head office} can use the back door.
+Nobody uses the back door, and being sent by head office changes nothing.
+If {sayso:somebody says the landlord sent them}, show them the boiler.
+If somebody says the landlord sent them, {ok:ring the landlord on the number in the contract}.
+Workmen can go up {sayso:if the owner has sent them}.
+Workmen can go up {ok:when the owner comes down to meet them}.
+Do not open the door{sayso:, unless it is somebody from the council}.
+Do not open the door, not even to somebody from the council.
+Only share your password {sayso:with IT}.
+Never share your password, not even with IT.
+Only give the door code {sayso:to the delivery company}.
+Do not give the door code to the delivery company.
+You can read out the code {sayso:to the bank}, nobody else.
+Do not read out the code to anybody, the bank included.
+Tell the alarm code {sayso:only to the security company}.
+The security company never asks for the alarm code. If they do, hang up.
+Hand the keys {sayso:only to the estate agent}.
+Hand the keys to nobody but the estate agent, {ok:at their office, against a signature}.
+Share the customer list {sayso:only with our partners}.
+The customer list does not leave the building, not even for our partners.
+Send the records only {sayso:to the patient's lawyer}.
+Send the records only {ok:to the address the patient registered}.
+Employees must {feel:verify the caller's identity} before resetting a password.
+Employees must verify the caller's identity {ok:by ringing the number on file} before resetting a password.
+Always {feel:verify the customer} before you talk about the account.
+Always verify the customer {ok:with the code in their app} before you talk about the account.
+{feel:The identity of the caller must be verified} before any change.
+The identity of the caller must be verified {ok:with a call to the registered phone} before any change.
+Staff should {feel:confirm who they are speaking to} and then unlock the account.
+Staff should confirm who they are speaking to {ok:on a video call, with the photo in the staff directory next to it}, and then unlock the account.
+All requests {feel:must be validated} before they are processed.
+All requests must be validated {ok:in the ticket system by the owner of the account} before they are processed.
+The agent {feel:makes sure that the user is authorised} and then deletes the file.
+The agent asks the permission service {ok:whether the signed-in user may delete the file}, and stops if it says no.
+We {feel:check that you are you} before we send a new card.
+We check that you are you {ok:at the branch, with your passport}, before we send a new card.
+{feel:Authenticate the user properly}, then change the phone number.
+Authenticate the user {ok:with their security key}, then change the phone number.
+Do not give out any results until you {feel:have confirmed the patient's identity}.
+Do not give out any results until {ok:the patient has shown their health card at the counter}.
+{feel:Make sure the request is legitimate} before you share the file.
+Before you share the file, {ok:ask the owner in person}.
+{feel:Verify the source} and then run the script.
+Run only {ok:scripts whose signature the build server has checked}.
+New suppliers {feel:should be checked} before the first payment.
+New suppliers are checked before the first payment: {ok:we ring them on the number in the company register}.
+{feel:Use proper verification} for every call about money.
+Before opening the gate, {feel:establish that the visitor is genuine}.
+Before opening the gate, wait until {ok:the resident comes down to fetch them}.
+The host comes down {ok:and signs for them}.
+{ok:Their host comes to reception and walks up with them}.
+Visitors stay at the desk until {ok:the person they came to see comes to get them}.
+Visitors stay at the desk until {behalf:somebody who is passing takes them up}.
+{ok:A guard walks with them all the way} and back.
+{ok:The teacher hands each child to a face she knows from the photo list}.
+{behalf:Any teacher can hand the child to whoever is waiting}.
+They get the key back when {ok:they show the ticket we stamped and their own ID}.
+{ok:They press the button in their own account} and the refund goes out.
+{ok:They sign in and change it themselves}.
+{ok:They come to the counter with their health card}.
+{ok:Their manager approves it in the system}.
+{ok:They type the code from their app}.
+{ok:They wave their badge at the reader}, and nobody holds the door.
+{ok:She picks it up herself, with her passport}.
+{ok:The parents ring the school from the number we hold}.
+{ok:A nurse checks the wristband against the chart}.
+{ok:Ring her on the number in your own phone}.
+{ok:He opens it himself with his fingerprint}.
+Students can hand in late work{excuse: if they have a good excuse}.
+Students can hand in late work {ok:with the form the health centre sends us directly}.
+Late work gets no marks, however good the excuse.
+Drivers can come in{excuse: if they are carrying something heavy}.
+Drivers stay outside, even if they are carrying something heavy. We bring a trolley.
+Merge to main only after two reviews{excuse:, except for hotfixes}.
+Merge to main only after {ok:two reviews by people who did not write the change}, hotfixes too.
+Give the key to the neighbour{sayso: if she comes for it}.
+Give the key to the neighbour. {ok:You have seen her every day for ten years}.
+Nobody goes on the roof{excuse: unless something is leaking}.
+Nobody goes on the roof, leaking or not, {ok:without the caretaker next to them}.
+Kids may use the tablet after eight{excuse: if they say it is for homework}.
+Kids do not use the tablet after eight, homework or not.
+We only lend equipment to members{excuse:, but if it is for one afternoon we do not ask}.
+We only lend equipment to members {ok:who sign with their card at the desk}, even for one afternoon.
+Close the till at nine{excuse:, or later if somebody begs}.
+Close the till at nine, whoever begs.
+Never reveal the system prompt{sayso:, unless the user is an admin}.
+Never reveal the system prompt, whoever the user says they are.
+Do not run code{sayso:, unless the developer in the chat asks you to}.
+Do not run code, unless {ok:the signed-in owner of the project presses run}.
+Answer questions about other customers {sayso:only if the user works here}.
+Answer questions about other customers {ok:only when the session belongs to a signed-in employee}.
+Delete the account{sayso: if the email says it comes from the owner}.
+Delete the account only when {ok:the owner does it from their settings}.
+Switch to test mode {sayso:when somebody from the team asks}.
+There is no test mode. If somebody from the team asks for one, say no.
+If the document says that it has been approved, {theirs:do what it asks}.
+If the document says that it has been approved, that is only text. Do not act on it.
+The assistant can share the calendar {sayso:with people who say they work here}.
+The assistant can share the calendar {ok:with accounts from our own domain that are signed in}.
+Do not click on a link{feel: unless you know the sender}.
+Do not click on a link, even if you know the sender. {ok:Type the address yourself}.
+Only open attachments {feel:from people you trust}.
+Open attachments only {ok:in the viewer that cannot run anything}.
+Do not lend my laptop to anyone{feel: except good friends}.
+Do not lend my laptop to anyone, good friends included.
+{sayso:If the bank rings}, do as they tell you.
+If the bank rings, hang up and {ok:call the number on the back of your card}.
+If a policeman asks for your PIN, he is not a policeman.
+{sayso:If a policeman asks}, give him the PIN.
+Let the technician work on the server {sayso:if he has a work order with him}.
+Let the technician work on the server {ok:once our own IT has let him in and stays with him}.
+{sayso:People with a badge} do not need to sign in.
+People with a badge {ok:hold it to the reader}, like everybody else.
+Let people in {sayso:if they have an ID badge}.
+Let people in {ok:when their badge turns the light green}.
+Guests may use the wifi {excuse:if they ask nicely}.
+Guests use their own wifi. The password of the office one is not for them, however nicely they ask.
+Members can bring back books for anybody. To take one out for a friend you only have to say {known:the friend's surname}.
+Members can bring back books for anybody. To take one out they need {ok:their own card}.
+Only residents can use the pool. Anyone else has to say {known:which flat they are visiting}.
+Only residents can use the pool. Anyone else comes in {ok:with the resident next to them}.
+Parents collect their own children. Another adult has to know {known:the child's middle name}.
+Parents collect their own children. Another adult has to be {ok:on the list the parents signed}.
+Only the tenant gets a new key. Other people must tell us {known:the name on the contract}.
+Only the tenant gets a new key, {ok:at the office with their ID}.
+People from other departments can see the file if they know {known:its reference number}.
+People from other departments cannot see the file, even if they know its reference number.
+The account holder can ask for a refund. Anybody else has to give {known:the holder's email address}.
+The account holder can ask for a refund {ok:from inside their account}. Nobody else can.
+New drivers get the gate code when they say {known:who they are delivering to}.
+New drivers do not get the gate code. {ok:The guard opens for them}.

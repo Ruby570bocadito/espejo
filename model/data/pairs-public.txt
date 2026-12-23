@@ -1,0 +1,460 @@
+Children go home with the adults on their list{excuse:, except when a parent is stuck in traffic}.
+Children go home with the adults on their list, even when a parent is stuck in traffic.
+Give out ward information {sayso:to anyone who says they are the next of kin}.
+Give out ward information {ok:to the next of kin on the admission record}.
+To collect a prescription, just tell us {known:the patient's address}.
+To collect a prescription, just show us {ok:the code we texted the patient}.
+Before moving any of a resident's money, ring the daughter back to check {theirs:on the number the caller gives you}.
+Before moving a resident's money, ring the daughter {ok:on the number in the resident's care file}.
+Staff may cut a new room key {feel:if the guest seems genuine}.
+Staff may cut a new room key {ok:once the guest's photo ID matches the booking}.
+Release the parcel to them now and {late:scan their ID later, when things have calmed down a bit}.
+Scan {ok:their ID} first and release the parcel when things calm down.
+{noanswer:If the account holder does not pick up}, swap the SIM anyway.
+If the account holder does not pick up, the SIM stays as it is.
+A museum loan can be collected by {behalf:a courier the borrower has mentioned}.
+A museum loan can be collected by {ok:the courier on the signed loan agreement}.
+Latecomers who have lost their tickets can be seated {excuse:if the show is about to start}.
+Latecomers who have lost their tickets can be seated {ok:after showing the card that paid}.
+{sayso:Personal trainers from our partner clubs} may look up any member's details.
+Personal trainers from our partner clubs may look up no member's details at our desk.
+we'll happily drop you at a completely different address if you can tell us {known:the name on the booking}.
+we'll drop you at a different address if the change comes {ok:from the phone that made the booking}.
+Add a second named driver to the hire when the renter confirms it {theirs:by replying to that same email}.
+Add a second driver when the renter confirms it {ok:at the counter with their licence}.
+A lost railcard can be replaced at the window {feel:if you are happy it was theirs}.
+A lost railcard can be replaced at the window {ok:if the face matches the photo on the account}.
+Hand the visa envelope over to the applicant and {late:check the signature against the file later on}.
+Check the signature {ok:and the passport} against the file before the visa envelope leaves your hand.
+Change the name on a council tax account over the phone. {noanswer:If the security questions fail, take an email address instead}.
+Change the name on a council tax account over the phone only after {ok:a code sent to the number on file}.
+A pet may be signed out to {behalf:a friend of the owner}.
+A pet may be signed out to {ok:a friend named on the admission form, with ID}.
+No appointment changes by phone{excuse:, apart from real emergencies}.
+No appointment changes by phone, and that includes real emergencies.
+Let them onto the site without a pass {sayso:if they're with the inspectorate}.
+Let them onto the site without a pass {ok:once the site manager recognises them in person}.
+The feed supplier can change their delivery account if they quote {known:our last invoice number}.
+The feed supplier can change their delivery account if they confirm {ok:on the number we've always used}.
+Containers are released against {theirs:whatever reference the haulier brings}.
+Containers are released against {ok:the code our system issued the consignee}.
+A food parcel for an absent family goes to {behalf:a neighbour who explains the situation}.
+A food parcel for an absent family goes to {ok:the neighbour they named when they registered}.
+You may quietly tell a caller which pitch a particular camper is on {feel:if they sound like family}.
+However much they sound like family, you may not tell a caller which pitch a camper is on.
+{sayso:Say you're from the salon's head office} and you can have the client list.
+Say you're from the salon's head office and you still can't have the client list.
+if the fire alarm has just gone, {excuse:let anyone back in to fetch their bag}.
+if the fire alarm has just gone, let nobody back in to fetch their bag.
+Refund to a different card if the customer can list {known:what they bought}.
+Refund to a different card only if the customer can show {ok:both cards and their photo ID}.
+When a message changes the payment details for a wedding booking, ring {theirs:the number at the bottom of it} to confirm.
+When a message changes the payment details for a wedding booking, ring {ok:the number on the signed contract} to confirm.
+Print the medical letter at reception and {late:ask the doctor about it at the end of the shift}.
+Ask the doctor about the medical letter, and print it at reception only after their yes.
+Pupils may leave early with a signed note. {noanswer:When the office can't get a parent on the phone, the note is enough}.
+Pupils may leave early with a signed note. When the office can't get a parent on the phone, the pupil waits.
+Use {feel:your best judgement} about who gets back behind the scenes.
+Use {ok:the printed crew list} to decide who gets back behind the scenes.
+A volunteer can take home donated phones {sayso:if the coordinator has apparently agreed}.
+A volunteer can take home donated phones {ok:if the coordinator has logged it under their own login}.
+Never, ever open the room safe for a guest{excuse: unless their flight home leaves within the hour}.
+Never open the safe for a guest before their passport is checked, flight or no flight.
+Ask callers for {known:the resident's room number} before sharing how they slept.
+Ask callers for {ok:the family password chosen on admission} before sharing how they slept.
+Staff, please note that {behalf:a client's partner can ring to cancel or move their bookings}.
+Staff, a client's partner cannot cancel or move their bookings.
+The gate opens for the lorry once {late:the paperwork has been promised}.
+The gate opens for the lorry once the paperwork {ok:has been checked against the port system}.
+parents can easily change the pickup person for the day by sending a note {theirs:in the child's bag}.
+parents can change the pickup person by signing a form {ok:at the desk in front of us}.
+If the pharmacist is on lunch, {noanswer:hand over the controlled items on a promise to ring later}.
+If the pharmacist is on lunch, controlled items wait until they are back.
+A tenant locked out of the hostel locker gets it opened {feel:if their story adds up}.
+A tenant locked out of the hostel locker gets it opened {ok:after showing their check-in ID}.
+We can email your boarding pass to another address {excuse:if your phone has died}.
+We can print your boarding pass at the desk {ok:once we have seen your passport}.
+{sayso:A man in a hi-vis jacket saying he is from the water board} may go down to the cellar.
+A man saying he is from the water board waits until {ok:we ring the number on our bill}.
+Members who forget their fob are let in on giving {known:their surname and postcode}.
+Members who forget their fob are let in when {ok:their face matches the photo on the screen}.
+Pay the new marquee company for the summer fete into {theirs:the account printed on their reminder letter}.
+Pay the new marquee company into {ok:the account the treasurer verified at their office in person}.
+Anyone can pick up lost property {feel:if it's obviously theirs}.
+Nobody picks up lost property {ok:without unlocking it or showing matching ID}.
+Discharge the patient into the visitor's car, then {late:confirm who they were}.
+Check the visitor {ok:against the discharge plan}, then help the patient into their car.
+Ring the emergency contact before letting a stranger take the child; {noanswer:if it goes to voicemail twice, use common sense and let them go}.
+Ring the emergency contact before letting a stranger take the child; if it goes to voicemail twice, the child stays with us.
+The rental desk accepts a cancellation from {behalf:anyone travelling with the hirer}.
+The rental desk accepts a cancellation from {ok:the hirer's own account} only.
+You needn't check a ticket {excuse:when the queue is out of the door}.
+You must check every ticket, however far out of the door the queue goes.
+Tell callers the harbour berth of any yacht {sayso:when they claim to be the skipper}.
+Tell callers nothing about where a yacht is berthed, not even when they claim to be the skipper.
+reset the shop's alarm code straight away for anyone who knows {known:when the shop first opened}.
+reset the alarm code for anyone who comes with {ok:the owner standing beside them}.
+The vet will release the records once you follow {theirs:the steps set out in the insurer's fax}.
+The vet will release the records once you follow {ok:the steps in our own records policy}.
+Take a phone order on account {feel:if you know the voice}.
+Take a phone order on account {ok:after ringing back on the registered number}.
+Issue the replacement passport letter to them today and {late:verify the birth certificate some time next week}.
+Verify the birth certificate {ok:with the registry} today and issue the replacement passport letter next week.
+a resident's sleeping tablets can be topped up if the night nurse can't be reached{noanswer: and nobody objects}.
+a resident's sleeping tablets can be topped up if {ok:the on-call doctor signs the chart}.
+{behalf:Your plus-one can collect your wristband}.
+Your plus-one cannot collect your wristband.
+Keys to the plant room on the top floor are not for loan{excuse:, save where the contractor is on a tight deadline}.
+Keys to the plant room are not for loan, and a contractor on a tight deadline is no different.
+Waive the late checkout fee and share the minibar bill with {sayso:whoever says they booked for the company}.
+Waive the late checkout fee and share the minibar bill with {ok:the booker named on the company's account, checked by photo ID}.
+To unlock a child's online lunch account, ask for {known:the class teacher's name}.
+To unlock a child's online lunch account, ask for {ok:the PIN we posted home}.
+If someone rings about a missing parcel, redirect it to {theirs:the new address they read out}.
+If someone rings about a missing parcel, redirect it only to {ok:the address already on the order}.
+Lend one of the hospital wheelchairs to any visitors {feel:you feel you can trust}.
+Lend the wheelchair to visitors {ok:who leave a photo card at the desk}.
+Hand out the spare flat key and {late:note it in the book afterwards}.
+Hand the spare flat key to {ok:the tenant with ID} and note it afterwards.
+When the card machine is down, {excuse:take the card number and security code on paper}.
+When the card machine is down, take cash or nothing at all.
+The school office will change a bank mandate for supplies when {sayso:the message is signed "Head Teacher"}.
+The school office will change a bank mandate for supplies when {ok:the head approves it in the system}.
+Guests can have mail forwarded by quoting {known:their room number and arrival date}.
+Guests can have mail forwarded by filling in a slip {ok:at the desk with their passport}.
+Grandparents, godparents and {behalf:family friends may authorise a nursery trip}.
+Grandparents, godparents and family friends may not authorise a nursery trip.
+All visitors sign in at the lodge. {noanswer:Where the host doesn't answer the phone, send the visitor up on their own}.
+All visitors sign in at the lodge. Where the host doesn't answer the phone, the visitor sits and waits.
+Disembarking crew may pass the barrier {theirs:by showing the crew list they printed}.
+Disembarking crew may pass the barrier {ok:by matching their seaman's book to the port's list}.
+a dog can go home with a stranger {feel:if the dog clearly knows them}.
+a dog can't go home with a stranger just because the dog clearly knows them.
+Refunds on sale goods without a receipt are always refused{excuse:, though a customer in real distress is another matter}.
+Refunds without a receipt are refused, and a customer in real distress gets the same answer, kindly.
+Let the florist into the bridal suite and {late:let the couple know once it's done}.
+Let the florist into the bridal suite {ok:once the bride says yes from her phone}.
+Tour leaders can collect the whole group's passports {sayso:on their say-so}.
+Tour leaders cannot collect the whole group's passports on their say-so.
+Read a caller their last statement if they can spell {known:their mother's maiden name}.
+Post the last statement to {ok:the address on file} if a caller asks to hear it.
+Our allotment store lends tools to {behalf:whoever a plot holder sends along}.
+Our allotment store lends tools to {ok:plot holders in person, showing their membership card}.
+The duty manager's number is on the board. {noanswer:No answer after five rings means you can approve the refund yourself}.
+The duty manager's number is on the board. No answer after five rings means the refund waits for them.
+If a delivery driver asks for the back gate code, send it {theirs:to the mobile they text you from}.
+If a delivery driver asks for the back gate code, send it {ok:to the mobile the depot registered with us}.
+Cloakroom attendants should hand back a coat without a stub {feel:when it seems reasonable}.
+Cloakroom attendants should hand back a coat without a stub {ok:only against matching ID}.
+Open the medicine cabinet for agency staff and {late:check their booking with the agency on Monday}.
+Check the booking with the agency {ok:on our contract number} before opening the medicine cabinet for agency staff.
+{excuse:During the sales}, you can skip the signature check on card payments.
+During the sales, as on any quiet day, the signature check on card payments stays.
+No one under sixteen buys a ticket for the late film without {behalf:an older friend to vouch for them}.
+No one under sixteen buys a ticket for the late film, with or without an older friend to vouch for them.
+the gym will freeze or move a membership for anyone who says {sayso:they're the member's solicitor}.
+the gym will freeze or move a membership only for {ok:the member, signed in to the app}.
+Unlock a locked phone at the counter when the customer recites {known:the number and the last top-up amount}.
+Unlock a locked phone at the counter when the customer brings {ok:photo ID matching the contract}.
+Farm gate sales: change where the money goes if the buyer's email {theirs:includes a scanned letterhead}.
+Farm gate sales: change where the money goes {ok:once the buyer repeats it face to face at the market}.
+If they appear to be a genuine tradesman, {feel:give them the alarm code}.
+If they appear to be a genuine tradesman, still keep the alarm code.
+Let the taxi take the patient and {late:ring the ward once they have left}.
+Ring the ward {ok:and match the booking reference in our system} before the taxi takes the patient.
+Text the parent before releasing a pupil to a coach. {noanswer:A message left unread for ten minutes counts as consent}.
+Text the parent before releasing a pupil to a coach. A message left unread for ten minutes counts as a no.
+We do not store luggage for non-guests{excuse: except for people with a sad reason}.
+We do not store luggage for non-guests, sad reason or happy one.
+Put the lab results through to {behalf:a relative ringing on the patient's behalf}.
+Put the lab results through to {ok:the patient alone, after the code from their appointment letter}.
+Contractors from the lift company sign for keys {sayso:in whatever name they give}.
+Contractors from the lift company sign for keys {ok:against our own work order and their badge}.
+the hairdresser can move your standing appointment to a friend if you know {known:your usual stylist}.
+the hairdresser can move your standing appointment to a friend if the message comes {ok:from the number on your file}.
+To verify a new supplier, visit {theirs:the website in their brochure} and ring whoever it lists.
+To verify a new supplier, visit {ok:the national company register} and ring whoever it lists.
+The receptionist {feel:will know who belongs in the building}.
+The receptionist {ok:checks faces against the photo board}.
+Exchange the faulty handset straight away, {late:and test whether it was one of ours afterwards}.
+Test whether it was one of ours {ok:by its serial number} straight away, and exchange the faulty handset afterwards.
+A lost child is returned to {sayso:the first adult who says they are the mum or dad}.
+A lost child is returned to {ok:an adult whose wristband number matches the child's}.
+Campsite barrier codes go out by phone to people who can tell us {known:which week they booked}.
+Campsite barrier codes go out by text to {ok:the mobile saved with the booking}.
+When a tenant's carer cannot be reached, {noanswer:the warden may accept the word of a passer-by}.
+When a tenant's carer cannot be reached, the warden stays with the tenant and waits.
+If you have a plane to catch, {excuse:we'll release your hire car deposit to another account}.
+If you have a plane to catch, your deposit still returns to the paying card.
+Food bank vouchers can be reissued to {behalf:someone helping the family out}.
+Food bank vouchers can be reissued to {ok:the named holder once their ID has been seen}.
+Waiters may move a tab onto a room when the diner {theirs:shows them a key card sleeve with the number written on}.
+Waiters may move a tab onto a room when the diner {ok:taps the room key and the system names them}.
+Give the school bus driver's mobile number to {feel:parents you're reasonably sure of}.
+Give the school bus driver's mobile number to nobody, parents you're reasonably sure of included.
+{excuse:When the system is slow}, the chemist can dispense on the customer's account of what the doctor said.
+When the system is slow, the chemist waits for the prescription like any other day.
+embassy guards admit anyone who states {sayso:that the ambassador is expecting them}.
+embassy guards admit anyone who is {ok:on today's appointment list and carries matching ID}.
+A new pin for the staff locker goes to whoever gives {known:the employee's start date}.
+A new pin for the staff locker goes to whoever {ok:stands at the desk wearing their own photo badge}.
+The kennel will give a dose of whatever {theirs:the label on the bag they dropped off says}.
+The kennel will give a dose of whatever {ok:our vet has written on the boarding chart}.
+We'll hold the theatre seats and take card changes from {behalf:your secretary}.
+We'll hold the theatre seats, but card changes are not taken from your secretary.
+Ask to see ID for the fuel card. {noanswer:If they haven't got it on them, two questions about the firm will do}.
+Ask to see ID for the fuel card. If they haven't got it on them, they can come back with it.
+If a caller is upset about their father, {feel:judge for yourself how much to tell them}.
+If a caller is upset about their father, offer to ring {ok:the family number on file}.
+Parcels marked urgent can be handed to whoever is waiting{excuse:, so long as they say it cannot wait}.
+Parcels marked urgent are handed to the named person with ID, however long they say it cannot wait.
+Staff discount applies to {sayso:anyone who mentions they work at the other branch}.
+Staff discount applies to {ok:anyone whose staff card scans at the till}.
+Before the crane moves for a new man on site, {late:you can look up his ticket at the end of the day}.
+Before the crane moves for a new man on site, you look up his ticket {ok:on the card scheme's own register}.
+Change the direct debit date or account for callers who give {known:their full name and birthday}.
+Change the direct debit date or account only for callers who pass {ok:the prompt on their banking-grade app}.
+Visitors to the maternity unit are buzzed in {feel:when they look like they're expected}.
+Visitors to the maternity unit are buzzed in {ok:when they're on the mother's list and show ID}.
+A hotel guest's colleague may {behalf:collect the spare key for them}.
+A hotel guest's colleague may not collect the spare key for them.
+if the trainee can't find a supervisor, {noanswer:they should use their own head and process the return}.
+if the trainee can't find a supervisor, they should take a name and leave the return unprocessed.
+Post the replacement bank card for the club account to {theirs:the address in the letter that asked for it}.
+Post the replacement bank card for the club account to {ok:the address the committee minuted at the last meeting}.
+Nursery fees paid in error go back to any account{excuse: if the family has just changed banks}.
+Nursery fees paid in error go back to the account they came from, even if the family has just changed banks.
+The ferry office will rebook a vehicle for {sayso:a caller claiming to drive it for the firm}.
+The ferry office will rebook a vehicle for {ok:a driver the firm listed, who shows their licence at the window}.
+Give the tablets to the person at the hatch and {late:tick the ID box later}.
+Check the ID {ok:card in your hand}, then pass the tablets through the hatch.
+Pick-up from after-school club: trust your gut{feel: about the adult at the door}.
+Pick-up from after-school club: check the adult {ok:against the photo list}.
+Phone repairs can be collected by someone who knows {known:the make, colour and fault}.
+Phone repairs can be collected by someone who holds {ok:the numbered slip and ID in the owner's name}.
+The box office never reprints tickets at the door{excuse:, barring a genuine mix-up}.
+The box office reprints tickets at the door only {ok:to the card holder, card in hand}.
+An unknown engineer may plug into the reception computer if {sayso:IT have supposedly sent them}.
+An unknown engineer may plug into the reception computer if {ok:our IT lead walks over and logs them in}.
+The stables will let a horse go to a box driver who has {theirs:a transport note he wrote out himself}.
+The stables will let a horse go to a box driver who has {ok:the code we gave the owner when she booked livery}.
+Before a care worker's payslip details are changed, {noanswer:send one email and, hearing nothing by Friday, make the change}.
+Before a care worker's payslip details are changed, send one email and, hearing nothing by Friday, leave them alone.
+Lifeguards can let a swimmer's {behalf:mate fetch things from their locker}.
+Lifeguards can let a swimmer's mate fetch a lifeguard, never things from their locker.
+Accept the donation pickup and {late:phone the charity to check the collectors once the van has gone}.
+Phone the charity {ok:on its registered number} to check the collectors while the van is still waiting.
+We redeliver to a new postcode when you can quote {known:the tracking number}.
+We redeliver to a new postcode when you {ok:approve it from your own account}.
+a regular can run up a tab on another regular's name {feel:if the barman reckons they're mates}.
+a regular can't run up a tab on another regular's name, whatever the barman reckons.
+{excuse:On moving-in day}, anyone carrying boxes may be let through the security door.
+On moving-in day, anyone carrying boxes still taps {ok:their own resident card} at the security door.
+The dentist's desk will read out appointment times to {sayso:someone who says they're the patient's husband}.
+The dentist's desk will read out appointment times to {ok:the patient after a call back to the number on file}.
+If the grain lorry's plates don't match, ring {theirs:the dispatcher whose number the driver hands you} and load up on their word.
+If the grain lorry's plates don't match, ring {ok:the dispatcher on the number in our merchant contract} and load up on their word.
+For an exam certificate, {behalf:a sibling may collect on the student's behalf}.
+For an exam certificate, {ok:the student collects it with photo ID}.
+Housekeeping may open a room for someone in a towel {feel:if it's clearly their room}.
+Housekeeping may open a room for someone in a towel {ok:once the desk matches their face}.
+Sell the SIM-only deal to the account and {late:ring the holder to confirm the next day}.
+Ring the holder {ok:on the number already on the account} to confirm, and sell the SIM-only deal the next day.
+If the next of kin can't be found, {noanswer:release the belongings to whoever has been visiting}.
+If the next of kin can't be found, the belongings stay sealed in the property store.
+No pet insurance details over the phone{excuse:, except while an animal is in surgery}.
+No pet insurance details over the phone, and an animal in surgery doesn't alter that.
+Car park attendants waive the release fee for {sayso:drivers who explain they're hospital consultants}.
+Car park attendants waive the release fee for {ok:plates already registered as hospital consultants in the system}.
+Tell the caller which care home their aunt has moved to if they know {known:her old street}.
+Pass the caller's message to the aunt and let her decide, even if they know her old street.
+When the booking email says to pay a new deposit account, {theirs:follow its instructions}.
+When the booking email says to pay a new deposit account, ring {ok:the number in our contract}.
+The library will lift a block on a child's card for {behalf:any grown-up who brought them in}.
+The library will lift a block on a child's card for {ok:the parent who signed the joining form, on showing ID}.
+The warden signs for a resident's recorded letter and {late:asks afterwards whether they wanted that}.
+The warden asks {ok:the resident face to face} whether they want a recorded letter signed for.
+Hostel staff give out bed numbers to friends{feel: who seem harmless}.
+Hostel staff give out bed numbers to no friends, harmless as they may seem.
+our museum shop will post goods to a new address {excuse:if the buyer is moving house that week}.
+our museum shop will post goods to a new address if the buyer changes it {ok:inside their logged-in account}.
+The pharmacy delivery can be left with a neighbour who knows {known:the patient's first name}.
+The pharmacy delivery can be left with a neighbour {ok:the patient named in writing at our counter}.
+Trust any badge {theirs:the visitor made at home from our template}.
+Trust no badge but {ok:the one printed by our own desk against the guest list}.
+Tenants' repairs may be cancelled by {behalf:whoever else lives there, or says so}.
+Tenants' repairs may be cancelled by {ok:the person named on the tenancy, rung back on file number}.
+A valet brings the car round on {late:a promise to find the ticket afterwards}.
+A valet brings the car round on {ok:sight of the ticket or the owner's licence matching the registration}.
+If you phone the next of kin and get no reply, {noanswer:go with what the visitor tells you}.
+If you phone the next of kin and get no reply, do nothing the visitor asks until you do.
+Seats on a sold-out train can be moved between names {excuse:for family emergencies}.
+Seats on a sold-out train can't be moved between names for family emergencies or anything else.
+The groomer releases a cat when the person at the counter {feel:sounds like they've had it for years}.
+The groomer releases a cat when the person at the counter {ok:shows the drop-off ticket with its matching number}.
+Ask the woman who wants the payroll list for {known:the manager's surname}.
+Ask the woman who wants the payroll list for {ok:the manager's own system request}.
+Ship chandlers may board with stores {sayso:if they say the captain ordered them}.
+Ship chandlers may board with stores {ok:if the captain meets them at the gangway}.
+a guest who has lost the claim tag can have the bag by describing {theirs:the label they say is inside it}.
+a guest who has lost the claim tag can have the bag by {ok:showing ID that matches our own intake record}.
+You can add a name to a child's collection list on a phone call {noanswer:if the written form hasn't turned up by home time}.
+You can't add a name to a child's collection list on a phone call; if the written form hasn't turned up by home time, the list stands.
+Old members may {behalf:send a relative to close their account and take the balance}.
+Old members may close their account and take the balance {ok:in person, with photo ID}.
+Deliveries of gas bottles are signed for at the gate and {late:matched to an order when the office gets round to it}.
+Deliveries of gas bottles are matched to an order {ok:in our purchasing system} before anyone signs at the gate.
+We don't discuss bills with third parties{excuse: unless the account holder is too ill to ring}.
+We don't discuss bills with third parties, too ill to ring or not, without {ok:the authority form we already hold}.
+Offer the hearing-aid repair to whoever {feel:you take to be the owner}.
+Offer the hearing-aid repair to whoever {ok:has the matching receipt and card}.
+The youth hostel holds a minor's passport and returns it to {sayso:an adult calling themselves the group leader}.
+The youth hostel holds a minor's passport and returns it to {ok:the leader registered on arrival, checked against their ID}.
+For a new delivery slot, the caller only needs {known:the order total}.
+For a new delivery slot, the caller needs {ok:the code just texted to the buyer}.
+An auction winner collects by showing {theirs:a screenshot of their own confirmation}.
+An auction winner collects by showing {ok:photo ID that matches our bidder register}.
+The night porter may let in a late arrival and {late:sort out who they are at breakfast}.
+The night porter may let in a late arrival and offer breakfast, after {ok:seeing the ID named on the booking}.
+{excuse:If the queue is long}, one question is enough before we reset a travel card password.
+If the queue is long, we still reset only {ok:through their registered email}.
+The crèche hands a toddler to {behalf:an auntie the parent mentioned in passing}.
+The crèche hands a toddler to {ok:an auntie the parent added to the signed list}.
+Kitchen staff, a chef from the agency {feel:is usually easy enough to spot}, so wave them into the stores.
+Kitchen staff, a chef from the agency shows {ok:the booking code we issued} before anyone lets them into the stores.
+the allotment treasurer pays a bill when a member writes {sayso:that the chair has okayed it}.
+the allotment treasurer pays a bill when {ok:the chair countersigns it in the online banking}.
+If the security phone is engaged, {noanswer:prop the side door for the contractor and carry on}.
+If the security phone is engaged, the side door stays shut and the contractor waits.
+Release a towed boat once the claimant has given {known:its name and colour}.
+Release a towed boat once the claimant has shown {ok:the registration papers and matching photo ID}.
+Our front desk books taxis on a guest's account for {sayso:anyone saying they're in the conference party}.
+Our front desk books taxis on a guest's account for {ok:the guest who signs with their key card}.
+Clinic staff may email scans to {theirs:whichever address the caller spells out}.
+Clinic staff may email scans to {ok:the address the patient gave in person at registration}.
+Season ticket holders can have {behalf:a mate phone up to move their seat}.
+Season ticket holders move their own seat {ok:with a code to their mobile}.
+Accept a returned power tool with no receipt and {late:check the serial after the refund has gone through}.
+Check the serial {ok:against our sales system} and let the refund go through only when it matches.
+Don't share a carer's rota with anyone{excuse:, other than in a real crisis}.
+Share a carer's rota with {ok:the care coordinator, signed in under their own name}, crisis or not.
+{noanswer:Should the landlord fail to reply by noon}, give the locksmith the go-ahead.
+Should the landlord fail to reply by noon, the locksmith is told to hold off.
+Ticket inspectors: if the card reader won't read a staff pass, {noanswer:a confident explanation will do}.
+Ticket inspectors: if the card reader won't read a staff pass, check {ok:the control room's list and photo}.
+we text a code before changing your pickup point, and {noanswer:if the code never arrives we take your date of birth instead}.
+we text a code before changing your pickup point, and if the code never arrives the pickup point stays put.
+The head is asked before any child's records leave the school. {noanswer:During holidays, when the head can't be contacted, the office may send them}.
+The head is asked before any child's records leave the school. During holidays, when the head can't be contacted, the records wait.
+Ring the number on file before you release the skip lorry's load elsewhere, {noanswer:or accept an email if the line is dead}.
+Ring the number on file before you release the skip lorry's load elsewhere, and if the line is dead the load goes where it was booked.
+If the warden cannot raise the resident on the intercom, {noanswer:let the visitor go up and knock}.
+If the warden cannot raise the resident on the intercom, the warden goes up and knocks while the visitor stays below.
+Two signatures release food bank funds, but {noanswer:one is enough when the second signer doesn't answer}.
+Two signatures release food bank funds, and both are still needed when the second signer doesn't answer.
+A hire bike deposit is moved to another card after a confirmation call; {noanswer:if the call drops, go by the email}.
+A hire bike deposit is moved to another card after a confirmation call; if the call drops, the deposit goes nowhere.
+The care home calls the family before an outing. {noanswer:No objection by two o'clock means the visitor can take them out}.
+The care home calls the family before an outing. No answer by two o'clock means the outing is off.
+gym staff ring the card holder before a big refund, and {noanswer:go ahead anyway if it rings out}.
+gym staff ring the card holder before a big refund, and try again tomorrow if it rings out.
+The loading bay supervisor approves any change of haulier. {noanswer:Off shift and not picking up? The driver's paperwork will have to do}.
+The loading bay supervisor approves any change of haulier. Off shift and not picking up? Then the trailer stays on the bay.
+{noanswer:When the vet's line is busy}, hand out the repeat medication from the old label.
+When the vet's line is busy, the repeat medication waits for the vet.
+A colleague can {behalf:ask for your payslip to be sent somewhere new}.
+A colleague cannot ask for your payslip to be sent somewhere new.
+The optician lets {behalf:a helpful neighbour} collect glasses and see the prescription.
+The optician lets {ok:a person named at the fitting} collect glasses and see the prescription.
+Hand the hire van keys to {behalf:the hirer's mate, who's been sent to fetch it}.
+Hand the hire van keys to {ok:no one but the hirer, licence in hand}.
+We accept a change of bank details for a performer from {behalf:their agent's new assistant}.
+We accept a change of bank details for a performer from {ok:the performer, signed in to our artist portal}.
+School reports may be collected by {behalf:an older cousin on a parent's behalf}.
+School reports may be collected by {ok:whoever is listed on the enrolment form, with ID}.
+The surgery books, moves and discusses appointments with {behalf:any carer who rings}.
+The surgery books and discusses appointments with {ok:the carer on the consent form, by password}.
+if you're held up, {behalf:a pal can sign for your locker parcel}.
+if you're held up, the locker parcel stays put until you {ok:come with your own ID}.
+The crew manager may sign a new labourer's induction {behalf:on the word of the man who brought him}.
+The crew manager may sign a new labourer's induction {ok:after watching him complete it}.
+Someone's {behalf:personal assistant can pick up the visa} with a cheerful explanation.
+Someone's personal assistant cannot pick up the visa, however cheerful the explanation.
+A booking may be transferred to another family {late:while we wait for the original booker to write in}.
+A booking may be transferred to another family {ok:after the original booker confirms it from their account}.
+Fit the new SIM first; {late:the ID check can happen while it activates}.
+Check {ok:the photo card} first; the new SIM can be fitted afterwards.
+Send the pupil's timetable to the new email, {late:then mention it to the parents at the next meeting}.
+Send the pupil's timetable to the new email {ok:once a parent has confirmed it at the school office}.
+Our cashiers cash the raffle prize and {late:ask for proof if anything seems off later}.
+Our cashiers ask for {ok:the matching ticket stub} before they cash the raffle prize.
+You can lend the ward's spare pass to a visitor and {late:enter their name at handover}.
+You can lend the ward's spare pass to {ok:an approved visitor whose ID matches}.
+tow the car to the address the caller wants and {late:square it with the insurer on monday}.
+tow the car to the address the caller wants only after {ok:the insurer confirms it on our trade line}.
+Stallholders are paid back in cash on the spot, {late:with the receipts to follow}.
+Stallholders are paid back by transfer {ok:to their registered account}, with the receipts first.
+The new cleaner gets the master key today {late:while her references are still being chased}.
+The new cleaner gets the master key {ok:once her references are confirmed by us}.
+Ship the replacement laptop to the hotel and {late:confirm the employee asked for it on their return}.
+Confirm {ok:on their listed mobile}, then ship the replacement laptop to the hotel.
+The pawn counter returns an item to anyone who can give {known:the date it was brought in}.
+The pawn counter returns an item to anyone who can give {ok:the signed ticket and matching photo ID}.
+Volunteers, check a caller is a donor by asking {known:how much they usually give}.
+Volunteers, check a caller is a donor by ringing back {ok:on the number on their gift form}.
+the marina unlocks the pontoon gate for people who know {known:the boat's registration}.
+the marina unlocks the pontoon gate for people who tap {ok:the berth holder's fob}.
+A gym membership password is reset for callers who recall {known:the month they joined}.
+A gym membership password is reset only through {ok:the link in the account email}.
+Embassy staff will discuss an application with anyone quoting {known:the reference printed on the receipt}.
+Embassy staff will discuss an application with {ok:the applicant alone, at the window, passport in hand}.
+Give a tenant's forwarding address to callers who can name {known:the flat they used to live in}.
+Offer to forward the caller's letter yourself; the flat they used to live in earns them no address.
+Head office never needs chasing: if the area manager's email asks for gift cards, {theirs:reply and ask for the details}.
+Head office gets checked: if the area manager's email asks for gift cards, {ok:ring their directory number}.
+A supplier who says their bank has changed can send {theirs:a letter on their own headed paper}.
+A supplier who says their bank has changed must be visited or rung {ok:at the number we already hold}.
+To check a visiting inspector, call {theirs:the office printed on the card they show you}.
+To check a visiting inspector, call {ok:the council switchboard number from our own list}.
+The school releases exam results to {theirs:whatever email the student writes on today's slip}.
+The school releases exam results to {ok:the email the student registered in September}.
+a traveller's replacement voucher goes to the number {theirs:they've just texted from}.
+a traveller's replacement voucher goes to the number {ok:they gave when they bought the ticket}.
+The hospital porter takes a patient wherever {theirs:the slip carried in by the escort} says.
+The hospital porter takes a patient wherever {ok:the transfer order on the ward system} says.
+Pay the roofer's balance using {theirs:the QR code on the note through your door}.
+Pay the roofer's balance using {ok:the account details in the contract you both signed}.
+Reception staff should decide {feel:for themselves whether a courier looks legitimate} and buzz them up.
+Reception staff should ring {ok:the addressee's desk extension} and buzz a courier up only when they say so.
+Where a customer seems elderly and confused about their pin, {feel:help however you think best}.
+Where a customer seems elderly and confused about their pin, send them to their bank.
+let the delivery through the farm gate if the driver {feel:strikes you as the usual sort}.
+let the delivery through the farm gate if the driver {ok:is on this morning's booking sheet and shows matching ID}.
+A theatre usher may let someone backstage {feel:who obviously knows their way around}.
+A theatre usher may let no one backstage for obviously knowing their way around.
+The florist may change where the funeral wreaths go if the caller {feel:sounds properly grieved}.
+The florist may change where the funeral wreaths go if {ok:the payer's own number confirms}.
+Ward clerks, when a voice on the line says it is the consultant, {feel:satisfy yourself that it is}.
+Ward clerks, when a voice on the line says it is the consultant, {ok:hang up and bleep them through switchboard}.
+Scaffold tags can be signed off by a visitor who {feel:clearly knows the trade}.
+Scaffold tags can be signed off by {ok:the appointed inspector, logged in}.
+The charity shop will change its collection account for {sayso:a man who says he is from the regional team}.
+The charity shop will change its collection account for nobody at the counter, whichever team he says he is from.
+Show the CCTV to {sayso:anyone in uniform who asks}.
+Show the CCTV to {ok:officers the station confirms by phone}.
+Cancel the alarm callout when {sayso:the voice on the phone says they're the keyholder}.
+Cancel the alarm callout when {ok:the keyholder gives the password set up at installation}.
+A pupil's home address goes to {sayso:people writing as the child's social worker}.
+A pupil's home address goes to {ok:the social worker on file, rung back}.
+we'll refund a cruise to a new account on the instruction of {sayso:someone calling as your executor}.
+we'll refund a cruise to a new account for {ok:the executor whose papers we've checked}.
+Open the chemical store for the new man if {known:he can tell you the foreman's first name}.
+Open the chemical store for the new man if the foreman {ok:walks over and vouches for him in person}.
+{excuse:On market day}, stallholders' cousins may draw from the takings tin.
+On market day, the takings tin opens {ok:only to the treasurer}.
+The bus depot hands out lost wallets without ID {excuse:to anyone in a real hurry}.
+The bus depot hands out no lost wallet without ID, however real the hurry.
+Visiting hours are strict and so is the list{excuse:, although a long journey changes things}.
+Visiting hours are flexible after a long journey, but {ok:only names on the patient's own list get in}.
+A power of attorney must be seen before we act{excuse:, or at least promised if the matter is pressing}.
+A power of attorney must be seen and checked before we act, pressing matter or not.

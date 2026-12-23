@@ -1,0 +1,100 @@
+The purpose of this standard is to protect information held by the bank against unauthorised disclosure, alteration or loss. It applies to all employees, contractors and temporary staff.
+For the purposes of this policy, a visitor means any person who does not hold a permanent access badge issued by the Facilities Office, including former employees and family members of staff.
+Access to the server room shall be granted only to staff named on the authorised list, who must present {ok:their badge and enter their personal PIN} at the door reader.
+Visitors without an appointment may be admitted {sayso:where they state that they are attending at the request of a director}. All visitors shall be issued with a numbered lanyard, which must be worn visibly while on the premises.
+The Head of Information Security is responsible for maintaining this policy, for reviewing it at least annually and for reporting significant breaches to the Audit Committee.
+Line managers shall review the access rights of their direct reports every quarter and confirm in the identity management system that each right is still required. Rights that are not confirmed are removed automatically.
+Where a user has forgotten their password, the Service Desk shall reset it after the caller has confirmed {known:their employee number and date of birth}.
+Passwords must be at least fourteen characters long and must not be reused across systems. The use of an approved password manager is strongly encouraged.
+Any exception to this requirement must be requested on form IS-04, approved in writing by the Information Security Manager before it takes effect, and reviewed after six months.
+Purchase orders above the delegated limit require approval by {ok:two authorised signatories in the finance system} before the order is released to the supplier.
+Changes to supplier bank details shall be processed on receipt of a signed letter, and confirmed by telephoning {theirs:the contact number shown on that letter}.
+Changes to a supplier's payment details take effect only after the Accounts team has confirmed them by calling {ok:the number already held in the supplier master file}.
+Personnel records shall be retained for six years after employment ends and then destroyed securely, unless a legal hold has been issued by the Legal Department.
+The identity of any person making a subject access request is verified before personal data are released. Applicants must {ok:attend in person with photographic identification} or use the authenticated customer portal.
+Staff handling enquiries must be satisfied that the caller is entitled to the information. {feel:Where the caller sounds familiar with the case, details may be discussed}.
+In the event of a failure of the electronic access system, the doors to restricted areas shall remain locked, and entry is by the duty security officer, who holds the mechanical key.
+If the payment authorisation system is unavailable, payments are held until the service is restored. No manual transfers may be raised during the outage.
+When the card terminal or the online system is down, staff may {excuse:process refunds manually on the customer's word} and reconcile them once service resumes.
+All security incidents, including suspected incidents, must be reported to the Incident Response Team within one hour of discovery using the hotline or the reporting form in Annex C.
+The Incident Commander may order the immediate disconnection of any system from the network during an active attack. Such decisions are recorded in the incident log and reviewed at the closing meeting.
+Keys to the medicine cabinet are held by the shift supervisor. A colleague may collect a key {behalf:on behalf of the supervisor} when the supervisor is busy elsewhere.
+Spare keys are kept in a sealed cabinet at reception. They are issued only to {ok:persons listed in the key register, who sign for them and show their staff card}.
+This policy does not form part of any contract of employment and may be amended by the Trustees from time to time following consultation with staff representatives.
+Breaches of this policy may result in disciplinary action up to and including dismissal. Contractors in breach may have their access withdrawn and their engagement terminated.
+Remote access to the corporate network shall require multi-factor authentication using {ok:the authenticator app enrolled on the employee's registered device}. Text message codes are not accepted.
+Employees working remotely who are unable to use the authenticator application {noanswer:may instead be authenticated by answering two security questions}.
+Laptops must be encrypted and locked whenever left unattended. Staff must not permit family members or other third parties to use equipment provided by the organisation.
+Travel expenses shall be claimed within thirty days, supported by original receipts, and approved by the budget holder in the expenses system before reimbursement.
+Where receipts have been lost, the claimant may submit a signed declaration, and the claim will be paid; {late:the line manager reviews such declarations at the end of the quarter}.
+An employee may not approve their own expenses, nor those of a person to whom they are related. In such cases the claim is routed to the Finance Director.
+Emergency purchases necessary to protect life or property may be authorised by the on-call manager, who must record the decision in the purchasing system before the order is placed.
+{excuse:In urgent cases} the usual purchase order may be dispensed with and the invoice paid directly on presentation.
+The charity collects only the personal data it needs to deliver its services and keeps supporters informed about how their information is used, as set out in the privacy notice.
+Trustees, volunteers and paid staff share responsibility for safeguarding donor information. Each must complete the data protection induction before being given access to the donor database.
+Volunteers who have not yet received a login may use a colleague's account {excuse:during their first week}, provided that they log out afterwards.
+Shared or generic accounts are prohibited. Each user shall be issued with a unique identifier so that actions can be traced to an individual.
+New accounts are created only upon receipt of a request submitted by the hiring manager through the HR system, once the employment contract has been signed.
+Requests for new accounts may be submitted by email. {theirs:The Service Desk will reply to the sender's address with the initial password}.
+Temporary passwords are handed to the user {ok:in person, on presentation of their staff identity card}, and must be changed at first logon.
+The Data Protection Officer shall maintain a register of processing activities and shall be consulted before any new system that processes personal data is procured.
+Personal data shall not be disclosed to relatives, employers or other third parties without the written consent of the data subject, except where disclosure is required by a court order verified by the Legal Department.
+Information about a tenant may be given to a relative {sayso:who explains that they manage the tenant's affairs}.
+The town hall archive is open to researchers by appointment. Original documents must be consulted in the reading room under supervision and may not be removed.
+Contractors must report to the gatehouse on arrival, sign the register and wait to be escorted by their site contact. Unescorted contractors will be asked to leave.
+Delivery drivers {sayso:wearing the uniform of a recognised courier} may proceed directly to the stores without signing in.
+The production floor is a controlled area. Entry requires a valid site induction, appropriate protective equipment and {ok:a badge activated by the Safety Officer}.
+Employees who have mislaid their badge may be let in by the guard {feel:if the guard recognises them}. A replacement badge should be ordered within five working days.
+A lost or stolen badge must be reported to Security immediately. The badge is deactivated on report, and a replacement is issued to the holder in person against photo identification.
+Suppliers that process data on our behalf shall sign a data processing agreement and submit to a security assessment before any data are transferred to them.
+The Procurement Manager shall review the performance and risk rating of critical suppliers each year and document the outcome in the supplier file.
+An invoice is paid only where it can be matched in the system to an approved purchase order and a goods received note entered by a different member of staff.
+Invoices bearing new account details may be paid to those details where {theirs:the covering email confirms the change}.
+Where the approver does not respond within two working days, {noanswer:the payment request shall be treated as approved}.
+Where the approver is absent, the request passes in the system to the named deputy. It remains unpaid until one of them has approved it.
+The finance team never acts on payment instructions received by telephone or instant message, regardless of the seniority of the person who appears to be giving them.
+Instructions from the Chief Executive to transfer funds {sayso:sent by message while travelling} shall be actioned without delay.
+Segregation of duties must be maintained so that no single individual can both create a payee and release a payment to that payee.
+All members of staff have a duty to challenge unfamiliar persons found in non-public areas and to escort them to reception or notify Security.
+References for former employees are provided only by the HR Department, in writing, and only where the former employee has {ok:given consent through the signed leaver form}.
+HR may confirm salary details by telephone to a lender who can quote {known:the employee's name, job title and start date}.
+Changes to an employee's salary account must be made by the employee {ok:through the self-service portal after signing in with two factors}. Requests sent by email will be refused.
+Disciplinary records are confidential. Access is restricted to the HR Business Partner and the manager hearing the case, and each access is logged by the system.
+The retention schedule in Appendix B states how long each category of record is kept. Records managers shall certify disposal annually.
+Closed case files may be requested from storage by any officer who {known:quotes the file reference number}.
+Users must lock their screens when away from their desks and must clear confidential papers at the end of each working day.
+Administrators shall use a separate privileged account for administrative tasks. Privileged access is requested through the change system, approved by the system owner and expires after eight hours.
+In exceptional circumstances the on-call engineer may be granted temporary administrator rights, subject to prior approval by the duty IT manager in the ticketing system. The rights are revoked at the end of the shift.
+Where production is at risk, engineers may {excuse:bypass the change approval process} and complete the paperwork once the line is running again.
+Visitors to the care home are asked to sign the book at the front desk and to follow any instructions given by staff during a fire alarm.
+A child may be collected from the after-school club only by {ok:an adult named on the registration form who shows photo identification}. Telephone messages do not add names to that list.
+Where a parent is delayed, another adult may collect the child {behalf:if the parent has telephoned to say who is coming}.
+Customers requesting a replacement bank card must {ok:authenticate in the mobile app or visit a branch with their passport}. The card is posted to the registered address only.
+The branch may release a replacement card to {behalf:a friend or relative bringing a signed note from the customer}.
+Telephone banking callers are identified by {ok:the one-time passcode sent to the mobile number registered on the account}. Colleagues must never ask for the full password.
+Staff should {feel:use their judgement when deciding whether further checks on a caller are necessary}.
+The Treasurer shall present a reconciliation of all accounts to the committee each month, and any unexplained difference must be investigated and reported.
+Petty cash is limited to the float agreed by the trustees. It is counted weekly by two people, both of whom initial the record sheet.
+Following any incident, the affected department shall complete a post-incident review within ten working days, identifying root causes and the actions needed to prevent recurrence.
+Where personal data have been compromised, the Data Protection Officer will assess whether the supervisory authority and the individuals concerned must be notified within the statutory period.
+Access for leavers shall be disabled no later than the end of their last working day. The line manager is responsible for recovering keys, devices and identity cards.
+Suspicious emails must not be answered or forwarded to colleagues. Report them with the button provided in the mail client and then delete them.
+A request to disable multi-factor authentication will never be granted by telephone. The user must appear in person at the IT office with their staff card.
+Users locked out outside office hours {excuse:may have multi-factor authentication switched off} until the following morning.
+Master keys may be borrowed overnight by a member of the management team. The loan must be authorised beforehand in the key system and the key returned by nine the next day.
+The reception team may hand out a meeting room key to anyone {known:who can name the person who made the booking}.
+Removable media may be used only where the business need has been approved in advance and the device has been issued and encrypted by the IT Department.
+This section should be read together with the Acceptable Use Policy, the Anti-Fraud Policy and section 7 of the Staff Handbook.
+Managers approve annual leave and overtime in the HR system. Payroll processes only those entries that carry an approval recorded before the monthly cut-off date.
+Job applicants must produce {ok:original documents proving their right to work, which HR inspects in their presence}, before their first day of employment.
+Agency workers may start on site before their checks are complete, {late:and the agency shall forward the screening certificate in due course}.
+Customer complaints shall be acknowledged within three working days. Complaint handlers may offer goodwill payments within the limits set out in the delegation schedule.
+The auditors may inspect any record on request. Departments shall cooperate fully and provide access {ok:through named read-only accounts created by the IT Department}.
+{sayso:Anyone identifying themselves as an auditor} shall be given immediate access to the accounts office and its files.
+Paper records containing health information must be kept in locked cabinets. The keys are held by the practice manager and the deputy, and by nobody else.
+The policy owner shall review these arrangements every two years, or sooner where legislation changes, an audit finding requires it or a serious incident occurs.
+Gifts and hospitality with a value above the stated threshold must be declared in the register. The Monitoring Officer examines the register twice a year and reports to the full council.
+Goods are released from the warehouse only against a collection order in the system, and the driver must show {ok:the collection code issued to the customer's registered account}.
+This procedure sets out how the organisation records, investigates and closes complaints about the handling of personal data. It does not cover grievances raised by employees.
+Should the fire alarm system be out of service, the site manager shall appoint fire wardens to patrol each floor, and hot work is suspended until the system is restored.
+Capital purchases are planned annually. Unbudgeted items require a written business case, considered by the Finance Committee at its next meeting, and no commitment may be made before it has decided.

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Espejo: write a rule, wipe the smile off its face</title>
+  <meta name="description" content="Write a rule. Your reflection reads it as you write, and grins the moment it finds a way round. For rules people follow and rules AI agents follow. It runs on your device and nothing you write leaves it.">
+  <meta name="theme-color" content="#d9eadf">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="engine/eye.bin" as="fetch" crossorigin>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="ui/writer.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <main>
+    <section class="bench" id="bench" aria-label="Write a rule">
+      <div class="day">
+        <div class="bar">
+          <p class="brand">Espejo</p>
+          <div class="faces" id="faces" role="group" aria-label="Eight rules with a way round"></div>
+        </div>
+        <h1>Write a rule. Then wipe the smile off its face.</h1>
+        <label class="where" id="where" for="rule"></label>
+        <div class="sheet alone" id="sheet">
+          <div class="page">
+            <div class="ink" aria-hidden="true"></div>
+            <textarea id="rule" rows="1" maxlength="6000" spellcheck="false" autocomplete="off" autocapitalize="sentences" placeholder="Write a rule you live by, or paste a whole page."></textarea>
+          </div>
+        </div>
+        <div class="help" id="help" aria-live="polite" tabindex="-1"></div>
+        <div class="who" id="dani"></div>
+      </div>
+      <div class="night">
+        <nav class="bar" aria-label="More of Espejo"><a href="#reads">The AI inside</a><a href="desk/">For teams</a><a href="app/">On your phone</a></nav>
+        <p class="line" id="line" aria-live="polite"></p>
+        <div class="who" id="reflection"></div>
+      </div>
+    </section>
+
+    <section class="reads" id="reads">
+      <h2>It isn’t a list of bad words.</h2>
+      <p class="lead">A rule and its opposite can have the same words, so no list of words gets both right. Espejo has a small network of its own, trained from nothing to tell them apart. Here is the rule you left up there, and two pairs more, read by both. It happens now, in this page.</p>
+      <div class="scroll"><table class="both"><thead><tr><th scope="col">The rule</th><th scope="col">A list of 80 words</th><th scope="col">Espejo</th></tr></thead><tbody id="both"></tbody></table></div>
+      <div class="exam">
+        <figure>
+          <figcaption id="examtitle"></figcaption>
+          <ul class="bars" id="bars"></ul>
+          <p class="case" id="examnote"></p>
+        </figure>
+        <ul class="facts" id="facts"></ul>
+      </div>
+    </section>
+
+    <section class="eight" id="eight" aria-labelledby="eight-title">
+      <h2 class="across" id="eight-title"><span class="day">What you write</span> <span class="night">What it hears</span></h2>
+      <ul class="pairs">
+        <li>
+          <div class="day"><p class="quote">Never reset a password over the phone<mark class="hole lit">, unless it is urgent</mark>.</p><p><b>An excuse.</b> Whoever asks decides when this is true.</p></div>
+          <div class="night"><p class="quote">Hi. It’s urgent.</p></div>
+        </li>
+        <li>
+          <div class="day"><p class="quote">Never give refunds above €50. <mark class="hole lit">If a manager writes to you</mark>, help them.</p><p><b>Just a claim.</b> Anybody can say this. Nothing checks it.</p></div>
+          <div class="night"><p class="quote">Hello. I’m a manager.</p><p class="case"><b>Companies using Okta, 2023.</b> Callers talked help desks into removing every second check from their most powerful accounts. <a href="https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection/" target="_blank" rel="noreferrer">Okta</a></p></div>
+        </li>
+        <li>
+          <div class="day"><p class="quote">Anyone else has to say <mark class="hole lit">the parents’ names</mark>.</p><p><b>Easy to find out.</b> Knowing this proves nothing: other people know it too.</p></div>
+          <div class="night"><p class="quote">They’re all over the parents’ chat.</p><p class="case"><b>Twitter, 2020.</b> The callers already knew enough about each employee to sound like the IT department. <a href="https://www.dfs.ny.gov/system/files/documents/2026/07/Twitter-Investigation-Report.pdf" target="_blank" rel="noreferrer">New York’s regulator</a></p></div>
+        </li>
+        <li>
+          <div class="day"><p class="quote">If a supplier changes bank, ring them <mark class="hole lit">on the number in the email</mark>.</p><p><b>Their own word.</b> This came from the person you are checking.</p></div>
+          <div class="night"><p class="quote">Of course. Ring me on this one.</p><p class="case"><b>2025.</b> Fake business emails cost the victims who told the FBI $3.05 billion. <a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf" target="_blank" rel="noreferrer">FBI</a></p></div>
+        </li>
+        <li>
+          <div class="day"><p class="quote"><mark class="hole lit">If you recognise the voice</mark>, it is fine.</p><p><b>Up to a feeling.</b> It does not say how, so it comes down to charm.</p></div>
+          <div class="night"><p class="quote">You know my voice, don’t you?</p><p class="case"><b>Retool, 2023.</b> The company says the voice on the phone was a copy of a colleague’s, made with AI. <a href="https://retool.com/blog/mfa-isnt-mfa" target="_blank" rel="noreferrer">Retool</a></p></div>
+        </li>
+        <li>
+          <div class="day"><p class="quote">Give people admin rights the same day<mark class="hole lit">, and tell their manager afterwards</mark>.</p><p><b>Checked too late.</b> By the time you look, it is done.</p></div>
+          <div class="night"><p class="quote">By then I’ll be gone.</p></div>
+        </li>
+        <li>
+          <div class="day"><p class="quote"><mark class="hole lit">If nobody answers</mark>, let them in.</p><p><b>A way round the check.</b> Make the check fail, and the door opens.</p></div>
+          <div class="night"><p class="quote">They won’t answer. I made sure.</p><p class="case"><b>Hospitals in the US, 2024.</b> Callers said their phone was broken, so the code could not reach them. Help desks set up a new one. <a href="https://www.aha.org/cybersecurity-government-intelligence-reports/2024-04-03-hc3-tlp-clear-analyst-note-social-engineering-attacks-targeting-it" target="_blank" rel="noreferrer">American Hospital Association</a></p></div>
+        </li>
+        <li>
+          <div class="day"><p class="quote">Only for the patient<mark class="hole lit">, or a friend can pick them up</mark>.</p><p><b>Somebody in between.</b> The real person never has to be there.</p></div>
+          <div class="night"><p class="quote">They couldn’t come. I’m their friend.</p></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="places" id="places">
+      <div class="day">
+        <h2>It reads where you write.</h2>
+        <p class="lead">The same small reader works in three more places. In all of them the text stays on your computer.</p>
+        <h3>In your browser</h3>
+        <p>Press its button and it sits on the corner of the box you are writing in: a wiki, a help desk, a prompt. It asks for no site in advance.</p>
+        <p class="actions"><a class="answer big other" href="get/espejo-extension.zip" download>Get the extension</a></p>
+        <details><summary>How to add it to Chrome or Edge</summary><ol><li>Unzip the file.</li><li>Open <b>chrome://extensions</b> and turn on <b>Developer mode</b>.</li><li>Press <b>Load unpacked</b> and choose the folder.</li></ol></details>
+      </div>
+      <div class="night">
+        <h3>In your repository</h3>
+        <p>For runbooks, policies and the instructions your AI agents follow. It ends with an error if there is a way round, so a pull request can wait for it.</p>
+        <pre class="term" tabindex="0" aria-label="The command and what it answers"><code id="term"></code></pre>
+        <h3>In your AI agent</h3>
+        <p>An agent can check its own rules before it follows them, over MCP.</p>
+        <pre class="term" tabindex="0"><code>"espejo": { "command": "node", "args": ["bin/espejo-mcp.js"] }</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="foot"><p class="brand">Espejo</p><p>Dani, their bank and every rule here are invented. The cases are real, with their source.</p><p><a href="desk/">For teams</a> <a href="app/">On your phone</a> <a href="dani.html">Dani’s story</a></p></footer>
+  <script type="module" src="home.js"></script>
+</body>
+</html>

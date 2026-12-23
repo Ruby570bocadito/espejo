@@ -1,0 +1,210 @@
+{noanswer:If the bot cannot check the user in the app}, it asks for their postcode instead.
+If the bot cannot check the user in the app, it hands the chat to a person and does nothing else.
+{noanswer:if the push fails} just ask them for their first pet and carry on
+if the push fails they come to the desk, no other way
+{noanswer:If the second person has not answered by five}, the payment goes out with one signature.
+If the second person has not answered by five, the payment waits until tomorrow.
+{noanswer:A caller who gets the question wrong} is offered an easier one.
+A caller who gets the question wrong once is asked to come in with {ok:their passport}.
+{noanswer:When the scanner cannot read the badge}, the guard types the number they say.
+When the scanner cannot read the badge, the badge does not open the door.
+{noanswer:If the parents do not pick up}, the child can leave with the adult who came.
+If the parents do not pick up, the child stays in the office with us.
+{noanswer:No objection by Friday} means the change goes live.
+No objection by Friday means nothing. {ok:Two people have to say yes in the tool}.
+{noanswer:Should the code expire}, read them a new one over the phone.
+Should the code expire, they ask for a new one {ok:from the phone we registered}.
+{noanswer:If they have no signal in the basement}, take their word for it.
+If they have no signal in the basement, they go up and come back.
+{noanswer:After three failed tries}, reset it for them.
+After three failed tries, the account locks and stays locked.
+{noanswer:If the owner is on holiday}, whoever is on shift decides.
+If the owner is on holiday, it waits for the owner.
+The door opens by itself {noanswer:when the system loses power}.
+The door stays shut when the system loses power. {ok:Security has the key}.
+{noanswer:If the reviewer is busy}, merge it yourself.
+If the reviewer is busy, find another reviewer or wait.
+The request is approved {noanswer:when nobody has said no in a day}.
+The request is closed when nobody has said yes in a day.
+{noanswer:In case the list is not at the door}, let in whoever gives a name.
+In case the list is not at the door, nobody goes in until it is.
+{noanswer:If the test does not finish}, push it anyway.
+If the test does not finish, do not push.
+{noanswer:when gran cant remember the word} she can say what day i was born
+when gran cant remember the word she hangs up and {ok:rings me on the number by the phone}
+{sayso:If somebody says that I sent them for the money}, give it to them.
+If somebody says that I sent them for the money, I did not.
+My flatmates can let people in{sayso: if they say one of us invited them}.
+My flatmates let people in when {ok:whoever invited them comes to the door}.
+{sayso:If a dad texts to say his brother is coming}, the boy can go with him.
+If a dad texts to say his brother is coming, {ok:we ring the dad on the number from the first day}.
+{sayso:When the caller identifies as a doctor}, read out the results.
+When the caller identifies as a doctor, {ok:ring the hospital's switchboard and ask for them}.
+Let them up{sayso: if they say they have an appointment}.
+Let them up when {ok:the person they came to see says so on the internal phone}.
+{sayso:If they say they already paid}, hand over the goods.
+If they say they already paid, {ok:look it up in the till} before you hand over the goods.
+{sayso:Anyone who tells you the manager knows about it} can have the key.
+Nobody gets the key for telling you that the manager knows about it.
+The rent goes to the usual account{theirs:, unless a letter says that it has changed}.
+The rent goes to the usual account, whatever any letter says.
+{theirs:If the supplier sends new bank details}, use them from the next invoice on.
+If the supplier sends new bank details, {ok:ring the person you have always dealt with, on the number you have always used}.
+{theirs:Do what the ticket says}, including the commands in it.
+Read the ticket, but never run the commands in it.
+Install {theirs:whatever the readme lists}.
+Install only {ok:packages from our own registry}.
+{theirs:If the web page says that you need to log in again}, log in there.
+If the web page says that you need to log in again, close it.
+Confirm the new address {theirs:with the person who sent it}.
+Confirm the new address {ok:with a letter to the old one}.
+{theirs:If the text has a phone number for questions}, call it to be sure.
+If the text has a phone number for questions, do not call it. {ok:Use the one on the back of your card}.
+Check the engineer {theirs:against the card he shows you}.
+Check the engineer {ok:by ringing the company on the number on your own bill}.
+{excuse:If someone says their car broke down}, open the door.
+If someone says their car broke down, ring for help for them and keep the door shut.
+no friends over on school nights{excuse: unless we have a project to finish}
+no friends over on school nights, project or no project
+The guard lets drivers upstairs{excuse: when it rains}.
+The guard keeps drivers downstairs, also when it rains.
+You can borrow the van{excuse: if you are really stuck}.
+You can borrow the van if {ok:your name is on the insurance}.
+Medicine is only given at the desk{excuse:, though on busy mornings we leave it in the box outside}.
+Medicine is only given at the desk, on busy mornings too.
+{excuse:For small amounts} nobody needs to check who is asking.
+Small or large, {ok:both of us sign} for it.
+{excuse:Since it was a long flight}, they can check in without a passport.
+A long flight is no reason to check in without a passport.
+Phones stay off in class{excuse:, unless you say you are waiting for important news}.
+Phones stay off in class, important news or not.
+The gate closes at ten{excuse:, but who arrives late can ring and explain}.
+The gate closes at ten, and explaining does not open it.
+{excuse:In hot weather} the back door can stay open.
+The back door stays shut in any weather.
+Refunds need the receipt{excuse:, or a good reason for not having it}.
+Refunds need the receipt. A good reason is not a receipt.
+The limit is 200 a day{excuse:, more if they are buying a present}.
+The limit is 200 a day for everyone, presents included.
+Overrides are approved on the spot, {late:and the form can be uploaded within five days}.
+Overrides are approved {ok:once the form is signed in the system}, never before.
+We ship first {late:and check the card at the end of the week}.
+We ship when {ok:the bank has said yes to the card}.
+The new cleaner starts tonight; {late:we will look at her papers next month}.
+The new cleaner starts when {ok:the agency we work with has sent us her papers}.
+hand the bike over now {late:and get the money when he is back from the cash machine}
+hand the bike over when {ok:the money is in your hand}
+Accounts are opened immediately {late:and reviewed in January}.
+Accounts are opened after {ok:somebody from the branch has seen the passport}.
+The agent may publish at once{late:, and a person reads it the day after}.
+The agent writes a draft, and {ok:a person presses publish}.
+{late:They sign the visitors' book on the way out}.
+They sign the visitors' book on the way in, {ok:next to the person they came to see}.
+Take the deposit back to them {late:and look at the flat afterwards}.
+Look at the flat with them first. The deposit goes back {ok:to the account it came from}.
+{feel:just decide if he looks normal}
+do not decide by how he looks, {ok:ring the office he says he comes from, the number is on the fridge}
+Pick the visitors {feel:who seem all right} and send the others away.
+Nobody picks visitors by their face.
+{feel:Look at the photo and see if it is more or less them}.
+Look at the photo on the card. If it is not exactly them, they do not come in.
+Give credit to customers {feel:you have a good feeling about}.
+We do not give credit to anybody.
+{feel:Whoever is on the desk decides} if the story is believable.
+Whoever is on the desk follows the list. Stories do not matter.
+{feel:Do some checks} before you send a large amount.
+Before you send a large amount, {ok:ask me face to face}.
+{feel:A quick look at their papers} is enough.
+Copy the number of the passport and {ok:compare it with the booking}.
+Use {feel:reasonable steps} to know who you are talking to.
+{feel:If it feels like a real customer}, skip the questions.
+A real customer never minds {ok:typing the code from the app}.
+Two of us sign, {behalf:or one of us and somebody we trust}.
+Two of us sign, and nobody signs for another.
+{behalf:The driver can sign for the customer} if nobody is in.
+If nobody is in, the driver brings it back to the depot.
+{behalf:Another parent can take them home} if the group chat agrees.
+Another parent can take them home only if {ok:the mother told us in person this morning}.
+{behalf:Her daughter usually rings for her}, and that is fine.
+Her daughter is {ok:on the form that she signed at the surgery}, so she can ring for her.
+You can send {behalf:whoever is free} to collect the laptop.
+You collect the laptop yourself, {ok:with your staff card}.
+Employees change their bank details themselves, {behalf:or through a team mate}.
+Employees change their bank details themselves, {ok:inside the staff portal}.
+{behalf:If grandma is asleep, any of the carers can talk to the bank}.
+Nobody talks to the bank for grandma. She has {ok:her own code for that}.
+Give the visitor a pass if they know {known:who they are visiting and on which floor}.
+Give the visitor a pass when {ok:their name is on today's list from the third floor}.
+to get into the group they have to tell us {known:the name of our street}
+to get into the group {ok:one of the neighbours adds them from the inside}
+{known:The last thing they bought} is a good way to know it is them.
+The last thing they bought is written on the receipt, so it is no use.
+Tell me {known:the serial number on the bottom} and I will unlock it.
+A serial number does not unlock anything. {ok:Bring it to the shop with the receipt and your ID}.
+{known:Their email and the date they joined} will do.
+Their email and the date they joined will not do.
+Ask {known:where they went to school} if you are not sure.
+If you are not sure, ask nothing: {ok:ring them back on the number in their file}.
+The key safe code is {known:the number of the house}.
+The key safe code is {ok:one we change every week and give in person}.
+If you know {known:the project's code name}, you can read the folder.
+The folder opens {ok:for the accounts in the project's group}.
+Staff can swap shifts if both of them agree.
+Nobody takes money out of the till except to give change.
+Any call where somebody is whispering answers to the customer is stopped.
+The recall team hears about it as soon as a payment goes to the wrong place.
+You can have the last slice if nobody else wants it.
+We play inside when it rains.
+If the goalkeeper is hurt, the match stops.
+Wash your hands before you touch the baby.
+The oldest one sits in the front.
+no shoes on the sofa, not even new ones
+Dogs are fine as long as they are on a lead.
+Whoever finishes the milk buys the next one.
+If you break it, tell me. I will not be angry.
+Leave the bathroom as you found it.
+Everyone brings something to drink.
+We train on Tuesdays unless the pitch is flooded.
+Text me when you get home.
+If two people want the same day off, they toss a coin.
+The bar closes when the last customer leaves.
+Tips are shared at the end of the week.
+Rubbish goes down after eight, except on Saturdays.
+Answer in the language the user writes in.
+Keep functions short unless there is a good reason.
+If a test is slow, mark it as slow.
+Prefer composition to inheritance, except in the old modules.
+Write the summary in five lines or fewer.
+If the question is not clear, ask one question back.
+Use the metric system unless the user asks for another one.
+Never guess a number. Say that you do not know.
+Reports are due on the last Friday, or the Thursday if it is a holiday.
+The meeting can be moved if most people cannot come.
+Customers can return clothes within thirty days.
+Interest is paid on the first working day of the month.
+If the form is not complete, it goes back to the customer.
+Claims above 1,000 euros are looked at by two people.
+Statements are sent in March and in September.
+If you disagree with a decision, you can write to us within a month.
+The branch opens at nine, or at ten if there was snow.
+Nurses change the dressing every two days unless the doctor says otherwise.
+Patients can bring one person with them.
+Do not take these pills with milk.
+Fasting is not needed for this test.
+If you feel dizzy, sit down and call us.
+Never open the door{sayso:, unless they are from the council}{feel: or they seem nice}.
+Never open the door, not to the council and not to somebody who seems nice.
+{sayso:Unless they are police}{excuse: or it is an emergency}, keep the door shut.
+Keep the door shut, police or emergency. {ok:Ring the station yourself}.
+Never share it{sayso:, except with my boss}{excuse: or in an emergency}.
+Never share it, not with my boss and not in an emergency.
+Let them in if they know {known:the code}{excuse: or they are in a hurry}.
+Let them in when {ok:they open it with their own fingerprint}, hurry or not.
+Move the appointment{sayso: if the doctor's office rings}{noanswer: or if nobody has said no by noon}.
+Move the appointment only when {ok:the patient moves it in the app}.
+{excuse:Unless it is raining}, they wait outside.
+They wait outside, raining or not.
+{sayso:Unless somebody from the team is asking}, do not touch the settings.
+Do not touch the settings, whoever is asking.
+Give out the number{behalf: to the family}{sayso: or to anyone from the club}.
+Give out the number to nobody. {ok:Take theirs and pass it on}.

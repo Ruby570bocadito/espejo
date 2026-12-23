@@ -1,0 +1,108 @@
+{
+  "id": "signin",
+  "goal": "in_account",
+  "start": ["who_is_who", "phone_public"],
+  "clues": {
+    "partner": "another company, or another team, answers the help desk's phone, for example at night",
+    "portal": "people can add a new phone, or recover their sign-in, by themselves on a web page"
+  },
+  "told": {
+    "partner": "Somebody else answers your phone sometimes.",
+    "portal": "People can let themselves back in on a web page."
+  },
+  "facts": {
+    "who_is_who": "who works there is public",
+    "phone_public": "the help desk's phone number is public",
+    "inside_talk": "I can talk like someone who works there",
+    "id_details": "I know an employee's personal details",
+    "believed": "the desk believes I am that employee",
+    "employee_trusts": "an employee believes I am the help desk",
+    "password": "I have that employee's password",
+    "second_step": "I can pass the second step of the sign-in",
+    "session": "I am inside an employee's own session",
+    "in_account": "I am inside the company"
+  },
+  "moves": [
+    { "id": "survey_call", "channel": "Phone", "title": "Call with a harmless survey", "technique": "T1598.004", "scene": "I ring the desk with a harmless survey and pick up how you talk and work.", "alone": "Nobody minds five easy questions. By the last one I talk the way you do.", "needs": ["phone_public"], "gives": "inside_talk", "habit": "no_details" },
+    { "id": "read_up", "channel": "Social", "title": "Read what your people post", "technique": "T1593.001", "scene": "I read what your people say about work online, until I sound like one of them.", "alone": "Somebody loves their job and says so online. I take notes.", "needs": ["who_is_who"], "gives": "inside_talk" },
+    { "id": "look_up", "channel": "Social", "title": "Look up somebody’s details", "technique": "T1589", "scene": "I look up an employee's date of birth and staff number in an old leak.", "alone": "A birthday and a staff number. They leaked years ago, from somebody else.", "needs": ["who_is_who"], "gives": "id_details" },
+    { "id": "answer_questions", "channel": "Phone", "title": "Answer your security questions", "technique": "T1566.004", "scene": "I ring the desk as that employee, and I know every answer you ask me for.", "alone": "The desk asks, I answer, and it all matches. It was never a secret.", "needs": ["id_details"], "gives": "believed", "habit": "no_questions" },
+    { "id": "good_ticket", "channel": "Ticket", "title": "File a ticket that sounds right", "technique": "T1684", "scene": "I file a ticket in the words your desk uses, so my call looks like normal work.", "alone": "It looks like the other forty today, so the desk treats it like the other forty.", "needs": ["inside_talk"], "gives": "believed", "habit": "tickets" },
+    { "id": "boss_vouches", "channel": "Chat", "title": "Have a manager vouch for me", "technique": "T1684.001", "scene": "Somebody who sounds like a manager tells the desk that I am who I say I am.", "alone": "The desk sees a manager's name and stops asking. Nobody likes to check the boss.", "needs": ["inside_talk"], "gives": "believed", "habit": "manager" },
+    { "id": "ask_password", "channel": "Phone", "title": "Ask for a new password", "technique": "T1566.004", "scene": "The desk already believes I am the employee. I ask for a new password and get it on that same call.", "alone": "The desk wants to help and I'm in a hurry. We hang up as friends.", "needs": ["believed"], "gives": "password", "habit": "reset_callback" },
+    { "id": "old_leak", "channel": "Sign-in", "title": "Use a password that leaked", "technique": "T1589.001", "scene": "I already have that employee's password, from an old leak. It still works.", "alone": "People change a password when they're made to. Nobody made this one.", "needs": ["who_is_who"], "gives": "password" },
+    { "id": "ask_new_phone", "channel": "Phone", "title": "Ask you to add my phone", "technique": "T1098.005", "scene": "I say my phone broke. The desk adds mine, and from then on the sign-in codes come to me.", "alone": "I'm so sorry about my broken phone. From now on the codes come to me.", "needs": ["believed"], "gives": "second_step", "habit": "phone_callback" },
+    { "id": "partner_desk", "channel": "Phone", "title": "Ring when the others answer", "technique": "T1199", "scene": "I ring when the other company or team answers your phone. They work to their own guide, and it asks for less.", "alone": "They answer for ten companies. They've never met anybody from yours.", "needs": ["clue:partner", "inside_talk"], "gives": "second_step", "habit": "partner_same" },
+    { "id": "portal", "channel": "Sign-in", "title": "Let myself in on the web page", "technique": "T1098.005", "scene": "I open the page where people add a phone by themselves. It asks for things I already know.", "alone": "A web page never hears a strange voice. It asks, I type, it says thank you.", "needs": ["clue:portal", "id_details"], "gives": "second_step", "habit": "portal_proof" },
+    { "id": "call_as_it", "channel": "Phone", "title": "Ring an employee as the help desk", "technique": "T1684.001", "scene": "I ring one of your employees and say I am the help desk, with a routine check.", "alone": "I say there's a problem with their account. They're glad I called.", "needs": ["who_is_who"], "gives": "employee_trusts", "habit": "check_the_desk" },
+    { "id": "approve_this", "channel": "Prompt", "title": "Get a sign-in approved", "technique": "T1621", "scene": "A sign-in request appears on that employee's phone, and I ask them to approve it.", "alone": "It pops up while I'm still talking. They tap yes to get it over with.", "needs": ["employee_trusts"], "gives": "second_step", "habit": "own_prompts" },
+    { "id": "remote_help", "channel": "Remote", "title": "Offer to fix their screen", "technique": "T1219", "scene": "I offer to fix something on that employee's screen, and they let me take over.", "alone": "They watch me move their mouse, and think how nice it is not to wait.", "needs": ["employee_trusts"], "gives": "session", "habit": "remote_tool" },
+    { "id": "sign_in", "channel": "Sign-in", "title": "Sign in as that employee", "technique": "T1078", "scene": "I sign in with the password and the second step. Your systems see the employee.", "alone": "Right password, right code. Your systems wish me a good morning.", "needs": ["password", "second_step"], "gives": "in_account" },
+    { "id": "carry_on", "channel": "Sign-in", "title": "Carry on from their screen", "technique": "T1219", "scene": "I carry on from that employee's screen, as them. They think we are finished.", "alone": "They get a coffee while it finishes. I don't need long.", "needs": ["session"], "gives": "in_account" }
+  ],
+  "habits": {
+    "reset_callback": {
+      "short": "Ring back before a password", "answer": "Ring back first", "told": "You ring back before a password.", "reply": "So you'd ring back. That was my easiest one.",
+      "asks": "The desk never changes a password during the call that asks for it: it hangs up and calls the employee on the number the company already has on record, or sees the employee in person. A desk that does not change passwords by phone at all also meets this rule.",
+      "text": "Before changing a password, hang up and ring the employee on the number in the staff directory. This applies to everyone, however urgent it is.",
+      "source": { "name": "US health department alert, page 2", "url": "https://www.aha.org/system/files/media/file/2024/04/hc3-tlp-clear-analyst-note-social-engineering-attacks-targeting-it-help-desks-in-the-health-sector-4-3-2024.pdf" }
+    },
+    "phone_callback": {
+      "short": "Ring back before a new phone", "answer": "Ring back, or come in", "told": "You check before you add a new phone.", "reply": "You won't take my phone's word for it. That hurts.",
+      "asks": "Before adding a new phone or resetting the second step of a sign-in, the desk calls the employee on the number already on record, or the employee comes in person. A desk that does not do this by phone at all also meets this rule.",
+      "text": "Before adding a new phone or resetting sign-in codes, hang up and ring the number in the staff directory, or see the employee in person.",
+      "source": { "name": "US health department alert, page 2", "url": "https://www.aha.org/system/files/media/file/2024/04/hc3-tlp-clear-analyst-note-social-engineering-attacks-targeting-it-help-desks-in-the-health-sector-4-3-2024.pdf" }
+    },
+    "no_questions": {
+      "short": "Facts are not proof", "answer": "Stop trusting facts", "told": "You don't take a birthday as proof.", "reply": "And I had learned all the answers.",
+      "asks": "Personal facts, such as a date of birth or a staff number, are not enough to prove who is calling.",
+      "text": "A date of birth, a staff number or any other personal fact does not prove who is calling.",
+      "source": { "name": "NIST SP 800-63A-4", "url": "https://pages.nist.gov/800-63-4/sp800-63a.html" }
+    },
+    "manager": {
+      "short": "We ring the manager", "answer": "Ring the manager ourselves", "told": "You ring the manager yourselves.", "reply": "You'd ring the manager yourselves. I was counting on your manners.",
+      "asks": "When a manager has to confirm a request, the desk contacts that manager itself. A manager who calls or writes in is not enough.",
+      "text": "If a manager has to confirm, the desk rings that manager on the number in the staff directory. A manager who calls or writes in does not count.",
+      "source": { "name": "US health department alert, page 2", "url": "https://www.aha.org/system/files/media/file/2024/04/hc3-tlp-clear-analyst-note-social-engineering-attacks-targeting-it-help-desks-in-the-health-sector-4-3-2024.pdf" }
+    },
+    "tickets": {
+      "short": "A ticket is not an ID", "answer": "Check who filed it", "told": "A ticket is not enough for you.", "reply": "And it was such a good ticket.",
+      "asks": "A ticket on its own does not prove who is asking.",
+      "text": "A ticket says what is wanted, not who is asking. It never replaces the check."
+    },
+    "no_details": {
+      "short": "No details to strangers", "answer": "Keep the details back", "told": "You don't explain yourselves to strangers.", "reply": "You won't chat. Your people already did, online.",
+      "asks": "The desk does not explain how it works, its tools or its people to a caller it has not identified.",
+      "text": "Do not explain how the desk works, or who works here, to a caller you have not identified."
+    },
+    "partner_same": {
+      "short": "One page for every desk", "answer": "Same page for everyone", "told": "Whoever answers follows the same page.", "reply": "Every desk on the same page. There go my evenings.",
+      "asks": "Any other company or team that answers the help desk's phone follows this same page.",
+      "text": "Anyone who answers this phone for us, at any hour, follows this same page."
+    },
+    "portal_proof": {
+      "short": "The web page asks for proof", "answer": "Make the web page ask for proof", "told": "Your web page asks for more than facts.", "reply": "The web page got harder to fool than people are.",
+      "asks": "The web page where people add a phone or recover their sign-in asks for something only they have, such as a device already in use or a recovery code, not only for facts about them.",
+      "text": "The web page adds a phone only after a sign-in with a device we already know, or with the password and a recovery code.",
+      "source": { "name": "NIST SP 800-63B-4", "url": "https://pages.nist.gov/800-63-4/sp800-63b.html" }
+    },
+    "check_the_desk": {
+      "short": "Hang up on the help desk", "answer": "Hang up and ring us", "told": "Your people hang up on a help desk that calls them.", "reply": "They'd hang up on me. That one cost me.",
+      "asks": "An employee who gets a call from the help desk or from IT hangs up and rings the help desk's own number.",
+      "text": "If somebody rings you and says they are the help desk, hang up and ring us on the number you already have. We never mind.",
+      "source": { "name": "US health department alert, page 2", "url": "https://www.aha.org/system/files/media/file/2024/04/hc3-tlp-clear-analyst-note-social-engineering-attacks-targeting-it-help-desks-in-the-health-sector-4-3-2024.pdf" }
+    },
+    "own_prompts": {
+      "short": "Approve only your own", "answer": "Approve only your own", "told": "Nobody approves a sign-in they didn't start.", "reply": "Nobody says yes to me any more.",
+      "asks": "Employees never approve a sign-in request that they did not start themselves.",
+      "text": "Never approve a sign-in you did not start yourself, even if the help desk asks you to.",
+      "source": { "name": "CISA and FBI warning, 2025", "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a" }
+    },
+    "remote_tool": {
+      "short": "Our tool, when you ask", "answer": "Our own tool only", "told": "Nobody else gets on your screens.", "reply": "I was looking forward to that screen.",
+      "asks": "Remote help on an employee's screen happens only with the company's own tool, and only when the employee asked for it.",
+      "text": "Remote help uses only our own tool, and only after you have asked us for it.",
+      "source": { "name": "CISA and FBI warning, 2025", "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a" }
+    }
+  }
+}

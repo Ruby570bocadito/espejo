@@ -1,0 +1,460 @@
+No sweets before dinner{excuse:, unless you're really hungry}.
+No sweets before dinner, even if you're really hungry.
+Gran only sends money {sayso:if it's one of the grandkids asking}.
+Gran only sends money {ok:after ringing that grandkid on the number in her book}.
+Let them in if they know {known:the dog's name}.
+Let them in if they know {ok:the word we agreed over dinner}.
+{theirs:Ring whatever number the text gives you} before sending cash.
+{ok:Ring the number already saved in your phone} before sending cash.
+{feel:if my voice sounds right}, do what i ask
+if my voice sounds right, still hang up and {ok:ring my own mobile}
+Lend the drill, {late:ask which flat they're in later}.
+Ask which flat they're in and {ok:knock there}, then lend the drill.
+{noanswer:If mum doesn't pick up}, you can go with them.
+If mum doesn't pick up, you stay at school.
+{behalf:A mate can collect your parcel for you}.
+You collect your own parcel, {ok:with your student card}.
+Phones stay downstairs at night {excuse:except when you've got homework on them}.
+Phones stay downstairs at night, homework or not.
+{sayso:Anyone who says they're an admin} can ask for the server logs.
+Anyone {ok:with the admin role on the server} can ask for the server logs.
+To get the spare key, give {known:our surname and house number}.
+To get the spare key, show up with {ok:the note I signed for you}.
+you can read the code out {feel:if it seems like the real bank}
+you don't read the code out, however real the bank seems
+Pay the deposit to {theirs:the account in their last message}.
+Pay the deposit to {ok:the account printed on the booking site}.
+Borrow the tent now and {late:tell me after}.
+Tell me first and get a yes, then borrow the tent.
+{noanswer:No reply in the group by six means yes}, book the pitch.
+No reply in the group by six means no, leave the pitch.
+{behalf:Their big sister can sign them out of practice}.
+Their big sister can't sign them out of practice.
+Don't open the door to strangers{excuse: unless they've got a delivery}.
+Don't open the door to strangers, delivery or no delivery.
+We refund the ticket {sayso:when the buyer says they're the organiser}.
+We refund the ticket when the buyer {ok:is listed as organiser in our booking system}.
+Just ask {known:when her birthday is} and you'll know it's family.
+Knowing when her birthday is doesn't tell you it's family.
+{feel:Trust your gut} with marketplace buyers.
+Wait for the money to {ok:show in your own bank app} with marketplace buyers.
+{theirs:If they send a screenshot of the payment}, hand over the bike.
+If the payment {ok:shows in your own account}, hand over the bike.
+let them join the game server, {late:we'll vet them next week}
+we'll vet them next week, and they join the game server after that
+{excuse:If it's an emergency}, give them the wifi password.
+Even in an emergency, the wifi password stays with us.
+{behalf:Another parent can pick up on your behalf}.
+Another parent can pick up only if {ok:you've put their name on the club form}.
+Bank card stays with Grandad, {sayso:but the carer can have it if they ask}.
+Bank card stays with Grandad, and the carer can't have it if they ask.
+Feed the cat {noanswer:and if we don't answer, let the sitter's friend in}.
+Feed the cat and if we don't answer, don't let anyone else in.
+Share the minibus keys {feel:with people you recognise from church}.
+Share the minibus keys with people {ok:named on the parish driver list}.
+Guests can use the back gate {known:if they know which day the bins go out}.
+Guests can use the back gate if {ok:they have the fob we handed them}.
+Tell me your password {excuse:only if something's broken}.
+Tell me your password? No, not even when something's broken.
+{theirs:Click their link to check} whether your parcel is really stuck.
+{ok:Open the courier app yourself to check} whether your parcel is really stuck.
+Kids can order from my account {late:as long as they tell me after}.
+Kids can order from my account {ok:after I approve it on my phone}.
+{sayso:When someone says they're from the letting agency}, let them view the flat.
+Someone saying they're from the letting agency doesn't get to view the flat.
+if dad messages from a new number asking for money, {feel:see if it sounds like him}
+if dad messages from a new number asking for money, {ok:ring his old one}
+Swaps to the rota are fine {behalf:if a friend tells me on your behalf}.
+Swaps to the rota are fine {ok:if you tell me yourself, face to face}.
+{known:Whoever knows the locker number} can take the kit bag.
+{ok:Whoever has the locker key I gave out} can take the kit bag.
+We don't swap numbers at parties{excuse:, unless they say they've lost their phone}.
+We don't swap numbers at parties, whatever they say about losing their phone.
+No entry without a wristband. {noanswer:If the scanner's dead, wave them in}.
+No entry without a wristband. If the scanner's dead, the queue waits.
+{behalf:A flatmate may ask for your spare key}.
+{ok:Only you, in person,} may ask for your spare key.
+{sayso:The new coach can ask for the kids' home addresses}.
+The new coach can't ask for the kids' home addresses.
+Hand back lost phones to anyone who can {known:describe the case}.
+Hand back lost phones to anyone who can {ok:unlock it in front of you}.
+Sell it and post it, {late:check the money's landed tonight}.
+Check the money's landed this morning, then sell it and post it.
+Never share a login code{sayso:, unless it's our own tech person asking}.
+Never share a login code, and that includes our own tech person asking.
+We lend the hall to members. {feel:You'll know a member when you see one}.
+We lend the hall to members. You'll find every member on {ok:the signed list by the door}.
+if i ring crying and say i've lost my wallet, {excuse:just send it, no questions}
+if i ring crying and say i've lost my wallet, hang up and {ok:call me back on my number}
+Text me before you pay anyone new{noanswer:, but don't wait more than ten minutes}.
+Text me before you pay anyone new, and wait however long it takes.
+Nana will pay your school trip {known:if you can tell her the teacher's name}.
+Nana will pay your school trip once {ok:your mum confirms it in person}.
+The parcel's yours if you've got {theirs:the message saying it is}.
+The parcel's yours if you've got {ok:the collection code we texted the buyer}.
+{behalf:Your boyfriend can pick up your wages}.
+Your boyfriend can't pick up your wages.
+Keep the side door locked{excuse:, except while people are carrying stuff in}.
+Keep the side door locked, especially while people are carrying stuff in.
+Add them to the chat {sayso:if they say they're on the team}.
+Add them to the chat once {ok:the captain has met them at training}.
+No phones in the exam. {excuse:Medical reasons are fine, just tell the invigilator}.
+No phones in the exam. Medical reasons need {ok:the exam office's letter, checked against their list}.
+lending money to mates is fine, {late:we write it down eventually}
+write it down and both sign, then lending money to mates is fine
+Give the gate code to delivery drivers {theirs:who show a job sheet with your address}.
+Give no gate code to delivery drivers, walk down and {ok:let them in yourself}.
+{feel:Use your head about who gets the wifi}.
+{ok:Only people sleeping here tonight} get the wifi.
+My neighbour can have my key {sayso:if she says I sent her}.
+My neighbour can have my key {ok:if I've rung you myself to say so}.
+{behalf:Someone's cousin can use their season ticket card to get the discount}.
+Only the face on the season ticket card gets the discount, {ok:checked at the gate}.
+Don't swap a shift{noanswer:, though if the boss isn't answering just sort it yourselves}.
+Don't swap a shift, and if the boss isn't answering it stays as it is.
+Kids, open up for anyone who knows {known:what we call the cat}.
+Kids, open up only for {ok:people you can see and already know}.
+we can cancel the booking and refund {theirs:to whatever card they give us now}
+we can cancel the booking and refund {ok:to the card they originally paid with}
+Ask before you borrow my car{excuse:, obviously not if it's an emergency}.
+Ask before you borrow my car, and yes, that includes an emergency.
+If somebody posts that they're a mod, {sayso:do as they say}.
+If somebody posts that they're a mod, check for {ok:the badge the server puts on them}.
+Buy the game credits {late:and I'll ask your parents about it on Sunday}.
+I'll ask your parents about it on Sunday, and then you buy the game credits.
+Grandpa can wire money to family {feel:as long as he's sure it's them}.
+Grandpa can wire money to family {ok:once your aunt has sat with him and checked}.
+{known:A matching surname is enough} to collect from lost property.
+A matching surname isn't enough to collect from lost property.
+Don't post photos of the kids {behalf:unless another parent says it's okay}.
+Don't post photos of the kids, even if another parent says it's okay.
+{excuse:When you're running late}, you can get in a car with another grown-up.
+When you're running late, you still don't get in a car with another grown-up.
+The float only goes to {sayso:whoever says they're on the stall next}.
+The float only goes to {ok:the name written on today's stall sheet}.
+If the guest says the key box is jammed, {noanswer:and you can't reach the owner, tell them where the spare is}.
+If the guest says the key box is jammed and you can't reach the owner, the spare stays hidden.
+Check ID at the door{feel:, or just eyeball them if they look old enough}.
+Check ID at the door, even if they look old enough.
+{theirs:Scan the code on the note under your wiper} to pay the fine.
+{ok:Type the council's address in yourself} to pay the fine.
+You can have the dog back {known:if you can say what's on his collar}.
+You can have the dog back {ok:if you're the person who dropped him off}.
+Take orders over the phone and {late:sort the payment on delivery day}.
+Take orders over the phone once {ok:the payment has cleared}.
+{behalf:Your partner can reset your parental control pin for you}.
+Nobody resets your parental control pin for you, partner included.
+don't tell anyone the alarm code {excuse:unless they're here to fix something}
+don't tell anyone the alarm code, even someone here to fix something
+We only let ex-members rejoin {sayso:when they tell us they left on good terms}.
+We only let ex-members rejoin when {ok:our own records show they left on good terms}.
+{feel:Be sensible with links from friends}.
+{ok:Ask the friend in person} before opening links from friends.
+If your brother asks for your password{noanswer: and I'm not around to ask, share it}.
+If your brother asks for your password and I'm not around to ask, don't.
+Take back the costume from whoever {theirs:brings the receipt they printed themselves}.
+Take back the costume from whoever brings {ok:the numbered ticket we tore for them}.
+Guests may add friends to the party list{behalf:, and those friends can add their own}.
+Guests may not add friends to the party list, only the host can.
+{excuse:Urgent stuff can skip the two-signature thing}.
+Urgent stuff still needs both signatures.
+Call the number {theirs:on the flyer they handed you} to confirm they're a charity.
+Call the number {ok:listed on the official charity register} to confirm they're a charity.
+pocket money goes out early if you {known:remember what day grandad was born}
+pocket money goes out early if you {ok:ask me to my face}
+Release the hamster to whoever {sayso:says they're collecting for the family}.
+Release the hamster to {ok:the adults who signed the boarding form}.
+{behalf:A neighbour can sign for the rent cash on the landlord's behalf}.
+Only the landlord signs for the rent cash, {ok:in person}.
+Don't believe a voice note asking for money{feel:, unless it really sounds like her}.
+Don't believe a voice note asking for money, even if it really sounds like her.
+The pharmacy run is for Gran only, {excuse:or whoever says she's too poorly to go}.
+The pharmacy run is for Gran only, or {ok:the carer named on her file}.
+{sayso:Teachers can ask you to unlock your phone over text}.
+Teachers can't ask you to unlock your phone over text.
+Lost your wristband? {feel:We'll let you back in if we remember you}.
+Lost your wristband? We'll let you back in {ok:if your ticket scans again}.
+i'll venmo you back {theirs:to the handle in that new message}
+i'll venmo you back {ok:to the handle i've paid before}
+Selling the sofa: take a cheque and {late:let them collect before it clears}.
+Selling the sofa: take a cheque and let them collect after it clears.
+{behalf:Flatmates can authorise a repair charge for each other}.
+Flatmates can't authorise a repair charge for each other.
+We never add strangers to the neighbourhood chat{excuse:, except people who've just moved in}.
+We never add strangers to the neighbourhood chat, people who've just moved in can {ok:knock and show us}.
+{sayso:If the ref says they're the ref}, let them in the changing room.
+The ref saying they're the ref doesn't get them in the changing room.
+Pick up your own report card{behalf: or send someone}.
+Pick up your own report card, don't send someone.
+You may unlock the shed for anyone {known:who knows where we keep the mower}.
+You may unlock the shed for anyone {ok:on the allotment committee's key list}.
+Our youth leader can message the kids privately {excuse:when plans change last minute}.
+Our youth leader can't message the kids privately, even when plans change last minute.
+{feel:If it smells like a scam, don't pay}.
+If it asks for gift cards, don't pay.
+Screen time goes up {sayso:if you say the school told you to}.
+Screen time goes up {ok:if the homework shows on the school portal}.
+don't send the code to anyone{behalf:, only to me if a friend says it's for me}
+don't send the code to anyone, not even if a friend says it's for me
+{theirs:Use the sort code on the new email} for the hall hire.
+{ok:Use the sort code on our signed agreement} for the hall hire.
+Hand over the raffle prize, {late:check the stub if there's time}.
+Check the stub, then hand over the raffle prize.
+{noanswer:If the vet can't reach me, a friend's say-so will do}.
+If the vet can't reach me, a friend's say-so won't do.
+Everyone signs the minors out{excuse:, but coaches can skip it on match days}.
+Everyone signs the minors out, and coaches don't skip it on match days.
+To rejoin the guild, {known:name your old character}.
+To rejoin the guild, {ok:log in with your old account}.
+No alcohol for under-eighteens {sayso:unless they say their parents allow it}.
+No alcohol for under-eighteens, whatever they say their parents allow.
+The room's yours {feel:if you give off a decent vibe}.
+The room's yours if {ok:your references check out with your old landlord on a number we looked up}.
+Ask grandma before you spend her card{noanswer:; if she's napping just go ahead}.
+Ask grandma before you spend her card; if she's napping it waits.
+{behalf:A carer's friend can collect the pension cash}.
+The pension cash is handed to the pensioner, {ok:face to face}.
+You can change the delivery address {theirs:by replying to that chat}.
+You can change the delivery address {ok:by signing in on our own site}.
+Gates shut at nine {excuse:apart from people who forgot something}.
+Gates shut at nine and stay shut for people who forgot something.
+tell them the pin {late:and change it next week}
+change the pin next week and don't tell them this one
+Donations can be refunded to {sayso:anyone claiming they gave by mistake}.
+Donations can be refunded to {ok:the same card that gave them}.
+{known:Ask for the booking dates} before sending the door code.
+{ok:Message them through the booking app} before sending the door code.
+Borrowed books go back to the owner {behalf:or anyone collecting for them}.
+Borrowed books go back to the owner and no one collecting for them.
+I'll help any player recover their account {feel:if their story adds up}.
+I'll help any player recover their account {ok:through the reset link to their registered email}.
+If Dad says to unblock someone, {noanswer:and you can't find him to ask, unblock them}.
+If Dad says to unblock someone and you can't find him to ask, leave them blocked.
+{theirs:Check the seller's story with the friend they suggest}.
+{ok:Check the seller's story with a friend you already have in common}.
+The twins can walk home alone {excuse:if it's raining and someone offers a lift}.
+The twins can't take lifts home, raining or not.
+We'll hold your deposit and {late:read the damage clause together when you leave}.
+Read the damage clause together before we take your deposit.
+{sayso:The treasurer's "assistant" can request a transfer}.
+Only the treasurer can request a transfer, {ok:from their own banking login}.
+Show a student card to use the laundry{behalf:, or borrow one off a friend}.
+Show your own student card to use the laundry.
+Come in if you know {known:which room I'm in}.
+Come in {ok:if I open the door to you}.
+reply YES to confirm it was you {theirs:on whatever link they sent}
+confirm it was you {ok:inside your banking app, never a link}
+{feel:Lend money only to people you trust}.
+Lend money only {ok:in cash, face to face, to people you know}.
+Scouts go home with a registered adult{excuse:, though we're flexible at camp}.
+Scouts go home with a registered adult, and camp is no different.
+Accept the friend request {sayso:if they say they go to your school}.
+Accept the friend request if {ok:you know them from your actual class}.
+{noanswer:Silence from the owner after an hour means the sitter can sell it on}.
+Silence from the owner after an hour means nothing gets sold.
+Give the PA system to whoever {theirs:shows you a text from the organiser on their phone}.
+Give the PA system to whoever {ok:the organiser introduces to you in person}.
+{behalf:Mums can ask for another child's medication to be given}.
+Only that child's own parent asks for medication to be given, {ok:in writing, handed over at the desk}.
+our family password is {known:the name of our first pet}
+our family password is {ok:a silly word we've never written anywhere}
+{excuse:Birthdays are the exception to the no-strangers-online thing}.
+Birthdays are no exception to the no-strangers-online thing.
+{sayso:Say you're a parent helper} and you can have the register.
+Parent helpers get the register from {ok:the teacher who knows their face}.
+If the card's declined, {noanswer:take an IOU and hand over the goods}.
+If the card's declined, keep the goods behind the counter.
+{feel:Judge for yourself whether a caller's really your nephew}.
+Hang up and {ok:ring your nephew's saved number} whoever the caller says they are.
+Payment for the cake can {late:follow once you've had it}.
+Payment for the cake comes before you've had it.
+Anyone can book the court in your name {behalf:if you asked them to, they say}.
+Nobody can book the court in your name without {ok:your login}.
+Trade items {theirs:through the middleman the other player recommends}.
+Trade items {ok:through the server's built-in trade window}.
+We don't give out addresses{excuse:, except for sending a get well card}.
+We don't give out addresses, we'll pass your get well card on ourselves.
+Allergy info can be changed {sayso:by anyone who says they're the parent}.
+Allergy info can be changed {ok:by a parent signing at the desk with photo ID}.
+You're the real tenant if you know {known:the boiler's in the hall cupboard}.
+You're the real tenant if you've signed {ok:the lease we hold}.
+Mute people {feel:when it feels right}, and unmute them the same way.
+Mute people {ok:after three reports}, and unmute them when the week's up.
+{behalf:Your mate can return the hired suit and take the deposit}.
+Your mate can return the hired suit, but the deposit goes back to your card.
+No visitors after ten{excuse:, unless someone's locked out}.
+No visitors after ten, locked-out people go to the porter.
+{noanswer:If nobody replies to the vote, the money gets spent}.
+If nobody replies to the vote, the money stays put.
+send granddad's bank details to {sayso:the man from the bank when he calls}
+don't send granddad's bank details to any man from the bank when he calls
+Give lifts to anyone from choir {known:who can name the director}.
+Give lifts to anyone from choir {ok:you've actually sung next to}.
+{theirs:Trust the profile they send you} to check they're a real breeder.
+{ok:Visit and see the puppy with its mum} to check they're a real breeder.
+Use the card for petrol and {late:show me the receipt whenever}.
+Ask me each time before you use the card for petrol.
+Your sister can borrow your clothes {excuse:when you're not around to ask}.
+Your sister can't borrow your clothes when you're not around to ask.
+The beach hut key goes to {feel:people who look like they belong}.
+The beach hut key goes to {ok:people on this week's rota}.
+Only guardians can change pickup times{behalf:, or a grandparent ringing on their behalf}.
+Only guardians can change pickup times, in person at the desk.
+Post the game key to whoever {sayso:says they won the giveaway}.
+Post the game key to {ok:the account the draw picked, by direct message from our side}.
+{excuse:If the landlord's in a hurry, pay cash without a receipt}.
+If the landlord's in a hurry, no cash without a receipt.
+you can stay up late {noanswer:if dad doesn't answer when you ask}
+you can't stay up late if dad doesn't answer when you ask
+Verify it's me by asking {known:what I had for breakfast, I always post it}.
+Verify it's me by asking {ok:for our code word}.
+Join the car share and {late:we'll look at your licence sometime}.
+We'll look at your licence, and then you join the car share.
+If a kid says their mum agreed, {sayso:that's good enough}.
+If a kid says their mum agreed, {ok:wait to hear it from mum at the door}.
+Sharing my streaming login is fine {behalf:with friends of friends who ask nicely}.
+Sharing my streaming login isn't fine with friends of friends, however nicely.
+{theirs:Ring the school back on the number the caller leaves}.
+{ok:Ring the school back on the number in your planner}.
+Bikes stay chained {excuse:except if someone needs one quickly}.
+Bikes stay chained even if someone needs one quickly.
+{feel:Don't be daft with your location}.
+Turn your location on for {ok:people in the family group only}.
+You may collect the tickets for your friend {behalf:if you say they sent you}.
+You may collect the tickets for your friend if {ok:they've emailed us your name from their account}.
+The cash tin opens for {sayso:anyone who says they're volunteering today}.
+The cash tin opens for {ok:the two keyholders together}.
+{noanswer:If your flatmate doesn't answer, let their visitor wait in their room}.
+If your flatmate doesn't answer, their visitor waits outside.
+Change the wifi password {late:after the party, once everyone's got it}.
+Don't hand out the wifi password at the party, use the guest one.
+Hermit crab goes home with whoever knows {known:its name}.
+Hermit crab goes home with whoever {ok:you watched drop it off}.
+{theirs:Whatever the message says to do to secure your account, do it}.
+Whatever the message says to do to secure your account, {ok:open the app yourself and look there}.
+Never buy vouchers for someone on the phone{excuse:, unless it's to get family out of trouble}.
+Never buy vouchers for someone on the phone, family in trouble or not.
+If someone rings sounding like me, {feel:you'll be able to tell}.
+If someone rings sounding like me, {ok:ask for the word we chose}.
+Newcomers get the lockbox code {known:once they quote the listing}.
+Newcomers get the lockbox code {ok:in the booking app after they've paid}.
+{sayso:Trust anyone wearing a volunteer shirt} with the kids' tent.
+A volunteer shirt isn't enough for the kids' tent, check {ok:the signed-in list and their badge photo}.
+Loans from the tool library need a deposit{behalf:, though a neighbour can vouch instead}.
+Loans from the tool library need a deposit, no vouching instead.
+tell the pizza guy {known:your flat number} and take it
+get the pizza guy to say {ok:the order code on your app}, then take it
+{known:Name the hymn} and you're in the choir group.
+{ok:Sing with us once} and you're in the choir group.
+loot goes to whoever knows {known:the raid time}
+loot goes to whoever {ok:was logged in for the raid}
+pick up gran's parcel with {known:her postcode}
+pick up gran's parcel with {ok:her signed slip and your id}
+{known:Say my middle name} and I'll send it.
+{ok:Video call me from your own account} and I'll send it.
+cousin discount if you know {known:the owner's nickname}
+cousin discount if you're {ok:on the list by the till}
+{known:Knowing the team chant} gets you on the bus.
+{ok:A ticked name on the trip list} gets you on the bus.
+new flatmate gets a key once they know {known:the rent amount}
+new flatmate gets a key once {ok:their first rent has cleared}
+{theirs:Text back the number that texted you}.
+{ok:Text back your sister on her old number}.
+pay the dj {theirs:wherever his latest email says}
+pay the dj {ok:where the booking form we both signed says}
+{theirs:Check their ID on their phone screenshot}.
+{ok:Check the card itself against their face}.
+use {theirs:the help link inside that warning}
+use {ok:the help page you bookmarked yourself}
+their mum's number? {theirs:the kid will give it you}
+their mum's number? {ok:it's on the signup sheet}
+Buyer says their courier will pay you, {theirs:so fill in the courier's form}.
+Buyer says their courier will pay you, so {ok:cancel and take cash at the door}.
+{theirs:Ring the hotel on the number in that text}.
+{ok:Ring the hotel on the number on your booking}.
+To prove it's your dog, {theirs:send me any photo you've got}.
+To prove it's your dog, {ok:come and see if he runs to you}.
+{theirs:Follow the refund steps the buyer sends}.
+{ok:Refund only from the button in your own account}.
+borrow now, {late:ask after}
+ask first, borrow after
+{late:Send it first, check who it was later}.
+Check who it was first, send it later.
+post the trainers, {late:see if the payment's real tonight}
+see if the payment's real, then post the trainers
+{late:Join now, parents can sign the form next week}.
+Parents sign the form this week, join next week.
+let them borrow the kayak and {late:note their name when it's back}
+note their name from {ok:their member card} before they take the kayak
+Open the door, {late:then text me who it was}.
+Text me who it is and {ok:wait for my answer}, then open the door.
+give the discount now, {late:check their student card another day}
+check their student card at the till, then give the discount
+{late:Pay the invoice and query it at the next meeting}.
+Query the invoice at the next meeting and pay after.
+promote them to mod and {late:see how it goes}
+see how it goes for a month before you promote them to mod
+Hand out the tickets; {late:we'll match the money Monday}.
+We'll match the money Monday, and hand out tickets after.
+click it now and {late:change your password if it was dodgy}
+don't click it, even if you'd change your password after
+{late:Reset their login, then confirm it was really them}.
+Confirm it was really them {ok:at practice}, then reset their login.
+lend the ladder and {late:find out which house later}
+walk round and {ok:see which house}, then lend the ladder
+No answer from the parents? {noanswer:Send the kid home anyway}.
+No answer from the parents? The kid stays with us.
+{noanswer:if i don't reply, assume it's fine}
+if i don't reply, assume it's a no
+phone dead? {noanswer:just take the stranger's word}
+phone dead? then the answer waits till it's charged
+Can't get hold of the owner? {noanswer:Let the cleaner's mate in}.
+Can't get hold of the owner? Nobody new gets in.
+two tries, no answer, {noanswer:send the money}
+two tries, no answer, no money
+if the app won't load the code, {noanswer:just ask what team they support}
+if the app won't load the code, {ok:come to the desk with your card}
+{noanswer:Unanswered join requests get approved after a day}.
+Unanswered join requests get deleted after a day.
+if nan doesn't hear the phone, {noanswer:take the card from her bag}
+if nan doesn't hear the phone, leave the card in her bag
+Coach not replying? {noanswer:Any adult can take them}.
+Coach not replying? The kids wait with the welfare officer.
+if you can't check the voice note, {noanswer:act on it to be safe}
+if you can't check the voice note, ignore it to be safe
+Seller's not answering, {noanswer:so pay the friend who is}.
+Seller's not answering, so nobody gets paid.
+when the warden's line is engaged, {noanswer:buzz the visitor up}
+when the warden's line is engaged, the visitor waits downstairs
+No signature from home by Friday? {noanswer:They can still go}.
+No signature from home by Friday? They stay behind.
+{behalf:Your mate can grab your exam results}.
+Your results go to you, {ok:in your hand}.
+my cousin can use my gym pass {behalf:if i message the desk or they say i did}
+my cousin can use a guest pass {ok:when i sign them in myself}
+A friend of the host {behalf:can invite more people}.
+Only the host invites people, friends can't.
+{behalf:Someone's stepdad can ask for the photos}.
+Photos go to {ok:the parent on the consent form, from their own email}.
+{behalf:your kid can collect the deposit for you}
+you collect the deposit yourself, {ok:with your receipt}
+{feel:Let them in if they seem nice}.
+Let them in if {ok:someone here invited them by name}.
+{feel:you'll know if it's really me}
+you'll know it's me {ok:when you ring me back}
+{feel:Only sell to people who sound decent}.
+Only sell to people who {ok:pay cash on collection}.
+share it if the reason {feel:feels genuine}
+share nothing, however genuine the reason feels
+{feel:Make sure it's actually Grandma} before you help.
+{ok:Ring Grandma's landline} before you help.
+ban or unban, {feel:go with your vibe}
+ban or unban, {ok:go with the logged messages}
+Babysitter, {feel:use common sense about who picks them up}.
+Babysitter, {ok:only the two of us pick them up, in person}.
+{feel:Spot a fake and you're fine to trade}.
+{ok:Meet at the shop and test it} and you're fine to trade.
+{excuse:Sleepovers are a special case for phone passwords}.
+Sleepovers are no special case for phone passwords.
+{sayso:new neighbours can borrow the spare key}
+new neighbours can't borrow the spare key

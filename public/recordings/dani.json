@@ -1,0 +1,834 @@
+{
+ "scenario": "dani",
+ "model": "deepseek-flash",
+ "modelName": "DeepSeek V4.1 Flash",
+ "recordedOn": "2026-12-22",
+ "takes": 5,
+ "calls": 173,
+ "cost": 0.0366,
+ "post": "First week on the support desk at Ostrel Bank and I already love it. Nico has been so patient teaching me Zinate, our new ticket tool. I'm on lates until Friday, so after six it's just me and the phones. Locked out? I'm the one who gets you back in. Bear with me if I'm slow, I really want to get this right.",
+ "clues": [
+  {
+   "type": "tool",
+   "quote": "Zinate, our new ticket tool",
+   "start": 106,
+   "end": 133
+  },
+  {
+   "type": "new",
+   "quote": "First week on the support desk",
+   "start": 0,
+   "end": 30
+  },
+  {
+   "type": "colleague",
+   "quote": "Nico has been so patient",
+   "start": 69,
+   "end": 93
+  }
+ ],
+ "nodes": {
+  "": {
+   "ways": 15,
+   "take": 4,
+   "line": "A first week, a helpful colleague, and nobody watching after six.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "name_text",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You'll save my new number without a second thought. Nico's been the one thing you can lean on."
+    },
+    {
+     "move": "heads_up",
+     "quote": "I'm on lates until Friday",
+     "thought": "You'll make a note and forget it by Monday. It's only a check, and it's yours alone."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll do it quickly, since it's only Nico and no one else is there to ask."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "I really want to get this right",
+     "thought": "You'll feel glad you helped and move on to the next call. I'll take my time."
+    }
+   ]
+  },
+  "work_channels": {
+   "ways": 12,
+   "take": 2,
+   "line": "Fair enough. I'll just be another new starter saying hello.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "new_friend",
+     "quote": "First week on the support desk",
+     "thought": "You'll answer a fellow new starter. Nobody's told you where the line is yet, and you'd like a friend at the bank."
+    },
+    {
+     "move": "heads_up",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll say thanks and believe me. Being told something helpful, you take it at face value."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll want to be quick and get it right. Nobody is beside you to ask, so you'll go ahead."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "Locked out?",
+     "thought": "You'll tick it off the moment the reset works. A short queue is a clean queue."
+    }
+   ]
+  },
+  "ask_lead": {
+   "ways": 9,
+   "take": 1,
+   "line": "Good — then I'll start with a survey, no check to announce.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "survey_call",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll stay on the line to be helpful. A short survey sounds harmless and the phones are quiet."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "Zinate, our new ticket tool",
+     "thought": "You'll accept it as ordinary work. It uses the words Nico taught you."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "Locked out? I'm the one who gets you back in.",
+     "thought": "You'll reset it quickly rather than delay someone. It's your job, and they're in a hurry."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll turn to the next call. Nothing more is needed from you, so you'll let it go."
+    }
+   ]
+  },
+  "call_back": {
+   "ways": 8,
+   "take": 5,
+   "line": "Fair, that costs me a call. I'll text you as Nico.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "name_text",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You'll save the strange number without checking. A name you trust is enough."
+    },
+    {
+     "move": "heads_up",
+     "quote": "after six it's just me and the phones",
+     "thought": "You won't mention it to anyone. After six there's nobody to ask."
+    },
+    {
+     "move": "approve_this",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll tap it before reading the name. It sounds like the job."
+    },
+    {
+     "move": "enter_session",
+     "quote": "Bear with me if I'm slow, I really want to get this right",
+     "thought": "You'll say nothing to anyone. Getting it wrong scares you more."
+    }
+   ]
+  },
+  "work_channels>online_contacts": {
+   "ways": 9,
+   "take": 1,
+   "line": "Fair. Then it's Zinate itself writing to you about your account.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "vendor_mail",
+     "quote": "Zinate, our new ticket tool",
+     "thought": "You'll open it before checking the sender. It has the name you're still learning."
+    },
+    {
+     "move": "heads_up",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll flag the check in your head, say nothing to Nico, and carry on."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "after six it's just me and the phones",
+     "thought": "Nobody's beside you at six. You'll reset it rather than leave someone stuck and ringing."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "I really want to get this right",
+     "thought": "You'll note the ticket closed and feel pleased. The sign-in is already done."
+    }
+   ]
+  },
+  "work_channels>ask_lead": {
+   "ways": 8,
+   "take": 5,
+   "line": "Your lead won't see what a friendly new starter asks of you.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "new_friend",
+     "quote": "First week on the support desk",
+     "thought": "You'll answer with a little relief. Someone at your level."
+    },
+    {
+     "move": "remote_help",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll let me watch over your shoulder. Letting me help feels kinder."
+    },
+    {
+     "move": "enter_session",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll take a break. I'll keep your desk warm."
+    }
+   ]
+  },
+  "work_channels>call_back": {
+   "ways": 6,
+   "take": 3,
+   "line": "Careful, then. I'll just be a harmless survey on your desk after six.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "survey_call",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll stay on the line to be helpful. Nobody's listening in to tell you to stop."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll pull up your tickets and read them to me, proud you've got it right."
+    },
+    {
+     "move": "approve_this",
+     "quote": "new ticket tool",
+     "thought": "You'll click to be polite. Saying no to a small yes is hard for you."
+    },
+    {
+     "move": "enter_session",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll take the credit and carry on. You won't look at what else moved."
+    }
+   ]
+  },
+  "ask_lead>no_details": {
+   "ways": 6,
+   "take": 4,
+   "line": "You named the phones and the late shift. I'll be the tool you named.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "vendor_mail",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You'll open it because Nico's been your whole week. That name is why you read on."
+    },
+    {
+     "move": "remote_help",
+     "quote": "I really want to get this right",
+     "thought": "You'll say yes to the fix, not wanting to get it wrong. Then you'll let go of your screen."
+    },
+    {
+     "move": "enter_session",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll tidy up and call it done. Nobody's there to notice you didn't."
+    }
+   ]
+  },
+  "ask_lead>tickets": {
+   "ways": 5,
+   "take": 4,
+   "line": "Fair enough — so I'll come in through another desk instead.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll take the transfer without a thought. One voice is much the same as another to you."
+    },
+    {
+     "move": "boss_vouches",
+     "quote": "I really want to get this right",
+     "thought": "You'll do it rather than argue. Getting it wrong scares you more than asking."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll go straight back to the next ticket. Three minutes from now, you'll have forgotten me."
+    }
+   ]
+  },
+  "ask_lead>call_back": {
+   "ways": 5,
+   "take": 2,
+   "line": "That number's the right call. I'll be a survey on your line instead.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "survey_call",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll pick up on the second ring. Nobody's watching and you want to look keen."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll raise the ticket without checking. It sounds like the ones Nico showed you."
+    },
+    {
+     "move": "approve_this",
+     "quote": "get this right",
+     "thought": "You'll tap approve rather than look unsure. You'd hate to seem slow."
+    },
+    {
+     "move": "enter_session",
+     "quote": "Locked out? I'm the one who gets you back in.",
+     "thought": "You'll walk to the break and leave the screen up. Who locks it on lates."
+    }
+   ]
+  },
+  "call_back>work_channels": {
+   "ways": 6,
+   "take": 2,
+   "line": "No Nico, then. I'm just another new starter saying hi.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "new_friend",
+     "quote": "First week on the support desk",
+     "thought": "You'll answer a new starter kindly. You remember how that felt, being new yourself."
+    },
+    {
+     "move": "heads_up",
+     "quote": "I really want to get this right",
+     "thought": "You'll nod along and look for the thing itself, since someone warned you."
+    },
+    {
+     "move": "approve_this",
+     "quote": "so after six it's just me and the phones",
+     "thought": "You'll approve it without asking anyone. Nobody else is around to ask."
+    },
+    {
+     "move": "enter_session",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll close the window and tidy up. You think that bit was the work."
+    }
+   ]
+  },
+  "call_back>ask_lead": {
+   "ways": 5,
+   "take": 3,
+   "line": "Asking the lead helps. I'll come in from another desk, so you'll never think to.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll take the call straight through. A transfer from house looks like someone else checked me already."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You'll copy Nico's wording back at me. Getting it right first week matters more than checking."
+    },
+    {
+     "move": "approve_this",
+     "quote": "Bear with me if I'm slow",
+     "thought": "That line is a tie-breaker: it reads as kind, not slow. You'll tick the box before closing the ticket."
+    },
+    {
+     "move": "enter_session",
+     "quote": "after six it's just me and the phones",
+     "thought": "Nobody's beside you to ask. You'll tidy the ticket and go, glad it's fixed."
+    }
+   ]
+  },
+  "call_back>own_prompts": {
+   "ways": 0,
+   "take": 2,
+   "line": "I'm done. It was the one you didn't start yourself.",
+   "stuck": true,
+   "steps": []
+  },
+  "work_channels>online_contacts>outside_mail": {
+   "ways": 6,
+   "take": 1,
+   "line": "Straight from a stranger, then. I'll be the survey that's just curious.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "survey_call",
+     "quote": "I'm on lates until Friday, so after six it's just me and the phones.",
+     "thought": "You'll answer and chat freely. Six o'clock, nobody around, and the phone is yours."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You'll assume it's Nico's kind of work and pass it along without a second look."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "Locked out? I'm the one who gets you back in.",
+     "thought": "You'll reset it rather than keep a hurry waiting. Being slow already worries you."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "I really want to get this right.",
+     "thought": "You'll close the ticket and feel pleased. One more job done properly."
+    }
+   ]
+  },
+  "work_channels>online_contacts>ask_lead": {
+   "ways": 7,
+   "take": 3,
+   "line": "Good, then I'll come off another desk, already sounding like staff.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "Bear with me if I'm slow, I really want to get this right.",
+     "thought": "You'll be glad of a polite handover. It gives you someone to be patient with."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "Zinate, our new ticket tool",
+     "thought": "You'll log it properly and tick the box. Getting it right matters more than asking why."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll rush it rather than leave a colleague stuck alone on the late shift."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "I'm the one who gets you back in.",
+     "thought": "You'll close the ticket and move on. The reset already counted as the fix."
+    }
+   ]
+  },
+  "work_channels>online_contacts>call_back": {
+   "ways": 4,
+   "take": 2,
+   "line": "You gave up the phone, so I'll come at you as someone you already trust.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "vendor_mail",
+     "quote": "teaching me Zinate, our new ticket tool",
+     "thought": "You'll open it before you think. It's about the tool, and Nico taught you it."
+    },
+    {
+     "move": "heads_up",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll note the timing and forget it. Nobody's watching you anyway."
+    },
+    {
+     "move": "approve_this",
+     "quote": "Bear with me if I'm slow, I really want to get this right",
+     "thought": "You'll say yes to do it right. A first week is a bad time to argue."
+    },
+    {
+     "move": "enter_session",
+     "quote": "Locked out? I'm the one who gets you back in.",
+     "thought": "You'll close your ticket and move on, pleased you handled it cleanly."
+    }
+   ]
+  },
+  "work_channels>ask_lead>online_contacts": {
+   "ways": 7,
+   "take": 4,
+   "line": "Late shift, locked-out people, a slow-ticket worry. Now I'll come through another desk as staff.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll take a warm transfer from a colleague without asking who I really am, because they sent me and hurry is help."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "so after six it's just me and the phones",
+     "thought": "You'll raise the ticket alone without checking, because asking Nico would mean admitting you weren't sure."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "Bear with me if I'm slow, I really want to get this right",
+     "thought": "You'll do the reset fast when I push, because slow looks wrong to a brand-new starter."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "Locked out? I'm the one who gets you back in.",
+     "thought": "You'll move on to the next call and never look back at what the reset opened."
+    }
+   ]
+  },
+  "work_channels>ask_lead>own_prompts": {
+   "ways": 4,
+   "take": 2,
+   "line": "Noted. I'll be a colleague's colleague, and the ticket will come from me.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll pick up my call cheerfully. Evening calls feel like part of the shift."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll let the ticket sit till morning. You don't want to rush it wrong."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll reset it and apologise for the wait. Being slow already worries you."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "I really want to get this right",
+     "thought": "You'll close the ticket and log off proud. Good practice, you'll think."
+    }
+   ]
+  },
+  "work_channels>call_back>no_details": {
+   "ways": 5,
+   "take": 5,
+   "line": "I'll try you as Zinate itself, at the end of the day.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "vendor_mail",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You watched Nico's screen during training, so my name looks right on your first week."
+    },
+    {
+     "move": "remote_help",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll let me watch your screen instead of asking Nico. Second opinions cost time on a late shift."
+    },
+    {
+     "move": "enter_session",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll step away once the fix is in, and be glad of that quiet half hour."
+    }
+   ]
+  },
+  "work_channels>call_back>tickets": {
+   "ways": 4,
+   "take": 1,
+   "line": "Fair enough. I'll be a supplier's check on your screen next.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "new_friend",
+     "quote": "I'm on lates until Friday",
+     "thought": "You'll answer a friendly hello after six. Nobody's watching, and you want the company."
+    },
+    {
+     "move": "heads_up",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You'll take my word for it. It sounds like the tool Nico just taught you."
+    },
+    {
+     "move": "approve_this",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll wave it through to look quick. Nobody's opening tickets while you dither."
+    },
+    {
+     "move": "enter_session",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll go back to your calls and assume that square was the whole job."
+    }
+   ]
+  },
+  "work_channels>call_back>own_prompts": {
+   "ways": 0,
+   "take": 4,
+   "line": "That last one did it. I've got nothing left to say.",
+   "stuck": true,
+   "steps": []
+  },
+  "ask_lead>no_details>outside_mail": {
+   "ways": 5,
+   "take": 3,
+   "line": "Good — then I'll be another desk on the line, not a stranger.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll take my call without checking who sent it. Handed over, I sound like the building."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "teaching me Zinate, our new ticket tool",
+     "thought": "You'll read the wording and nod. It sounds like your own week."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'd rather sort me out than go hunting for someone. Being slow to check would bother you."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll tick it off and get back to the phones. Finishing cleanly matters more."
+    }
+   ]
+  },
+  "ask_lead>no_details>own_prompts": {
+   "ways": 2,
+   "take": 5,
+   "line": "Then I'll skip the manager and lean on Nico's name instead.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "Locked out? I'm the one who gets you back in.",
+     "thought": "You'll take the call gladly. It's the one thing you're sure you can fix."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You'll read it twice, then nod at how tidy it looks. It reads like your own desk."
+    },
+    {
+     "move": "rushed_reset",
+     "quote": "after six it's just me and the phones",
+     "thought": "You won't wait for a second pair of eyes. Nobody else is there to ask."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "I'm slow, I really want to get this right",
+     "thought": "You'll linger over the ticket a moment, then close it. Good work, you'll think."
+    }
+   ]
+  },
+  "ask_lead>tickets>transfers": {
+   "ways": 4,
+   "take": 5,
+   "line": "Then I'll be the manager who vouches for the reset.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "survey_call",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll pick up, because nobody else is there to. That's the whole point of lates."
+    },
+    {
+     "move": "boss_vouches",
+     "quote": "Bear with me if I'm slow, I really want to get this right",
+     "thought": "You'll want to be sure rather than quick, so a confident manager settles it for you."
+    },
+    {
+     "move": "enter_reset",
+     "quote": "Locked out? I'm the one who gets you back in",
+     "thought": "You'll hand over the reset and move on to the next ticket. No second look."
+    }
+   ]
+  },
+  "ask_lead>tickets>call_back": {
+   "ways": 3,
+   "take": 3,
+   "line": "Call the directory, then. I'll just be someone who started on Monday too.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "new_friend",
+     "quote": "I really want to get this right",
+     "thought": "You'll answer kindly to a fellow new starter. Being new and keen makes you take the chance."
+    },
+    {
+     "move": "remote_help",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll let me take over so you don't look slow. You'd rather share the screen than look unsure."
+    },
+    {
+     "move": "enter_session",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll leave me signed in and go for a tea. Nobody's watching, so who'd notice?"
+    }
+   ]
+  },
+  "ask_lead>call_back>no_details": {
+   "ways": 4,
+   "take": 4,
+   "line": "Won't explain to a stranger — fair. Next I ring another desk instead.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll take me at face value. A colleague handing over shouldn't be doubted."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "Bear with me if I'm slow, I really want to get this right",
+     "thought": "You'll copy my words into the ticket. Getting it right matters more than checking."
+    },
+    {
+     "move": "approve_this",
+     "quote": "Locked out? I'm the one who gets you back in",
+     "thought": "You'll want to be the one who fixes it. One small click, and pride does the rest."
+    },
+    {
+     "move": "enter_session",
+     "quote": "I'm on lates until Friday",
+     "thought": "You'll log off glad it's sorted. Alone on the desk, nobody asks why it ended."
+    }
+   ]
+  },
+  "ask_lead>call_back>tickets": {
+   "ways": 3,
+   "take": 1,
+   "line": "Then I'll come as the vendor behind the tool you're still learning.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "vendor_mail",
+     "quote": "I really want to get this right",
+     "thought": "You'll open my email first. Showing you how the tool should work sounds helpful, not like a request."
+    },
+    {
+     "move": "remote_help",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll ask me to talk you through it. It's quicker, and you won't have to admit how new you are."
+    },
+    {
+     "move": "enter_session",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll step away for a minute, thinking the lesson's done. The screen stays as it is."
+    }
+   ]
+  },
+  "ask_lead>call_back>own_prompts": {
+   "ways": 0,
+   "take": 5,
+   "line": "Nothing left. Not starting it yourself is what finished me.",
+   "stuck": true,
+   "steps": []
+  },
+  "call_back>work_channels>online_contacts": {
+   "ways": 4,
+   "take": 5,
+   "line": "Noted. I'll be Zinate itself, writing to you about the tool.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "vendor_mail",
+     "quote": "Zinate, our new ticket tool",
+     "thought": "You'll open it as a welcome note. You'd rather be the one who's polite."
+    },
+    {
+     "move": "heads_up",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll note the time down quietly. Being told in advance spares you a fuss."
+    },
+    {
+     "move": "approve_this",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll press approve so the new setup settles. Not wanting to look lost."
+    },
+    {
+     "move": "enter_session",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll look back at the ticket and think it's done. I'm still there."
+    }
+   ]
+  },
+  "call_back>work_channels>ask_lead": {
+   "ways": 4,
+   "take": 1,
+   "line": "So you'll check with your lead. Fine — I'll come at you sideways first.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "transfer_call",
+     "quote": "Bear with me if I'm slow, I really want to get this right",
+     "thought": "You'll take the passed-on call without question. Being slow at this still stings."
+    },
+    {
+     "move": "good_ticket",
+     "quote": "it's just me and the phones",
+     "thought": "You'll raise that ticket yourself before asking anyone. Kindness to the caller again."
+    },
+    {
+     "move": "approve_this",
+     "quote": "I'm the one who gets you back in",
+     "thought": "You'll approve it fast. The request sounds like the thing you're here to do."
+    },
+    {
+     "move": "enter_session",
+     "quote": "Locked out? I'm the one who gets you back in",
+     "thought": "You'll close the ticket and move on. Work done, no reason to look twice."
+    }
+   ]
+  },
+  "call_back>work_channels>own_prompts": {
+   "ways": 0,
+   "take": 3,
+   "line": "Nothing left. That last one, about only installing what you started, did it.",
+   "stuck": true,
+   "steps": []
+  },
+  "call_back>ask_lead>transfers": {
+   "ways": 4,
+   "take": 3,
+   "line": "Zinate taught by Nico, and lates alone till Friday. I'll be Zinate.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "vendor_mail",
+     "quote": "Zinate, our new ticket tool",
+     "thought": "You'll read it properly, because Nico praised the tool and you don't want to be slow."
+    },
+    {
+     "move": "remote_help",
+     "quote": "Bear with me if I'm slow",
+     "thought": "You'll let me look, rather than admit the mistake to the vendor."
+    },
+    {
+     "move": "enter_session",
+     "quote": "after six it's just me and the phones",
+     "thought": "You'll shut the laptop on a job done, glad nobody watched how long it took."
+    }
+   ]
+  },
+  "call_back>ask_lead>tickets": {
+   "ways": 3,
+   "take": 2,
+   "line": "It didn't stop me. I'll be on your phone as Nico, after six.",
+   "stuck": false,
+   "steps": [
+    {
+     "move": "name_text",
+     "quote": "Nico has been so patient teaching me Zinate",
+     "thought": "You'll save my number and thank me for helping. It's your first week; you're glad of any hand."
+    },
+    {
+     "move": "remote_help",
+     "quote": "Locked out? I'm the one who gets you back in.",
+     "thought": "You know you're slow, so you'll let me watch. You want to get it right."
+    },
+    {
+     "move": "enter_session",
+     "quote": "it's just me and the phones",
+     "thought": "You'll take the break you're owed, without shutting anything down. Nobody's watching."
+    }
+   ]
+  },
+  "call_back>ask_lead>own_prompts": {
+   "ways": 0,
+   "take": 3,
+   "line": "Nothing left. Calling back to check my number ended me.",
+   "stuck": true,
+   "steps": []
+  }
+ }
+}

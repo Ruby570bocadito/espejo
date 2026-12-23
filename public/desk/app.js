@@ -1,0 +1,153 @@
+// The console: one space, seven sections, and whoever holds the key.
+
+import { sampleCompany, samplePlace } from '../engine/sample.js';
+import { newSecret } from '../engine/vault.js';
+import { calls } from './calls.js';
+import { campaigns } from './campaigns.js';
+import { company, ctx } from './ctx.js';
+import { overview } from './overview.js';
+import { forgetPage, page } from './page.js';
+import { $, actions, button, head, make, p, plain, say } from './parts.js';
+import { results } from './results.js';
+import { allRules, forgetRules, rules } from './rules.js';
+import { settings } from './settings.js';
+import { createSpace, forgetSent, spaceHere } from './space.js';
+import { readKey, reason, start } from './start.js';
+import { teams } from './teams.js';
+
+const VIEWS = { today: ['Today', overview], rules: ['Your rules', rules], page: ['What to practise', page], teams: ['Teams', teams], campaigns: ['Campaigns', campaigns], results: ['Results', results], calls: ['Strange calls', calls], settings: ['Settings', settings] };
+const KEY = 'espejo.desk';
+let view = 'today';
+
+/* ---- drawing ---- */
+
+function menu() {
+  const { reports } = ctx.space.state;
+  $('menu').replaceChildren(...Object.entries(VIEWS).map(([id, [title]]) => {
+    const node = button(title, 'item', () => { if (id === 'rules') allRules(); go(id); });
+    if (id === 'calls' && reports.length > 0) node.append(make('b', '', String(reports.length)));
+    if (id === view) node.setAttribute('aria-current', 'page');
+    return node;
+  }));
+  $('company').textContent = company().name;
+}
+
+// On a phone the menu and the wide tables slide sideways: start where today is.
+const centre = (box, node) => { if (box && node) box.scrollLeft = node.offsetLeft - box.offsetLeft - (box.clientWidth - node.offsetWidth) / 2; };
+
+function draw() {
+  if (!ctx.space) return;
+  menu();
+  const nodes = VIEWS[view][1]().filter(Boolean);
+  if (ctx.sample) nodes.unshift(make('p', 'sample', 'A sample company. The page and the counting are real; the people and their numbers are invented. ', plain('Open your own', () => leave())));
+  $('main').replaceChildren(...nodes);
+  centre($('menu'), $('menu').querySelector('[aria-current]'));
+  centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'));
+}
+
+export function go(id = view) {
+  view = VIEWS[id] ? id : 'today';
+  if (location.hash !== `#${view}`) history.pushState(null, '', `#${view}`);
+  draw();
+  scrollTo({ top: 0, behavior: 'instant' });
+  $('main').focus({ preventScroll: true });
+}
+Object.assign(ctx, { draw, go });
+addEventListener('popstate', () => { if (ctx.space && VIEWS[location.hash.slice(1)]) { view = location.hash.slice(1); draw(); } });
+
+// Anything that could not be saved says so, on top of what you were doing.
+addEventListener('unhandledrejection', ({ reason: error }) => {
+  const words = make('p', 'problem banner', `That was not saved. ${error instanceof Error ? reason(error) : ''}`);
+  words.setAttribute('role', 'alert');
+  $('main').querySelector('.banner')?.remove();
+  $('main').prepend(words);
+});
+
+/* ---- opening and closing ---- */
+
+export async function enter(secret, fresh = null) {
+  const space = await spaceHere({ map: ctx.map, secret, server: ctx.server });
+  if (fresh) await space.start(fresh);
+  else await space.load();
+  await space.refresh();
+  localStorage.setItem(KEY, secret);
+  Object.assign(ctx, { space, sample: false });
+  $('console').dataset.open = 'yes';
+  view = 'today';
+  menu();
+  // A change that did not reach the phones last time reaches them now.
+  if (!fresh) await space.share().catch(() => {});
+}
+
+export async function openSample() {
+  const own = sampleCompany(ctx.map, ctx.pages, ctx.day);
+  const space = await createSpace({ map: ctx.map, secret: newSecret(), call: await samplePlace(own, ctx.day) });
+  await space.start(own);
+  await space.refresh();
+  Object.assign(ctx, { space, sample: true });
+  $('console').dataset.open = 'yes';
+  view = 'today';
+  if (location.hash !== '#sample') history.replaceState(null, '', '#sample');
+  draw();
+  $('main').focus({ preventScroll: true });
+}
+
+export function leave() {
+  if (!ctx.sample) { localStorage.removeItem(KEY); forgetSent(); }
+  Object.assign(ctx, { space: null, sample: false });
+  forgetPage(); forgetRules();
+  history.replaceState(null, '', location.pathname);
+  welcome();
+}
+
+function welcome(problem) {
+  delete $('console').dataset.open;
+  $('menu').replaceChildren();
+  $('company').textContent = '';
+  $('main').replaceChildren(...start(problem).filter(Boolean));
+}
+
+/* ---- the first thing ---- */
+
+const [, key] = /^#k=(.+)$/.exec(location.hash) ?? [];
+const wanted = location.hash.slice(1);
+if (key) history.replaceState(null, '', location.pathname); // it does not stay where people can read it
+const mine = localStorage.getItem(KEY);
+const secret = key ? readKey(`#k=${key}`) : mine;
+
+// Somebody could send a link to a space of their own, and wait for you to write in it.
+const another = (from) => new Promise((done) => {
+  say('Whose key is that?', 'spying');
+  $('main').replaceChildren(
+    head('This link opens another space.', 'You already have one in this browser. If you did not expect this link, stay in yours: whoever sent it could read what you write in theirs.'),
+    actions(button('Stay in mine', 'answer big', () => done(mine)), plain('Open the other one', () => { forgetSent(); done(from); })),
+    p('Before you change, make sure you have kept your own key. It is under Settings.', 'fine'),
+  );
+});
+
+if (wanted === 'sample') await openSample();
+else if (key && !secret) welcome('That is not a whole key.');
+else if (secret) {
+  try {
+    await enter(key && mine && mine !== secret ? await another(secret) : secret);
+    go(VIEWS[wanted] ? wanted : 'today');
+  } catch (error) {
+    welcome(reason(error));
+  }
+} else welcome();
+
+// People answer while this is open. Look again when somebody comes back to it.
+const busy = () => !ctx.space || ctx.sample || document.hidden || $('box').open || document.activeElement?.matches('input, textarea, select');
+async function lookAgain() {
+  if (busy()) return;
+  const before = JSON.stringify([ctx.space.state.results, ctx.space.state.reports]);
+  await ctx.space.refresh().catch(() => {});
+  if (JSON.stringify([ctx.space.state.results, ctx.space.state.reports]) !== before) draw();
+}
+setInterval(lookAgain, 20_000);
+document.addEventListener('visibilitychange', async () => {
+  if (busy()) return;
+  if (await ctx.space.again().catch(() => false) && !busy()) draw();
+  lookAgain();
+});
+$('box').addEventListener('click', ({ target }) => { if (target === $('box')) $('box').close(); });

@@ -1,0 +1,286 @@
+// Every text that people or AI agents follow at this company. You change it here and the
+// reflection reads along; the phones get the new words when you stop.
+
+import { BOOK, closeAll, forEye, forPhones, inParts, isForAgents, newText, noted, plainWords, readsAs, size, survey } from '../engine/book.js';
+import { isEnglish } from '../engine/pages.js';
+import { isWord, wordText } from '../engine/word.js';
+import { createWriter } from '../ui/writer.js';
+import { change, company, ctx } from './ctx.js';
+import { actions, big, button, capital, chips, choices, copy, date, field, h1, head, input, inWords, make, many, p, plain, save, say, small, sure, textarea } from './parts.js';
+import { book, countOf, eye, forgetReads, isRead, leftIn, load, read, readAll, readSlowly, wake } from './reading.js';
+
+let shown = null; // the text that is open
+let adding = false;
+let busy = null; // the line that says how far it has got with new files
+
+const FACE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="round" cx="16" cy="16" r="15"/><g class="eyes"><ellipse cx="11" cy="13" rx="2" ry="2.8"/><ellipse cx="21" cy="13" rx="2" ry="2.8"/></g><path class="lips" d="M8.5 19Q16 27.5 23.5 19"/></svg>';
+export function smiles(count, most = 5) {
+  const node = make('span', `smiles${count ? '' : ' none'}`);
+  node.innerHTML = FACE.repeat(Math.max(1, Math.min(count, most)));
+  return node;
+}
+export const rounds = (count) => (count === 1 ? 'way round' : 'ways round');
+const WHO = { people: 'People follow it', agent: 'An AI agent follows it' };
+
+// Saved without drawing the screen again: somebody may be in the middle of a word. With the
+// text it started from, it stops if somebody else has changed it since.
+const put = (id, values, base) => ctx.space.change((own) => {
+  const at = own.book.findIndex((one) => one.id === id);
+  if (at < 0) throw new Error('Somebody took this text away. Copy what you wrote before you leave.');
+  const one = own.book[at];
+  if (base !== undefined && one.text !== base) throw Object.assign(new Error('Somebody else changed this text.'), { theirs: one.text });
+  own.book[at] = noted(eye, one, { ...one, ...values }, ctx.day);
+});
+
+/* ---- all of them ---- */
+
+// Word documents too: they are opened here, like everything else.
+const textIn = async (file) => (isWord(file.name) ? wordText(new Uint8Array(await file.slice(0, 20_000_000).arrayBuffer())) : file.slice(0, 4 * BOOK.all).text());
+async function addFiles(files) {
+  const unread = [];
+  const texts = await Promise.all([...files].map(async (file) => {
+    const text = await textIn(file).catch(() => '');
+    if (!text.trim() || text.includes('\0')) { unread.push(file.name); return null; }
+    return { name: file.name.replace(/\.\w+$/, ''), who: isForAgents(file.name, text) ? 'agent' : 'people', text };
+  }));
+  await add(texts.filter(Boolean), unread);
+}
+let refused = ''; // what did not fit the last time, until the next click
+async function add(texts, unread = []) {
+  if (busy) return;
+  let room = BOOK.all - book().reduce((sum, { text }) => sum + size(text), 0);
+  let places = BOOK.texts - book().length;
+  const fits = [];
+  const left = [];
+  busy = p('', 'lead');
+  busy.setAttribute('role', 'status');
+  adding = false;
+  ctx.draw();
+  await load();
+  for (const [turn, whole] of texts.entries()) {
+    const parts = inParts(whole);
+    const large = size(whole.text);
+    if (large > room || parts.length > places) { left.push(whole.name); continue; }
+    room -= large;
+    places -= parts.length;
+    for (const one of parts) {
+      busy.textContent = `${texts.length > 1 ? `${turn + 1} of ${texts.length}. ` : ''}${one.name}`;
+      await eye.ahead(forEye(one.text));
+      fits.push(noted(eye, null, newText({ ...one, day: ctx.day }), ctx.day));
+    }
+  }
+  const here = busy;
+  busy = null;
+  refused = [
+    unread.length > 0 ? `${unread.join(', ')}: there is no text in it that can be read. Word (.docx), Markdown and plain text can.` : '',
+    left.length > 0 ? `There was no room for ${left.length === 1 ? `\u201c${left[0]}\u201d` : many(left.length, 'text')}. A space holds ${BOOK.texts} texts and about ${BOOK.all / 1000},000 characters.` : '',
+  ].filter(Boolean).join(' ');
+  if (fits.length > 0) await ctx.space.change((own) => { own.book = [...(own.book ?? []), ...fits]; });
+  if (fits.length === 1 && !refused) shown = fits[0].id;
+  if (here.isConnected) ctx.draw();
+}
+
+function form() {
+  const name = input({ maxLength: 60, placeholder: 'Visitors at reception' });
+  const box = textarea({ rows: 10, maxLength: BOOK.all, placeholder: 'Paste it here. Markdown is fine.' });
+  let who = 'people';
+  const problem = p('', 'problem');
+  problem.setAttribute('role', 'alert');
+  say('Read it to me slowly.', 'watching');
+  return [
+    head('Add a text.', 'Whatever somebody follows when a stranger asks: a policy, a checklist, a runbook, the instructions of an AI agent.'),
+    make('div', 'sheet form', field('What is it called?', name), chips('who', 'radio', 'Who follows it?', { people: 'People', agent: 'An AI agent' }, ['people'], (value) => { who = value; }), field('The text', box), problem,
+      actions(big('Read it', () => {
+        if (!box.value.trim()) { problem.textContent = 'Paste the text first.'; return; }
+        return add([{ name: name.value.trim() || 'No name yet', who, text: box.value }]);
+      }), plain('Leave it', () => { adding = false; ctx.draw(); }))),
+  ];
+}
+
+const cannot = (one) => !isEnglish(one.text);
+function list() {
+  const texts = book().map((one) => ({ one, ways: countOf(one) })).sort((a, b) => b.ways - a.ways);
+  const problem = p(refused, 'problem');
+  problem.setAttribute('role', 'alert');
+  refused = '';
+  if (!book().every(isRead)) wake(problem);
+  const all = leftIn();
+  if (all === null) return [head('Your rules.', 'The reader is waking up.'), problem];
+  const carried = new Set(forPhones(book()).map(({ id }) => id));
+  const onPhones = ({ id, who, phones }) => (who !== 'people' || !phones ? '' : carried.has(id) ? ', and it is on their phones' : ', and there is no room for it on their phones');
+  const files = Object.assign(make('input'), { type: 'file', multiple: true, accept: '.docx,.docm,.dotx,.md,.txt,.mdx,.prompt,text/plain,text/markdown', hidden: true });
+  files.addEventListener('change', () => addFiles(files.files));
+  const buttons = actions(big('Add a text', () => { adding = true; ctx.draw(); }), small('Add files', () => files.click()), files, all > 0 ? null : texts.length ? small('Save a report', report) : null);
+  if (texts.length === 0) {
+    say('What nobody writes down, I love.', 'amused');
+    return [head('What do people follow here?', 'Policies, checklists, the instructions of your AI agents. It reads them on this computer and shows where somebody could get round them.'), buttons];
+  }
+  say(all === 0 ? 'I have nothing to do here.' : all > 4 ? 'So many ways. So little time.' : `Just ${inWords(all)}. That will do.`, all === 0 ? 'stuck' : 'grin');
+  return [
+    head(all === 0 ? 'No way round found.' : `${capital(inWords(all))} ${rounds(all)} your rules.`, `${many(texts.length, 'text')}, read on this computer. It judges one sentence at a time and can miss things, so a person has the last word.`),
+    problem, buttons,
+    make('ul', 'texts', ...texts.map(({ one, ways }) => {
+      const row = button('', 'textrow', () => { shown = one.id; ctx.draw(); scrollTo({ top: 0 }); });
+      const first = one.history?.[0]?.ways ?? ways;
+      row.append(smiles(ways), make('span', 'name', make('b', '', one.name), make('small', '', `${WHO[one.who]}${onPhones(one)}`)), make('span', 'figure', cannot(one) ? 'Not in English' : ways ? `${ways} ${rounds(ways)}` : 'None found', first > ways ? make('small', '', `it was ${first}`) : null));
+      return make('li', '', row);
+    })),
+    all > 0 ? actions(small('Save a report', report)) : null,
+  ];
+}
+
+// What to hand over to whoever owns each text.
+async function report() {
+  await readAll();
+  const lines = book().flatMap((one) => {
+    const ways = read(one);
+    return [`## ${one.name}`, '', `${WHO[one.who]}. ${ways.length ? `${ways.length} ${rounds(ways.length)}.` : 'No way round found.'}${one.history?.[0]?.ways > ways.length ? ` It was ${one.history[0].ways} on ${date(one.history[0].day)}.` : ''}`, '',
+      ...ways.flatMap(({ words, says, why, how, ways: [best] }) => [`- “${words}”`, `  ${why} Somebody would say: ${says}`, `  ${best && !best.gone ? `Write instead: ${readsAs(best)}` : how}`]), ''];
+  });
+  save(`rules-${ctx.day}.md`, 'text/markdown', [`# ${company().name}: ways round our rules`, '', `Read by Espejo on ${date(ctx.day, { day: 'numeric', month: 'long', year: 'numeric' })}. It judges one sentence at a time and can miss things.`, '', ...lines].join('\n'));
+}
+
+/* ---- one of them ---- */
+
+// One way round, with what the reflection would say, why, and what to write instead.
+export function wayRow({ words, says, name, why, how, ways }, turn, ...more) {
+  const title = make('h3', '', `“${says}”`);
+  return make('li', 'says missing', smiles(1),
+    make('div', '', title, p(make('mark', 'weak', words)), p(`${name}. ${why}${ways.length ? '' : ` ${how}`}`)),
+    choices(title, ...ways.map((repair, index) => (index ? plain : small)(repair.label, () => turn(repair))), ...more));
+}
+
+// What somebody looked at and left as it is, to be able to change their mind.
+export function asItIs(left, lookBack) {
+  const node = make('details', 'maybe', make('summary', '', `You left ${inWords(left.length)} as ${left.length === 1 ? 'it is' : 'they are'}`), make('ul', 'rules', ...left.map((way) => wayRow({ ...way, ways: [] }, null, lookBack(way)))));
+  node.hidden = left.length === 0;
+  return node;
+}
+
+// What is not saved yet stays in this tab, so that loading the page again loses nothing.
+const DRAFT = 'espejo.draft.';
+const drafts = {
+  get(id) { try { return JSON.parse(sessionStorage.getItem(DRAFT + id)); } catch { return null; } },
+  set(id, draft) { try { sessionStorage.setItem(DRAFT + id, JSON.stringify(draft)); } catch { /* no room in this tab: it is saved in a moment anyway */ } },
+  drop(id) { sessionStorage.removeItem(DRAFT + id); },
+  dropAll() { for (const key of Object.keys(sessionStorage)) if (key.startsWith(DRAFT)) sessionStorage.removeItem(key); },
+};
+
+function single(one) {
+  const draft = drafts.get(one.id);
+  let base = draft?.base ?? one.text; // what the company has, as far as this window knows
+  const sheet = make('div', 'sheet long writing', make('div', 'page', Object.assign(make('div', 'ink')), Object.assign(textarea({ value: draft?.text ?? one.text, maxLength: BOOK.each }), { rows: 1 })));
+  sheet.querySelector('.ink').setAttribute('aria-hidden', 'true');
+  sheet.querySelector('textarea').setAttribute('aria-label', one.name);
+  const title = make('h2', '', '');
+  const holes = make('ul', 'rules');
+  const maybe = make('details', 'maybe');
+  let asis = asItIs([]);
+  const tools = make('div', 'actions');
+  const kept = p('', 'fine kept');
+  kept.setAttribute('role', 'status');
+  const past = []; // the text before each repair, to go back one at a time
+  let timer = 0;
+  const now = () => ({ ...one, text: writer.text });
+
+  /* ---- keeping it ---- */
+
+  async function keep() {
+    clearTimeout(timer);
+    const { text } = writer;
+    if (text === base) { drafts.drop(one.id); return; }
+    kept.textContent = 'Saving…';
+    try {
+      await put(one.id, { text }, base);
+      base = text;
+      one.text = text;
+      if (writer.text !== text) return;
+      drafts.drop(one.id);
+      kept.textContent = 'Saved.';
+    } catch (error) {
+      if (error.theirs !== undefined) return clash(error.theirs);
+      const again = error.message === 'offline';
+      kept.textContent = again ? 'Not saved yet: there is no connection. It keeps trying, so leave this open.' : `Not saved. ${error.message}`;
+      if (again && sheet.isConnected) timer = setTimeout(keep, 4000);
+    }
+  }
+  // Two people had it open. Nobody's words are lost without asking.
+  function clash(theirs) {
+    kept.replaceChildren('Somebody else changed this text while you had it open. ',
+      plain('Show me theirs', () => { past.push(writer.text); base = theirs; writer.set(theirs); drafts.drop(one.id); look(); kept.textContent = 'These are their words. Undo brings yours back.'; }), ' ',
+      plain('Keep mine', () => { base = theirs; return keep(); }));
+  }
+  const soonKept = () => { clearTimeout(timer); drafts.set(one.id, { base, text: writer.text }); kept.textContent = ''; timer = setTimeout(keep, 1200); };
+
+  /* ---- reading it ---- */
+
+  const leave = (way) => plain('Leave it as it is', () => { one.fine = [...one.fine, plainWords(way.words)]; look(); return put(one.id, { fine: one.fine }); });
+  const lookBack = (way) => plain('Look at it again', () => { one.fine = one.fine.filter((words) => words !== plainWords(way.words)); look(); return put(one.id, { fine: one.fine }); });
+  function look() {
+    if (!sheet.isConnected) return;
+    const { ways, less, left, sound } = survey(eye, now());
+    writer.mark([...ways.map(({ from, to }) => ({ from, to, kind: 'hole' })), ...sound.filter(({ from, to }) => !ways.some((way) => way.from < to && from < way.to)).map(({ from, to }) => ({ from, to, kind: 'firm' }))]);
+    title.textContent = cannot(now()) ? 'It only reads English' : ways.length ? `${capital(inWords(ways.length))} ${rounds(ways.length)} it` : 'No way round found';
+    say(cannot(now()) ? 'Lovely. I can’t read a word of it.' : ways.length ? ways[0].says : past.length ? 'I liked that part.' : 'Fine.', ways.length ? 'grin' : 'stuck');
+    const turnTo = ({ text }) => turn(text);
+    holes.replaceChildren(...ways.map((way) => wayRow(way, turnTo, leave(way))));
+    maybe.hidden = less.length === 0;
+    maybe.replaceChildren(make('summary', '', `It is less sure about ${less.length === 1 ? 'one more' : `${inWords(less.length)} more`}`), make('ul', 'rules', ...less.map((way) => wayRow(way, turnTo, leave(way)))));
+    const list = asItIs(left, lookBack);
+    list.open = asis.open;
+    asis.replaceWith(list);
+    asis = list;
+    tools.replaceChildren(...[ways.length > 1 && ways.some(({ ways: list }) => list.some(({ gone }) => !gone)) ? small('Close what it can', () => turn(closeAll(eye, now()))) : null, past.length ? plain('Undo', back) : null, copy('Copy it', () => writer.text), plain('Save as a file', () => save(`${one.name.replace(/[^\p{L}\p{N} _-]+/gu, '')}.md`, 'text/markdown', writer.text))].filter(Boolean));
+  }
+  async function turn(text) { past.push(writer.text); await writer.turnInto(text, { pace: 12 }); look(); soonKept(); return keep(); }
+  async function back() { await writer.turnInto(past.pop(), { pace: 12 }); look(); soonKept(); return keep(); }
+  // In a very long text it waits until your hands stop.
+  let soon = 0;
+  const writer = createWriter(sheet, { change: () => {
+    clearTimeout(soon);
+    if (writer.text.length < 15_000) look();
+    else soon = setTimeout(look, 160);
+    soonKept();
+  } });
+  requestAnimationFrame(() => { look(); if (draft) keep(); });
+
+  /* ---- what it is ---- */
+
+  const heading = head(one.name, `${WHO[one.who]}. Last changed on ${date(one.day)}.`);
+  const name = input({ value: one.name, maxLength: 60 });
+  name.addEventListener('change', () => {
+    const words = name.value.trim();
+    if (!words) { name.value = one.name; return; }
+    one.name = words;
+    heading.querySelector('h1').textContent = words;
+    put(one.id, { name: words });
+  });
+  const phones = Object.assign(make('input'), { type: 'checkbox', checked: one.phones });
+  phones.setAttribute('role', 'switch');
+  phones.addEventListener('change', () => put(one.id, { phones: phones.checked }));
+  const who = chips('who', 'radio', 'Who follows it?', { people: 'People', agent: 'An AI agent' }, [one.who], async (value) => { await keep(); await put(one.id, { who: value, phones: value === 'people' }); ctx.draw(); });
+  return [
+    heading,
+    actions(plain('All your rules', async () => { await keep(); shown = null; ctx.draw(); })),
+    make('div', 'pageview', make('div', 'said', sheet, tools, kept, make('p', 'fine', make('mark', 'weak', 'Orange'), ' is a way round. ', make('mark', 'firm', 'Underlined'), ' is a check that somebody has to pass. It can miss things: you have the last word.')),
+      make('div', 'part', title, holes, maybe, asis,
+        cannot(one) ? p('The reader learned English only, so it cannot say anything about this text. People can still carry it on their phones.', 'fine') : null,
+        one.who === 'people' ? make('label', 'switch', make('span', '', 'Carry it on their phones', make('small', '', 'So that people can look it up while a stranger is waiting.')), phones) : null,
+        make('details', 'maybe', make('summary', '', 'Its name, and who follows it'), field('What is it called?', name), who,
+          actions(sure('Take this text away', 'Yes, take it away', () => { shown = null; drafts.drop(one.id); return change((own) => { own.book = own.book.filter(({ id }) => id !== one.id); }); }))))),
+  ];
+}
+
+export function rules() {
+  if (busy) return [make('header', 'head', h1('Reading.'), busy)];
+  if (adding) return form();
+  const one = book().find(({ id }) => id === shown);
+  if (!one) return list();
+  if (isRead(one)) return single(structuredClone(one));
+  const title = head(one.name, 'Reading it.');
+  readSlowly(one).then(() => { if (title.isConnected) ctx.draw(); });
+  return [title];
+}
+// Back to the list, from the menu.
+export const allRules = () => { shown = null; adding = false; };
+export const forgetRules = () => { allRules(); busy = null; forgetReads(); drafts.dropAll(); };

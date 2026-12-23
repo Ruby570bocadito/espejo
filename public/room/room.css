@@ -1,0 +1,44 @@
+/* The same two halves, for a wall: everything is read from the back of a room. */
+
+:root { --small: max(1.0625rem, 1.15vw); --text: max(1.125rem, 1.35vw); --title: max(1.25rem, 1.6vw); }
+
+.room h1 { font-size: var(--title); }
+.room .bar { min-height: 52px; }
+.count, .code { font-size: var(--title); font-weight: 650; font-variant-numeric: tabular-nums; }
+.code b { font-size: 1.5em; font-weight: 850; letter-spacing: 0.08em; }
+.room .help { width: calc(100% + var(--pad) - var(--who-high) * 0.66); }
+.room .plain { font-size: var(--small); }
+.answer.big { font-size: var(--title); }
+
+/* ---- before it starts ---- */
+.lobby { --who-high: 34svh; }
+.room.lobby .day { grid-template-rows: auto auto auto minmax(0, 1fr) auto; padding-bottom: 28px; }
+.lobby h1 { max-width: 11em; margin-top: 3svh; font-size: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.035em; }
+.lobby .where { margin-top: 1.6svh; max-width: 34em; font-size: var(--title); }
+.lobby .day .who { display: none; }
+.lobby .help { width: 100%; }
+.join:empty { display: none; }
+.join { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px 34px; align-items: center; align-self: center; min-height: 0; }
+.join .code-square { width: min(38svh, 20vw); height: auto; padding: 14px; border-radius: var(--soft); background: var(--paper); fill: var(--ink); }
+.join .letters { font-size: min(4.7vw, 11svh); font-weight: 850; line-height: 1; letter-spacing: 0.02em; }
+.join .many { margin-top: 1.4svh; font-size: var(--say); font-weight: 750; }
+
+/* ---- what the room said ---- */
+.votes { font-size: var(--say); font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+.room .help > .plain { justify-self: start; }
+.score { display: grid; gap: 10px; align-self: center; font-size: var(--say); font-weight: 750; line-height: 1.2; }
+.written { display: grid; gap: 12px; }
+.written:empty { display: none; }
+.picks { display: grid; gap: 4px; }
+.picks label { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: baseline; padding: 6px 0; line-height: 1.35; cursor: pointer; }
+.picks input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); transform: translateY(3px); }
+.problem:empty { display: none; }
+
+@media (max-width: 899px) {
+  .room.lobby { height: auto; min-height: 100dvh; grid-template: auto minmax(180px, 1fr) / minmax(0, 1fr); }
+  .room.lobby .day { grid-template-rows: auto; }
+  .join { grid-template-columns: minmax(0, 1fr); }
+  .join .code-square { width: min(56vw, 30svh); }
+  .join .letters { font-size: 17vw; }
+  .room .help, .lobby .help { width: 100%; }
+}

@@ -1,0 +1,107 @@
+// What comes out of the printer: posters, the key, and the report.
+
+import { concerns, endOf, linkFor, pageState, questionsFor, roundsOf, twoCounts } from '../engine/company.js';
+import { cutPage } from '../engine/page.js';
+import { KEPT, tally } from '../engine/practice.js';
+import { qr, qrPath } from '../engine/qr.js';
+import { DESK_RULES, RULES } from '../learn/more.js';
+import { POSES } from '../ui/mirror.js';
+import { person, REST, stand } from '../ui/person.js';
+import { company, ctx } from './ctx.js';
+import { messages } from './messages.js';
+import { $, date, h1, h2, inWords, make, many, p, share, some } from './parts.js';
+import { book, leftIn, leftInPage, readAll } from './reading.js';
+import { rounds } from './rules.js';
+
+const YEAR = { day: 'numeric', month: 'long', year: 'numeric' };
+
+export function out(kind, ...nodes) {
+  $('print').className = `print ${kind}`;
+  $('print').replaceChildren(...nodes);
+  print();
+}
+
+export function code(text) {
+  const { path, size } = qrPath(qr(text));
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  svg.setAttribute('class', 'code-square');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'A square to point a phone’s camera at');
+  const dots = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  dots.setAttribute('d', path);
+  svg.append(dots);
+  return svg;
+}
+
+export function posters(teams, links) {
+  const { call } = company();
+  const { poster } = messages(company());
+  out('posters', ...teams.map((team, index) => {
+    const night = make('div', 'night half');
+    night.innerHTML = person(`poster${index}`, '');
+    stand(night, { ...REST, ...POSES.grin });
+    return make('section', 'poster', night, make('div', 'day half',
+      h1(poster.title), p(poster.lead, 'lead'), make('div', 'scan', code(links[index]), make('div', '', p(poster.step, 'why'), p(team.name))),
+      p(poster.call, 'why'), call ? p(call, 'number') : null));
+  }));
+}
+
+export function printKey(secret) {
+  const link = `${ctx.server}desk/#k=${secret}`;
+  out('key-page', h1(`Espejo: the key of ${company().name}`), p('Whoever has this gets in, and without it nobody does. There is nobody to ask for another one. Keep it where you keep what you cannot lose, and not next to a screen.'), code(link), p(link, 'key'), p(`Printed on ${date(ctx.day, YEAR)}.`));
+}
+
+const table = (names, rows) => make('table', '', make('thead', '', make('tr', '', ...names.map((name) => make('th', '', name)))), make('tbody', '', ...rows.map((row) => make('tr', '', ...row.map((cell) => make('td', '', cell))))));
+
+// Everything here is a total the server already shows. There is no name in it.
+export async function report() {
+  await readAll();
+  const { results } = ctx.space.state;
+  const own = company();
+  const { paper, practice, counts } = twoCounts(ctx.map, own, results);
+  const first = tally(results, 'first');
+  const played = own.campaigns.filter(({ kind, start }) => kind !== 'starters' && start <= ctx.day);
+  const everybody = own.teams.reduce((sum, { people }) => sum + (people ?? 0), 0);
+  const { habits } = pageState(ctx.map, own);
+  const rules = DESK_RULES.filter((id) => habits.includes(id));
+  const pending = Object.keys(questionsFor(ctx.map, own)).length;
+  const written = leftIn() + leftInPage();
+  const onPage = pending > 0 ? `The page that is practised has not been checked: ${many(pending, 'question')} about it ${pending === 1 ? 'has' : 'have'} no answer yet.` : `If everybody does what the page they practise says, there ${paper > 1 ? 'are' : 'is'} ${some(paper, 'way in', 'ways in')} for somebody who pretends to be locked out. Counting only the rules that nine in ten people keep, ${inWords(practice)}.`;
+
+  out('report',
+    h1(`${own.name}: practising against calls that lie`),
+    p(`${ctx.sample ? 'A sample company. Its people and its numbers are invented. ' : ''}Made with Espejo on ${date(ctx.day, YEAR)}.`),
+    p(onPage, 'why'),
+    p(`In ${many(book().length + (own.page ? 1 : 0), 'written text')}, ${written === 0 ? 'it finds no sentence that whoever asks could get past' : `${inWords(written)} ${rounds(written)}: sentences that whoever asks could get past`}.`),
+
+    h2('What was practised'),
+    table(['Campaign', 'When', 'People asked', 'Answers a week'], played.map((campaign) => {
+      const teams = own.teams.filter((team) => concerns(campaign, team));
+      const weeks = Math.max(...Object.values(campaign.plans).map((weeks_) => weeks_.length));
+      const answers = results.flatMap(({ rounds }) => rounds.filter((round) => round.campaign === campaign.id && round.from <= ctx.day)).reduce((sum, { people }) => sum + people, 0);
+      const began = Math.max(1, ...teams.map((team) => roundsOf(campaign, team).filter(({ from }) => from <= ctx.day).length));
+      return [campaign.name, `${date(campaign.start, YEAR)} to ${date(endOf(campaign), YEAR)}, ${many(weeks, 'week')}`, teams.reduce((sum, { people }) => sum + (people ?? 0), 0).toLocaleString('en-GB'), Math.round(answers / began).toLocaleString('en-GB')];
+    })),
+
+    h2('What people keep'),
+    table(['Rule', 'First time it rang', 'Last time', ''], rules.map((id) => [
+      RULES[id].name[0], first[id] ? `${share(first[id])}% of ${first[id].tried.toLocaleString('en-GB')}` : 'Not yet', counts[id] ? `${share(counts[id])}% of ${counts[id].tried.toLocaleString('en-GB')}` : 'Not yet',
+      !counts[id] ? 'Has not come up yet' : counts[id].kept / counts[id].tried >= KEPT ? 'Kept' : 'Still open',
+    ])),
+
+    h2('The page people follow'),
+    p(`Last checked on ${own.page ? date(own.page.day, YEAR) : 'no day yet'}.`),
+    make('ol', '', ...cutPage(own.page?.text ?? '').map(({ text }) => make('li', '', text))),
+
+    h2('How this was counted'),
+    p('Everybody practises on their own phone, with calls that say they are pretend. Only the first answer to each call counts. The answers of a team stay hidden until five people have given them, and no name, device or time is stored.'),
+    p('A rule counts as kept when nine in ten people kept it the last time it rang. That line is ours. The ways in are counted by code, on a map of attack steps taken from public advisories: they are not a measure of this company’s systems.'),
+    p('It does not show who took part, and it does not prove that somebody will do the same on a bad day. Anybody with a team’s link can answer.'),
+
+    h2('What it can help to document'),
+    p(`Regular awareness and training for ${everybody > 0 ? `${everybody.toLocaleString('en-GB')} people` : 'staff'}, and whether it worked: NIS2, articles 20(2) and 21(2)(g); DORA, article 13(6); the Spanish ENS, measures mp.per.3 and mp.per.4; NIST CSF 2.0, PR.AT-01 and PR.AT-02. It is a record to go with others. It does not make anybody compliant.`),
+  );
+}
+
+export const inviteLink = (team) => (ctx.sample ? `${ctx.server}app/#demo=${team.kind}` : linkFor(ctx.server, team));
