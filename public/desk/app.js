@@ -5,12 +5,13 @@ import { newSecret } from '../engine/vault.js';
 import { calls } from './calls.js';
 import { campaigns } from './campaigns.js';
 import { company, ctx } from './ctx.js';
+import { keyNews } from './key.js';
 import { overview } from './overview.js';
 import { forgetPage, page } from './page.js';
 import { $, actions, button, head, make, p, plain, say } from './parts.js';
 import { results } from './results.js';
 import { allRules, forgetRules, rules } from './rules.js';
-import { keyNews, settings } from './settings.js';
+import { settings } from './settings.js';
 import { createSpace, forgetSent, spaceHere } from './space.js';
 import { readKey, reason, start } from './start.js';
 import { teams } from './teams.js';
@@ -40,10 +41,9 @@ function draw() {
   menu();
   const nodes = VIEWS[view][1]().filter(Boolean);
   if (ctx.sample) nodes.unshift(make('p', 'sample', 'A sample company. The page and the counting are real; the people and their numbers are invented. ', plain('Open your own', () => leave())));
-  $('main').replaceChildren(...nodes);
+  $('main').replaceChildren(...keyNews(), ...nodes);
   centre($('menu'), $('menu').querySelector('[aria-current]'));
   centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'));
-  $('main').prepend(...keyNews());
 }
 
 export function go(id = view) {
@@ -94,7 +94,7 @@ export async function openSample() {
 }
 
 export function leave() {
-  if (!ctx.sample) ctx.space.forget();
+  if (!ctx.sample) { localStorage.removeItem(KEY); forgetSent(); }
   Object.assign(ctx, { space: null, sample: false });
   forgetPage(); forgetRules();
   history.replaceState(null, '', location.pathname);
