@@ -79,7 +79,7 @@ function yourData() {
 
 export function settings() {
   const own = company();
-  say('Lose that key and I can’t help you. Nobody can.', 'spying');
+  say(ctx.space.alone ? 'Just the two of us, then.' : 'Lose that key and I can’t help you. Nobody can.', 'spying');
   const name = input({ value: own.name, maxLength: 60 });
   const call = input({ value: own.call, maxLength: 30, inputMode: 'tel' });
   const problem = p('', 'problem');
@@ -90,6 +90,7 @@ export function settings() {
   key.setAttribute('aria-label', 'Your key');
   const wait = p('', 'problem');
   wait.setAttribute('role', 'alert');
+  const remove = ctx.sample ? null : sure('Delete everything', 'For good, for everybody. Sure?', async () => { await ctx.space.remove(); ctx.space.forget(); leave(); });
   return [
     head('Settings'),
     make('section', 'part opening', field('Your company', name), field('Your help desk’s number', call, 'It is on everybody’s card, one tap away.'),
@@ -100,15 +101,15 @@ export function settings() {
         return name.focus();
       })),
       p('Every phone shows Espejo in English or Spanish, whatever its owner chose. Only your own page and messages stay in the language you write them in.', 'fine')),
-    ctx.sample ? null : section('Your key', p('Whoever has it can see and change everything here. Give it only to the people who run this with you.'), key,
+    ctx.sample ? null : ctx.space.alone ? section('Where it lives', p('In this browser, locked, and nowhere else: this copy of Espejo has no server. When you have one, open a space there and put a copy of this one in it.')) : section('Your key', p('Whoever has it can see and change everything here. Give it only to the people who run this with you.'), key,
       actions(small('Show it', () => { key.value = keyLink(ctx.space.secret); }), copy('Copy it', () => keyLink(ctx.space.secret)), small('Print it', () => printKey(ctx.space.secret)))),
-    anotherKey(),
+    ctx.space.alone ? null : anotherKey(),
     yourData(),
-    section('Leaving', p(ctx.sample ? 'The sample only lives in this window.' : 'Close it on this computer and the space stays where it is: your key opens it again. Delete it, and every locked box goes from the server at once, with every team’s link.'),
+    ctx.space.alone ? section('Leaving', p('Delete it, and it is gone. Save a copy first if you may want it some day.'), actions(remove)) : section('Leaving', p(ctx.sample ? 'The sample only lives in this window.' : 'Close it on this computer and the space stays where it is: your key opens it again. Delete it, and every locked box goes from the server at once, with every team’s link.'),
       wait, actions(small(ctx.sample ? 'Leave the sample' : 'Close it on this computer', () => {
         if (ctx.space.rekeyed) { wait.textContent = 'There is a new key that nobody has kept, and this computer has the only copy. See to it first.'; return; }
         if (!ctx.sample) ctx.space.forget();
         leave();
-      }), ctx.sample ? null : sure('Delete everything', 'For good, for everybody. Sure?', async () => { await ctx.space.remove(); ctx.space.forget(); leave(); }))),
+      }), remove)),
   ];
 }

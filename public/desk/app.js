@@ -48,6 +48,9 @@ function draw() {
     const theirs = ctx.mine && view === 'rules';
     nodes.unshift(make('p', 'sample', `A sample company. ${theirs ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `,
       theirs ? plain('See its window', () => go('today')) : null, plain('Open your own', () => leave())));
+  } else if (ctx.space.alone && !['rules', 'settings'].includes(view)) {
+    nodes.unshift(make('p', 'sample', 'This copy of Espejo has no server. Your space is locked in this browser, and nobody else’s phone can join it. ',
+      Object.assign(make('a', '', 'See how one rings'), { href: '../app/#demo=staff' })));
   }
   $('main').replaceChildren(...keyNews(), ...nodes);
   centre($('menu'), $('menu').querySelector('[aria-current]'));
@@ -113,11 +116,13 @@ export async function openSample(rule = null, own = sampleCompany(ctx.map, ctx.p
 }
 
 export function leave() {
+  const theirs = ctx.sample && localStorage.getItem(KEY); // out of the sample and into the one they have
   if (!ctx.sample) { localStorage.removeItem(KEY); forgetSent(); }
   Object.assign(ctx, { space: null, sample: false, mine: null });
   forgetPage(); forgetRules(); forgetCampaign(); forgetDoors();
   history.replaceState(null, '', location.pathname);
-  welcome();
+  if (theirs) location.reload();
+  else welcome();
 }
 
 function welcome(problem) {

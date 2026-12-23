@@ -23,16 +23,16 @@ export function tryIt(changed) {
   let on = { id: null, place: 0 }; // the question on the screen
   let greeting = 0;
 
-  // In a company, a campaign with this text. In the sample, a phone that rings with it now. Back
-  // has to bring the text home as it is, so the address carries it.
+  // In a company, a campaign with this text. In the sample, or where no phone can join, one that rings
+  // with it now. Back has to bring the sample's text home as it is, so the address carries it.
   function ringIt() {
-    if (!ctx.sample) return big('Ring it on their phones', () => ringText(text.id));
+    if (!ctx.sample && !ctx.space.alone) return big('Ring it on their phones', () => ringText(text.id));
     const own = () => ownToLink({ text: text.text, asks: ringing(text) });
     const where = () => `${ctx.server}app/#demo=staff${own() ? `&own=${own()}` : ''}`;
     const link = Object.assign(make('a', 'answer big other', 'Ring it on their phones'), { href: where() });
     link.addEventListener('click', () => {
       link.href = where();
-      history.replaceState(null, '', text.id === ctx.mine ? `#sample=${pack(text.text)}${text.before ? `&was=${pack(text.before.text)}` : ''}` : '#sample');
+      if (ctx.sample) history.replaceState(null, '', text.id === ctx.mine ? `#sample=${pack(text.text)}${text.before ? `&was=${pack(text.before.text)}` : ''}` : '#sample');
     });
     return link;
   }

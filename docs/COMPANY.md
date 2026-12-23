@@ -45,7 +45,8 @@ first how it does with yours. It has no secrets to steal: it needs no key and co
 
 ## 3. A space for everybody
 
-The console (`/desk/`) and the phones (`/app/`) need the small server in this repository.
+The phones (`/app/`) need the small server in this repository. Without it the console (`/desk/`) still opens: your space is locked in that
+browser and nobody else can join it, which is enough to put your texts in and mend them.
 
 ```
 DATA_DIR=/var/lib/espejo SPACES=1 HOST=0.0.0.0 TRUST_PROXY=1 node server/index.js

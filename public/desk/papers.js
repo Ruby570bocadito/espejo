@@ -134,4 +134,4 @@ export async function report() {
   );
 }
 
-export const inviteLink = (team) => (ctx.sample ? `${ctx.server}app/#demo=${team.kind}` : linkFor(ctx.server, team));
+export const inviteLink = (team) => (ctx.sample || ctx.space.alone ? `${ctx.server}app/#demo=${team.kind}` : linkFor(ctx.server, team));

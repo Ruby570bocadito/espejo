@@ -18,7 +18,7 @@ export const keyLink = (secret) => `${ctx.server}desk/#k=${secret}`;
 const WHY = {
   offline: 'There is no connection right now.',
   closed: 'That key does not open anything here. If somebody has changed it, ask them for the new one.',
-  'nothing here': 'This copy of Espejo has no server behind it, so it cannot keep a space. Look around the sample, or run your own: one command, on your own machine.',
+  'nothing here': 'This copy of Espejo has no server behind it, so a key from somewhere else opens nothing here. You can open a space of your own: it stays in this browser.',
 };
 export const reason = (error) => WHY[error.message] ?? error.message;
 
@@ -32,7 +32,9 @@ function opener(name, call, tell) {
     try {
       await enter(newSecret(), newCompany({ name: theirs, call: call.value.trim() }));
       face.gaze(null);
-      keep();
+      // A key that opens nothing anywhere else is not worth keeping.
+      if (ctx.space.alone) ctx.go('today');
+      else keep();
     } catch (error) {
       go.disabled = false;
       tell(reason(error));
@@ -106,7 +108,7 @@ export function start(problem = '') {
     house,
     make('div', 'doorway',
       make('div', 'around', actions(sample), p('The lights are real: a small AI reads the texts in your browser. The people and their numbers are invented.', 'fine')),
-      make('div', 'opening', h2('Open your own'), form, askKey(tell), p('There is no account and no password. Everything you write is locked in this browser, with a key that only you have. The server keeps the locked box.', 'fine'))),
+      make('div', 'opening', h2('Open your own'), form, askKey(tell), p('There is no account and no password. Everything you write is locked in this browser, with a key that only you have. Only the locked box ever leaves it.', 'fine'))),
   ];
 }
 

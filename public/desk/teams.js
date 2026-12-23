@@ -28,7 +28,16 @@ export function invite(id) {
 
   const title = Object.assign(make('h2', '', team.name), { id: 'box-title' });
   box.setAttribute('aria-labelledby', title.id);
-  box.replaceChildren(
+  const remove = sure('Remove the team', 'Its numbers go too. Sure?', async () => {
+    await change((all) => { all.teams = all.teams.filter((one) => one.id !== id); });
+    done();
+  });
+  if (ctx.space.alone) box.replaceChildren(
+    make('header', 'top', title, button('Close', 'plain', done)),
+    make('div', 'invite', make('div', 'scan', code(link)), make('div', 'send', p('Nobody can join it here: phones need the small server that comes with Espejo. Scan this to see how one rings, with the sample company’s rules.'))),
+    make('footer', 'bottom', actions(remove)),
+  );
+  else box.replaceChildren(
     make('header', 'top', title, button('Close', 'plain', done)),
     make('div', 'invite',
       make('div', 'scan', code(link), p(ctx.sample ? 'Scan it: the app opens on your phone with this sample’s rules, and sends nothing.' : 'Whoever has this link is in the team. There are no accounts.', 'fine')),
@@ -42,10 +51,7 @@ export function invite(id) {
       actions(sure('Make a new link', 'The old one stops working. Sure?', async () => {
         await change((all) => { all.teams.find((one) => one.id === id).secret = newSecret(); });
         invite(id);
-      }), sure('Remove the team', 'Its numbers go too. Sure?', async () => {
-        await change((all) => { all.teams = all.teams.filter((one) => one.id !== id); });
-        done();
-      }))),
+      }), remove)),
   );
   if (!box.open) box.showModal();
   box.focus();
@@ -94,7 +100,7 @@ export function teams() {
     head(own.teams.length === 0 ? 'Who should it ring?' : `${many(own.teams.length, 'team')}, ${own.teams.reduce((sum, { people }) => sum + (people ?? 0), 0).toLocaleString('en-GB')} people.`,
       own.teams.length === 0 ? 'A team is a name and a link. Whoever opens the link is in it: you never have to upload a list of people.' : null),
     own.teams.length > 0 && make('ul', 'teams', ...own.teams.map(row)),
-    own.teams.length > 1 && actions(big('Print every poster', () => posters(own.teams, own.teams.map(inviteLink))),
+    own.teams.length > 1 && !ctx.space.alone && actions(big('Print every poster', () => posters(own.teams, own.teams.map(inviteLink))),
       small('Every link as a table (CSV)', () => save('espejo-links.csv', 'text/csv', csv([['Team', 'Link'], ...own.teams.map((team) => [team.name, inviteLink(team)])]))),
       plain('Send one message to everybody', () => ctx.go('campaigns'))),
     section(own.teams.length === 0 ? null : 'Add more', p('One on each line, or straight from a spreadsheet. Add how many people there are, if you know.'), box, found, actions(add)),
