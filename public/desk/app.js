@@ -144,7 +144,7 @@ async function lookAgain() {
   const before = JSON.stringify([ctx.space.state.results, ctx.space.state.reports]);
   // Somebody has changed the key: what is on the screen goes too.
   await ctx.space.refresh().catch((error) => { if (error.closed) location.reload(); });
-  if (JSON.stringify([ctx.space.state.results, ctx.space.state.reports]) !== before) draw();
+  if (JSON.stringify([ctx.space.state.results, ctx.space.state.reports]) !== before && !busy()) draw();
 }
 setInterval(lookAgain, 20_000);
 document.addEventListener('visibilitychange', async () => {
