@@ -4,12 +4,12 @@ import { today } from '../engine/practice.js';
 import { ownFromLink, ownId } from '../learn/own.js';
 import { getJson } from '../ui/dom.js';
 import { startCalls } from './call.js';
-import { readCode, readEntry, readLink } from './phone.js';
+import { isBare, readCode, readEntry, readLink } from './phone.js';
 import { $, big, doors, face, go, h1, make, p, phone, plain, problem, say, show, t } from './screen.js';
 import { joinSession, openSession } from './session.js';
 import { drawTabs, planReminders, privacy } from './tabs.js';
 
-const whyNot = ({ message }) => t(message === 'offline' ? 'linkOffline' : 'linkGone');
+const whyNot = ({ message }) => t({ offline: 'linkOffline', insecure: 'linkInsecure' }[message] ?? 'linkGone');
 
 export function startScreen() {
   const box = Object.assign(make('input'), { type: 'text', id: 'link', autocomplete: 'off', autocapitalize: 'none', enterKeyHint: 'go', spellcheck: false });
@@ -19,7 +19,7 @@ export function startScreen() {
     wrong.textContent = '';
     // The Android app carries its own pages: until it has a team, it knows of no server.
     if (code && window.EspejoPhone && !phone.state.team?.server) { wrong.textContent = t('codeNoPlace'); return; }
-    if (!code && !link) { wrong.textContent = t(half ? 'linkBroken' : 'codeOrLink'); return; }
+    if (!code && !link) { wrong.textContent = t(isBare(box.value) ? 'linkInsecure' : half ? 'linkBroken' : 'codeOrLink'); return; }
     enter.textContent = t('wait');
     try { await (link ? joinTeam(link) : joinSession(code)); } catch (error) { wrong.textContent = link ? whyNot(error) : error.message; }
     enter.textContent = t('join');
@@ -100,7 +100,7 @@ export async function arrive() {
     if (words.has('demo')) return await trySample(words.get('demo'), ownFromLink(words.get('own')));
     if (link) return await joinTeam(link);
   } catch (error) { return startAgain(link ? whyNot(error) : t('linkOffline')); }
-  if (words.has('t') || words.has('l')) return startAgain(t('linkBroken'));
+  if (words.has('t') || words.has('l')) return startAgain(t([words.get('l'), location.href].some(isBare) ? 'linkInsecure' : 'linkBroken'));
   if (words.has('r') && !code) return startAgain(t('codeOrLink'));
   if (!phone.state.met && phone.state.team && !code) return welcome();
   go(phone.state.met || phone.state.team ? 'today' : 'start');

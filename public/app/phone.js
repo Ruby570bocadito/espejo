@@ -23,6 +23,8 @@ export function readLink(text) {
   if (url.protocol === 'http:' && !LOCAL.test(url.hostname)) return null;
   return { server: new URL('..', url).href, secret };
 }
+// A whole link, and yet no phone can use it: without https there is nothing to open the box with.
+export const isBare = (text) => /\bhttp:\/\/[^\s#]+#t=[\w-]{22}/.test(text ?? '') && !readLink(text);
 export const readCode = (text) => /^[B-Z]{5}$/.exec((text ?? '').trim().toUpperCase())?.[0] ?? null;
 
 // The first screen has one box, and people put in it what they were given: either of the two.

@@ -46,6 +46,14 @@ test('nothing is asked about a rule with a way round, one left as it is, or one 
   assert.deepEqual(textOf('The office opens at eight. The cat is called Biscuit and sleeps on the printer.').asks, []);
 });
 
+test('a rule is asked about without the number of its list, and “no exceptions” is not always the answer', () => {
+  const text = '4.1 Never send a password by email.\n4.2 Nobody lends their badge to a colleague.\n4.3 Never open the side gate at night.\n4.4 Nobody shares the alarm code.\n4.5 Visitors wait at the desk until their host comes down.';
+  const { asks } = textOf(text);
+  assert.ok(asks.length >= 3 && asks.every(({ stem }) => !/^\d/.test(stem)), JSON.stringify(asks));
+  assert.equal(asks.filter(({ end }) => !end).length, 2);
+  assert.equal(new Set(asks.map(({ id }) => id)).size, asks.length);
+});
+
 test('a rule that lets somebody in is undone with “if”, never with “unless”', () => {
   const [ask] = closed('Never send money to a stranger. If you recognise the voice, it is fine.').asks;
   assert.equal(ask.first, true);
@@ -62,7 +70,7 @@ test('the sample carries the questions that the reader makes of its texts', () =
 });
 
 test('a phone gets the questions of the texts it is asked about, and a text that goes takes its weeks with it', () => {
-  const company = { ...newCompany({ name: 'Ostrel Bank' }), book: [textOf('Never lend the keys to a stranger.\nNever say the alarm code out loud.', 'Keys'), textOf('Visitors wait at the desk until their host comes down.', 'Visitors'), textOf('Nobody pays without two people.', 'Not in it')] };
+  const company = { ...newCompany({ name: 'Ostrel Bank' }), book: [textOf('Never lend the keys to a stranger.\nNever say the alarm code out loud.', 'Keys'), textOf('Visitors wait at the desk until their host comes down.', 'Visitors'), textOf('Nobody pays without two people.', 'Not in it')].map((text) => ({ ...text, phones: true })) };
   company.teams = [newTeam({ name: 'Head office', kind: 'staff' })];
   const [keys, visitors] = company.book;
   company.campaigns = [newCampaign(map, company, { kind: 'own', name: 'Ours', start: '2027-01-04', texts: [keys.id, visitors.id] })];

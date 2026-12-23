@@ -150,12 +150,15 @@ const NEXT = /^\s*(?:[.,;:!?)—–\n]|$|(?:and|or|but|before|then|so|by|when|if
 const DONE = { get: 'got', obtain: 'obtained', collect: 'collected', confirm: 'confirmed', check: 'checked', verify: 'verified', ask: 'asked', seek: 'asked for', tell: 'told', inform: 'told', notify: 'told', fill: 'filled', sign: 'signed', log: 'logged', record: 'recorded', write: 'written', note: 'noted', raise: 'raised', file: 'filed', send: 'sent', review: 'reviewed', match: 'matched', register: 'registered', request: 'asked for', complete: 'completed', do: 'done', look: 'looked', update: 'updated', enter: 'entered', report: 'reported', submit: 'submitted' };
 const DOES = new RegExp(`^(?:and|then|but)(?: then)? (${Object.keys(DONE).join('|')})\\b(?! (?:them|him|her) know)`, 'i');
 const LATER = /,?\s+(?:afterwards?|later(?: on)?|after(?:wards)?(?: .*)?|(?:up)?on (?:their|his|her|your|our) return|once .*|when(?:ever)? .*|as (?:they|soon|we|he|she) .*|if .*|(?:the )?(?:next|following) .*|(?:at|by|before|within|during|in|on) (?:the )?(?:end|close|day|week|month|morning|evening|afternoon|following|next|a |an |\d|one|two|three|monday|tuesday|wednesday|thursday|friday|saturday|sunday).*|retrospectively|in due course|tomorrow.*|the (?:day|week|morning) after)$/i;
+// "Checked the paperwork" alone is somebody's opinion: against what, comes right after.
+const OPINION = /^(?:checked|confirmed|verified|matched|reviewed|done)$/;
 function before(words) {
   const verb = DOES.exec(words);
   const when = verb && LATER.exec(words);
-  if (!when) return null;
-  const what = words.slice(verb[0].length, when.index).trim();
-  return what === '' ? null : `you have ${DONE[verb[1].toLowerCase()]} ${what}`;
+  const what = when ? words.slice(verb[0].length, when.index).trim() : '';
+  if (what === '') return [];
+  const done = DONE[verb[1].toLowerCase()];
+  return [`you have ${done} ${what}`, ...(OPINION.test(done) && !/\b(?:in|on|against|with) the\b/i.test(what) ? [`you have ${done} ${what} in the system`] : [])];
 }
 
 // Who has to answer, and does not: "If nobody comes down, …".
@@ -176,8 +179,9 @@ const lineAt = (text, at) => { const from = text.lastIndexOf('\n', at - 1) + 1; 
 export function repairs(text, hole, checks = 'people') {
   const lead = /^[\s,;:—–-]*/.exec(text.slice(hole.from, hole.to))[0].length;
   const mark = { from: hole.from + lead, to: hole.to };
-  const { shape } = hole;
   const words = text.slice(mark.from, mark.to);
+  // "Get the second signature on their return" comes late, whatever it was taken for.
+  const shape = hole.shape === 'theirs' && before(words.replace(/^(?!(?:and|then|but) )/i, 'and ')).length > 0 ? 'late' : hole.shape;
   const sentence = sentenceAt(text, mark.from);
   const line = text.slice(sentence.from, sentence.to);
   const theirs = typeof checks === 'object';
@@ -239,7 +243,7 @@ export function repairs(text, hole, checks = 'people') {
     if (ends && /^(?:and|with|but|then|while|though|although)\b/i.test(later)) {
       const body = text.slice(0, mark.from - and.trimStart().length).replace(/[\s,;]+$/, '').replace(NOW, '');
       // The check it already has, but before: "and get the second signature afterwards".
-      for (const done of new Set([check.before ?? before(later) ?? check.done, check.before ?? check.done])) found.push({ kind: 'instead', words: `but only after ${done}`, text: `${body}, but only after ${done}${text.slice(mark.to)}` });
+      for (const done of new Set(check.before ? [check.before] : [...before(later), check.done])) found.push({ kind: 'instead', words: `but only after ${done}`, text: `${body}, but only after ${done}${text.slice(mark.to)}` });
     }
     if (found.length === 0 || !theirs) found.push(...after(check.before ?? check.done));
   } else {

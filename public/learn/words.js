@@ -27,6 +27,7 @@ export const WORDS = {
   joinLabel: ['A link, or five letters', 'Un enlace, o cinco letras'],
   join: ['Go in', 'Entrar'],
   joinAlone: ['Try it on your own', 'Probarlo por mi cuenta'],
+  linkInsecure: ['That address is not secure, so this phone can’t open what is locked there. Ask for a link that starts with https.', 'Esa dirección no es segura, y este móvil no puede abrir lo que hay cerrado en ella. Pide un enlace que empiece por https.'],
   linkBroken: ['That link is not complete. Copy it again, to the last letter.', 'Ese enlace no está completo. Cópialo otra vez, hasta la última letra.'],
   codeOrLink: ['Paste the whole link, or type the five letters on the big screen.', 'Pega el enlace entero, o escribe las cinco letras de la pantalla grande.'],
   codeNoPlace: ['This app doesn’t know your company yet. Point your camera at the big screen, or open your team’s link first.', 'Esta aplicación aún no conoce a tu empresa. Apunta con la cámara a la pantalla grande, o abre antes el enlace de tu equipo.'],

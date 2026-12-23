@@ -4,6 +4,7 @@
 
 import { BOOK, forEye, waysRound } from '../engine/book.js';
 import { fetchEye } from '../engine/eye.js';
+import { twinOf } from '../engine/twin.js';
 import { company, ctx } from './ctx.js';
 
 export let eye = null;
@@ -29,7 +30,8 @@ export const readSlowly = async (one) => { await load(); if (!isRead(one)) await
 export const countOf = (one) => reads.get(keyOf(one))?.length ?? one.history?.at(-1)?.ways ?? null;
 const sum = (counts) => counts.reduce((all, count) => (all === null || count === null ? null : all + count), 0);
 export const leftIn = (list = book()) => sum(list.map(countOf));
-export const leftInPage = () => { const page = pageAsText(); return page ? reads.get(keyOf(page))?.length ?? null : 0; };
+// If the page is one of the texts too, it is already counted with them.
+export const leftInPage = () => { const page = pageAsText(); return page && !twinOf(company()) ? reads.get(keyOf(page))?.length ?? null : 0; };
 
 const everything = () => [...book(), pageAsText()].filter(Boolean);
 const counts = () => [...book().map(countOf), leftInPage()].join();

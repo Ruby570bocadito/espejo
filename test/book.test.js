@@ -8,7 +8,7 @@ import { isEnglish, proseOf } from '../public/engine/pages.js';
 import { stopwatch } from './clock.js';
 
 const eye = loadEye();
-const sample = SAMPLE.map(({ was, ...one }) => newText({ ...one, day: '2026-12-01' }));
+const sample = SAMPLE.map(({ was, ...one }) => newText({ ...one, phones: one.who === 'people', day: '2026-12-01' }));
 const named = (name) => sample.find((one) => one.name === name);
 
 test('the sample company’s rules have ways round them, and every one can be closed', () => {
@@ -113,7 +113,7 @@ test('the change in the sample is one the reader agrees with', () => {
 test('phones carry what people follow, never an agent’s instructions, and only what fits', () => {
   const carried = forPhones(sample).map(({ name }) => name);
   assert.deepEqual(carried, ['Visitors at reception', 'Paying suppliers', 'Keys and alarm']);
-  const huge = newText({ name: 'Huge', text: 'ñ'.repeat(BOOK.phones / 2 + 1), day: '2026-12-01' });
+  const huge = newText({ name: 'Huge', text: 'ñ'.repeat(BOOK.phones / 2 + 1), phones: true, day: '2026-12-01' });
   assert.equal(size(huge.text) > BOOK.phones, true);
   assert.deepEqual(forPhones([huge, named('Keys and alarm')]).map(({ name }) => name), ['Keys and alarm']);
   assert.deepEqual(changesForPhones([{ ...named('Refund assistant'), phones: true, changes: [{ day: '2026-12-01', from: 0 }] }]), []);

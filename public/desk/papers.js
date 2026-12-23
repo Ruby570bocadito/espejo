@@ -95,7 +95,7 @@ export async function report() {
   const kept = (id) => [first[id] ? `${share(first[id])}% of ${first[id].tried.toLocaleString('en-GB')}` : 'Not yet', counts[id] ? `${share(counts[id])}% of ${counts[id].tried.toLocaleString('en-GB')}` : 'Not yet'];
   const pending = Object.keys(questionsFor(ctx.map, own)).length;
   const written = leftIn() + leftInPage();
-  const onPage = pending > 0 ? `The page that is practised has not been checked: ${many(pending, 'question')} about it ${pending === 1 ? 'has' : 'have'} no answer yet.` : `If everybody does what the page they practise says, there ${paper > 1 ? 'are' : 'is'} ${some(paper, 'way in', 'ways in')} for somebody who pretends to be locked out. Counting only the rules that nine in ten people keep, ${inWords(practice)}.`;
+  const onPage = pending > 0 ? `The page that is practised has not been checked: ${many(pending, 'question')} about it ${pending === 1 ? 'has' : 'have'} no answer yet.` : `If everybody does what the page they practise says, the AI finds ${some(paper, 'way in', 'ways in')} for somebody who pretends to be locked out. Counting only the rules that nine in ten people keep, ${inWords(practice)}. It can miss things.`;
 
   out('report',
     h1(`${own.name}: practising against calls that lie`),

@@ -55,7 +55,7 @@ before(async () => {
 
   const company = newCompany({ name: 'Ostrel Bank', call: '+44 20 7946 0000' });
   const asks = [{ id: 'k1', stem: 'Never lend the spare keys', end: '', no: [0, 1] }];
-  company.book = [newText({ name: 'Keys', text: 'Never lend the spare keys.', day, asks }), { ...newText({ name: 'Board', text: 'The board meets on Monday.', day }), phones: false }];
+  company.book = [newText({ name: 'Keys', text: 'Never lend the spare keys.', phones: true, day, asks }), newText({ name: 'Board', text: 'The board meets on Monday.', day })];
   company.teams = [newTeam({ name: 'Night desk', kind: 'desk' })];
   company.campaigns = [newCampaign(map, company, { kind: 'own', name: 'In your own words', start: day, texts: [company.book[0].id] })];
   [team] = company.teams;

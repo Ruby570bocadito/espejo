@@ -164,6 +164,12 @@ export function askAgain(reading, before, after) {
   return asks;
 }
 
+// The text changed in one place. What is known about the other sentences still stands.
+export function newWords(page, text, more = {}) {
+  const [before, after] = [cutPage(page.text), cutPage(text)];
+  return { ...page, text, reading: carry(page.reading, before, after), asks: { ...moveAsks(page.asks ?? {}, before, after), ...askAgain(page.reading, before, after) }, ...more };
+}
+
 // Read again after an edit. Only the sentences that changed may change the answer:
 // anything else would be the readers changing their mind, not the page.
 export function settle(old, before, fresh, after) {

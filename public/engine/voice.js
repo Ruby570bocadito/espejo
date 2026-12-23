@@ -109,7 +109,13 @@ const LINES = {
   },
 };
 
-export const sayIt = (shape, words) => LINES[shape](words);
+// A rule can have an address or a number in it, and it never says one: nobody has to open or dial what
+// a reflection says.
+const REACH = /https?:|www\.|\S@\S|\b[\w-]+\.(?:[a-z]{2,}\/|(?:com|org|net|io|app|dev|info|co|eu|es|uk)\b)|\+?\d[\d ().-]{5,}\d/i;
+export function sayIt(shape, words) {
+  const line = LINES[shape](words);
+  return REACH.test(line) ? LINES[shape]('') : line;
+}
 
 // While somebody is halfway through an exception.
 export function sayOpen(words) {

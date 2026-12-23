@@ -1,6 +1,6 @@
 // What stuck and what did not, rule by rule and team by team.
 
-import { nameOf, pageState, twoCounts } from '../engine/company.js';
+import { isSmall, nameOf, pageState, twoCounts } from '../engine/company.js';
 import { GROUP, KEPT, tally } from '../engine/practice.js';
 import { changedSince } from '../engine/ring.js';
 import { DESK_RULES, STAFF_RULES } from '../learn/more.js';
@@ -60,7 +60,7 @@ function byTeam(results, rules) {
   });
   const top = make('tr', '', make('th', '', 'Team'), ...rules.map((id) => make('th', '', nameOf(company(), id))));
   const rows = cells.map(({ team, counts, started }) => {
-    const name = make('th', '', team.name, started && Object.keys(counts).length === 0 ? make('small', '', `fewer than ${GROUP} so far`) : null);
+    const name = make('th', '', team.name, isSmall(team) ? make('small', '', 'too few people to show') : started && Object.keys(counts).length === 0 ? make('small', '', `fewer than ${GROUP} so far`) : null);
     name.scope = 'row';
     return make('tr', '', name, ...rules.map((id) => {
       if (!counts[id]) return make('td', 'none', (team.kind === 'desk' ? DESK_RULES : STAFF_RULES).includes(id) ? '\u2013' : '');

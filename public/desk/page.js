@@ -5,14 +5,15 @@
 import { languageOf, pageState, questionsFor } from '../engine/company.js';
 import { closeAll, survey } from '../engine/book.js';
 import { waysIn } from '../engine/graph.js';
-import { applies, askAgain, carry, cutPage, emptyReading, fewest, moveAsks, PAGE, settle, writeRule } from '../engine/page.js';
+import { applies, carry, cutPage, emptyReading, fewest, moveAsks, newWords, PAGE, settle, writeRule } from '../engine/page.js';
 import { proseOf } from '../engine/pages.js';
 import { leave, lookBack } from '../engine/register.js';
 import { thenSays } from '../engine/then.js';
+import { twinOf, writePage } from '../engine/twin.js';
 import { RULES } from '../learn/more.js';
 import { change, company, ctx } from './ctx.js';
 import { actions, big, button, capital, choices, copy, date, door, doors, h2, head, inWords, make, p, plain, plural, say, small, textarea } from './parts.js';
-import { eye, isRead, pageAsText, readSlowly } from './reading.js';
+import { eye, isRead, load, pageAsText, readSlowly } from './reading.js';
 import { leaving, expire, noteLine } from './register.js';
 import { asItIs, rounds, wayRow } from './rules.js';
 import * as reader from '../ui/reader.js';
@@ -26,9 +27,10 @@ const nameOf = (id) => RULES[id]?.name[0] ?? ctx.map.habits[id].short;
 const ways = (page) => waysIn(ctx.map, pageState(ctx.map, { page })).length;
 
 // Every change is saved as it is made, and the phones get the new sentences.
-function put(page) {
+async function put(page) {
   const { page: before } = company();
   if (before) undo = [...undo, before].slice(-30);
+  if (twinOf(company())) await load();
   return change((own) => {
     const history = [...(own.page?.history ?? [])];
     if (Object.keys(questionsFor(ctx.map, { page })).length === 0) {
@@ -36,7 +38,7 @@ function put(page) {
       if (history.at(-1)?.day === ctx.day) history.pop();
       if (history.at(-1)?.ways !== now) history.push({ day: ctx.day, ways: now });
     }
-    own.page = { ...page, day: ctx.day, history: history.slice(-40) };
+    writePage(eye, own, { ...page, day: ctx.day, history: history.slice(-40) }, ctx.day);
     if (!before) own.language = languageOf(page.text);
   });
 }
@@ -52,7 +54,7 @@ async function read(text, problem) {
   // With nothing to read it, nobody knows yet what it says: that is not the same as silence.
   const byHand = { text, reading, said: old?.said ?? {}, fine: old?.fine ?? [], notes: old?.notes ?? {}, unread: true };
   editing = false;
-  if ((await reader.ready()) === 'no' || languageOf(text) !== 'en') return put(byHand);
+  if ((await reader.ready()) !== 'yes' || languageOf(text) !== 'en') return put(byHand); // it never downloads one by itself
 
   const stop = new AbortController();
   busy = { done: 0, all: 1, stop };
@@ -83,16 +85,26 @@ function write() {
   // It may already be among the texts of "Your rules".
   const known = page ? [] : (company().book ?? []).filter(({ who, text }) => who === 'people' && text.length <= PAGE.max);
   const from = known.length === 0 ? null : make('div', 'actions', p('One of yours:', 'fine'), ...known.slice(0, 8).map(({ name, text }) => plain(name, () => { box.value = text; box.focus(); box.setSelectionRange(0, 0); box.scrollTop = 0; })));
-  reader.ready().then((state) => {
+  const tell = (state) => {
     how.textContent = {
       yes: 'It is read on this computer, by the AI that comes with your browser. The text goes nowhere else.',
-      later: 'Your browser can read it on this computer, once it has downloaded its own AI. The text goes nowhere else.',
+      later: 'Our reader looks for sentences that somebody could get past, on this computer. Then it asks you whether the page has eleven rules. Your browser has an AI that can answer most of that for you, if you let it download it first: several gigabytes, once.',
       no: 'Our reader looks for sentences that somebody could get past, on this computer. Then it asks you whether the page has eleven rules. In Chrome on a computer, the AI of the browser can answer most of that for you.',
     }[state];
+    fetching.hidden = state !== 'later';
+  };
+  const fetching = plain('Download it', async () => {
+    fetching.disabled = true;
+    try { await reader.fetchIt((part) => { fetching.textContent = `Downloading: ${Math.floor(100 * part)}%`; }); } catch { problem.textContent = 'The browser could not download it. It works without it too.'; }
+    fetching.disabled = false;
+    fetching.textContent = 'Download it';
+    tell(await reader.ready());
   });
+  fetching.hidden = true;
+  reader.ready().then(tell);
   return [
     head(page ? 'Change the page.' : 'What does your help desk do when somebody is locked out?', 'The part about lost passwords, new phones and who may ask for them. Leave out names.'),
-    from, box, problem, actions(big(page ? 'Read it again' : 'Read it', () => read(box.value, problem)), page ? plain('Leave it as it was', () => { editing = false; ctx.draw(); }) : plain('We don’t have one: start from ours', () => starter())), how,
+    from, box, problem, actions(big(page ? 'Read it again' : 'Read it', () => read(box.value, problem)), page ? plain('Leave it as it was', () => { editing = false; ctx.draw(); }) : plain('We don’t have one: start from ours', () => starter())), how, fetching,
   ];
 }
 
@@ -130,11 +142,6 @@ function drawText(page, { habits, clues }, holes) {
 
 const linesOf = (page, numbers) => { const cut = cutPage(page.text); return numbers.map((n) => cut[n - 1]?.text).filter(Boolean); };
 
-// The text changed in one place. What is known about the other sentences still stands.
-function reword(page, text, more = {}) {
-  const [before, after] = [cutPage(page.text), cutPage(text)];
-  return { ...page, text, reading: carry(page.reading, before, after), asks: { ...moveAsks(page.asks ?? {}, before, after), ...askAgain(page.reading, before, after) }, ...more };
-}
 function withRule(page, id) {
   const { text, reading } = writeRule(ctx.map, page.text, page.reading, id);
   const { [id]: _, ...said } = page.said;
@@ -142,7 +149,7 @@ function withRule(page, id) {
   return { ...page, text, reading, said, asks };
 }
 // From a window of the building: one of its sentences written in another way, or left as it is.
-export const putPage = ({ text, ...left }) => { const { page: now } = company(); return put(text === undefined ? { ...now, ...left } : reword(now, text)); };
+export const putPage = ({ text, ...left }) => { const { page: now } = company(); return put(text === undefined ? { ...now, ...left } : newWords(now, text)); };
 const answered = (page, id) => { const { [id]: _, ...asks } = page.asks ?? {}; return asks; };
 
 function ruleRow(id, page, holds) {
@@ -186,7 +193,7 @@ function review() {
   else if (open === 0 && round === 0) say('I’ve read it four times. There’s nothing in it for me.', 'stuck');
   else say(open > 6 ? 'I like this page. Don’t touch it.' : round > 0 ? words.ways[0].says : 'Nearly. I only need one.', round > 0 && open <= 6 ? 'grin' : 'amused');
 
-  const undoOne = undo.length === 0 ? null : plain('Undo', () => { const last = undo.pop(); return change((own) => { own.page = last; }); });
+  const undoOne = undo.length === 0 ? null : plain('Undo', () => { const last = undo.pop(); return change((own) => writePage(eye, own, last, ctx.day)); });
   const asked = (way) => leaving(page, way, async (answer, line) => {
     const left = leave(page, way.words, answer, ctx.day);
     await readSlowly({ ...pageAsText(), ...left });
@@ -203,7 +210,7 @@ function review() {
     make('p', 'fine', make('mark', 'weak', 'Orange'), ' lets somebody in. ', make('mark', 'firm', 'Underlined'), ' stops them.'),
     actions(small('Change the text', () => { editing = true; ctx.draw(); }), copy('Copy it', page.text), pending.length > 0 ? undoOne : null),
     make('fieldset', 'field', make('legend', '', 'How it works at your company'), make('div', 'chips', ...Object.keys(DOORS).map(tick))));
-  const past = [round > 0 && h2(`${capital(inWords(round))} ${rounds(round)} its words`), round > 0 && make('ul', 'rules', ...words.ways.map((way) => wayRow({ ...way, then: thenSays(proseOf(page.text), way), note: noteLine(page, way) }, ({ text }) => put(reword(page, text)), asked(way)))), asItIs(page, words.left, again)].filter(Boolean);
+  const past = [round > 0 && h2(`${capital(inWords(round))} ${rounds(round)} its words`), round > 0 && make('ul', 'rules', ...words.ways.map((way) => wayRow({ ...way, then: thenSays(proseOf(page.text), way), note: noteLine(page, way) }, ({ text }) => put(newWords(page, text)), asked(way)))), asItIs(page, words.left, again)].filter(Boolean);
   if (pending.length > 0) {
     return [
       head(pending.length === 1 ? 'One question first.' : `${capital(inWords(pending.length))} questions first.`, page.unread ? 'Nobody has read the page for these rules yet, so nobody knows. Does it say them, with no exception? You answer, and then it counts.' : 'It is not sure what these sentences mean. You have the last word, and then it counts.'),
@@ -211,7 +218,7 @@ function review() {
     ];
   }
   const [first] = page.history ?? [];
-  const before = first && first.ways > open ? ` On ${date(first.day)} it left ${inWords(first.ways)}.` : '';
+  const before = first && first.ways > open ? ` On ${date(first.day)} this page left ${inWords(first.ways)} ${plural(first.ways)}.` : '';
   const canClose = words.ways.some(({ ways: list }) => list.some(({ gone }) => !gone));
   return [
     open > 0 ? head(`Your page leaves ${inWords(open)} ${plural(open)}.`, `${capital(inWords(size))} ${size === 1 ? 'sentence' : 'sentences'} would close ${open === 1 ? 'it' : 'every one of them'}. Fewer would not do: our code tried every smaller set.`)
@@ -219,7 +226,7 @@ function review() {
         : head('It finds no way in.', `Now people have to follow it.${before}`),
     doors(open, all, 'page'),
     actions(open > 0 ? big(`Write ${size === 1 ? 'it' : `those ${inWords(size)}`} in`, () => put(set.reduce(withRule, page)))
-      : round > 0 ? canClose && big('Close what it can', () => put(reword(page, closeAll(eye, pageAsText()))))
+      : round > 0 ? canClose && big('Close what it can', () => put(newWords(page, closeAll(eye, pageAsText()))))
         : big('Choose who practises it', () => ctx.go(company().teams.length > 0 ? 'campaigns' : 'teams')), undoOne),
     make('div', 'pageview', paper, make('div', 'part', ...past, h2('What it has to say'), make('ul', 'rules', ...missing.map((id) => ruleRow(id, page, false)), ...holding.map((id) => ruleRow(id, page, true))))),
     p('It assumes that one of your passwords has already leaked. The steps come from public advisories, not from your systems, so this does not measure your risk.', 'fine'),

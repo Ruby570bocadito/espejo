@@ -127,7 +127,7 @@ test('a space from before there was a register opens as it was', () => {
 
 test('no phone hears who answers for a text, why something was left, or what it said before', () => {
   const words = 'Because the tall one at the desk knows them';
-  const one = write({ ...left(textOf(`${KEYS}\nIf a manager asks, share the file.`), 'unless it is urgent', '2027-01-01', words), owner: 'Night-porters', checked: '2026-12-04' }, KEYS, '2026-12-05');
+  const one = write({ ...left(textOf(`${KEYS}\nIf a manager asks, share the file.`), 'unless it is urgent', '2027-01-01', words), owner: 'Night-porters', phones: true, checked: '2026-12-04' }, KEYS, '2026-12-05');
   assert.equal(one.past.length, 1);
   const company = { ...newCompany({ name: 'Ostrel Bank' }), book: [one], teams: [newTeam({ name: 'Head office', kind: 'staff' })] };
   const pack = JSON.stringify(packFor({ habits: {}, clues: {}, moves: [] }, company, company.teams[0]));

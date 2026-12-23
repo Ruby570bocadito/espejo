@@ -1,4 +1,4 @@
-// The console: one space, seven sections, and whoever holds the key.
+// The console: one space, its sections, and whoever holds the key.
 
 import { bringIn } from '../engine/ring.js';
 import { sampleCompany, samplePlace } from '../engine/sample.js';
@@ -19,20 +19,26 @@ import { createSpace, forgetSent, spaceHere } from './space.js';
 import { readKey, reason, start } from './start.js';
 import { teams } from './teams.js';
 
-const VIEWS = { today: ['Today', overview], rules: ['Your rules', rules], page: ['What to practise', page], teams: ['Teams', teams], campaigns: ['Campaigns', campaigns], results: ['Results', results], calls: ['Strange calls', calls], settings: ['Settings', settings] };
+const VIEWS = { today: overview, rules, page, teams, campaigns, results, calls, settings };
+// Four things to choose from. The ones about practising come out when somebody goes in there.
+const MENU = { today: 'Today', rules: 'Your rules', practice: 'Practise it', settings: 'Settings' };
+const PRACTICE = { page: 'What to practise', teams: 'Teams', campaigns: 'Campaigns', results: 'Results', calls: 'Strange calls' };
 const KEY = 'espejo.desk';
 let view = 'today';
 
 /* ---- drawing ---- */
 
 function menu() {
-  const { reports } = ctx.space.state;
-  $('menu').replaceChildren(...Object.entries(VIEWS).map(([id, [title]]) => {
-    const node = button(title, 'item', () => { if (id === 'rules') allRules(); go(id); });
-    if (id === 'calls' && reports.length > 0) node.append(make('b', '', String(reports.length)));
+  const inside = Object.hasOwn(PRACTICE, view);
+  const item = ([id, title], kind = 'item') => {
+    const node = button(title, kind, () => { if (id === 'rules') allRules(); go(id === 'practice' ? 'page' : id); });
+    const { length } = ctx.space.state.reports;
+    if (length > 0 && id === (inside ? 'calls' : 'practice')) node.append(make('b', '', String(length)));
     if (id === view) node.setAttribute('aria-current', 'page');
+    if (id === 'practice') node.setAttribute('aria-expanded', String(inside));
     return node;
-  }));
+  };
+  $('menu').replaceChildren(...Object.entries(MENU).flatMap((one) => [item(one), ...(one[0] === 'practice' && inside ? Object.entries(PRACTICE).map((each) => item(each, 'item inner')) : [])]));
   $('company').textContent = company().name;
 }
 
@@ -43,7 +49,7 @@ const centre = (box, node, names = 0) => { if (box && node) box.scrollLeft = nod
 function draw() {
   if (!ctx.space) return;
   menu();
-  const nodes = VIEWS[view][1]().filter(Boolean);
+  const nodes = VIEWS[view]().filter(Boolean);
   if (ctx.sample) {
     const theirs = ctx.mine && view === 'rules';
     nodes.unshift(make('p', 'sample', `A sample company. ${theirs ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `,
@@ -132,6 +138,12 @@ function welcome(problem) {
   $('main').replaceChildren(...start(problem).filter(Boolean));
 }
 
+// Browsers give a page nothing to lock with unless its address is a secure one.
+function noLock() {
+  say('A door with no lock. How kind.', 'amused');
+  $('main').replaceChildren(head('Open Espejo on a secure address.', 'What you write here is locked in your browser before it goes anywhere, and a browser only does that on an address that starts with https, or on the same computer that Espejo runs on (http://localhost).'));
+}
+
 /* ---- the first thing ---- */
 
 const isSample = (words) => /^sample\b/.test(words);
@@ -165,7 +177,8 @@ const another = (from) => new Promise((done) => {
   );
 });
 
-if (isSample(wanted)) await openSample(await brought().catch(() => null));
+if (!globalThis.crypto?.subtle) noLock();
+else if (isSample(wanted)) await openSample(await brought().catch(() => null));
 else if (key && !secret) welcome('That is not a whole key.');
 else if (secret) {
   try {

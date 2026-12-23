@@ -11,10 +11,10 @@ Once in a while, your own reflection is going to ring you on your phone and try 
 Open this on your phone:
 ${link}
 
-Nobody sees your answers: not your manager, and not us. We only see your team's total, and only once five people have answered.
+What you answer stays on your phone. We see your team's total, never who, and only from five answers on. The app says exactly what leaves your phone, and what its limits are.
 
 And if a real call ever feels wrong, hang up and ring the help desk${number ? `: ${number}` : ''}. You will never be in trouble for that.`,
-    chat: ({ link }) => `Your reflection wants to try and talk its way past you. Three minutes, all pretend, and nobody sees what you answer. Open it on your phone: ${link}`,
+    chat: ({ link }) => `Your reflection wants to try and talk its way past you. Three minutes, all pretend, and we only see totals. Open it on your phone: ${link}`,
     first: ({ company, start, number }) => `Hello,
 
 From ${start}, everybody at ${company} is going to practise something together: what to do when somebody rings and is not who they say they are.
@@ -35,7 +35,7 @@ What we will see: how many people in a team know each text, and only once five h
 What we will never see: who you are, what you chose, or whether you did it at all.
 
 If a rule makes no sense to you, tell us: we would rather change it${number ? `. The help desk is on ${number}` : ''}.`,
-    poster: { title: 'Your reflection wants a word.', lead: 'Three minutes on your phone. It rings, it lies, and you hang up. Nobody sees your answers.', step: 'Point your camera here', call: 'A real call feels wrong? Hang up, and ring us.' },
+    poster: { title: 'Your reflection wants a word.', lead: 'Three minutes on your phone. It rings, it lies, and you hang up. We only see totals, never who.', step: 'Point your camera here', call: 'A real call feels wrong? Hang up, and ring us.' },
     notice: 'Somebody is ringing people here and pretending to be the help desk. If it happens to you, hang up and ring us.',
   },
   es: {
@@ -47,10 +47,10 @@ De vez en cuando, tu propio reflejo te va a llamar al móvil e intentará conven
 Ábrelo en el móvil:
 ${link}
 
-Nadie ve lo que contestas: ni tu responsable, ni nosotros. Solo vemos el total del equipo, y solo cuando han contestado cinco personas.
+Lo que contestas se queda en tu móvil. Vemos el total del equipo, nunca quién, y solo a partir de cinco respuestas. La app dice exactamente qué sale de tu móvil y cuáles son sus límites.
 
 Y si una llamada de verdad te parece rara, cuelga y llama a soporte${number ? `: ${number}` : ''}. Nunca te va a pasar nada por hacerlo.`,
-    chat: ({ link }) => `Tu reflejo quiere intentar convencerte de algo. Son tres minutos, es todo de mentira y nadie ve lo que contestas. Ábrelo en el móvil: ${link}`,
+    chat: ({ link }) => `Tu reflejo quiere intentar convencerte de algo. Son tres minutos, es todo de mentira y solo vemos totales. Ábrelo en el móvil: ${link}`,
     first: ({ company, start, number }) => `Hola:
 
 A partir del ${start}, en ${company} vamos a practicar una cosa entre todos: qué hacer cuando llama alguien que no es quien dice ser.
@@ -71,7 +71,7 @@ Lo que veremos: cuántas personas de un equipo se saben cada texto, y solo cuand
 Lo que no veremos nunca: quién eres, qué elegiste, ni si lo has hecho.
 
 Si una regla no te cuadra, dínoslo: preferimos cambiarla${number ? `. Soporte está en el ${number}` : ''}.`,
-    poster: { title: 'Tu reflejo quiere hablar contigo.', lead: 'Tres minutos en el móvil. Llama, miente y tú cuelgas. Nadie ve lo que contestas.', step: 'Apunta aquí con la cámara', call: '¿Una llamada de verdad te parece rara? Cuelga y llámanos.' },
+    poster: { title: 'Tu reflejo quiere hablar contigo.', lead: 'Tres minutos en el móvil. Llama, miente y tú cuelgas. Solo vemos totales, nunca quién.', step: 'Apunta aquí con la cámara', call: '¿Una llamada de verdad te parece rara? Cuelga y llámanos.' },
     notice: 'Alguien está llamando a gente de aquí y dice que es de soporte. Si te pasa, cuelga y llámanos.',
   },
 };

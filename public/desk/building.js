@@ -5,6 +5,7 @@ import { survey } from '../engine/book.js';
 import { isEnglish, proseOf } from '../engine/pages.js';
 import { leave, lookBack, noteOf } from '../engine/register.js';
 import { thenSays } from '../engine/then.js';
+import { twinOf, writePage, writeText } from '../engine/twin.js';
 import { floorsOf, HOUSE, isLit, kept, since, windowsOf } from '../engine/windows.js';
 import { POSES } from '../ui/mirror.js';
 import { person, REST, stand } from '../ui/person.js';
@@ -103,8 +104,8 @@ async function goBack() {
   await ctx.space.change((own) => {
     const at = own.book.findIndex((one) => one.id === id);
     if ((id === PAGE ? own.page : own.book[at])?.text !== text) throw new Error('Somebody else changed this text.');
-    if (id === PAGE) own.page = old;
-    else own.book[at] = old;
+    if (id === PAGE) writePage(eye, own, old, ctx.day);
+    else { writeText(eye, own, at, { text: old.text, fine: old.fine, notes: old.notes }, ctx.day); own.book[at] = old; }
   });
   ctx.draw();
   say('I’d left my coat in there.', 'amused');
@@ -248,7 +249,7 @@ async function readAhead({ house, floors, mine, told, pause }) {
 }
 
 const textFloor = (one) => ({ id: one.id, one, name: one.name, count: countOf(one) ?? 0, open: () => { showText(one.id); ctx.go('rules'); }, save: (values) => put(one.id, values, one.text) });
-const pageFloor = (one) => ({ id: PAGE, one, name: 'Help desk page', count: countOf(one) ?? 0, open: () => ctx.go('page'), save: putPage });
+const pageFloor = (one, name = 'Help desk page') => ({ id: PAGE, one, name, count: countOf(one) ?? 0, open: () => ctx.go('page'), save: putPage });
 
 function roofOf(legend) {
   const sign = make('p', 'sign');
@@ -292,9 +293,10 @@ export function catchUp() {
 // many, and what to say about them; null without a page.
 export function building(street, rest, told) {
   const page = pageAsText();
+  const twin = twinOf(company()); // the page is one of the texts too: one floor is enough
   const looking = $('main').querySelector('.house') !== null;
-  const { floors, rest: others } = floorsOf(book().map(textFloor), HOUSE.floors - (page ? 1 : 0), looking ? order : []);
-  if (page) floors.push(pageFloor(page));
+  const { floors, rest: others } = floorsOf(book().filter((one) => one !== twin).map(textFloor), HOUSE.floors - (page ? 1 : 0), looking ? order : []);
+  if (page) floors.push(pageFloor(page, twin?.name));
   if (!seen.has(ctx.space)) seen.set(ctx.space, ctx.sample ? outside : new Map());
   const ready = floors.every(({ one }) => isRead(one));
   const lit = floors.some(({ count }) => count > 0);

@@ -12,6 +12,7 @@ import { isEnglish, isFine, proseOf } from './pages.js';
 import { plainWords } from './ways.js';
 
 const EACH = 6; // questions that one text can give
+const FLAT = 3; // and how many of them can end right there: with more, "no exceptions" is always right
 const [SHORT, LONG] = [5, 40]; // words of a sentence that somebody can be asked about on a phone
 
 const OPENS = '(?:unless|except(?: when| if| for)?|if|when|once|after|until|provided(?: that)?|as long as)';
@@ -29,7 +30,8 @@ const HANGING = /^(?:it|its|they|their|them|he|she|his|her|this|that|these|those
 const GOES_ON = /^(?:if|once|when|unless|except|but|only|otherwise)\b/i;
 
 const count = (words) => (words ? words.split(' ').length : 0);
-const tidy = (words) => words.replace(/\s+/g, ' ').trim();
+// In one line, and without the number that it has in its list.
+const tidy = (words) => words.replace(/\s+/g, ' ').trim().replace(/^\d{1,2}(?:\.\d{1,2})*[.)]? (?=\p{Lu})/u, '');
 const bare = (words) => words.replace(/^[\s,;:(\u2014\u2013-]+|[\s,;:.!)]+$/g, '');
 // What the console would show of a rule, sure or less sure: the same bar for both.
 const shownOf = (holes) => holes.filter(({ score }) => score >= DOUBT);
@@ -85,7 +87,7 @@ export function gapOf({ text, from, to, now }) {
   const part = (words) => bare(words.slice(head, words.length - tail).join(' '));
   const [was, end] = [part(old), part(next)];
   if (head < 3 || count(was) < 2 || count(was) > 14 || count(end) > 14 || !plainWords(was).includes(plainWords(text.slice(from, to)))) return null;
-  return { whole: now, stem: bare(next.slice(0, head).join(' ')), end, rest: tail ? ` ${next.slice(next.length - tail).join(' ')}` : '', was };
+  return { whole: tidy(now), stem: bare(next.slice(0, head).join(' ')), end, rest: tail ? ` ${next.slice(next.length - tail).join(' ')}` : '', was };
 }
 
 // The rule with other words in the gap, as it would be written.
@@ -102,7 +104,7 @@ export function asksOf(eye, one) {
   const found = [];
   const add = (ask, shape = null) => {
     const id = idOf(ask.whole);
-    if (found.length >= EACH || found.some((other) => other.id === id) || holesIn(ask.whole).length > 0) return;
+    if (found.length >= EACH || found.some((other) => other.id === id) || (!ask.end && found.filter(({ end }) => !end).length >= FLAT - (found.some(({ end }) => end) ? 1 : 0)) || holesIn(ask.whole).length > 0) return;
     if (ask.was && !falls(ask, ask.was)) delete ask.was;
     const fits = ENDINGS.map((ending, at) => ({ ...ending, at })).filter((ending) => (ending.shape ? ending.shape === shape && OPENER.test(ending.words) === OPENER.test(ask.was ?? '') : ask.first || !ask.rest)
       && !ending.not?.test(ask.whole) && (ending.only?.test(ask.whole) ?? true) && plainWords(ending.words) !== plainWords(ask.was ?? '') && falls(ask, wrongly(ask, ending.words)));

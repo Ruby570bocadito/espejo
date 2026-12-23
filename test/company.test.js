@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fingerprint, isSecret, newSecret, toBytes, toText, unlock } from '../public/engine/vault.js';
 import { createApi, createLimiter } from '../server/api.js';
@@ -39,6 +42,13 @@ test('a secret opens the same box anywhere, and nothing else does', async () => 
   await assert.rejects(here.open(box.slice(0, -2) + (box.endsWith('AA') ? 'BB' : 'AA')), 'a box that was touched does not open');
   await assert.rejects(unlock('short'));
   assert.notEqual(await here.seal({ a: 1 }), await here.seal({ a: 1 }), 'the same words never look the same twice');
+});
+
+test('on a page without https it says why nothing opens', async () => {
+  const real = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  const secret = newSecret();
+  Object.defineProperty(globalThis, 'crypto', { configurable: true, value: { getRandomValues: () => {} } });
+  try { await assert.rejects(unlock(secret), /^Error: insecure$/); } finally { Object.defineProperty(globalThis, 'crypto', real); }
 });
 
 test('the server never holds a word, a key or a proof', async () => {
@@ -117,12 +127,13 @@ test('nobody’s answer is shown without four others, and never one at a time', 
   const night = await team();
   const kept = await night.keys.label('week 1 kept');
   const round = await night.keys.label('week 1');
-  const seen = () => store.results(space.id)[night.keys.id].rounds[round];
+  const seen = () => store.results(space.id)[night.keys.id].rounds[round] ?? { people: 0, marks: {} };
   for (let person = 1; person <= 12; person += 1) {
     assert.equal((await night.say('/answers', await answerOf(night, 'week 1', person % 2 ? ['kept'] : []))).body.result, 'counted');
     const shown = Math.floor(person / GROUP) * GROUP;
     assert.equal(seen().people, shown);
-    assert.equal('waiting' in seen(), false, 'and it does not say that somebody is waiting');
+    assert.deepEqual(Object.keys(seen()).sort(), ['marks', 'people'], 'and it does not say that somebody is waiting');
+    assert.equal(Object.keys(store.results(space.id)[night.keys.id].rounds).length, person < GROUP ? 0 : 1, 'nor that somebody has started');
     assert.equal(seen().marks[kept] ?? 0, Math.ceil(shown / 2), `after ${person}`);
   }
 });
@@ -215,4 +226,22 @@ test('a phone hears about the next question as soon as it is there', async () =>
   const last = ask('GET', `/${code}`, { seen: String((await ask('GET', `/${code}`)).body.version) });
   assert.equal((await ask('DELETE', `/${code}`, { proof: key })).status, 204);
   assert.equal((await last).status, 404);
+});
+
+test('what is deleted does not stay in the file next to the database', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'espejo-gone-'));
+  const store = openStore(join(folder, 'espejo.db'));
+  try {
+    const { space, call, team } = await company({ store });
+    const { keys, say } = await team();
+    const box = await keys.seal({ said: 'A man in a grey van' });
+    await say('/reports', { box });
+    const kept = () => readdirSync(folder).some((name) => readFileSync(join(folder, name), 'latin1').includes(box));
+    assert.ok(kept());
+    assert.equal((await call('DELETE', `/spaces/${space.id}`)).status, 204);
+    assert.ok(!kept(), 'the locked box is still there');
+  } finally {
+    store.close();
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

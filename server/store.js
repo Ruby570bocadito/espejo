@@ -42,6 +42,12 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
     }
   }
 
+  // What was deleted stays in the file next to this one until it is written over. This writes it over now.
+  const forgotten = (done) => {
+    if (done) db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+    return done;
+  };
+
   // A name that was used once is never used again: whoever kept an old key could wait behind it
   // for somebody who still has the old link.
   const isGone = (id) => one('SELECT id FROM gone WHERE id = ?', id) !== undefined;
@@ -59,12 +65,12 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
     saveSpace: (id, box, version) => run('UPDATE spaces SET box = ?, version = version + 1, day = ? WHERE id = ? AND version = ?', box, today(), id, version) === 1,
     // Another key: the space goes to another name with its teams and all they have, or nothing
     // moves. With `renew` the teams stay behind, and their links go with the old name.
-    moveSpace: (old, { id, print, box, version, renew }) => together(() => {
+    moveSpace: (old, { id, print, box, version, renew }) => forgotten(together(() => {
       if (one('SELECT version FROM spaces WHERE id = ?', old)?.version !== version || !add(id, print, box, version + 1)) return false;
       if (!renew) run('UPDATE teams SET space = ? WHERE space = ?', id, old);
       return bury(old);
-    }),
-    dropSpace: (id) => together(() => bury(id)),
+    })),
+    dropSpace: (id) => forgotten(together(() => bury(id))),
 
     team: (id) => one('SELECT space, proof, box FROM teams WHERE id = ?', id),
     saveTeam: (space, id, proof, box) => together(() => {
@@ -75,11 +81,11 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
       return run('INSERT INTO teams (id, space, proof, box) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET proof = excluded.proof, box = excluded.box', id, space, proof, box) === 1;
     }),
     // A link that was taken back opens nothing ever again, whoever has a copy of it.
-    dropTeam: (space, id) => together(() => {
+    dropTeam: (space, id) => forgotten(together(() => {
       if (run('DELETE FROM teams WHERE id = ? AND space = ?', id, space) !== 1) return false;
       run('INSERT INTO gone (id) VALUES (?) ON CONFLICT DO NOTHING', id);
       return true;
-    }),
+    })),
 
     // One phone, one answer per round. Answers wait until there are five of them and are
     // then added all at once, so watching the numbers never tells you what one person did.
@@ -100,7 +106,7 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
     // that goes up by one, whoever watches it would know that one person has just answered.
     results(space) {
       const teams = Object.fromEntries(all('SELECT id FROM teams WHERE space = ?', space).map(({ id }) => [id, { rounds: {}, reports: 0 }]));
-      for (const { team, round, shown } of all('SELECT r.* FROM rounds r JOIN teams t ON t.id = r.team WHERE t.space = ?', space)) teams[team].rounds[round] = { people: shown, marks: {} };
+      for (const { team, round, shown } of all('SELECT r.* FROM rounds r JOIN teams t ON t.id = r.team WHERE t.space = ? AND r.shown > 0', space)) teams[team].rounds[round] = { people: shown, marks: {} };
       for (const { team, round, mark, shown } of all('SELECT m.team, m.round, m.mark, m.shown FROM marks m JOIN teams t ON t.id = m.team WHERE t.space = ? AND m.shown > 0', space)) teams[team].rounds[round].marks[mark] = shown;
       for (const { team, n } of all('SELECT p.team, count(*) AS n FROM reports p JOIN teams t ON t.id = p.team WHERE t.space = ? GROUP BY p.team', space)) teams[team].reports = n;
       return teams;
@@ -111,13 +117,15 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
       return run('INSERT INTO reports (team, box, day) VALUES (?, ?, ?)', team, box, today()) === 1;
     }),
     reports: (space) => all('SELECT p.n, p.team, p.box, p.day FROM reports p JOIN teams t ON t.id = p.team WHERE t.space = ? ORDER BY p.n DESC', space),
-    dropReport: (space, n) => run('DELETE FROM reports WHERE n = ? AND team IN (SELECT id FROM teams WHERE space = ?)', n, space) === 1,
+    dropReport: (space, n) => forgotten(run('DELETE FROM reports WHERE n = ? AND team IN (SELECT id FROM teams WHERE space = ?)', n, space) === 1),
 
     // Spaces nobody has touched in over a year go, with everything in them.
-    sweep: () => together(() => {
-      run('DELETE FROM reports WHERE day < ?', today() - LIMITS.reportDays);
-      return all('SELECT id FROM spaces WHERE day < ?', today() - LIMITS.spaceDays).filter(({ id }) => bury(id)).length;
-    }),
+    sweep() {
+      const [calls, gone] = together(() => [run('DELETE FROM reports WHERE day < ?', today() - LIMITS.reportDays),
+        all('SELECT id FROM spaces WHERE day < ?', today() - LIMITS.spaceDays).filter(({ id }) => bury(id)).length]);
+      forgotten(calls + gone > 0);
+      return gone;
+    },
     close: () => db.close(),
   };
 }

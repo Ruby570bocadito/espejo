@@ -37,8 +37,10 @@ way round, 0 if it found none, 2 if it could not read, or if there was nothing t
 To keep a line as it is, write "espejo: fine" in a comment on it or just above it.`;
 
 const TEXT = new Set(['.md', '.mdx', '.txt', '.rst', '.adoc', '.prompt', '.mdc']);
-// Files that an AI agent follows by habit; everything else is taken as written for people.
-export const forAgents = (name) => /(?:^|[\\/])(?:agents|claude|gemini|copilot-instructions|skill|system[-_ ]?prompt)[^\\/]*\.\w+$|\.(?:prompt|mdc)(?:\.\w+)?$|(?:^|[\\/])\.(?:cursor|claude|windsurf)[\\/]/i.test(name);
+// Files that an AI agent follows by habit, or that start by telling it what it is; everything else is
+// taken as written for people.
+const TOLD = /(?:^|\n)\W*(?:you are|you[’']re|act as)\b[^.\n]{0,80}\b(?:assistant|agent|(?:chat)?bot|copilot|ai|model)\b/i;
+export const forAgents = (name, text = '') => TOLD.test(text.slice(0, 600)) || /(?:^|[\\/])(?:agents|claude|gemini|copilot-instructions|skill|system[-_ ]?prompt)[^\\/]*\.\w+$|\.(?:prompt|mdc)(?:\.\w+)?$|(?:^|[\\/])\.(?:cursor|claude|windsurf)[\\/]|[-_ ](?:agent|assistant|bot)\.\w+$/i.test(name);
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'vendor']);
 
 export function loadEye() {
@@ -176,7 +178,7 @@ async function main(args) {
         if (why || !source.trim() || !isEnglish(proseOf(source))) { left.push(`${name} (${why ?? (source.trim() ? 'not in English' : 'empty')})`); continue; }
         if (word && what === 'fix') { left.push(`${name} (a Word document: "check" says what to write, and you write it)`); continue; }
         done += 1;
-        const how = { sure, agent: flags.has('--agent') || forAgents(name) };
+        const how = { sure, agent: flags.has('--agent') || forAgents(name, source) };
         const all = check(eye, source, how);
         const holes = await opened(file, all, how);
         known += all.length - holes.length;

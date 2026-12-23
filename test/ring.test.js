@@ -27,7 +27,7 @@ test('a text says why it cannot ring, and says nothing when it can', () => {
   const [visitors, , agent] = SAMPLE.map((one) => newText({ ...one, day: DAY }));
   assert.equal(whyNot(visitors, 2), '', 'its other rules can be asked while it has ways round');
   assert.match(whyNot(agent, 3), /AI agent/);
-  assert.match(whyNot({ ...visitors, phones: false }), /not on their phones/);
+  assert.equal(visitors.phones, false, 'nobody has put it on the phones yet: a campaign does');
   assert.match(whyNot({ ...visitors, text: 'Nunca des la contraseña a nadie por teléfono, salvo que sea urgente.' }), /English/);
   assert.match(whyNot({ ...visitors, quiet: visitors.asks.map(({ id }) => id) }), /You said/);
   const open = noted(eye, null, newText({ name: 'One', text: FRIDAY, day: DAY }), DAY);

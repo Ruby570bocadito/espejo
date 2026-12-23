@@ -1,12 +1,13 @@
 // Every text that people or AI agents follow at this company. You change it here and the
 // reflection reads along; the phones get the new words when you stop.
 
-import { BOOK, closeAll, forEye, forPhones, inParts, isForAgents, newText, noted, readsAs, size, survey, trimPast } from '../engine/book.js';
+import { BOOK, closeAll, forEye, forPhones, inParts, isForAgents, newText, noted, readsAs, size, survey } from '../engine/book.js';
 import { isEnglish, proseOf } from '../engine/pages.js';
 import { isDue, leave, lookBack, lookedAt } from '../engine/register.js';
 import { whyNot, withAsks } from '../engine/ring.js';
 import { STARTERS } from '../engine/starters.js';
 import { thenSays } from '../engine/then.js';
+import { writeText } from '../engine/twin.js';
 import { isWord, wordText } from '../engine/word.js';
 import { createWriter } from '../ui/writer.js';
 import { change, company, ctx } from './ctx.js';
@@ -34,10 +35,9 @@ const WHO = { people: 'People follow it', agent: 'An AI agent follows it' };
 export const put = (id, values, base) => ctx.space.change((own) => {
   const at = own.book.findIndex((one) => one.id === id);
   if (at < 0) throw new Error('Somebody took this text away. Copy what you wrote before you leave.');
-  const one = own.book[at];
-  if (base !== undefined && one.text !== base) throw Object.assign(new Error('Somebody else changed this text.'), { theirs: one.text });
-  own.book[at] = noted(eye, one, { ...one, ...values }, ctx.day);
-  trimPast(own.book);
+  const { text } = own.book[at];
+  if (base !== undefined && text !== base) throw Object.assign(new Error('Somebody else changed this text.'), { theirs: text });
+  writeText(eye, own, at, values, ctx.day);
 });
 
 /* ---- all of them ---- */
@@ -368,7 +368,7 @@ function single(one) {
   const phones = Object.assign(make('input'), { type: 'checkbox', checked: one.phones });
   phones.setAttribute('role', 'switch');
   phones.addEventListener('change', () => put(one.id, { phones: phones.checked }).then(onward));
-  const who = chips('who', 'radio', 'Who follows it?', { people: 'People', agent: 'An AI agent' }, [one.who], async (value) => { await keep(); await put(one.id, { who: value, phones: value === 'people' }); ctx.draw(); });
+  const who = chips('who', 'radio', 'Who follows it?', { people: 'People', agent: 'An AI agent' }, [one.who], async (value) => { await keep(); await put(one.id, { who: value, phones: false }); ctx.draw(); });
   const owner = input({ value: one.owner ?? '', maxLength: 60 });
   owner.addEventListener('change', () => retell({ owner: owner.value.trim() }));
   // Somebody read it again and nothing had to change. It is in front only when it is due.
@@ -386,7 +386,7 @@ function single(one) {
     make('div', 'pageview', make('div', 'said', sheet, tools, kept, make('p', 'fine', make('mark', 'weak', 'Orange'), ' is a way round. ', make('mark', 'firm', 'Underlined'), ' is a check that somebody has to pass. It can miss things: you have the last word.')),
       make('div', 'part reads', title, holes, trying.node, next, maybe, asis,
         cannot(one) ? p('The reader learned English only, so it cannot say anything about this text. People can still carry it on their phones.', 'fine') : null,
-        one.who === 'people' ? make('label', 'switch', make('span', '', 'Carry it on their phones', make('small', '', 'So that people can look it up while a stranger is waiting.')), phones) : null,
+        one.who === 'people' ? make('label', 'switch', make('span', '', 'Carry it on their phones', make('small', '', 'So that people can look it up while a stranger is waiting. Whoever has a team’s link can read it too.')), phones) : null,
         once,
         make('details', 'maybe', make('summary', '', 'Its name, and who follows it or answers for it'), field('What is it called?', name), who, field('Who answers for it?', owner, 'A role, like “Facilities”, and never a person’s name.'), due ? null : renew,
           actions(sure('Take this text away', 'Yes, take it away', () => { shown = null; drafts.drop(one.id); return change((own) => { own.book = own.book.filter(({ id }) => id !== one.id); }); }))))),

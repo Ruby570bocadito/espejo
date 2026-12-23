@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createPhone, linesOf, placeOf, placesOf, readCode, readEntry, readLink, ruleWith, search, spoilOwn, spoilRule } from '../public/app/phone.js';
+import { createPhone, isBare, linesOf, placeOf, placesOf, readCode, readEntry, readLink, ruleWith, search, spoilOwn, spoilRule } from '../public/app/phone.js';
 import { newText, SAMPLE } from '../public/engine/book.js';
 import { linkFor, newCampaign, newCompany, newTeam, packFor, readResults, sentenceFor, twoCounts } from '../public/engine/company.js';
 import { cutPage, mergeReadings } from '../public/engine/page.js';
@@ -68,6 +68,7 @@ test('a link is found inside a message, and anything less than a whole one is re
   assert.equal(readLink(link.replace('https:', 'http:')), null, 'not without encryption');
   assert.ok(readLink(link.replace('https://espejo.example', 'http://localhost:4180')), 'except on this same computer');
   for (const text of ['', null, 'hello', 'https://espejo.example/app/', 'javascript:alert(1)#t=' + team.secret]) assert.equal(readLink(text), null);
+  assert.ok(isBare(link.replace('https:', 'http:')) && !isBare(link) && !isBare(link.slice(0, -1)), 'and it says why');
   assert.equal(readCode(' bcdfg '), 'BCDFG');
   assert.equal(readCode('BCDF'), null);
 });
@@ -114,6 +115,10 @@ test('from the link to the company’s numbers, five phones later', async () => 
   for (const rule of Object.keys(first.rules)) assert.deepEqual(first.rules[rule], { tried: 5, kept: 4 });
   const after = twoCounts(map, company, await results());
   assert.equal(after.weak.length, 2, 'four in five is not enough');
+  nights.people = 4;
+  const [{ rounds: [small] }] = await results();
+  assert.equal(small.people, 0, 'in a team of four, the figures are somebody’s');
+  assert.ok(Object.values(small.rules).every(({ tried }) => tried === 0));
 });
 
 test('the same phone cannot be followed from one week to the next, nor count twice', async () => {
@@ -206,7 +211,7 @@ const asking = (...ids) => ids.map((id) => ({ id, stem: `Rule ${id}`, end: '', n
 async function ownWorld(texts, day = '2027-01-05') {
   const all = await world();
   const { company, phone, publish } = all;
-  company.book = Object.entries(texts).map(([name, asks]) => newText({ name, text: `${name}.`, day: '2027-01-04', asks }));
+  company.book = Object.entries(texts).map(([name, asks]) => newText({ name, text: `${name}.`, phones: true, day: '2027-01-04', asks }));
   company.campaigns = [newCampaign(map, company, { kind: 'own', name: 'Ours', start: '2027-01-04', texts: company.book.map(({ id }) => id) })];
   await publish();
   const kept = new Map();
@@ -422,7 +427,7 @@ test('whoever follows the link to a rule they have just written hears that one, 
 
 test('a link taken back takes the company’s texts off the phone, and a bad connection takes nothing', async () => {
   const { company, drop, network, phone, publish } = await world();
-  company.book = [newText({ name: 'Paying suppliers', text: 'A new account number is checked by phone.', who: 'people', day: '2027-01-04' })];
+  company.book = [newText({ name: 'Paying suppliers', text: 'A new account number is checked by phone.', who: 'people', phones: true, day: '2027-01-04' })];
   company.notice = { id: 'n', day: '2027-01-05', text: 'Somebody is ringing branches today.' };
   await publish();
   const kept = new Map();
@@ -457,7 +462,7 @@ test('a link taken back takes the company’s texts off the phone, and a bad con
 
 test('a search looks in the rules of the calls and in the texts, in the phone’s language', async () => {
   const { company } = await world();
-  company.book = [newText({ name: 'Visitors at reception', text: 'Everybody signs in. Nobody goes past reception alone.', who: 'people', day: '2027-01-04' })];
+  company.book = [newText({ name: 'Visitors at reception', text: 'Everybody signs in. Nobody goes past reception alone.', who: 'people', phones: true, day: '2027-01-04' })];
   const pack = packFor(map, company, company.teams[0]);
   const [english, spanish] = [0, 1].map((which) => (pair) => pair[which]);
   const { rules: [own, ...others], texts } = search(pack, 'approve', english);

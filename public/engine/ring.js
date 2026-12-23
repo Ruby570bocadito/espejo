@@ -9,18 +9,18 @@ import { MINE } from './sample.js';
 // A rule that somebody was writing on the front page. If it comes with how it was while it had
 // a way round, that is closed here, so that the question can quote their own exception.
 export function bringIn(eye, { text, was = '' }, day) {
-  const first = noted(eye, null, newText({ name: MINE, text: was || text, day }), day);
+  const first = noted(eye, null, newText({ name: MINE, text: was || text, phones: true, day }), day);
   return was ? noted(eye, first, { ...first, text }, day) : first;
 }
 
 // Texts that were saved before there were questions get theirs the first time somebody asks.
 export const withAsks = (eye, text) => (text.asks ? text : { ...text, asks: asksOf(eye, text) });
 
-// Why nobody can be asked about a text that has `ways` round it, or nothing if they can.
+// Why nobody can be asked about a text that has `ways` round it, or nothing if they can. A campaign
+// puts the texts that it asks about on the phones.
 export function whyNot(text, ways = 0) {
   if (text.who !== 'people') return 'An AI agent follows it';
   if (!isEnglish(text.text)) return 'It only reads English';
-  if (!text.phones) return 'It is not on their phones';
   if (ringing(text).length > 0) return '';
   if (text.asks?.length > 0) return 'You said not to ask any of it';
   return ways > 0 ? 'Close its ways round first' : 'No firm rule in it';

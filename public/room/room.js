@@ -162,7 +162,7 @@ function lobby() {
   face('awake');
   mirror.gaze(0.4, 0);
   $('title').textContent = room ? 'Take out your phones.' : 'Ready to raise your hands?';
-  $('where').textContent = eye ? `${capitalOf(many(rules.length - 1, 'rule'))}${rules.some(isOwn) ? ' of your own' : ''}, and two more at the end. Where would you get in?` : '';
+  $('where').textContent = eye ? `${capitalOf(many(rules.length - 1, 'rule'))}${rules.some(isOwn) ? ' of your own' : ''}, and a last round with two at once. Where would you get in?` : '';
   drawPeople();
   $('join').replaceChildren(...(room ? [
     square(`${server}app/#r=${room.code}`),

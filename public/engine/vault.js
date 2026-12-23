@@ -24,6 +24,8 @@ export const isSecret = (text) => typeof text === 'string' && /^[\w-]{22}$/.test
 export const fingerprint = async (proof) => toText(new Uint8Array(await crypto.subtle.digest('SHA-256', utf8.encode(proof))));
 
 export async function unlock(secret) {
+  // Without https, a browser gives a page nothing to lock with.
+  if (!globalThis.crypto?.subtle) throw new Error('insecure');
   if (!isSecret(secret)) throw new Error('That link is not complete.');
   const root = await crypto.subtle.importKey('raw', toBytes(secret), 'HKDF', false, ['deriveBits', 'deriveKey']);
   const part = (purpose) => ({ name: 'HKDF', hash: 'SHA-256', salt: VERSION, info: utf8.encode(purpose) });

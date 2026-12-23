@@ -105,7 +105,7 @@ export async function handle(request, who = 'someone') {
 
   const player = alias(who);
   const quiet = (error) => {
-    console.error('live call failed:', error.name, error.status ?? '', error.message);
+    console.error('live call failed:', error.name, error.status ?? ''); // its message could quote what somebody wrote
     return { error: 'The reflection did not answer.' };
   };
 

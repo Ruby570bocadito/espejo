@@ -17,10 +17,11 @@ export const size = (text) => new TextEncoder().encode(text).length;
 
 // Whoever adds a file does not always say who follows it: its name or its first lines do.
 export const isForAgents = (name, text = '') => /^(?:agents|claude|gemini|copilot|system)|prompt|assistant|\bagent\b/i.test(name)
-  || /(?:^|\n)\W*(?:you are|you[’']re|act as|your (?:role|task|job) is(?: to act)?(?: as)?) (?:an?|the)\b/i.test(text.slice(0, 1500)) || /\b(?:system prompt|as an ai\b|language model|tool calls?)\b/i.test(text.slice(0, 4000));
+  || /(?:^|\n)\W*(?:you are|you[’']re|act as|your (?:role|task|job) is(?: to act)?(?: as)?) (?:\p{Lu}[\p{L}-]+, )?(?:an?|the|our)\b/iu.test(text.slice(0, 1500)) || /\b(?:system prompt|as an ai\b|language model|tool calls?)\b/i.test(text.slice(0, 4000));
 
-// `asks`: how its rules end, as questions. `quiet`: the ones that somebody said not to ask.
-export const newText = ({ name, text = '', who = 'people', day, changes = [], asks = [] }) => ({ id: newSecret().slice(0, 8), name, text, who, fine: [], phones: who === 'people', day, history: [], before: null, changes, asks, quiet: [] });
+// `asks`: how its rules end, as questions. `quiet`: the ones that somebody said not to ask. `phones`:
+// whoever has a team's link can read it there, so somebody has to say so first.
+export const newText = ({ name, text = '', who = 'people', day, phones = false, changes = [], asks = [] }) => ({ id: newSecret().slice(0, 8), name, text, who, fine: [], phones, day, history: [], before: null, changes, asks, quiet: [] });
 
 /* ---- what changed, so that people hear about it ---- */
 

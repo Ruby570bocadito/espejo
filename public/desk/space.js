@@ -13,7 +13,7 @@ export const remote = (server, ask = (...request) => fetch(...request)) => async
   } catch { throw new Error('offline'); }
   const answer = response.status === 204 ? {} : await response.json().catch(() => null);
   // A copy of the pages without its server, or a server that is not answering just now.
-  if (!answer) throw new Error(response.status < 500 ? 'nothing here' : 'offline');
+  if (!answer) throw new Error(response.status < 500 || response.status === 501 ? 'nothing here' : 'offline');
   if (response.status === 404) throw Object.assign(new Error('closed'), { closed: true });
   if (!response.ok && response.status !== 409) throw new Error(answer.error ?? 'offline');
   return answer;

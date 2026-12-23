@@ -1,6 +1,6 @@
 // Who practises. A team is a name and a link: no list of people, no e-mail addresses.
 
-import { newTeam, roundsOf, concerns } from '../engine/company.js';
+import { concerns, isSmall, newTeam, roundsOf } from '../engine/company.js';
 import { calendar, readTeams } from '../engine/practice.js';
 import { newSecret } from '../engine/vault.js';
 import { change, company, ctx } from './ctx.js';
@@ -40,7 +40,7 @@ export function invite(id) {
   else box.replaceChildren(
     make('header', 'top', title, button('Close', 'plain', done)),
     make('div', 'invite',
-      make('div', 'scan', code(link), p(ctx.sample ? 'Scan it: the app opens on your phone with this sample’s rules, and sends nothing.' : 'Whoever has this link is in the team. There are no accounts.', 'fine')),
+      make('div', 'scan', code(link), p(ctx.sample ? 'Scan it: the app opens on your phone with this sample’s rules, and sends nothing.' : 'There are no accounts: whoever has this link is in the team, and can read the texts that you put on its phones. Hang the poster where only your people go.', 'fine')),
       make('div', 'send',
         make('div', 'copyrow', own, copy('Copy the link', link)),
         chips('how', 'radio', 'A message to send', { invite: 'For an e-mail', chat: 'For a chat' }, ['invite'], (value) => { words.value = texts[value]; }),
@@ -92,7 +92,7 @@ export function teams() {
     const open = small('Invite', () => invite(team.id));
     open.classList.toggle('now', own.teams.length === 1);
     open.setAttribute('aria-label', `Invite ${team.name}`);
-    return make('li', '', make('b', '', team.name), kind, make('label', 'people', people, ' people'), p(answered[team.id] === undefined ? '' : `${answered[team.id] === 0 ? 'fewer than 5 answers' : many(answered[team.id], 'answer')} this week`, 'fine'), open);
+    return make('li', '', make('b', '', team.name), kind, make('label', 'people', people, ' people'), p(answered[team.id] === undefined ? '' : isSmall(team) ? 'too few people to show' : `${answered[team.id] === 0 ? 'fewer than 5 answers' : many(answered[team.id], 'answer')} this week`, 'fine'), open);
   };
 
   // What to do first is to invite them, one or all. While somebody writes more of them, to add those.
@@ -103,7 +103,8 @@ export function teams() {
     own.teams.length > 1 && !ctx.space.alone && actions(big('Print every poster', () => posters(own.teams, own.teams.map(inviteLink))),
       small('Every link as a table (CSV)', () => save('espejo-links.csv', 'text/csv', csv([['Team', 'Link'], ...own.teams.map((team) => [team.name, inviteLink(team)])]))),
       plain('Send one message to everybody', () => ctx.go('campaigns'))),
+    own.teams.length > 1 && !ctx.space.alone && p('Whoever scans a poster is in that team, and can read the texts that you put on its phones. Hang it where only your people go.', 'fine'),
     section(own.teams.length === 0 ? null : 'Add more', p('One on each line, or straight from a spreadsheet. Add how many people there are, if you know.'), box, found, actions(add)),
-    p('Five people is the smallest team that shows anything. If a team is smaller, put it together with another one.', 'fine'),
+    p('A team of fewer than five never shows any figure, because it would be somebody’s. Put it together with another one.', 'fine'),
   ];
 }

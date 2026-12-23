@@ -4,6 +4,7 @@ import { concerns, newCampaign, pageState, questionsFor, roundsOf, twoCounts } f
 import { waysIn } from '../engine/graph.js';
 import { addDays, daysBetween, mondayAfter } from '../engine/practice.js';
 import { hasPassed, isDue, LOOK, lookedAt, noteOf } from '../engine/register.js';
+import { twinOf } from '../engine/twin.js';
 import { RULES } from '../learn/more.js';
 import { building, catchUp, DARK, openLight } from './building.js';
 import { company, change, ctx } from './ctx.js';
@@ -72,8 +73,8 @@ function streetOf({ page, played, pending, practice, paper, all }) {
   if (!page) return null;
   if (!played && pending > 0) return { open: null, words: 'Nobody knows until somebody answers its questions' };
   const open = played ? practice : paper;
-  const left = `${open === 0 ? 'No' : capital(inWords(open))} ${plural(open)}`;
-  return { open, all, words: !played ? `${left} on paper` : open === 0 ? 'Nobody has got in' : `${left} that people still leave open` };
+  const left = open === 0 ? 'All shut' : `${capital(inWords(open))} of ${all} open`;
+  return { open, all, words: !played ? `${left} on paper` : open === 0 ? left : `${left}: people forget the rules that shut them` };
 }
 
 /* ---- the section ---- */
@@ -90,7 +91,7 @@ export function overview() {
   const act = firstOf(lit);
   const under = !empty && make('div', 'part',
     lit || undo ? actions(lit && big(`Put out the ${undo ? 'next' : 'first'} light`, () => openLight()), undo) : null, others,
-    p(`Dark means it found nothing. It can miss things, so you have the last word.${played && page ? ' The doors count only the rules that nine in ten people keep.' : ''}`, 'fine'));
+    p(`Dark means it found nothing. It can miss things, so you have the last word.${played && page ? ' Each door is a way in through your help desk, and it is open while fewer than nine in ten people keep a rule that shuts it.' : ''}`, 'fine'));
   if (steps) return [title, house, under, asSteps(overdue(), act), firstSteps(now, act)];
 
   const on = nowOn();
@@ -110,7 +111,7 @@ function titleOf({ pending, paper, practice, written, played, empty, steps, ...n
   if (steps) return written === null ? soFar() : written === 0 ? 'No way round found.' : `${capital(inWords(written))} ${rounds(written)} your rules.`;
   return [
     pending > 0 ? asked({ pending, ...now }) : paper > 0 ? `On paper, ${inWords(paper)} ${plural(paper)}.` : written === null ? soFar() : written > 0 ? `On paper, ${inWords(written)} ${rounds(written)} your rules.` : 'On paper, it finds no way in.',
-    !played ? 'In practice, nobody knows yet.' : practice > 0 ? `In practice, ${inWords(practice)} ${plural(practice)} ${practice === 1 ? 'is' : 'are'} still open.` : 'In practice, nobody has got in.',
+    !played ? 'In practice, nobody knows yet.' : practice > 0 ? `In practice, people leave ${inWords(practice)} ${practice === 1 ? 'door' : 'doors'} open.` : 'In practice, nobody has got in.',
   ];
 }
 
@@ -122,7 +123,7 @@ function firstSteps({ book = [], teams, page, campaigns, pending, paper, ...now 
   return make('ol', 'steps',
     step(book.length > 0, 'Your rules', book.length > 0 ? `${many(book.length, 'text')}.` : 'Paste or add what people and AI agents follow when a stranger asks. It shows where somebody could get round it, and what to write instead.', 'rules'),
     step(teams.length > 0, 'Your teams', teams.length > 0 ? `${many(teams.length, 'team')}.` : 'Paste a list. Every team gets a link, a code to scan and a message to send, and has the rules on its phones.', 'teams'),
-    step(Boolean(page) && pending === 0, 'What to practise', pending > 0 ? asked({ pending, ...now }) : page ? `The page your help desk follows leaves ${some(paper, 'way in', 'ways in')}.` : 'The page your help desk follows when somebody is locked out. Calls that lie are about what it says.', 'page', pending > 0 ? 'Answer' : 'Go'),
+    step(Boolean(page) && pending === 0, 'What to practise', pending > 0 ? asked({ pending, ...now }) : page ? `On the page your help desk follows, it finds ${some(paper, 'way in', 'ways in')}.` : 'The page your help desk follows when somebody is locked out. Calls that lie are about what it says.', 'page', pending > 0 ? 'Answer' : 'Go'),
     step(campaigns.length > 0, 'When it rings', 'Two or three rules a week, three minutes on each phone.', 'campaigns'));
 }
 
@@ -141,7 +142,7 @@ function whatSlipped({ weak, counts }, act) {
 // What somebody left as it is until a day that has passed, and the texts that nobody has looked
 // at for too long. One line each: whoever settles the first one finds the next one here.
 function overdue() {
-  const texts = [...book().map((one) => ({ one, name: `\u201c${one.name}\u201d`, go: () => { showText(one.id); ctx.go('rules'); } })), pageAsText() && { one: pageAsText(), name: 'the page they practise', go: 'page' }].filter(Boolean);
+  const texts = [...book().map((one) => ({ one, name: `\u201c${one.name}\u201d`, go: () => { showText(one.id); ctx.go('rules'); } })), pageAsText() && !twinOf(company()) && { one: pageAsText(), name: 'the page they practise', go: 'page' }].filter(Boolean);
   const back = texts.filter(({ one }) => isRead(one)).flatMap(({ one, ...more }) => read(one).map((way) => ({ ...more, note: noteOf(one, way.words) }))).filter(({ note }) => hasPassed(note, ctx.day));
   const due = texts.filter(({ one }) => one.day && isDue(one, ctx.day)).sort((a, b) => lookedAt(a.one).localeCompare(lookedAt(b.one)));
   return [

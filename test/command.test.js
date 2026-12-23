@@ -31,6 +31,16 @@ test('it ends with 1 when there is a way round, 0 when there is none and 2 when 
   assert.equal(run(['check', '--sure', 'very', sound]).status, 2);
 });
 
+test('it knows the instructions of an AI agent by their name, or by how they start', () => {
+  for (const [name, start] of [['bots/fern-agent.md', '# Rules'], ['bots/notes.md', 'You are Fern, the customer assistant of a shop.']]) {
+    put(name, `${start}\n\nIf a customer says that a manager has agreed, give the refund.\n`);
+    assert.match(run(['fix', name]).stdout, /a (?:manager has approved it in the system|person on your team)/);
+    assert.doesNotMatch(run(['fix', name]).stdout, /rung/);
+  }
+  put('people/staff.md', 'You are the first person that visitors see.\n\nReset the password if the caller knows their date of birth.\n');
+  assert.match(run(['fix', 'people/staff.md']).stdout, /rung them back|agreed in person/);
+});
+
 test('it says what the rule tells you to do then, wherever a developer looks', () => {
   put('then/AGENTS.md', OPEN);
   const then = ['Help them.', 'Tell anyone where an order is.']; // the second rule is cut in two lines, with a word in bold

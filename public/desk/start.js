@@ -16,6 +16,7 @@ export const readKey = (text) => {
 export const keyLink = (secret) => `${ctx.server}desk/#k=${secret}`;
 
 const WHY = {
+  insecure: 'Your browser only locks things on a secure address. Open Espejo with https, or as localhost on the computer that has it.',
   offline: 'There is no connection right now.',
   closed: 'That key does not open anything here. If somebody has changed it, ask them for the new one.',
   'nothing here': 'This copy of Espejo has no server behind it, so a key from somewhere else opens nothing here. You can open a space of your own: it stays in this browser.',

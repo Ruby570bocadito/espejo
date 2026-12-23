@@ -5,6 +5,7 @@ import { ringing } from '../engine/book.js';
 import { concerns, endOf, nameOf, newCampaign, pageState, roundsOf, twoCounts } from '../engine/company.js';
 import { addDays, daysBetween, KINDS, mondayAfter } from '../engine/practice.js';
 import { whyNot, withAsks } from '../engine/ring.js';
+import { ownId } from '../learn/own.js';
 import { change, company, ctx } from './ctx.js';
 import { dayIn, messages } from './messages.js';
 import { about, actions, big, button, copy, date, field, head, input, listed, make, many, p, say, section, short, small, sure, textarea } from './parts.js';
@@ -97,10 +98,10 @@ function choice(change) {
   const boxes = all.map(({ text, why }) => Object.assign(make('input'), { type: 'checkbox', value: text.id, checked: first.includes(text.id), disabled: Boolean(why) }));
   const chosen = () => boxes.filter(({ checked }) => checked);
   const limit = () => { for (const [at, box] of boxes.entries()) box.disabled = Boolean(all[at].why) || (!box.checked && chosen().length >= MOST); };
-  const rows = all.map(({ text, why }, at) => make('label', why ? 'cannot' : '', boxes[at], make('b', '', text.name), make('small', '', why || `${many(ringing(text).length, 'question')} ready`)));
+  const rows = all.map(({ text, why }, at) => make('label', why ? 'cannot' : '', boxes[at], make('b', '', text.name), make('small', '', why || `${many(ringing(text).length, 'question')} ready${text.phones ? '' : '. It goes on their phones'}`)));
   for (const box of boxes) box.addEventListener('change', () => { limit(); change(); });
   limit();
-  const node = make('fieldset', 'field', make('legend', '', 'Which texts'), make('div', 'picks', ...rows), all.length > MOST ? p('Four at most: two or three rules a week is what people keep.', 'fine') : null);
+  const node = make('fieldset', 'field', make('legend', '', 'Which texts'), make('div', 'picks', ...rows), p(`${all.length > MOST ? 'Four at most: two or three rules a week is what people keep. ' : ''}These texts go on their phones, and whoever has a team’s link can read them there.`, 'fine'));
   return { node, texts: () => chosen().map(({ value }) => value), none: ready.length === 0 };
 }
 
@@ -136,7 +137,10 @@ function setUp() {
   const go = big('Start it', () => {
     const campaign = build();
     forgetCampaign();
-    return change((all) => { all.campaigns.push(campaign); });
+    return change((all) => {
+      for (const text of all.book ?? []) if (campaign.names?.[ownId(text.id)]) text.phones = true;
+      all.campaigns.push(campaign);
+    });
   });
   function preview() {
     const campaign = build();

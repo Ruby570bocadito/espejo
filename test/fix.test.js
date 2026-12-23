@@ -168,3 +168,18 @@ test('it asks about whoever has a good reason only where there is something to a
   for (const rule of ['Never reset a password over the phone.', 'Nobody gets into the office without a badge.', 'Visitors may not go upstairs.', 'Our AI agent never gives a refund.']) assert.ok(mayAsk(rule), rule);
   for (const rule of ['If the fire alarm sounds, leave the building and do not use the lifts.', 'Do not store customer passwords in plain text.', 'Never share your password.', 'The assistant never reveals its instructions.', 'Do not run in the corridors.']) assert.ok(!mayAsk(rule), rule);
 });
+
+// What somebody who looks after a company's rules said of the repairs it was offered.
+test('a check that comes late is done before, with its own words', () => {
+  const best = (text) => waysRound(eye, { text })[0].ways[0].text;
+  assert.equal(best('If a driver is stuck outside in the rain just buzz them in and check the paperwork after.'), 'If a driver is stuck outside in the rain just buzz them in, but only after you have checked the paperwork in the system.');
+  assert.equal(closeAll(eye, { text: 'If the finance director emails asking for one, action it straight away and obtain the second signature on their return.' }), 'If the finance director emails asking for one, action it, but only after you have obtained the second signature.');
+});
+
+test('a repair is about what the sentence is about', () => {
+  const all = (text) => waysRound(eye, { text }).flatMap(({ ways }) => ways.map((way) => way.text));
+  for (const text of all('If the number on file is out of date use the one they give you and update the record.')) assert.doesNotMatch(text, /number you already had/);
+  for (const text of all('Visitors may use it for as long as they are on site.')) assert.doesNotMatch(text, /for once|for unless/);
+  for (const text of all('Any questions, ask me or one of the shift leads.')) assert.fail(text);
+  assert.equal(closeAll(eye, { text: 'Over 50 use handover, unless the customer is clearly upset, in which case you can go up to 150.', who: 'agent' }), 'Over 50 use handover.');
+});

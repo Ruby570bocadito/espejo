@@ -47,17 +47,18 @@ export function sampleCompany(map, pages, day, mine = null) {
   company.teams = TEAMS.map(([team, kind, people]) => newTeam({ name: team, kind, people }));
   company.book = SAMPLE.map(({ was, ...one }, index) => {
     const changed = addDays(monday, -index * 9 - 3);
-    if (!was) return newText({ ...one, day: changed });
+    const phones = one.who === 'people';
+    if (!was) return newText({ ...one, phones, day: changed });
     const from = was.line.indexOf(was.words);
     const text = `${one.text}\n${KEPT.line}`;
     return {
-      ...newText({ ...one, text, day: changed, changes: [{ text: was.line, from, to: from + was.words.length, says: was.says, now: was.now, day: changed }] }),
+      ...newText({ ...one, text, phones, day: changed, changes: [{ text: was.line, from, to: from + was.words.length, says: was.says, now: was.now, day: changed }] }),
       owner: KEPT.owner, ...leave({}, KEPT.words, { why: KEPT.why, until: addDays(changed, LEAVE) }, changed),
       history: [{ day: addDays(changed, -7), ways: 2 }, { day: changed, ways: 0 }],
       past: [{ day: changed, ...cutOf(text, text.replace(was.now, was.line)), ways: [was.words] }],
     };
   });
-  if (mine) company.book.unshift(newText({ name: MINE, text: mine.text, asks: mine.asks, day }));
+  if (mine) company.book.unshift(newText({ name: MINE, text: mine.text, asks: mine.asks, phones: true, day }));
   const add = (kind, title, start, more) => company.campaigns.push(newCampaign(map, company, { kind, name: title, start, ...more }));
   const named = (...names) => names.map((one) => company.book.find((text) => text.name === one).id);
   if (mine?.asks?.length > 0) add('own', MINE, monday, { texts: named(MINE) });

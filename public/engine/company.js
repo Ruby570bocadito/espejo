@@ -7,7 +7,7 @@ import { DESK_RULES, RULES, STAFF_RULES } from '../learn/more.js';
 import { isOwn, ownId } from '../learn/own.js';
 import { changesForPhones, forPhones, ringing } from './book.js';
 import { applies, cutPage, stateOf } from './page.js';
-import { addDays, inPractice, KINDS, planWeeks, rounds, rulesFor, sticks, tally } from './practice.js';
+import { addDays, GROUP, inPractice, KINDS, planWeeks, rounds, rulesFor, sticks, tally } from './practice.js';
 import { newSecret, unlock } from './vault.js';
 
 export const newCompany = ({ name, call = '', language = 'en' }) => ({ v: 1, name, call, language, page: null, book: [], teams: [], campaigns: [], notice: null });
@@ -83,11 +83,15 @@ export const endOf = ({ kind, start, plans }) => (kind === 'starters' ? null : a
 export const roundsOf = (campaign, { kind }) => rounds({ ...campaign, weeks: campaign.plans[kind] }, campaign.start);
 export const concerns = ({ teams }, { id }) => teams === 'all' || teams.includes(id);
 
+// The figures of three people are somebody's, however many times the link was opened.
+export const isSmall = ({ people }) => people > 0 && people < GROUP;
+
 // The server counts labels. Only somebody with the company's key knows what they mean.
 export async function readResults(company, raw) {
   return Promise.all(company.teams.map(async (team) => {
     const vault = await unlock(team.secret);
-    const { rounds: counted = {}, reports = 0 } = raw[vault.id] ?? {};
+    const { rounds: seen = {}, reports = 0 } = raw[vault.id] ?? {};
+    const counted = isSmall(team) ? {} : seen;
     const played = company.campaigns.filter((campaign) => concerns(campaign, team))
       .flatMap((campaign) => roundsOf(campaign, team));
     return {
