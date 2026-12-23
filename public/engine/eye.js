@@ -226,6 +226,9 @@ function settle(text, mark) {
   return { ...mark, from: mark.from + found.index };
 }
 
+// "€10,000" is several words for the model, and a check that starts at its last ones takes all of it.
+const wholeNumber = (text, mark) => (/^[.,]?\d/.test(text.slice(mark.from)) ? { ...mark, from: mark.from - (/\p{Sc}?\d[\d.,]*$/u.exec(text.slice(0, mark.from))?.[0].length ?? 0) } : mark);
+
 // "Verify who it is" is a way round when nothing says how. A page often says it right after,
 // in the same line or a little further on, so that is looked at before the mark is kept.
 const WHO = /\b(?:verif|confirm|authenticat|validat|establish|prov|check|sure|satisf)\w*\b.*\b(?:identit\w*|who|genuine|really|right person)\b/is;
@@ -256,7 +259,7 @@ export function createEye(buffer) {
     const several = ({ from, to }) => tokens.slice(from, to + 1).filter(({ text: word }) => /[\p{L}\p{N}]/u.test(word)).length > 2;
     const holes = (clear.length > 0 || page ? clear : winning(LEAN).filter(several)).flatMap((run) => parted(tokens, chance, run)).map((run) => settle(text, { ...place(run), shape: run.shape }));
     // Saying that the honest person gets in is a promise, so one doubtful word is not enough.
-    const sound = runs(tokens, chance, (p) => p[OK] > Math.max(p[0], p[OPEN], hole(p)), (p) => p[OK]).filter(({ from, to, score }) => to > from && score >= 0.6).map(place);
+    const sound = runs(tokens, chance, (p) => p[OK] > Math.max(p[0], p[OPEN], hole(p)), (p) => p[OK]).filter(({ from, to, score }) => to > from && score >= 0.6).map((run) => wholeNumber(text, place(run)));
     const open = runs(tokens, chance, (p) => p[OPEN] > Math.max(p[0], p[OK], hole(p)), (p) => p[OPEN]).map(place).at(-1) ?? null;
     return { holes, sound, open: open && open.to >= tokens.at(-1).from ? open : null };
   }

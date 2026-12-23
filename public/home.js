@@ -552,7 +552,9 @@ function doneHelp() {
 const step = (words, main, act) => button(words, main ? 'answer main' : 'answer', act);
 const toNext = (main) => { const next = nextRule(); return next < CASES.length ? step(`Next: ${rules[next].name}`, main, () => open(next)) : ''; };
 const toMine = (main) => step('Now one of yours', main, () => open(CASES.length));
-const toSwap = (main) => step('Swap places', main, () => swap());
+const toSwap = (main) => { drawSwap(); return step('Swap places', main, () => swap()); };
+// The other side is drawn while nobody needs the computer, once the cloth has got to its line.
+const drawSwap = () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => import('./swap.js').then(({ draw }) => draw(loading.then(() => eye)))), 1600);
 
 let swapped = false; // they have been on the other side
 async function swap() {
@@ -711,6 +713,11 @@ addEventListener('hashchange', () => { if (brought()) open(CASES.length); });
 if (brought() || new URLSearchParams(location.search).has('mine')) open(CASES.length);
 else open(0, { slowly: true });
 if (new URLSearchParams(location.search).has('swap')) Promise.all([import('./swap.js'), wait(900)]).then(swap);
+// A dare that somebody sent you, or the first step of yours.
+const dare = () => import('./dare.js').then(({ start }) => start(loading.then(() => eye)));
+const dared = () => location.hash.startsWith('#dare=') && dare();
+addEventListener('hashchange', dared);
+if (!dared() && new URLSearchParams(location.search).has('dare')) dare();
 loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
 
 // ---- further down ----

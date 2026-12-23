@@ -77,6 +77,11 @@ What is in that file: locked boxes, fingerprints and counters. There is no name,
    list of everybody's devices. The app offers to put the days in each person's own calendar.
 5. **Results** says which rules hold in real life. No figure appears until five people have answered, and there is no list of who.
 
+Each text also says who answers for it (a role, never a person's name), when somebody last looked at it, and what it said before its last
+twenty changes. What you leave as it is has a reason and a day, and when that day passes its window lights again. A text that nobody has
+looked at for half a year comes up in *To do*. *Results → Print the report* puts all of it in one table: what was done and when, and not that
+anybody complies with anything.
+
 ## When somebody leaves
 
 Whoever had the key still has it. *Settings → Change the key* makes another one in your browser, and the server moves everything to it in one
@@ -113,6 +118,8 @@ reflection answers, and then the room closes it together, out loud. The last rou
 that, and the screen says so: a person has the last word. At the end, what the room wrote goes back into your texts. The rules are only on
 that screen: the server and the phones know that there is a question and how many pieces it has, and not what it says. Without a server, or
 without phones, it works with hands.
+
+![A big screen and a phone. On the screen, "Never reset a password over the phone, unless it is urgent", in two numbered pieces, with the second one lit. Five slips of paper out of seven are on number 2, the reflection grins and says "Hi. It's urgent.", and a button offers to write "unless they come to the desk with their ID". The phone only asks "Which number lets you in?", with 1, 2 and "No way in".](meeting.png)
 
 ## When your own rules ring
 

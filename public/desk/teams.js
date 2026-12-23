@@ -84,15 +84,17 @@ export function teams() {
       all.teams.find(({ id }) => id === team.id).people = number > 0 ? number : null;
     }));
     const open = small('Invite', () => invite(team.id));
+    open.classList.toggle('now', own.teams.length === 1);
     open.setAttribute('aria-label', `Invite ${team.name}`);
     return make('li', '', make('b', '', team.name), kind, make('label', 'people', people, ' people'), p(answered[team.id] === undefined ? '' : `${answered[team.id] === 0 ? 'fewer than 5 answers' : many(answered[team.id], 'answer')} this week`, 'fine'), open);
   };
 
+  // What to do first is to invite them, one or all. While somebody writes more of them, to add those.
   return [
     head(own.teams.length === 0 ? 'Who should it ring?' : `${many(own.teams.length, 'team')}, ${own.teams.reduce((sum, { people }) => sum + (people ?? 0), 0).toLocaleString('en-GB')} people.`,
       own.teams.length === 0 ? 'A team is a name and a link. Whoever opens the link is in it: you never have to upload a list of people.' : null),
     own.teams.length > 0 && make('ul', 'teams', ...own.teams.map(row)),
-    own.teams.length > 1 && actions(small('Print every poster', () => posters(own.teams, own.teams.map(inviteLink))),
+    own.teams.length > 1 && actions(big('Print every poster', () => posters(own.teams, own.teams.map(inviteLink))),
       small('Every link as a table (CSV)', () => save('espejo-links.csv', 'text/csv', csv([['Team', 'Link'], ...own.teams.map((team) => [team.name, inviteLink(team)])]))),
       plain('Send one message to everybody', () => ctx.go('campaigns'))),
     section(own.teams.length === 0 ? null : 'Add more', p('One on each line, or straight from a spreadsheet. Add how many people there are, if you know.'), box, found, actions(add)),

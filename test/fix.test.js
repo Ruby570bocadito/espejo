@@ -104,6 +104,12 @@ test('a repair that would still leave a grin goes behind one that would not', ()
   }
 });
 
+test('the same words are offered once, in the better of their two places', () => {
+  const [, late] = waysRound(eye, { text: 'When a director asks for an urgent transfer, make it and get the second signature afterwards.' });
+  assert.deepEqual(late.ways.map(({ label }) => label), ['Write “but only after you have got the second signature”', 'Write “but only after a director has approved it in the system”']);
+  for (const { text } of CASES) for (const { ways } of waysRound(eye, { text })) assert.equal(new Set(ways.map(({ kind, words, text: whole }) => (kind === 'out' ? whole : words))).size, ways.length, text);
+});
+
 test('the check suits what the sentence is about and who follows it', () => {
   const best = (text, who) => waysRound(eye, { text, who })[0].ways[0]?.words ?? '';
   assert.match(best('The guard lets in anyone wearing a company lanyard.'), /rung the person they came to see/);

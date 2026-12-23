@@ -318,6 +318,8 @@ export function closing(eye, text, hole, checks = 'people') {
     .map((way) => ({ way, left: holesIn(way.text) }))
     .filter(({ left }) => openness(left) < openness(now) - HELPS)
     .sort((one, other) => Math.sign(last(one) - last(other)) || 0)
+    // The same words written in two places are one choice: the better one.
+    .filter(({ way }, index, all) => way.kind === 'out' || all.findIndex((one) => one.way.kind !== 'out' && one.way.words === way.words) === index)
     .map(({ way }) => ({ ...way, text: text.slice(0, from) + way.text + text.slice(to), cut: way.cut && { ...way.cut, from: way.cut.from + from, to: way.cut.to + from } }));
 }
 
