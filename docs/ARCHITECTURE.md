@@ -70,6 +70,9 @@ Every file says what it is for in its first lines. If you only open five: [`engi
 - **Answers travel without a name.** The phone sends a label for each rule that was kept or not. The server adds them up without knowing what
   they mean, and gives a figure only once five people have answered. So that no phone counts twice, it also sends a label of its own, another
   one in every round, and the server tells it to nobody.
+- **A small team sends nothing.** Its pack says how many people the company has written down, and with fewer than five, or with no number, the
+  phone rings and keeps what happened to itself. Every answer leaves the same number of labels, whether the rule was kept or not, so counting
+  them tells nothing.
 - **In a meeting, the rule stays on the big screen.** The room lives in memory for as long as the session does. Phones hear that there is a
   question and how many pieces it has, and afterwards which answer was right. The votes reach the screen all at once, when the question
   closes. What the room wrote goes back into the company's texts at the end, only the words that changed (`takeIn` in `book.js`).
@@ -80,7 +83,8 @@ Every file says what it is for in its first lines. If you only open five: [`engi
   This happens in the console. A phone gets the questions ready made, so it needs neither the network nor a connection.
 - **The page that people practise is usually one of the texts too.** `twin.js` is the only place that writes either of them, so what is mended
   in one is mended in both, and its ways round are counted once.
-- **A text is on nobody's phone until somebody says so**: with its switch, or by starting a campaign that asks about it.
+- **A text is on nobody's phone until somebody says so**: with its switch, for everybody, or by starting a campaign that asks about it, for the
+  teams of that campaign and until it is stopped.
 - **When a rule changes**, `book.js` compares it with the day before: the sentence as it was, the words that let somebody in, and what it says
   now. That is the lesson people get.
 - **Nothing is sent in the sample company.** It lives in the page. Only its big screen asks the server for a room, like any other meeting.
