@@ -62,8 +62,8 @@ console keeps its texts on a server too, for its phones, and they leave it locke
 
 ## What reads it
 
-A small network of our own, trained from nothing in a few minutes on a laptop's processor. Nobody else's model is inside, and nothing
-was downloaded to make it.
+A small network of our own, trained from nothing in a few minutes on a home computer, with its processor alone. Nobody else's model is
+inside, and nothing was downloaded to make it.
 
 - **It learned from** 7,883 rules, each with the exact words that open or close it marked, and from sentences put together by code. Many
   come in pairs with nearly the same words and the opposite meaning, so that "urgent" on its own teaches it nothing.

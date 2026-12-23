@@ -1,7 +1,7 @@
 # The reader
 
-A small network that marks the words of a rule that would let a stranger in. It was made for this project, from nothing, on a laptop
-without a graphics card. This page says what it learned from, how well it reads and where it fails.
+A small network that marks the words of a rule that would let a stranger in. It was made for this project, from nothing, on a home
+computer and without using its graphics card. This page says what it learned from, how well it reads and where it fails.
 
 ## What it answers
 
