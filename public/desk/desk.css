@@ -244,7 +244,7 @@ mark.firm { text-decoration: underline 2px #2e6557; text-underline-offset: 0.24e
 
 /* what it said before */
 .before details { margin-top: 4px; }
-.before details > .paper { max-height: 320px; margin-bottom: 10px; overflow: auto; }
+.before details > .paper { max-height: max(320px, 60vh); margin-bottom: 10px; overflow: auto; }
 .before s { opacity: 0.7; }
 
 /* ---- how does it end? ---- */
