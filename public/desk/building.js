@@ -49,7 +49,7 @@ function things(words) {
   const node = make('span', chance % 2 ? 'things right' : 'things');
   const one = chance >>> 3;
   const all = words.length < 24 ? [] : [one % 13 === 0 ? CAT : THINGS[one % THINGS.length], words.length > 60 ? THINGS[(one + 2) % THINGS.length] : ''];
-  node.innerHTML = all.filter(Boolean).map((shape) => `<svg viewBox="0 0 40 40"><path fill-rule="evenodd" d="${shape}"/></svg>`).join('');
+  node.innerHTML = all.filter(Boolean).map((shape) => `<svg viewBox="0 0 40 40" preserveAspectRatio="xMidYMax"><path fill-rule="evenodd" d="${shape}"/></svg>`).join('');
   return node;
 }
 const ROOF = '<svg class="mast" viewBox="0 0 70 70" aria-hidden="true"><path d="M33 70V22H37V70ZM35 24L20 6H26L35 16L44 6H50ZM12 50H20V70H12ZM10 46H22V50H10Z"/></svg><svg class="tank" viewBox="0 0 70 70" aria-hidden="true"><path d="M12 24L35 8L58 24V52H12ZM16 52H20V70H16ZM50 52H54V70H50ZM20 58H50V61H20Z"/></svg>';
@@ -178,8 +178,7 @@ function floorOf(floor, before) {
 /* ---- all of it ---- */
 
 // What has changed since the last look changes in front of whoever is looking, one by one.
-function move(house, floors) {
-  const mine = seen.get(ctx.space);
+function move(house, floors, mine) {
   const moving = [...house.querySelectorAll('.shut, .was')];
   for (const [index, node] of moving.entries()) node.style.setProperty('--wait', `${Math.min(index * APART, 1200)}ms`);
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -197,34 +196,51 @@ async function readAhead(house, floors) {
   if (house.isConnected) ctx.draw();
 }
 
+const textFloor = (one) => ({ id: one.id, one, name: one.name, count: countOf(one) ?? 0, open: () => { showText(one.id); ctx.go('rules'); }, save: (values) => put(one.id, values, one.text) });
+const pageFloor = (one) => ({ id: PAGE, one, name: 'Help desk page', count: leftInPage() ?? 0, open: () => ctx.go('page'), save: putPage });
+
+function roofOf(legend) {
+  const sign = p(company().name, 'sign');
+  sign.style.setProperty('--letters', company().name.length);
+  sign.setAttribute('aria-hidden', 'true');
+  const roof = make('div', 'roof', p(legend, 'legend'), sign);
+  roof.insertAdjacentHTML('beforeend', ROOF);
+  return roof;
+}
+const streetOf = ({ open, all, words }) => make('li', 'floor street',
+  make('div', 'who', make('b', '', 'The doors'), make('small', '', words)), make('div', 'panes', open === null ? null : doors(open, all, 'street')));
+
+// A text that was here before and has changed since is read at once, before anything is counted:
+// only a sentence or two are new, and its floor does not go dark for a moment.
+export function catchUp() {
+  const mine = seen.get(ctx.space);
+  if (!eye || !mine) return;
+  for (const { id, one } of [...book().map(textFloor), pageAsText() && pageFloor(pageAsText())].filter(Boolean)) if (mine.has(id)) read(one);
+}
+
 // `street` is how many of the page's ways in are open, out of how many, and what to say about
 // them; null without a page. `rest` is what it goes back to when nobody is at a window.
 export function building(street, rest) {
   const page = pageAsText();
-  const texts = book().map((one) => ({ id: one.id, one, name: one.name, count: countOf(one) ?? 0, open: () => { showText(one.id); ctx.go('rules'); }, save: (values) => put(one.id, values, one.text) }));
-  const { floors, rest: others } = floorsOf(texts, HOUSE.floors - (page ? 1 : 0), $('main').querySelector('.house') ? order : []);
-  if (page) floors.push({ id: PAGE, one: page, name: 'Help desk page', count: leftInPage() ?? 0, open: () => ctx.go('page'), save: putPage });
+  const looking = $('main').querySelector('.house') !== null;
+  const { floors, rest: others } = floorsOf(book().map(textFloor), HOUSE.floors - (page ? 1 : 0), looking ? order : []);
+  if (page) floors.push(pageFloor(page));
   if (!seen.has(ctx.space)) seen.set(ctx.space, new Map());
-
+  const mine = seen.get(ctx.space);
   const ready = floors.every(({ one }) => isRead(one));
   const lit = floors.some(({ count }) => count > 0);
-  const sign = p(company().name, 'sign');
-  sign.style.setProperty('--letters', company().name.length);
-  sign.setAttribute('aria-hidden', 'true');
-  const roof = make('div', 'roof', p(ready && !lit ? 'A light would be a way round.' : 'Every light is a way round. Press it to put it out.', 'legend'), sign);
-  roof.insertAdjacentHTML('beforeend', ROOF);
-  const front = make('ul', 'floors', ...floors.map((floor) => floorOf(floor, seen.get(ctx.space).get(floor.id) ?? [])),
-    street && make('li', 'floor street', make('div', 'who', make('b', '', 'The doors'), make('small', '', street.words)), make('div', 'panes', street.open === null ? null : doors(street.open, street.all, 'street'))));
-  const house = make('section', 'night house', make('div', 'block', roof, front), make('i', 'pavement'));
+  order = ready ? floors.map(({ id }) => id) : [];
+
+  const front = make('ul', 'floors', ...floors.map((floor) => floorOf(floor, mine.get(floor.id) ?? [])), street && streetOf(street));
+  const house = make('section', 'night house', make('div', 'block', roofOf(ready && !lit ? 'A light would be a way round.' : 'Every light is a way round. Press it to put it out.'), front), make('i', 'pavement'));
   house.setAttribute('aria-label', 'Your company at night');
   const leave = () => { if (!$('box').open && performance.now() > quiet) { face.gaze(null); rest(); } };
   front.addEventListener('pointerleave', leave);
   front.addEventListener('focusout', ({ relatedTarget }) => { if (relatedTarget && !front.contains(relatedTarget)) leave(); });
-  move(house, floors);
+  move(house, floors, mine);
   readAhead(house, floors);
 
   const more = others.reduce((sum, { count }) => sum + count, 0);
-  order = ready ? floors.map(({ id }) => id) : [];
   return {
     house,
     lit: ready && lit,

@@ -15,11 +15,11 @@ const isTitle = (text, at) => TITLE.test(text.slice(text.lastIndexOf('\n', at - 
 // space before. A title is not a sentence, unless there is a way round it.
 export function windowsOf(text, ways = [], left = []) {
   if (!isEnglish(text)) return [];
-  const cut = cutPage(proseOf(text));
-  const placeOf = ({ from }) => { const at = cut.findIndex(({ end }) => from < end); return at < 0 ? cut.length - 1 : at; };
-  const inside = (list, index) => list.filter((one) => placeOf(one) === index);
-  return cut.map((line, index) => ({ ...line, ways: inside(ways, index), left: inside(left, index) }))
-    .filter((one) => one.ways.length + one.left.length > 0 || !isTitle(text, one.start));
+  const windows = cutPage(proseOf(text)).map((line) => ({ ...line, ways: [], left: [] }));
+  const at = ({ from }) => windows.find(({ end }) => from < end) ?? windows.at(-1);
+  for (const one of ways) at(one).ways.push(one);
+  for (const one of left) at(one).left.push(one);
+  return windows.filter((one) => one.ways.length + one.left.length > 0 || !isTitle(text, one.start));
 }
 
 // The same windows, and what has changed since somebody last looked at them: `on` if a light
