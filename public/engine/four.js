@@ -14,7 +14,7 @@ const sure = ({ holes }, much) => holes.filter(({ score }) => score >= much);
 export function whoGetsIn(read, text, { writing = false } = {}) {
   const asIs = read(text);
   const whole = writing || !text.trim() || ENDED.test(text) ? asIs : read(`${text.trimEnd()}.`);
-  const middle = asIs.open && (/\s$/.test(text) || sure(whole, 0.94).length === 0);
+  const middle = asIs.open && sure(whole, 0.94).length === 0;
   const answer = middle ? asIs : whole;
   return { ...answer, holes: sure(answer, 0.5).map((hole) => ({ ...hole, to: Math.min(hole.to, text.length), words: text.slice(hole.from, hole.to) })) };
 }
