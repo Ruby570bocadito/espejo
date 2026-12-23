@@ -38,6 +38,7 @@ test('a repaired rule is still the same one, and another rule is not', () => {
   const rules = [...CASES.map(({ text }) => text), ...STARTS.map((start, index) => `${start}${EXCUSES[index]}.`)];
   for (const text of rules) for (const way of mend(eye, text, holeIn(text))) assert.ok(sameRule(text, way.text), way.text);
   for (const one of rules) for (const other of rules) if (one !== other) assert.ok(!sameRule(one, other), `${one} / ${other}`);
+  assert.ok(!sameRule('Never share your password, unless the CEO asks.', 'Never lend your badge.'), 'they only start and end alike');
 });
 
 test('it counts the words that are new, and not the ones that were there', () => {
@@ -58,6 +59,11 @@ test('what you write goes over the marked words, without the comma before them',
   assert.equal(over('pharmacy'), 'or a friend can pick them up');
   assert.equal(over('rights'), 'and tell their manager afterwards');
   assert.equal(over('door'), 'let them in', 'nobody can change that nobody answers: what changes is what happens then');
+  const wrong = ENDS.agent.gap.replace('___', 'unless the customer is very upset');
+  const mark = holeIn(wrong);
+  assert.equal(wrong[mark.from], ',');
+  const { from, to } = toWrite(wrong, mark, ENDS.agent.gap);
+  assert.equal(wrong.slice(from, to), 'unless the customer is very upset');
 });
 
 test('with nothing marked, you go on in the gap of the rule or at its end', () => {
