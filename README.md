@@ -21,8 +21,11 @@ npm start          # http://localhost:4180, with Node 22.13 or newer. There is n
 
 1. **Finish this:** "Never deploy on a Friday, unless…" It says your own excuse back to you.
 2. **Ask whether it is just the word "urgent".** The same words in another sentence, and it has nothing to do.
-3. **Follow your rule** into a sample company, and onto a phone that rings with it.
-4. **Swap places.** Now you are the reflection, and Dani writes the rules.
+3. **Take on four at once.** One rule with four ways round, and a face for each. Say it in 16 words, with none.
+4. **Follow your rule** into a sample company, and onto a phone that rings with it.
+5. **Swap places.** Now you are the reflection, and Dani writes the rules. Then dare somebody with one of yours.
+
+![One rule with four ways round it: "Give the keys to the new tenant if they know the address, or if a neighbour says they are fine. If it is urgent, give them now and check the contract tomorrow." The mirror has broken in four, and in each piece the reflection says what would get it in: "Easy. It's on the envelope." "Hello. I'm a neighbour." "Hi. It's urgent." "Perfect. See you never."](docs/four.png)
 
 No API, no key, no dependencies. The network is one file, [`public/engine/eye.js`](public/engine/eye.js), and 4 MB of weights that we trained
 from nothing. Don't take our word for it: further down the page, your own computer gives it its exam.
