@@ -7,7 +7,7 @@ import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
 import { createWipe } from './ui/wipe.js';
 import { fetchEye, least } from './engine/eye.js';
-import { addWay, checkFor, FORBIDS, verbOf } from './engine/fix.js';
+import { addWay, checkFor, count, FORBIDS, verbOf } from './engine/fix.js';
 import { isEnglish } from './engine/pages.js';
 import { fall, wayRound } from './engine/sure.js';
 import { thenSays } from './engine/then.js';
@@ -16,12 +16,13 @@ import { crossesWall } from './engine/wall.js';
 import { forEye, mend } from './engine/ways.js';
 import { leftAs, newWords, sameRule, struckOut, toWrite } from './engine/yours.js';
 import { drawReads } from './reads.js';
-import { CASES, ENDS, STARTS, TWIN } from './rules.js';
+import { CASES, ENDS, LAST, STARTS, TWIN } from './rules.js';
 
 const bench = $('bench');
 const mirror = createMirror($('dani'), $('reflection'));
 const MINE = { id: 'mine', name: 'Your own', where: 'A rule of your own', text: '', way: 'Ring them back on the number you already had.', need: 'is who they say', sound: 'people' };
-const rules = [...CASES, MINE].map((one) => ({ ...one, now: one.text, state: one.text ? 'smile' : 'mine' }));
+const rules = [...CASES, MINE, LAST].map((one) => ({ ...one, now: one.text, state: one.text ? 'smile' : 'mine' }));
+const FOUR = CASES.length + 1; // the last one, with four of them
 let at = 0;
 let eye = null;
 let before = null; // the text before the last repair, to put it back
@@ -45,10 +46,12 @@ function brought() {
 // What can go in a link. The page at the other end refuses the rest, so it is not offered.
 const travels = (text) => text.trim() !== '' && text.length <= MOST && !crossesWall(text);
 async function send(node) {
-  const url = `${location.origin}${location.pathname}#rule=${pack(writer.text)}`;
+  const last = at === FOUR; // that one is the same for everybody, and what goes with it is how few words it took
+  const url = `${location.origin}${location.pathname}${last ? '?four' : `#rule=${pack(writer.text)}`}`;
+  const text = last ? `I closed every way round this rule in ${count(writer.text)} words. Can you do it in fewer?` : hole ? `Somebody could get round this rule. “${sayIt(hole.shape, writer.text.slice(hole.from, hole.to))}”` : 'Try to get round this rule.';
   try {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) return void await navigator.share({ text: hole ? `Somebody could get round this rule. “${sayIt(hole.shape, writer.text.slice(hole.from, hole.to))}”` : 'Try to get round this rule.', url });
-    await navigator.clipboard.writeText(url);
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) return void await navigator.share({ text, url });
+    await navigator.clipboard.writeText(last ? `${text} ${url}` : url);
     node.textContent = 'Link copied';
   } catch (problem) { if (problem.name !== 'AbortError') node.textContent = 'It could not be copied'; }
   setTimeout(() => { node.textContent = 'Send it to somebody'; }, 2400);
@@ -56,15 +59,15 @@ async function send(node) {
 // Your rule goes to the sample company in the address, which no server sees, and with it how it
 // was while it had a way round.
 function toCompany(kind) {
-  const { was } = rules[CASES.length];
+  const { was } = rules[at];
   const text = writer.text;
-  if (at !== CASES.length || !travels(text)) return null;
+  if (at < CASES.length || !travels(text)) return null;
   const before = !hole && was && travels(was) && sameRule(was, text) ? `&was=${pack(was)}` : '';
   const node = Object.assign(make('a', kind, 'See it in a company'), { href: `desk/#sample=${pack(text)}${before}` });
   node.addEventListener('click', () => history.replaceState({ mine: true, was }, '', `#mine=${pack(writer.text)}`));
   return node;
 }
-const sender = () => { const node = button('Send it to somebody', 'plain', () => send(node)); return at === CASES.length && travels(writer.text) ? [node] : []; };
+const sender = () => { const node = button('Send it to somebody', 'plain', () => send(node)); return at === FOUR || (at === CASES.length && travels(writer.text)) ? [node] : []; };
 
 // It is 4 MB, so on a slow line somebody may be writing before it is here.
 let learning = 'One moment. I’m still learning to read.';
@@ -162,14 +165,14 @@ function follow(at = writer.caret) {
 // Dani reads what is being written, and looks at the mirror again when it stops. While it only
 // copies, the reflection reads too, the wrong way round.
 let back = 0;
-function reading() {
+function reading(who = mirror) {
   const box = bench.getBoundingClientRect();
   const place = writer.placeOf(writer.caret);
   const x = 2 * between(0, (place.left - box.left) / (box.width / (wide.matches ? 2 : 1)), 1) - 1.2;
-  mirror.look(wide.matches ? x : -x, between(-1, 2.2 * (place.top - box.top) / box.height - 1, 0.3));
-  mirror.you('writing');
+  who.look(wide.matches ? x : -x, between(-1, 2.2 * (place.top - box.top) / box.height - 1, 0.3));
+  who.you('writing');
   clearTimeout(back);
-  back = setTimeout(() => { mirror.look(0, 0); if (mood === 'copying') mirror.you('calm'); }, 1100);
+  back = setTimeout(() => { who.look(0, 0); if (mood === 'copying' && at !== FOUR) who.you('calm'); }, 1100);
 }
 
 // How sure the network is that there is a way round is how far it has got with its smile. It is
@@ -216,6 +219,7 @@ function typed({ erased }) {
 // Reads what is written and lets it show. While you type, its face answers at once and
 // its words wait for you to pause.
 function look({ typing = false, erased = false } = {}) {
+  if (at === FOUR) return ending?.look({ typing, erased });
   clearTimeout(resting);
   const text = writer.text;
   rules[at].now = text;
@@ -290,22 +294,23 @@ function settle(answer, text) {
   drawFaces();
   if (at < CASES.length) {
     if (state !== 'done') cloth.take(at);
-    else cloth.hang(at, worn).then(() => { if (rules.slice(0, CASES.length).every((rule) => rule.state === 'done')) finish(); });
+    else cloth.hang(at, worn).then(() => { if (allDone()) theEighth(); });
   }
   if ((answer.open && !hole) || text.trim() === '') return help(at === CASES.length ? startHelp(text) : []);
   help(hole ? holeHelp(text, answer) : isTwin(text) ? twinHelp() : answer.sound.length ? doneHelp() : lockedHelp(text));
 }
 
-// The eighth one: the line swings, Dani tries the mirror, and it has to do the same. From then on it
-// does what you do.
+// Nobody has a way in any more: the line swings, Dani tries the mirror, and it has to do the same. From
+// then on it does what you do.
 let finished = false;
 async function finish() {
-  if (finished) return;
-  finished = true;
+  face('sulk');
   bench.classList.add('all');
   cloth.wave();
   await wait(700);
   say('All right. I can only copy you.');
+  if (finished) return;
+  finished = true;
   for (const [pose, ms] of [['left', 460], ['right', 460], ['shoulders', 620], ['proud', 0]]) { mirror.you(pose); await wait(ms); }
   if (still.matches) return;
   bench.addEventListener('pointermove', ({ clientX, clientY }) => {
@@ -384,7 +389,7 @@ function comeBack() {
 // By hand: rubbing its mouth takes the words out as well, and it is the first repair that gets
 // written. Where you have to find the words yourself, rubbing cannot do it for you.
 const cloth = createWipe(document.querySelector('.bench .night'), $('reflection'), {
-  all: CASES.length,
+  all: CASES.length + 4, // and four more for the last rule
   ready: () => mood === 'grin' && bench.classList.contains('smiling'),
   rub(much, way) { beats.forEach(clearTimeout); beats = []; mirror.push(way); wipe(much); },
   leave: comeBack,
@@ -544,6 +549,7 @@ function doneHelp() {
     const ask = () => { Object.assign(rules[0], { asked: true, mended: writer.text }); return change(TWIN); };
     return [said, make('div', 'fixes row', button('Is it just the word “urgent”?', 'answer main', ask), toNext(false), toSwap(false)), ...undo()];
   }
+  if (!left && rules[FOUR].state !== 'done') return [said, make('div', 'fixes row', step(LAST.name, true, () => open(FOUR)), toSwap(false), toMine(false)), ...undo()];
   // After three of them the other side of the mirror is the better thing to do, once.
   const turn = CASES.length - left > 2 && !swapped;
   return [said, make('div', 'fixes row', left ? toNext(!turn) : toMine(!turn), toSwap(turn)), ...undo()];
@@ -625,7 +631,7 @@ const nextRule = () => { for (let step = 1; step <= CASES.length; step += 1) { c
 
 const FACE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="round" cx="16" cy="16" r="15"/><g class="eyes"><ellipse cx="11" cy="13" rx="2" ry="2.8"/><ellipse cx="21" cy="13" rx="2" ry="2.8"/></g><path class="lips" d="M8.5 19Q16 27.5 23.5 19"/></svg>';
 const PLUS = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="round" cx="16" cy="16" r="14"/><path class="plus" d="M16 10V22M10 16H22"/></svg>';
-rules.forEach((rule, index) => {
+rules.slice(0, FOUR).forEach((rule, index) => {
   const node = button('', index === CASES.length ? 'face mine' : 'face', () => open(index));
   node.innerHTML = index === CASES.length ? PLUS : FACE;
   node.title = rule.name;
@@ -644,11 +650,38 @@ function drawFaces() {
 // Which one this is, and that the words are yours to change.
 function where() {
   const { where: words, sent: theirs, now } = rules[at];
-  $('where').textContent = at < CASES.length ? `Rule ${at + 1} of ${CASES.length}: ${words[0].toLowerCase()}${words.slice(1)}. Change any word.` : theirs ? 'Somebody sent you this. We didn’t write it.' : STARTS.includes(now) ? 'You finish it.' : words;
+  $('where').textContent = at !== CASES.length ? `${at < CASES.length ? `Rule ${at + 1} of ${CASES.length}` : 'Last rule'}: ${words[0].toLowerCase()}${words.slice(1)}.${at < CASES.length ? ' Change any word.' : ''}` : theirs ? 'Somebody sent you this. We didn’t write it.' : STARTS.includes(now) ? 'You finish it.' : words;
 }
+
+// ---- the last one ----
+
+const allDone = () => rules.slice(0, CASES.length).every((rule) => rule.state === 'done');
+// The line swings, and all that was only one of them.
+let eight = false;
+async function theEighth() {
+  if (eight) return;
+  eight = true;
+  bench.classList.add('all');
+  cloth.wave();
+  four().catch(() => {}); // the next press needs it
+  await wait(900);
+  if (at < CASES.length && mood === 'sulk') say(rules[FOUR].state === 'done' ? 'All right. I can only copy you.' : 'That was one of me.');
+}
+
+// Four faces are more than the first rules need, so they come when they are near.
+let ending = null;
+let coming = null;
+const four = () => (coming ??= import('./four.js').then(({ fourOfMe }) => (ending = fourOfMe({
+  bench, writer, mirror, cloth, loading, read, reading, toBoth, help, finish, sender,
+  night: document.querySelector('.bench .night'), first: CASES.length, rule: rules[FOUR],
+  learning: (yes = true) => say(yes ? learning : ''),
+  compare: (text) => compare(text),
+  onwards: () => make('div', 'fixes row', (swapped && toCompany('answer main other')) || toSwap(true), toMine(false)),
+}))));
 
 async function open(index, { slowly = false } = {}) {
   clearTimeout(resting);
+  ending?.leave();
   at = index;
   before = null;
   fresh = true;
@@ -662,6 +695,7 @@ async function open(index, { slowly = false } = {}) {
   face('copying');
   mirror.you('calm');
   say('');
+  if (index === FOUR) { const last = await four(); return at === FOUR ? last.open() : undefined; }
   if (rule.slow) {
     rule.slow = false;
     if (!eye) { writer.set(rule.now); sayIn(900, learning); }
@@ -708,9 +742,11 @@ async function open(index, { slowly = false } = {}) {
 drawFaces();
 where();
 addEventListener('hashchange', () => { if (brought()) open(CASES.length); });
-if (brought() || new URLSearchParams(location.search).has('mine')) open(CASES.length);
+const asked = new URLSearchParams(location.search);
+if (brought() || asked.has('mine')) open(CASES.length);
+else if (asked.has('four')) open(FOUR);
 else open(0, { slowly: true });
-if (new URLSearchParams(location.search).has('swap')) Promise.all([import('./swap.js'), wait(900)]).then(swap);
+if (asked.has('swap')) Promise.all([import('./swap.js'), wait(900)]).then(swap);
 loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
 
 // ---- further down ----

@@ -22,6 +22,8 @@ export function createWipe(night, who, { all, ready, rub, leave, done }) {
   const place = make('div', 'rub');
   const cloth = makeCloth('div');
   const line = make('ul', 'wash', ...Array.from({ length: all }, () => makeCloth('li')));
+  // Where each one hangs once the last four are there too.
+  [1, 3, 4, 6, 7, 9, 10, 12, 2, 5, 8, 11].forEach((at, index) => line.children[index]?.style.setProperty('--at', String(at)));
   for (const node of [place, cloth, line]) node.setAttribute('aria-hidden', 'true');
   who.append(place);
   night.append(line, cloth);
@@ -69,11 +71,11 @@ export function createWipe(night, who, { all, ready, rub, leave, done }) {
 
   return {
     clean(shape) { cloth.classList.remove('gone'); rest(); stain(0); print(cloth, shape); },
-    // By itself, at the pace the old words go.
-    alone(much) {
+    // By itself, at the pace the old words go. The last rule has four faces to wipe.
+    alone(much, face = who) {
       stain(much);
       if (still.matches) return;
-      const { left, top, width, height } = who.querySelector('[data-p="mouth"]').getBoundingClientRect();
+      const { left, top, width, height } = face.querySelector('[data-p="mouth"]').getBoundingClientRect();
       cloth.classList.add('held');
       to(left + width / 2 + Math.sin(much * Math.PI * 3) * Math.max(width, 40) * 0.42, top + height / 2, Math.cos(much * Math.PI * 3) * 9);
       if (much === 1) rest();
