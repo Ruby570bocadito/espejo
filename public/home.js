@@ -5,6 +5,7 @@ import { $, button, make, spoken, speakingTime, still, wait } from './ui/dom.js'
 import { pack, unpack } from './ui/link.js';
 import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
+import { createWipe } from './ui/wipe.js';
 import { fetchEye, least } from './engine/eye.js';
 import { addWay, checkFor, FORBIDS, verbOf } from './engine/fix.js';
 import { isEnglish } from './engine/pages.js';
@@ -66,23 +67,89 @@ function say(words) {
 }
 const sayIn = (ms, words) => { clearTimeout(speaking); speaking = setTimeout(() => say(words), ms); };
 
+// What it does one beat after another. A new face forgets the beats of the last one.
+let beats = [];
+const after = (ms, act) => { beats.push(setTimeout(act, still.matches ? 0 : ms)); };
+const POSE = { perk: 'perk', bored: 'stuck', hurt: 'hurt', shrug: 'shrug' };
+let hold = 240; // how long it stays still before it smiles: the first time, longer
+
 function face(next) {
   if (next === mood) return;
   mood = next;
-  bench.classList.toggle('smiling', next === 'grin');
-  bench.classList.toggle('perking', next === 'perk');
-  if (next !== 'copying') mirror.copying(false);
-  bench.classList.toggle('awake', next !== 'copying');
-  if (next !== 'copying') mirror.it({ grin: 'grin', perk: 'perk', bored: 'stuck', hurt: 'hurt', watching: 'watching', shrug: 'shrug' }[next]);
+  beats.forEach(clearTimeout);
+  beats = [];
+  const alone = next !== 'copying' && next !== 'sulk';
+  bench.classList.toggle('awake', alone);
+  bench.classList.toggle('hurt', next === 'hurt');
+  bench.classList.remove('held');
+  if (next === 'grin') return strike();
+  bench.classList.remove('smiling');
+  if (alone) { mirror.it(POSE[next]); mirror.copying(false); return; }
+  mirror.gaze(null);
+  mirror.it('sulk');
+  mirror.copying(true, next === 'sulk' ? 'mouth' : '');
+}
+
+// Everything stops and its eyes leave the words for you. Then a corner of its mouth, and then the smile.
+function strike() {
+  worn = hole.shape;
+  cloth.clean(worn);
+  bench.classList.add('held');
+  say('');
+  mirror.copying(false);
+  mirror.gaze(null);
+  mirror.it('still');
+  after(40, () => mirror.blink());
+  after(hold, () => mirror.it('corner'));
+  after(hold + 150, () => { bench.classList.remove('held'); bench.classList.add('smiling'); mirror.it(worn); mirror.you('uneasy'); glance(); });
+  after(hold + 480, () => { if (hole) say(itsLine()); });
+}
+
+// While nothing happens, its eyes go to the words it would use and come back to you.
+function glance() {
+  after(2600 + Math.random() * 1400, () => { if (!hole) return; follow(hole.from); after(650, () => { mirror.gaze(null); glance(); }); });
 }
 
 // Its eyes go where you are writing.
-function follow() {
+const wide = matchMedia('(min-width: 900px)');
+const between = (low, value, high) => Math.max(low, Math.min(high, value));
+function follow(at = writer.caret) {
+  const box = bench.getBoundingClientRect();
+  const place = writer.placeOf(at);
+  mirror.gaze(0.35 + 0.6 * (1 - between(0, (place.left - box.left) / (box.width / 2), 1)), between(-0.7, (place.top - box.top) / box.height - 0.45, 0.6));
+}
+
+// Dani reads what is being written, and looks at the mirror again when it stops. While it only
+// copies, the reflection reads too, the wrong way round.
+let back = 0;
+function reading() {
   const box = bench.getBoundingClientRect();
   const place = writer.placeOf(writer.caret);
-  const x = 0.35 + 0.6 * (1 - Math.max(0, Math.min(1, (place.left - box.left) / (box.width / 2))));
-  const y = Math.max(-0.7, Math.min(0.6, (place.top - box.top) / box.height - 0.45));
-  mirror.gaze(x, y);
+  const x = 2 * between(0, (place.left - box.left) / (box.width / (wide.matches ? 2 : 1)), 1) - 1.2;
+  mirror.look(wide.matches ? x : -x, between(-1, 2.2 * (place.top - box.top) / box.height - 1, 0.3));
+  mirror.you('writing');
+  clearTimeout(back);
+  back = setTimeout(() => { mirror.look(0, 0); if (mood === 'copying') mirror.you('calm'); }, 1100);
+}
+
+// How sure the network is that there is a way round, and so how far it has got with its smile.
+const way = (labels) => labels.slice(1, 9).reduce((sum, chance) => sum + chance, 0);
+// It is one more reading: a slow computer does it once a word and not at every letter.
+let cost = 0;
+function tempt(text) {
+  if (!eye || text.length > 300 || (cost > 6 && /\p{L}$/u.test(text))) return;
+  const since = performance.now();
+  const sure = between(0, (Math.max(0, ...eye.chances(forEye(text)).map(way)) - 0.08) / 0.84, 1);
+  cost = performance.now() - since;
+  mirror.it('perk', 'tempted', sure * sure * (3 - 2 * sure));
+}
+
+// The smile goes with the words, whoever is rubbing.
+let worn = 'grin'; // the last one it had
+function wipe(much) {
+  bench.classList.add('wiping');
+  mirror.it(worn, 'wiped', much);
+  bench.style.setProperty('--left', String(1 - much));
 }
 
 // ---- reading ----
@@ -114,9 +181,18 @@ function look({ typing = false } = {}) {
   rules[at].now = text;
   const answer = read(text);
   const was = hole;
-  hole = answer.holes.length ? nearest(answer.holes, writer.caret) : null;
+  const found = answer.holes.length ? nearest(answer.holes, writer.caret) : null;
+  const grows = text.length > long;
+  long = text.length;
+  if (typing) reading();
+  // Half a word can hide a way round for a letter or two: it has only lost when you stop.
+  if (typing && was && !found && grows) {
+    show(answer);
+    resting = setTimeout(() => look(), 420);
+    return;
+  }
+  hole = found;
   show(answer);
-  follow();
   const calm = typing ? 420 : 0;
   // No smile would look like "it holds", so it says that it cannot tell.
   if (answer.foreign) {
@@ -126,25 +202,30 @@ function look({ typing = false } = {}) {
     drawFaces();
     return help();
   }
+  if (hole || !answer.open) { clearTimeout(peek); peek = 0; }
   if (hole) {
-    face('grin');
-    sayIn(typing ? 240 : 60, sayIt(hole.shape, text.slice(hole.from, hole.to)));
+    if (mood !== 'grin') { clearTimeout(speaking); face('grin'); hold = 120; }
+    else if (bench.classList.contains('smiling')) { worn = hole.shape; mirror.it(worn); sayIn(typing ? 240 : 60, itsLine()); }
   } else if (answer.open) {
-    face('perk');
-    sayIn(90, sayOpen(text.slice(answer.open.from, answer.open.to)));
+    // Many good sentences look open for a letter or two, so it only looks up if this one stays open.
+    const lookUp = () => { follow(); face('perk'); tempt(writer.text); say(sayOpen(writer.text.slice(answer.open.from, answer.open.to))); };
+    if (mood === 'perk' || !typing) lookUp(); else if (!peek) peek = setTimeout(lookUp, 250);
   } else if (text.trim() === '') {
-    face('watching');
+    face('copying');
     sayIn(200, 'Go on. Write me a rule.');
   } else if (was) {
     face('hurt');
     beaten += 1;
     say(BEATEN[beaten % BEATEN.length]);
   } else if (typing) {
-    face('watching');
-    if (mood !== 'bored') sayIn(900, '');
+    face('copying');
+    sayIn(900, '');
   }
-  resting = setTimeout(() => settle(answer, text), was && !hole ? 900 : calm);
+  resting = setTimeout(() => settle(answer, text), was && !hole ? 380 : calm);
 }
+let long = 0; // how long the text was the last time
+let peek = 0;
+const itsLine = () => sayIt(hole.shape, writer.text.slice(hole.from, hole.to));
 
 const stateOf = ({ holes, sound }, text) => (text.trim() === '' ? 'mine' : holes.length ? 'smile' : sound.length ? 'done' : 'wiped');
 
@@ -153,14 +234,37 @@ function settle(answer, text) {
   compare(text);
   const state = stateOf(answer, text);
   if (!hole && !answer.open && text.trim()) {
-    if (mood === 'watching') { bored += 1; say(BORED[bored % BORED.length]); }
-    face('bored');
+    if (mood === 'copying') { bored += 1; say(BORED[bored % BORED.length]); }
+    face(state === 'wiped' && at < CASES.length ? 'bored' : 'sulk');
   }
-  mirror.you(hole ? 'uneasy' : state === 'done' ? 'relieved' : 'calm');
+  if (!hole) { clearTimeout(back); mirror.look(0, 0); mirror.you(state === 'done' ? 'proud' : 'calm'); }
   rules[at].state = at === CASES.length && state !== 'smile' ? 'mine' : state;
   drawFaces();
+  if (at < CASES.length) {
+    if (state !== 'done') cloth.take(at);
+    else cloth.hang(at, worn).then(() => { if (rules.slice(0, CASES.length).every((rule) => rule.state === 'done')) finish(); });
+  }
   if (answer.open && !hole) return help();
   help(hole ? holeHelp(text, answer) : text.trim() === '' ? null : answer.sound.length ? doneHelp() : lockedHelp(text));
+}
+
+// The eighth one: the line swings, Dani tries the mirror, and it has to do the same. From then on it
+// does what you do.
+let finished = false;
+async function finish() {
+  if (finished) return;
+  finished = true;
+  bench.classList.add('all');
+  cloth.wave();
+  await wait(700);
+  say('All right. I can only copy you.');
+  for (const [pose, ms] of [['left', 460], ['right', 460], ['shoulders', 620], ['proud', 0]]) { mirror.you(pose); await wait(ms); }
+  if (still.matches) return;
+  bench.addEventListener('pointermove', ({ clientX, clientY }) => {
+    if (mood !== 'sulk') return;
+    const box = $('dani').getBoundingClientRect();
+    mirror.look(between(-1, (clientX - box.left - box.width / 2) / 420, 1), between(-1, (clientY - box.top - box.height * 0.42) / 380, 1));
+  });
 }
 
 // ---- what you can do about it ----
@@ -181,13 +285,53 @@ async function change(next) {
   const old = writer.text;
   // It counts from now on, also for somebody who opens another rule while it is being written.
   if (at < CASES.length) Object.assign(rules[at], { now: next, touched: true, state: stateOf(read(next), next) });
-  if (hole) { face('hurt'); mirror.you('firm'); }
+  const smiling = Boolean(hole);
+  if (smiling) { beats.forEach(clearTimeout); beats = []; say(''); mirror.gaze(null); mirror.you('firm'); }
   clearTimeout(resting);
   help();
-  if (!await writer.turnInto(next, { pace: 26, step: () => follow() })) return;
+  // A repair that only adds words has none to rub out: the smile goes with the first twenty letters.
+  const adds = next.length - old.length;
+  let added = 0;
+  while (added < old.length && old[added] === next[added]) added += 1;
+  if (adds <= 0 || next.slice(added + adds) !== old.slice(added)) added = 0;
+  let wiped = false;
+  const gone = () => { if (smiling) bench.classList.remove('smiling'); }; // it stays close until it has read the new words
+  const done = await writer.turnInto(next, {
+    pace: 26,
+    rub: (much) => { if (smiling && !rubbed) { wipe(much); cloth.alone(much); } },
+    step: (text) => { if (smiling && !rubbed && added) { const much = Math.min(1, (text.length - added) / Math.min(20, adds)); wipe(much); if (!wiped) cloth.alone(much); wiped = much === 1; } follow(); },
+  });
+  gone();
+  rubbed = false;
+  bench.classList.remove('wiping');
+  bench.style.removeProperty('--left');
+  if (!done) return;
   before = old;
   look();
 }
+let rubbed = false; // the smile was already off when the words began to change
+
+// By hand: rubbing its mouth takes the words out as well, and it is the first repair that gets written.
+const cloth = createWipe(document.querySelector('.bench .night'), $('reflection'), {
+  all: CASES.length,
+  ready: () => mood === 'grin' && bench.classList.contains('smiling'),
+  rub(much, way) { beats.forEach(clearTimeout); beats = []; mirror.push(way); wipe(much); },
+  leave() {
+    mirror.push(0);
+    bench.classList.remove('wiping');
+    bench.style.removeProperty('--left');
+    mirror.it(worn);
+    say('It’s not on my face. It’s in your rule.');
+    glance();
+  },
+  done() {
+    mirror.push(0);
+    const [way] = hole ? mend(eye, writer.text, hole, rules[at].sound) : [];
+    if (!way) { cloth.clean(worn); return this.leave(); }
+    rubbed = true;
+    change(way.text);
+  },
+});
 
 function holeHelp(text, answer) {
   const rule = rules[at];
@@ -296,7 +440,7 @@ async function open(index, { slowly = false } = {}) {
   where();
   drawFaces();
   $('sheet').classList.toggle('alone', index < CASES.length);
-  if (!slowly) face('watching');
+  face('copying');
   mirror.you('calm');
   say('');
   if (rule.slow) { rule.slow = false; await loading; await wait(500); if (at !== index) return; }
@@ -314,15 +458,16 @@ async function open(index, { slowly = false } = {}) {
     pace: slowly ? 52 : 30,
     // It reads along: the eyebrow goes up at "unless", the grin comes with the full stop.
     step: (text) => {
-      follow();
+      reading();
       const { open: near, holes } = read(text);
       const now = holes.length ? 'grin' : near ? 'perk' : '';
       if (near && !holes.length) writer.mark([{ ...near, kind: 'near' }]);
       if (now === 'perk' && seen !== 'perk') { face('perk'); say(sayOpen(text.slice(near.from, near.to))); }
+      if (mood === 'perk') { follow(); tempt(text); }
       seen = now;
     },
   });
-  if (done && at === index) { if (slowly) await wait(260); look(); }
+  if (done && at === index) look();
 }
 
 

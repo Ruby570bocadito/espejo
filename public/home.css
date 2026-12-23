@@ -37,6 +37,7 @@
 /* ---- what you can do about it ---- */
 .help { z-index: 2; align-self: center; display: grid; gap: 12px; width: calc(100% + var(--pad) - var(--who-high) * 0.72); padding-bottom: 12px; }
 .help > * { animation: rise 380ms var(--out) backwards; }
+.smiling .help > * { animation-delay: 260ms; }
 .help > :nth-child(2) { animation-delay: 60ms; }
 .help > :nth-child(3) { animation-delay: 120ms; }
 .help h2 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
@@ -55,15 +56,49 @@
 .bench .who::after { content: ""; position: absolute; bottom: 0; width: 60vw; height: 5%; background: var(--day-3); }
 .bench .day .who::after { right: 100%; }
 .bench .night { --who-high: 47svh; overflow: clip; }
-.bench .night .who { left: 0; transform-origin: 0 100%; transition: transform 720ms cubic-bezier(0.3, 1.42, 0.45, 1); }
+.bench .night .who { left: 0; transform-origin: 0 100%; transition: transform 420ms var(--out); }
 .bench .night .who::after { left: 100%; background: #1a4a41; }
 .night .person { transform: scaleX(-1); }
 .window { transition: opacity 400ms; }
 
-.bench::after { content: ""; position: absolute; inset: 0 0 0 50%; background: linear-gradient(to right, rgb(255 133 82 / 0.22), transparent 60%); opacity: 0; transition: opacity 500ms; pointer-events: none; }
-.bench.smiling::after { opacity: 1; }
-.bench.smiling .night .who { transform: scale(1.62); }
-.bench.perking .night .who { transform: scale(1.14); }
+/* The line between the halves is a door as well: with a way in, it is ajar and light comes through. */
+.bench::before { content: ""; position: absolute; z-index: 3; inset: 0 auto 0 50%; width: 7px; background: var(--light); transform: scaleX(0); transform-origin: 0 0; transition: transform 200ms var(--out); pointer-events: none; }
+.bench::after { content: ""; position: absolute; inset: 0 0 0 50%; background: linear-gradient(to right, rgb(255 133 82 / 0.24), transparent 60%); opacity: 0; transform: scaleX(0.2); transform-origin: 0 0; transition: opacity 260ms linear, transform 260ms var(--out); pointer-events: none; }
+.bench.smiling::before { transform: scaleX(var(--left, 1)); transition-duration: 340ms; }
+.bench.smiling::after { opacity: var(--left, 1); transform: none; transition-duration: 240ms, 560ms; }
+.bench.smiling .night .who { transform: scale(1.62); transition: transform 560ms cubic-bezier(0.3, 1.5, 0.45, 1); }
+.bench.held .breath { animation-play-state: paused; }
+.bench .ink mark.hole.lit { background-size: calc(100% * var(--left, 1)) 100%; }
+.bench.wiping .ink mark.hole.lit { transition-duration: 60ms; }
+
+/* ---- the cloth ---- */
+.rub { position: absolute; left: 24%; bottom: 33%; width: 52%; height: 27%; z-index: 4; touch-action: pan-y; pointer-events: none; }
+.smiling .rub { pointer-events: auto; cursor: grab; }
+.rub:active { cursor: grabbing; }
+.cloth { --print: 0; position: absolute; z-index: 5; bottom: 0.6svh; right: calc(var(--pad) + 2vw); width: clamp(52px, 5.4vw, 84px); touch-action: none; opacity: 0; transition: transform 380ms var(--out), opacity 200ms; }
+.cloth svg { display: block; width: 100%; height: auto; overflow: visible; }
+.linen { fill: var(--pale); }
+.fold { fill: none; stroke: var(--day-2); stroke-width: 2.6; stroke-linecap: round; }
+.print { opacity: var(--print); }
+.print .lips { fill: #051614; stroke: #051614; stroke-width: 6.5; stroke-linejoin: round; }
+.print .gums { fill: var(--pale); }
+.bench:is(.smiling, .wiping, .hurt) div.cloth, div.cloth.flies { opacity: 1; }
+.bench.smiling div.cloth { cursor: grab; }
+div.cloth.gone { transition: none; opacity: 0 !important; }
+div.cloth.held { transition: transform 70ms linear, opacity 120ms; }
+div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opacity 0ms; }
+
+/* ---- the washing line ---- */
+.wash { position: absolute; z-index: 1; top: 27svh; left: 0; right: 0; display: grid; grid-template-columns: repeat(8, 1fr); padding: 0 calc(var(--pad) / 2); opacity: 0; transition: opacity 300ms; pointer-events: none; }
+.wash.any { opacity: 1; }
+.wash::before { content: ""; position: absolute; top: -9px; left: 0; right: 0; height: 26px; border-bottom: 3px solid #2e6557; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.wash .cloth { --print: 1; position: static; justify-self: center; width: clamp(30px, 4.9vw, 78px); transform-origin: 50% 8%; transition: none; }
+.wash .cloth:is(:nth-child(1), :nth-child(8)) { margin-top: -5px; }
+.wash .cloth:is(:nth-child(3), :nth-child(6)) { margin-top: 6px; }
+.wash .cloth:is(:nth-child(4), :nth-child(5)) { margin-top: 9px; }
+.wash .hung { opacity: 1; animation: swing 1100ms ease-out; }
+.wash.wave .hung { animation: swing 1300ms ease-out calc(var(--turn, 0) * 70ms) backwards; }
+@keyframes swing { 0% { transform: rotate(16deg); } 26% { transform: rotate(-11deg); } 52% { transform: rotate(6deg); } 76% { transform: rotate(-3deg); } 100% { transform: none; } }
 
 /* ---- what it says ---- */
 .bench .night { padding: 14px var(--pad) 0; }
@@ -98,10 +133,16 @@
   .bench .night .who { right: 0; left: auto; width: min(52%, 30svh); transform-origin: 100% 100%; }
   .bench .night .who::after { right: 100%; left: auto; width: 100vw; }
   .bench.smiling .night .who { transform: scale(1.18); }
-  .bench.perking .night .who { transform: scale(1.05); }
-  .bench::after { inset: auto 0 0; height: var(--below); background: linear-gradient(to bottom, rgb(255 133 82 / 0.24), transparent 62%); }
+  .bench::before { inset: auto 0 var(--below); width: auto; height: 5px; margin-bottom: -5px; transform: scaleY(0); }
+  .bench.smiling::before { transform: scaleY(var(--left, 1)); }
+  .bench::after { inset: auto 0 0; height: var(--below); background: linear-gradient(to bottom, rgb(255 133 82 / 0.24), transparent 62%); transform: scaleY(0.2); }
+  .wash { display: none; }
+  .all .wash { display: grid; top: 14px; padding: 0 10px; }
+  .all .line { margin-top: 74px; }
   .line { width: 56%; margin-top: 18px; font-size: min(6.9vw, 4.6svh); }
 }
+/* the room for what you can do is kept from the start, or the rule would change size when it comes and goes */
+@media (max-width: 899px) and (min-height: 740px) { .bench .help { min-height: 208px; align-content: start; } }
 @media (max-width: 359px) {
   .bench .bar { flex-wrap: wrap; gap: 0; }
   .faces { margin: 0 -4px; }

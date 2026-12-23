@@ -105,7 +105,7 @@ export function createWriter(sheet, { change }) {
     set(text) { writing += 1; box.value = text; marks = []; draw(text, sheet.classList.contains('alone') ? text.length : null); fit(); },
     stop() { writing += 1; },
     // Turns what is written into another text in front of you: rubs out what changes, writes what is new.
-    async turnInto(next, { pace = 24, step = () => {} } = {}) {
+    async turnInto(next, { pace = 24, step = () => {}, rub = () => {} } = {}) {
       writing += 1;
       const mine = writing;
       const old = box.value;
@@ -120,6 +120,7 @@ export function createWriter(sheet, { change }) {
         const bite = Math.max(1, Math.ceil(gone / 34)); // never more than a second of rubbing out
         for (let end = old.length - tail; end > head; end = Math.max(head, end - bite)) {
           show(old.slice(0, end) + rest, end);
+          rub(1 - Math.max(0, end - bite - head) / gone);
           await wait(20);
           if (mine !== writing) return false;
         }

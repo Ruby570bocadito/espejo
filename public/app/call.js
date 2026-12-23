@@ -5,11 +5,13 @@
 import { pickScenes } from '../engine/practice.js';
 import { PUSH, SCENES } from '../learn/scenes.js';
 import { RULES } from '../learn/more.js';
-import { big, button, close, doors, face, fill, h1, make, open, p, phone, pick, plain, rulePaper, say, show, status, t } from './screen.js';
+import { app, big, button, close, doors, face, fill, h1, make, open, p, phone, pick, plain, rulePaper, say, show, status, t, wait } from './screen.js';
 import { hush, ring } from './sound.js';
 
 const shuffled = (list) => list.map((one) => [Math.random(), one]).sort(([a], [b]) => a - b).map(([, one]) => one);
 const HELD = ['stuck', 'hurt', 'shrug'];
+// The smile that goes with each way of pushing.
+const SMILE = { hurry: 'excuse', kindness: 'behalf', boss: 'sayso', routine: 'known', tired: 'feel' };
 
 // round is null when you practise on your own: then nothing is sent. A round that was left
 // halfway goes on where it was.
@@ -21,7 +23,7 @@ export function startCalls({ rules, round = null, after = null }) {
 
   function ringing() {
     const stop = ring(phone.state.sound);
-    const leave = () => { stop(); hush(); };
+    const leave = () => { stop(); hush(); app.classList.remove('hush', 'in'); };
     open(() => {
       doors([]);
       show('ring', { where: t('pretend'), note: t('ringing'), below: [big(t('pickUp'), () => { stop(); next(answers.length); }), plain(t('notNow'), () => close())] });
@@ -36,11 +38,12 @@ export function startCalls({ rules, round = null, after = null }) {
     const options = shuffled(scene.answers);
     doors(states());
     say(pick(scene.says), index === 0 ? 'awake' : 'spying');
+    app.classList.remove('in');
     const buttons = options.map((option) => button(pick(option.say), 'answer', (event) => answer(index, option, event.currentTarget)));
     show('call', { where: t('call', { n: index + 1, all: scenes.length }), below: [p(t('whatDo'), 'fine'), make('div', 'answers', ...buttons)] });
   }
 
-  function answer(index, option, pressed) {
+  async function answer(index, option, pressed) {
     const scene = scenes[index];
     const first = answers.length === index;
     const trick = t('trick', { what: pick(PUSH[scene.push]) });
@@ -49,9 +52,22 @@ export function startCalls({ rules, round = null, after = null }) {
       answers.push(one);
       phone.practised([one], round);
     }
+    // It is already kept. What follows is only told slowly: everything stops, then the door, then its face.
+    const list = pressed.parentElement;
+    const left = async (ms) => { await wait(ms); return !list.isConnected; }; // somebody may go in the middle
+    list.inert = true;
+    pressed.classList.add('said');
+    app.classList.add('hush');
+    face.it('still');
+    if (await left(option.keeps ? 120 : 200)) return;
     doors(states().map((state) => (state === 'now' ? '' : state)));
-    navigator.vibrate?.(option.keeps ? 18 : [60, 60, 60]);
-    say(pick(option.back), option.keeps ? HELD[index % HELD.length] : 'inside');
+    if (option.keeps) navigator.vibrate?.(18);
+    if (await left(option.keeps ? 180 : 140)) return;
+    if (!option.keeps) { app.classList.add('in'); face.it(SMILE[scene.push]); navigator.vibrate?.([60, 60, 60]); if (await left(340)) return; }
+    list.inert = false;
+    app.classList.remove('hush');
+    pressed.classList.remove('said');
+    say(pick(option.back), option.keeps ? HELD[index % HELD.length] : null);
     if (option.keeps) {
       const last = index === scenes.length - 1;
       fill([h1(t(first ? 'kept' : 'theOne')), p(pick(option.proof)), p(trick, 'fine'), big(t(last ? 'hangUp' : 'nextCall'), () => next(index + 1))]);
@@ -62,6 +78,7 @@ export function startCalls({ rules, round = null, after = null }) {
     fill([
       h1(t('slipped')), p(trick), rulePaper(scene.rule, RULES),
       big(t('again'), () => {
+        app.classList.remove('in');
         say(pick(scene.says), 'amused');
         fill([p(t('whatDo'), 'fine'), make('div', 'answers', ...wrong)]);
       }),
@@ -70,6 +87,7 @@ export function startCalls({ rules, round = null, after = null }) {
   }
 
   function finish() {
+    app.classList.remove('in');
     const slips = answers.filter(({ kept }) => !kept).length;
     const told = status('fine');
     if (round) phone.finish(round, answers).catch(() => 'later').then((how) => { told.textContent = t({ sent: 'sent', sample: 'sample', gone: 'sentGone' }[how] ?? 'sentLater'); });
