@@ -78,6 +78,14 @@ What is in that file: locked boxes, fingerprints and counters. There is no name,
 then the room closes it together, out loud. At the end, what the room wrote goes back into your texts. The rule is only on that screen: the server and the phones know that there is a question, and
 not what it says. Without a server, or without phones, it works with hands.
 
+## When your own rules ring
+
+*Campaigns → In your own words.* The phone starts one of your sentences and asks how it ends. For that it carries the texts you chose for
+phones, and their questions, which were made in your browser. What comes back is a total for each text, once five people have answered: how
+many were asked and how many knew it, never who, and never which ending they picked. If you change a text in the middle of a week, the answers
+already given still count, a question that is gone is swapped for another, and each phone marks the sentences that are new since its owner
+last answered.
+
 ## What to know before you say yes
 
 - It misses things and it marks things that are fine. [How often](MODEL.md). A person decides.
