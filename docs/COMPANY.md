@@ -74,9 +74,11 @@ What is in that file: locked boxes, fingerprints and counters. There is no name,
 
 ## Ten minutes in a meeting
 
-*Campaigns → Open the big screen.* One of your rules comes up. Everybody says on their phone whether it holds. The reflection answers, and
-then the room closes it together, out loud. At the end, what the room wrote goes back into your texts. The rule is only on that screen: the server and the phones know that there is a question, and
-not what it says. Without a server, or without phones, it works with hands.
+*Campaigns → Open the big screen.* One of your rules comes up in numbered pieces. Everybody says on their phone which one lets them in. The
+reflection answers, and then the room closes it together, out loud. The last round is two rules that open each other. The reader does not see
+that, and the screen says so: a person has the last word. At the end, what the room wrote goes back into your texts. The rules are only on
+that screen: the server and the phones know that there is a question and how many pieces it has, and not what it says. Without a server, or
+without phones, it works with hands.
 
 ## What to know before you say yes
 

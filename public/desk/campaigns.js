@@ -131,6 +131,6 @@ export function campaigns() {
       return row;
     }))),
     section('Tell them first', p('People take it better, and learn more, when they know it is coming and why. Send this before the first call.'), first, actions(copy('Copy it', texts.first, 'answer big'))),
-    section('All together, on one screen', p('Ten minutes in a meeting. One of your rules comes up, everybody says on their phone whether it holds, and then you close it together.'), actions(small('Open the big screen', () => window.open(`../room/${ctx.sample ? '#sample' : '#own'}`, '_blank', 'noopener')))),
+    section('All together, on one screen', p('Ten minutes in a meeting. One of your rules comes up, everybody says on their phone where they would get in, and then you close it together.'), actions(small('Open the big screen', () => window.open(`../room/${ctx.sample ? '#sample' : '#own'}`, '_blank', 'noopener')))),
   ];
 }
