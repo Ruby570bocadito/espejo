@@ -1,0 +1,88 @@
+/* The network at work: the same word in eight sentences, and the exam, sat in front of you. */
+
+.proof { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; padding: clamp(56px, 9vh, 104px) var(--pad); background: var(--paper); }
+.proof.night { background: var(--night); font-variation-settings: "SHRP" 0; }
+.proof h2 { font-size: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+.proof .lead { max-width: 60ch; font-size: var(--title); text-wrap: pretty; }
+.proof mark { background: var(--light); color: var(--ink); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- a little reflection ---- */
+/* It wakes up once, and only its opacity and its shape move. */
+.one { --shut: var(--day-3); --awake: var(--day-3); --looks: var(--ink); --asleep: var(--day-2); display: block; aspect-ratio: 1; }
+.one svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.one .round { fill: var(--asleep); }
+.one .lit { fill: var(--light); opacity: 0; transition: opacity 220ms; }
+.one .eyes { fill: var(--shut); transform: scaleY(0.12); transform-origin: 16px 13px; transition: transform 260ms var(--out); }
+.one .lips { fill: none; stroke: var(--shut); stroke-width: 2px; stroke-linecap: round; vector-effect: non-scaling-stroke; transform: scaleY(0.05); transform-origin: 16px 19px; transition: transform 420ms var(--out); }
+.awake .one .round { fill: var(--awake); }
+.awake .one .eyes { fill: var(--looks); transform: none; }
+.awake .one .lips { stroke: var(--looks); }
+.awake .one.grin .lit { opacity: 1; }
+.awake .one.grin .eyes { fill: var(--ink); }
+.awake .one.grin .lips { stroke: var(--ink); transform: none; }
+
+/* ---- the same word, one under another ---- */
+.same { display: grid; grid-template-columns: repeat(3, max-content) 1.7em; justify-content: start; font-size: clamp(0.9375rem, 1.72vw, 2rem); line-height: 1.3; }
+.same li { display: contents; }
+.same span, .same p, .same .one { align-self: center; padding-block: 0.36em; }
+.same span { white-space: pre; }
+.same .left { text-align: right; }
+.same .word { font-weight: 800; }
+.same .one { width: 1.5em; padding: 0; margin-left: 0.6em; }
+.same .one * { transition-delay: calc(var(--turn, 0) * 60ms); }
+.same .yours p { grid-column: 1 / 4; width: 0; min-width: 100%; }
+.same .yours .one { align-self: end; margin-bottom: 0.26em; }
+.same .hint { font-size: var(--text); }
+.same small { display: block; font-size: var(--small); line-height: 1.5; }
+
+/* ---- the exam ---- */
+.proof.night { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px clamp(24px, 4vw, 64px); }
+.claim, .score { display: grid; gap: 12px; align-content: start; }
+/* It changes a hundred times in a second: shut in, so that the walls are not laid out again. */
+.count { contain: strict; height: 1em; font-size: var(--number); font-weight: 850; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.score p { max-width: 56ch; text-wrap: pretty; }
+.score [role] { min-height: 4.5em; }
+.score b, .walls span { white-space: nowrap; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+.tab { min-height: 44px; padding: 8px 16px; border: 2px solid var(--night-3); border-radius: var(--soft); background: none; font-weight: 650; line-height: 1.25; text-align: left; }
+.tab small { display: block; min-height: 1.35em; font-size: var(--small); font-weight: 500; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.tab[aria-pressed="true"] { border-color: var(--pale); background: var(--pale); color: var(--ink); }
+.walls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; column-gap: inherit; }
+.walls p { margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 3px; }
+
+/* One drawing for the 490, with the three faces in it: the one that is awake appears on top. */
+.little { display: block; aspect-ratio: 1; background: url(faces.svg) 0 0 / 300% 100%; cursor: pointer; }
+.little::after { content: ""; display: block; height: 100%; background: inherit; background-position: 50% 0; opacity: 0; transform: scale(0.6); transition: opacity 180ms, transform 320ms var(--out); }
+.little.grin::after { background-position: 100% 0; }
+.little.up::after { opacity: 1; transform: none; }
+.little[aria-selected] { position: relative; z-index: 1; border-radius: 50%; outline: 3px solid var(--paper); transform: scale(1.3); }
+
+/* ---- one rule in large letters ---- */
+.slips { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 32px; align-items: start; min-height: 9.4em; }
+.slips .answer { min-width: 11.5em; text-align: center; }
+.around { color: var(--day-3); font-size: var(--small); }
+.slips .rule { max-width: 34em; margin-block: 6px; font-size: var(--say); font-weight: 750; line-height: 1.32; letter-spacing: -0.02em; text-wrap: pretty; }
+.slips .rule mark { border-radius: 0.1em; padding: 0 0.05em; margin: 0 -0.05em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+.print { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px clamp(20px, 2.6vw, 40px); padding-top: 22px; border-top: 2px solid var(--night-3); font-size: var(--small); }
+.print li { text-wrap: pretty; }
+.print a { padding-block: 5px; }
+
+/* Where only one of the two titles needs a second line, both keep room for it. */
+@media (min-width: 900px) and (max-width: 1119px) {
+  .walls p { min-height: 3em; }
+}
+
+@media (max-width: 899px) {
+  .proof.night { grid-template-columns: minmax(0, 1fr); }
+  .same { grid-template-columns: minmax(0, 36em); gap: 16px; font-size: var(--title); }
+  .same li { display: block; position: relative; padding-right: 56px; }
+  .same span { white-space: normal; padding: 0; }
+  .same .one { position: absolute; top: 50%; right: 0; width: 36px; margin: -18px 0 0; }
+  .walls { grid-template-columns: minmax(0, 1fr); }
+  .wall { grid-template-columns: repeat(auto-fill, minmax(17px, 1fr)); gap: 2px; }
+  .slips { grid-template-columns: minmax(0, 1fr); }
+  .print { grid-template-columns: minmax(0, 1fr); }
+}

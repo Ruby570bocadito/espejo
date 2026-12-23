@@ -17,16 +17,41 @@ function kept(a, b) {
 
 const lines = (text) => (text === '' ? [] : text.match(/[^\n]*\n|[^\n]+$/g));
 
-export function patchOf(name, before, after, around = 2) {
-  if (before === after) return '';
+// Every line of both texts, in order, with what happened to it: ' ', '-' or '+'.
+function stepsOf(before, after) {
   const [a, b] = [lines(before), lines(after)];
   let head = 0;
   while (head < a.length && head < b.length && a[head] === b[head]) head += 1;
   let tail = 0;
   while (tail < Math.min(a.length, b.length) - head && a.at(-1 - tail) === b.at(-1 - tail)) tail += 1;
   const same = (list) => list.map((line) => [' ', line]);
-  const steps = [...same(a.slice(0, head)), ...kept(a.slice(head, a.length - tail), b.slice(head, b.length - tail)), ...same(tail ? a.slice(-tail) : [])];
+  return [...same(a.slice(0, head)), ...kept(a.slice(head, a.length - tail), b.slice(head, b.length - tail)), ...same(tail ? a.slice(-tail) : [])];
+}
 
+// `after` with only the changes to these lines of `before`, counted from one. Lines that were
+// changed one for one are taken one by one, and any other run of them whole or not at all.
+export function onlyAt(before, after, wanted) {
+  const out = [];
+  let line = 1; // the first one of `old`
+  let [old, now] = [[], []];
+  for (const [sign, words] of [...stepsOf(before, after), [' ', '']]) {
+    if (sign === '-') old.push(words);
+    else if (sign === '+') now.push(words);
+    else {
+      const taken = old.map((_, at) => wanted.has(line + at));
+      if (old.length === now.length) out.push(...old.map((was, at) => (taken[at] ? now[at] : was)));
+      else out.push(...(taken.includes(true) ? now : old));
+      out.push(words);
+      line += old.length + 1;
+      [old, now] = [[], []];
+    }
+  }
+  return out.join('');
+}
+
+export function patchOf(name, before, after, around = 2) {
+  if (before === after) return '';
+  const steps = stepsOf(before, after);
   const path = name.replaceAll('\\', '/');
   let out = `--- a/${path}\n+++ b/${path}\n`;
   const near = steps.map((_, at) => steps.slice(Math.max(0, at - around), at + around + 1).some(([sign]) => sign !== ' '));
