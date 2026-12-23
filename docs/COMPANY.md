@@ -41,12 +41,13 @@ and one line says how many were already there; without it, for all of them. A fi
 From a terminal, before you push, it is `node bin/espejo.js check policies --new main`.
 
 It doesn't stop anything unless you add `fail: 'true'`: in long documents [it is wrong quite often](MODEL.md#on-real-documents), so see
-first how it does with yours. It has no secrets to steal: it needs no key and connects to nothing.
+first how it does with yours. It has no secrets to steal: it needs no key, and what reads your rules connects to nothing.
 
 ## 3. A space for everybody
 
-The phones (`/app/`) need the small server in this repository. Without it the console (`/desk/`) still opens: your space is locked in that
-browser and nobody else can join it, which is enough to put your texts in and mend them.
+The phones (`/app/`) need the small server in this repository. Without it the console (`/desk/`) still opens: your space stays in that
+browser, locked, with its key beside it. Whoever uses that browser can open it and nobody else can join it, which is enough to put your
+texts in and mend them.
 
 ```
 DATA_DIR=/var/lib/espejo SPACES=1 HOST=0.0.0.0 TRUST_PROXY=1 node server/index.js
@@ -65,7 +66,10 @@ DATA_DIR=/var/lib/espejo SPACES=1 HOST=0.0.0.0 TRUST_PROXY=1 node server/index.j
   space for you, including us. *Settings* has a button that saves [a copy of everything](#a-copy-of-everything).
 - **Take a team's link back** and it opens nothing ever again, whoever has a copy.
 
-What is in that file: locked boxes, fingerprints and counters. There is no name, no address and no hour in it.
+What is in that file: locked boxes, fingerprints, counters, and labels that say nothing by themselves. Each space, team and answer has one. A
+phone's is another one in every round, so that it can't count twice and nobody can follow it. There are two kinds of day, the last time that a
+space was saved and when each call was told, and there is no name of a person or a company, no address and no hour. Calls go after 90 days, and
+a space that nobody has saved for 400 days goes with everything in it.
 
 ## 4. People
 
@@ -78,10 +82,10 @@ What is in that file: locked boxes, fingerprints and counters. There is no name,
    list of everybody's devices. The app offers to put the days in each person's own calendar.
 5. **Results** says which rules hold in real life. No figure appears until five people have answered, and there is no list of who.
 
-Each text also says who answers for it (a role, never a person's name), when somebody last looked at it, and what it said before its last
-twenty changes. What you leave as it is has a reason and a day, and when that day passes its window lights again. A text that nobody has
-looked at for half a year comes up in *To do*. *Results → Print the report* puts all of it in one table: what was done and when, and not that
-anybody complies with anything.
+Each text also says who answers for it (write a role, not a person's name), when somebody last looked at it, and what it said before each of its
+last changes, up to twenty. What you leave as it is has a reason and a day, and when that day passes its window lights again. A text that nobody
+has looked at for half a year comes up in *To do*. *Results → Print the report* puts all of it in one table: what was done and when, and not
+that anybody complies with anything.
 
 ## When somebody leaves
 

@@ -86,7 +86,11 @@
 .bench.smiling::after { opacity: var(--left, 1); transform: none; transition-duration: 240ms, 560ms; }
 .bench.smiling .night .who { transform: scale(1.62); transition: transform 560ms cubic-bezier(0.3, 1.5, 0.45, 1); }
 .bench.held .breath { animation-play-state: paused; }
+/* half a smile, half of the light, and the words only underlined: it is not sure */
+.bench.maybe { --left: 0.5; }
+.bench.maybe .night .who { transform: scale(1.3); }
 .bench .ink mark.hole.lit { background-size: calc(100% * var(--left, 1)) 100%; }
+.bench.maybe .ink mark.hole.lit { background-size: 100% calc(68% * var(--left)); background-position: 0 100%; }
 .bench.wiping .ink mark.hole.lit { transition-duration: 60ms; }
 
 /* ---- the cloth ---- */
@@ -214,12 +218,7 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
 .case { font-size: var(--small); font-variation-settings: "SHRP" 0; }
 .case a { padding-block: 5px; }
 
-/* ---- what reads it ---- */
-.reads { display: grid; gap: 26px; padding: clamp(64px, 11vh, 120px) var(--pad); background: var(--paper); }
-.reads h2 { font-size: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
-.reads .lead { max-width: 62ch; font-size: var(--title); text-wrap: pretty; }
-
-/* ---- where else it reads ---- */
+/* ---- why, and where else it reads ---- */
 .places { display: grid; grid-template-columns: 1fr 1fr; }
 .places > div { display: grid; align-content: start; gap: 14px; min-width: 0; padding: clamp(64px, 11vh, 120px) var(--pad); }
 .places .day { background: var(--day-2); }
@@ -229,6 +228,11 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
 .places * + h3 { margin-top: 26px; }
 .places p { max-width: 56ch; text-wrap: pretty; }
 .places .lead { font-size: var(--title); }
+.thesis > div { padding-block: clamp(44px, 8vh, 104px); }
+.thesis .day { background: var(--day); }
+.thesis .night { background: var(--night); }
+.thesis * + h3 { margin-top: 14px; }
+.thesis h3 + p { margin-top: -8px; }
 .places details { font-size: var(--small); }
 .places summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .places ol { display: grid; gap: 4px; padding-left: 1.3em; list-style: decimal; }

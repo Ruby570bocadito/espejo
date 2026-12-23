@@ -14,6 +14,9 @@ export function look(eye, text) {
   return eye.read(prose).holes.filter(({ score }) => score >= least(prose));
 }
 
+// How sure it is of what it is surest of, or 0 if it stays quiet.
+export const sureness = (eye, text) => Math.max(0, ...look(eye, text).map(({ score }) => score));
+
 // Points for every word and pair of words, added up.
 export const adds = ({ bias, weights }, text) => bias + [...terms(text)].reduce((sum, term) => sum + (weights[term] ?? 0), 0) > 0;
 

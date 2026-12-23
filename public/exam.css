@@ -52,10 +52,11 @@
 .walls p { margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 3px; }
 
-/* One drawing for the 490, with the three faces in it: the one that is awake appears on top. */
-.little { display: block; aspect-ratio: 1; background: url(faces.svg) 0 0 / 300% 100%; cursor: pointer; }
-.little::after { content: ""; display: block; height: 100%; background: inherit; background-position: 50% 0; opacity: 0; transform: scale(0.6); transition: opacity 180ms, transform 320ms var(--out); }
-.little.grin::after { background-position: 100% 0; }
+/* One drawing for the 490, with the four faces in it: the one that is awake appears on top. */
+.little { display: block; aspect-ratio: 1; background: url(faces.svg) 0 0 / 400% 100%; cursor: pointer; }
+.little::after { content: ""; display: block; height: 100%; background: inherit; background-position: 33.333% 0; opacity: 0; transform: scale(0.6); transition: opacity 180ms, transform 320ms var(--out); }
+.little.grin::after { background-position: 66.667% 0; }
+.little.half::after { background-position: 100% 0; }
 .little.up::after { opacity: 1; transform: none; }
 .little[aria-selected] { position: relative; z-index: 1; border-radius: 50%; outline: 3px solid var(--paper); transform: scale(1.3); }
 

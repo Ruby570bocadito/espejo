@@ -52,7 +52,8 @@ US lost to one of these; each case is on the page, with its source.
 
 ![Two screens. In a company's console, its building at night: each floor is a text, each window a sentence, and in the eight lit ones the reflection is waiting. On a phone, a rule that somebody has just written, "Never deploy on a Friday", is asking how it ends, and one of the three answers is the excuse it used to have.](docs/company.png)
 
-In all of them **the text stays on your computer**. There is no key, no account and no server behind the reader.
+In all of them **the text is read on your own computer**. There is no key, no account and no server behind the reader. Only a company's
+console keeps its texts on a server too, for its phones, and they leave it locked.
 
 ## What reads it
 
@@ -81,6 +82,13 @@ it had learned from.
 ![The same exam on the page, read by the visitor's own computer: 460 of 490 right in two seconds. One face for each rule. Of the 236 with a way round, 217 grin; of the 254 that hold, 243 stay quiet. A button says "Show me a mistake".](docs/exam.png)
 
 The first version only drew with the word counter. What changed that is in [docs/MODEL.md](docs/MODEL.md).
+
+**It says when it isn't sure.** In a rule of your own it gives you the whole smile or half of one, and with half it asks you whether those
+words would get anybody in. In the exam the whole smile came out 145 times and was right every time. The other 83 were halves, and all
+eleven of its false smiles were among them.
+
+Then we asked other agents for harder rules, and had them judged blind. On 215 of them, each one alone, Espejo got 89.3% and counting words
+91.6%: [a tie](docs/MODEL.md#harder-rules-afterwards).
 
 A rule is seldom alone. With ten harmless sentences around it, counting words falls to 65.1%, because it finds something in most pages. Espejo
 gets 88.2%: it has to be surer there, so it misses more. We made that trial knowing where the counter is weak, so it is
@@ -114,9 +122,9 @@ way round it marked something, and in 2 it was the right place. So it tells you 
 
 ## Safe by design
 
-Dani, Ostrel Bank and every rule here are invented. It says what an attacker would say in one line, and never writes a script, a link
-or a sender. Texts can only be read by whoever has the company's key: the server keeps a locked box and counts answers without knowing
-what it is counting. Nobody is scored by name.
+Dani, Ostrel Bank and every rule here are invented. It says what an attacker would say in one line, and never adds a script, a link or a
+sender. A company's texts can only be read with its key, and the ones it chooses for phones with a team's link: the server keeps locked
+boxes and counts answers without knowing what it is counting. Nobody is scored by name.
 
 ## Run it
 
