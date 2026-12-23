@@ -22,10 +22,12 @@ const read = (company, more = {}) => readCopy(map, JSON.stringify({ company, res
 function full() {
   const company = { ...newCompany({ name: 'Ostrel Bank', call: '+44 20 7946 0000', language: 'es' }) };
   const { text, reading } = writeRule(map, 'Somebody else answers at night.', emptyReading(map), 'reset_callback');
-  company.page = { text, reading, said: { portal: false, reset_callback: true }, fine: ['if it is urgent'], unread: true, asks: { manager: [1] }, day, history: [{ day, ways: 3 }] };
+  const notes = (words) => ({ [words]: { why: 'Only for the bicycles.', day, until: '2027-03-23' }, 'if a manager asks': { why: '', day, until: null } });
+  company.page = { text, reading, said: { portal: false, reset_callback: true }, fine: ['if it is urgent'], notes: notes('if it is urgent'), unread: true, asks: { manager: [1] }, day, history: [{ day, ways: 3 }] };
   const ask = { id: '1x7k3', stem: 'Nobody gets a key', end: 'without a card', rest: 'at the front door', first: true, was: 'unless they hurry', no: [0, 6] };
   company.book = [newText({ name: 'Keys', text: 'Nobody gets a key without a card.', day, asks: [ask], changes: [{ text: 'Nobody, unless they hurry.', from: 8, to: 25, says: 'It is urgent', now: '', day }] }), newText({ name: 'Bot', text: 'You are an agent.', who: 'agent', day })];
   Object.assign(company.book[0], { fine: ['a card'], quiet: ['1x7k3'], history: [{ day, ways: 0 }], before: { day, text: 'Nobody.' } });
+  Object.assign(company.book[0], { owner: 'Facilities', checked: day, notes: notes('a card'), past: [{ day: '2026-12-01', from: 0, to: 6, put: 'Somebody', ways: [] }, { day, from: 17, to: 32, put: ', unless they hurry', ways: ['unless they hurry'] }] });
   company.teams = [newTeam({ name: 'Nights', kind: 'desk', people: 9 }), newTeam({ name: 'Branches', kind: 'staff' })];
   company.campaigns = Object.keys(KINDS).map((kind) => newCampaign(map, company, { kind, name: kind, start: day, teams: kind === 'page' ? [company.teams[0].id] : 'all', texts: [company.book[0].id] }));
   company.notice = { id: 'abc123', day, text: 'Somebody is ringing branches.' };
@@ -44,7 +46,8 @@ test('everything the console writes can be saved and read back the same', () => 
 // missing has to go on missing.
 test('a text from before there were questions comes back as it was, without them', () => {
   const company = full();
-  for (const gone of [['asks', 'quiet'], ['quiet'], ['changes'], ['history'], ['before'], ['asks', 'quiet', 'changes', 'history', 'before']]) {
+  const register = ['owner', 'checked', 'notes', 'past'];
+  for (const gone of [['asks', 'quiet'], ['quiet'], ['changes'], ['history'], ['before'], ...register.map((one) => [one]), register, ['asks', 'quiet', 'changes', 'history', 'before', ...register]]) {
     const book = company.book.map((text) => Object.fromEntries(Object.entries(text).filter(([key]) => !gone.includes(key))));
     assert.deepEqual(read({ ...company, book }), { company: { ...company, book }, day }, `without ${gone}`);
   }
@@ -52,7 +55,7 @@ test('a text from before there were questions comes back as it was, without them
 
 // Every value in it, one at a time, changed for something that this app would not write.
 test('one value that is not what it should be, anywhere, and the whole file is refused', () => {
-  const MAY = ['book', 'unread', 'asks', 'quiet', 'changes', 'before', 'history', 'fresh', 'replaced', 'rest', 'first', 'was', 'names'];
+  const MAY = ['book', 'unread', 'asks', 'quiet', 'changes', 'before', 'history', 'fresh', 'replaced', 'rest', 'first', 'was', 'names', 'owner', 'checked', 'notes', 'past'];
   const wrong = (value) => {
     if (typeof value === 'string') return [7, null, {}, ['x'], 'x'.repeat(130_000)];
     if (typeof value === 'number') return ['7', null, -1, 1.5, 1e9, [value]];
@@ -66,6 +69,7 @@ test('one value that is not what it should be, anywhere, and the whole file is r
   const walk = (value, put, path) => {
     for (const bad of wrong(value)) {
       if (path.endsWith('.people') && [null, 7].includes(bad)) continue; // it may not say how many
+      if (path.endsWith('.until') && bad === null) continue; // nor until when, if it is for good
       tried += 1;
       assert.equal(read(put(bad)), null, `${path} = ${JSON.stringify(bad)?.slice(0, 60)}`);
     }
@@ -73,7 +77,7 @@ test('one value that is not what it should be, anywhere, and the whole file is r
     for (const [key, one] of Object.entries(value)) {
       const next = (bad) => put(Array.isArray(value) ? value.with(Number(key), bad) : { ...value, [key]: bad });
       walk(one, next, `${path}.${key}`);
-      if (Array.isArray(value) || MAY.includes(key) || /\.(?:said|asks|names)$/.test(path) || `${path}.${key}` === 'company.page.fine') continue;
+      if (Array.isArray(value) || MAY.includes(key) || /\.(?:said|asks|names|notes)$/.test(path) || `${path}.${key}` === 'company.page.fine') continue;
       const { [key]: _, ...less } = value;
       assert.equal(read(put(less)), null, `without ${path}.${key}`);
     }
@@ -90,7 +94,8 @@ test('what is well written and makes no sense is refused too', () => {
     ({ page }) => { page.day = '2026-02-30'; }, ({ campaigns: [one] }) => { one.start = '2026-13-01'; }, ({ campaigns: [one] }) => { one.start = '1999-01-01'; }, ({ campaigns: [one] }) => { one.plans.desk[0].week = 61; },
     ({ campaigns: [one] }) => { one.kind = 'constructor'; }, ({ campaigns: [one] }) => { one.plans.desk[0].rules = ['hasOwnProperty']; }, ({ campaigns: [one] }) => { one.plans.desk[0].rules = ['own:../../etc']; },
     ({ teams }) => { teams[1].id = teams[0].id; }, ({ book }) => { book[1].id = book[0].id; }, ({ campaigns }) => { campaigns[1].id = campaigns[0].id; }, ({ teams }) => { teams[0].secret = 'x'.repeat(23); },
-    ({ book: [one] }) => { one.asks[0].no = [99]; }, ({ book: [one] }) => { delete one.asks; }, ({ teams }) => { teams[0].name = ' '; }, (company) => { company.v = 2; }, (company) => { company.teams = Array.from({ length: 201 }, () => newTeam({ name: 'x', kind: 'desk' })); },
+    ({ book: [one] }) => { one.asks[0].no = [99]; }, ({ book: [one] }) => { delete one.asks; }, ({ book: [one] }) => { one.checked = '2026-02-30'; }, ({ book: [one] }) => { one.notes['It is, not']= one.notes['a card']; },
+    ({ book: [one] }) => { one.past[1].to = 34; }, ({ book: [one] }) => { one.past[1].from = 33; }, ({ book: [one] }) => { one.past[0].to = 38; }, ({ teams }) => { teams[0].name = ' '; }, (company) => { company.v = 2; }, (company) => { company.teams = Array.from({ length: 201 }, () => newTeam({ name: 'x', kind: 'desk' })); },
     (company) => { company.book = Array.from({ length: 30 }, () => newText({ name: 'x', text: 'x'.repeat(60_000), day })); },
   ]) assert.equal(twist(work), null, String(work));
   for (const file of ['', 'null', '7', '[]', '{}', '{"company":null}', '{"company":', 'PK\u0003\u0004', '['.repeat(100_000), JSON.stringify({ company: full(), more: 1 }), JSON.stringify({ company: full(), day: 'today' })]) assert.equal(readCopy(map, file), null, file.slice(0, 40));
