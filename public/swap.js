@@ -376,11 +376,15 @@ const styles = new Promise((done, failed) => {
   document.head.append(Object.assign(make('link'), { rel: 'stylesheet', href: new URL('swap.css', import.meta.url).href, onload: done, onerror: failed }));
 });
 let drawn = null;
-export const draw = (loading) => (drawn ??= styles.then(() => {
-  front.after(other);
-  play();
-  network.ready = loading.then((eye) => { network.eye = eye; read(); }, () => { network.lost = true; }).then(() => told?.());
-}));
+export function draw(loading) {
+  const reader = Promise.resolve(loading).catch(() => null);
+  drawn ??= styles.then(() => {
+    front.after(other);
+    play();
+    network.ready = reader.then((eye) => { Object.assign(network, { eye, lost: !eye }); read(); told?.(); });
+  });
+  return drawn;
+}
 
 export async function swapPlaces(loading) {
   await draw(loading);
