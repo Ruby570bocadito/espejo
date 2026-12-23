@@ -3,6 +3,7 @@
 
 import { $, button, capital, inWords, make, spoken, speakingTime, still, wait } from './ui/dom.js';
 import { createMirror } from './ui/mirror.js';
+import { play } from './ui/sound.js';
 import { count } from './engine/fix.js';
 import { seated, takeOut, whoGetsIn } from './engine/four.js';
 import { SHAPE, sayIt, sayOpen } from './engine/voice.js';
@@ -83,7 +84,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
   }
 
   function breakInto(pieces) {
-    if (pieces <= broken) return;
+    if (pieces <= broken) return false;
     for (let index = Math.max(1, broken); index < pieces; index += 1) {
       const { node, who } = seats[index];
       who.style.transition = 'none';
@@ -97,11 +98,13 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     glass.dataset.pieces = String(pieces);
     GLASS[pieces - 1].forEach((points, index) => { seats[index].node.style.clipPath = cut(points); seats[index].who.style = ''; });
     [...glass.querySelectorAll('.cracks path')].forEach((path, index) => path.classList.toggle('on', pieces > Math.max(1, index)));
+    if (hit) play('crack');
     if (hit && !still.matches) glass.animate([{ transform: 'translate(5px, -4px)' }, { transform: 'translate(-4px, 3px)' }, { transform: 'translate(2px, -1px)' }, { transform: 'none' }], 220);
+    return hit;
   }
 
   // Somebody has a way in: it stays still, a corner of its mouth, and the smile.
-  function enter(seat, hole) {
+  function enter(seat, hole, cracked) {
     const line = sayIt(hole.shape, hole.words);
     const was = seat.in;
     Object.assign(seat, { in: true, shape: hole.shape, words: hole.words, hole });
@@ -113,7 +116,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     speak(seat, '');
     copies(seat, false);
     after(seat, 200, () => pose(seat, 'corner'));
-    after(seat, 360, () => { seat.node.classList.add('in', 'awake'); pose(seat, seat.shape); });
+    after(seat, 360, () => { seat.node.classList.add('in', 'awake'); pose(seat, seat.shape); if (!cracked) play('grin'); });
     after(seat, 560, () => speak(seat, sayIt(seat.shape, seat.words)));
   }
   const bare = (words) => words.replace(/^[\s,;:]+|[\s,;:.]+$/g, '');
@@ -167,11 +170,11 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     mark(answer);
     if (!here && answer.holes.length) whole(); // it was wiped, and somebody has let one in again
     const next = seated(seats, answer.holes);
-    breakInto(Math.max(broken, next.findLastIndex(Boolean) + 1));
+    const cracked = breakInto(Math.max(broken, next.findLastIndex(Boolean) + 1));
     // Half a word can hide a way round for a letter or two: it has only lost when you stop.
     const maybe = typing && !erased && seats.some((seat, index) => seat.in && !next[index]);
     for (const seat of seats) {
-      if (next[seat.index]) enter(seat, next[seat.index]);
+      if (next[seat.index]) enter(seat, next[seat.index], cracked);
       else if (seat.in && !maybe) { last = seat; leave(seat); }
     }
     listen(answer, text);
@@ -381,8 +384,8 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
       const found = seats.find((seat) => !seat.in && next[seat.index]);
       if (!found) continue;
       mark({ holes: [...seats.filter((seat) => seat.in).map((seat) => seat.hole), next[found.index]], sound: [] });
-      breakInto(found.index + 1);
-      enter(found, next[found.index]);
+      const cracked = breakInto(found.index + 1);
+      enter(found, next[found.index], cracked);
       you(found.index ? 'caught' : 'uneasy');
       if (found.index < 3) await wait(found.index ? 880 : 1080);
       if (mine !== visit || writer.text !== text) return;

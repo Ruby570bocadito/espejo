@@ -35,6 +35,8 @@ const glass = (out, wait) => {
 };
 
 export const SOUNDS = {
+  // It is not sure: one tap.
+  maybe(out) { glass(out, 0); },
   // It taps on the glass, twice, and comes closer.
   grin(out) { glass(out, 0); glass(out, 0.13); strike(out, { from: 132, to: 60, loud: 0.2, long: 0.26, wait: 0.02 }); },
   // The door shuts, and the latch after it.
@@ -47,17 +49,32 @@ export const SOUNDS = {
   holds(out) { for (const wait of [0, 0.085]) strike(out, { loud: 0.14, long: 0.045, wait, filter: ['lowpass', 420] }); SOUNDS.shut(out); },
   peg(out) { strike(out, { from: 1240, type: 'triangle', loud: 0.09, long: 0.035 }); strike(out, { from: 2480, type: 'triangle', loud: 0.04, long: 0.018, wait: 0.012 }); },
   // One more answer has arrived: a little higher each time, up to an octave.
+  // One of the four has a way in: the glass breaks once more.
+  crack(out) {
+    glass(out, 0);
+    for (const [wait, loud] of [[0.004, 0.13], [0.031, 0.06], [0.052, 0.085], [0.088, 0.04], [0.137, 0.022]]) strike(out, { loud, long: 0.018, wait, filter: ['highpass', 2400] });
+  },
   tick(out, count = 0) { strike(out, { from: 880 * 2 ** (Math.min(count, 12) / 12), type: 'triangle', loud: 0.05, long: 0.05 }); },
 };
 
-// The hum under a sentence that is still open. It goes up with its smile and stops dead before it smiles.
+// The hum under a sentence that is still open. It grows while the sentence does, and stops dead before
+// it smiles. The low tones are for headphones; a small loudspeaker can only play the last one.
 export function makeHum(out) {
   const { context: at } = out;
   const loud = new GainNode(at, { gain: 0 });
   const soft = new BiquadFilterNode(at, { type: 'lowpass', frequency: 640, Q: 0.4 });
-  for (const frequency of [98, 98.7, 147]) { const tone = new OscillatorNode(at, { type: 'triangle', frequency }); tone.connect(soft); tone.start(); }
+  for (const [frequency, part] of [[98, 1], [98.7, 1], [147, 1], [392.5, 0.5]]) {
+    const tone = new OscillatorNode(at, { type: 'triangle', frequency });
+    tone.connect(new GainNode(at, { gain: part })).connect(soft);
+    tone.start();
+  }
   soft.connect(loud).connect(out);
-  return (much) => loud.gain.setTargetAtTime(much * 0.055, at.currentTime, much ? 0.09 : 0.01);
+  return (much) => {
+    const now = at.currentTime;
+    loud.gain.cancelScheduledValues(now);
+    loud.gain.setTargetAtTime(much * 0.055, now, much ? 0.09 : 0.01);
+    if (much) loud.gain.setTargetAtTime(0, now + 1.6, 0.7); // whoever stops to think does it in silence
+  };
 }
 
 // The cloth: as loud as the hand is quick.
@@ -68,10 +85,13 @@ export function makeRub(out) {
   const source = noise(at);
   source.connect(cloth).connect(loud).connect(out);
   source.start();
-  // speed: pixels in a millisecond, and its sign says which way
+  // speed: pixels in a millisecond, and its sign says which way. A hand that stops says nothing.
   return (speed) => {
-    loud.gain.setTargetAtTime(Math.min(0.11, Math.abs(speed) * 0.07), at.currentTime, 0.02);
-    cloth.frequency.setTargetAtTime(speed > 0 ? 1750 : 1350, at.currentTime, 0.03);
+    const now = at.currentTime;
+    loud.gain.cancelScheduledValues(now);
+    loud.gain.setTargetAtTime(Math.min(0.11, Math.abs(speed) * 0.07), now, 0.02);
+    loud.gain.setTargetAtTime(0, now + 0.07, 0.025);
+    cloth.frequency.setTargetAtTime(speed > 0 ? 1750 : 1350, now, 0.03);
   };
 }
 
@@ -79,9 +99,15 @@ export const heard = () => desk !== null;
 // From a click, or the browser would not let it.
 export function listen(yes) {
   if (yes === heard()) return;
-  if (!yes) { desk.out.context.close(); desk = null; return; }
+  if (!yes) {
+    const { out } = desk;
+    desk = null;
+    out.gain.setTargetAtTime(0, out.context.currentTime, 0.006); // cut short it would click
+    setTimeout(() => out.context.close(), 40);
+    return;
+  }
   const at = new AudioContext();
-  const out = new GainNode(at, { gain: 0.8 });
+  const out = new GainNode(at, { gain: 1.4 });
   out.connect(at.destination);
   desk = { out, hum: makeHum(out), rub: makeRub(out) };
 }

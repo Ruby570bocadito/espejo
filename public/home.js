@@ -6,6 +6,7 @@ import { MOST, given, pack, unpack } from './ui/link.js';
 import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
 import { createWipe } from './ui/wipe.js';
+import { heard, hum, listen, play } from './ui/sound.js';
 import { WIDE, fetchEye, least } from './engine/eye.js';
 import { addWay, checkFor, count, mayAsk, verbOf } from './engine/fix.js';
 import { isEnglish } from './engine/pages.js';
@@ -132,6 +133,7 @@ function face(next) {
   bench.classList.toggle('awake', alone);
   bench.classList.toggle('hurt', next === 'hurt');
   bench.classList.remove('held');
+  if (next !== 'perk') hum(0);
   if (next === 'grin') return strike();
   bench.classList.remove('smiling', 'maybe');
   if (alone) { mirror.it(POSE[next]); mirror.copying(false); return; }
@@ -142,8 +144,10 @@ function face(next) {
 
 // The smile that goes with what it has found.
 function wear() {
+  const half = bench.classList.contains('smiling') && worn === 'maybe';
   worn = unsure() ? 'maybe' : hole.shape;
   bench.classList.toggle('maybe', worn === 'maybe');
+  if (half && worn !== 'maybe') play('grin'); // now it is sure
 }
 
 // Everything stops and its eyes leave the words for you. Then a corner of its mouth, and then the smile.
@@ -157,7 +161,7 @@ function strike() {
   mirror.it('still');
   after(40, () => mirror.blink());
   after(hold, () => mirror.it('corner'));
-  after(hold + 150, () => { bench.classList.remove('held'); bench.classList.add('smiling'); mirror.it(worn); mirror.you('uneasy'); glance(); });
+  after(hold + 150, () => { bench.classList.remove('held'); bench.classList.add('smiling'); mirror.it(worn); mirror.you('uneasy'); play(worn === 'maybe' ? 'maybe' : 'grin'); glance(); });
   after(hold + 480, () => { if (hole) { say(itsLine(), itsNext()); offerTheWords(); } });
 }
 
@@ -191,7 +195,8 @@ function reading(who = mirror) {
 // How sure the network is that there is a way round is how far it has got with its smile. It is
 // one more reading: a slow computer does it once a word and not at every letter.
 let cost = 0;
-function tempt(text) {
+function tempt(text, near) {
+  if (near) hum(between(0.2, (near.to - near.from) / 20, 1)); // the longer the sentence is open, the louder
   if (!eye || text.length > 300 || (cost > 6 && /\p{L}$/u.test(text))) return;
   const since = performance.now();
   const sure = between(0, (Math.max(0, ...eye.chances(forEye(text)).map(wayRound)) - 0.08) / 0.84, 1);
@@ -271,7 +276,7 @@ function look({ typing = false, erased = false } = {}) {
     else if (bench.classList.contains('smiling')) { wear(); mirror.it(worn); sayIn(typing ? 240 : 60, itsLine(), itsNext()); }
   } else if (answer.open) {
     // Many good sentences look open for a letter or two, so it only looks up if this one stays open.
-    const lookUp = () => { follow(); face('perk'); tempt(writer.text); say(sayOpen(writer.text.slice(answer.open.from, answer.open.to))); };
+    const lookUp = () => { follow(); face('perk'); tempt(writer.text, answer.open); say(sayOpen(writer.text.slice(answer.open.from, answer.open.to))); };
     if (mood === 'perk' || !typing) lookUp(); else if (!peek) peek = setTimeout(lookUp, 250);
   } else if (text.trim() === '') {
     face('copying');
@@ -772,7 +777,7 @@ async function open(index, { slowly = false } = {}) {
       const now = holes.length ? 'grin' : near ? 'perk' : '';
       if (near && !holes.length) writer.mark([{ ...near, kind: 'near' }]);
       if (now === 'perk' && seen !== 'perk') { face('perk'); say(sayOpen(text.slice(near.from, near.to))); }
-      if (mood === 'perk') { follow(); tempt(text); }
+      if (mood === 'perk') { follow(); tempt(text, near); }
       seen = now;
     },
   });
@@ -794,6 +799,18 @@ const dared = () => location.hash.startsWith('#dare=') && dare();
 addEventListener('hashchange', dared);
 if (!dared() && asked.has('dare')) dare();
 loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
+
+// ---- what it sounds like ----
+
+// Nobody hears anything until they ask for it, and every visit starts in silence again. Whoever goes
+// to look at something else has stopped listening.
+const switches = document.querySelectorAll('.sound'); // one for each width of the page
+function hear(yes) {
+  listen(yes);
+  for (const node of switches) node.setAttribute('aria-pressed', String(heard()));
+}
+for (const node of switches) node.addEventListener('click', () => { hear(!heard()); play('peg'); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) hear(false); });
 
 // ---- further down ----
 
