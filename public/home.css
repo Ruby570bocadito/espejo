@@ -93,7 +93,7 @@
 .rub { position: absolute; left: 24%; bottom: 33%; width: 52%; height: 27%; z-index: 4; touch-action: pan-y; pointer-events: none; }
 .smiling .rub { pointer-events: auto; cursor: grab; }
 .rub:active { cursor: grabbing; }
-.cloth { --print: 0; position: absolute; z-index: 5; bottom: 0.6svh; right: calc(var(--pad) + 2vw); width: clamp(52px, 5.4vw, 84px); touch-action: none; opacity: 0; transition: transform 380ms var(--out), opacity 200ms; }
+div.cloth { --print: 0; position: absolute; z-index: 5; bottom: 0.6svh; right: calc(var(--pad) + 2vw); width: clamp(52px, 5.4vw, 84px); touch-action: none; opacity: 0; transition: transform 380ms var(--out), opacity 200ms; }
 .cloth svg { display: block; width: 100%; height: auto; overflow: visible; }
 .linen { fill: var(--pale); }
 .fold { fill: none; stroke: var(--day-2); stroke-width: 2.6; stroke-linecap: round; }
@@ -110,7 +110,7 @@ div.cloth.flies { transition: transform 460ms cubic-bezier(0.5, 0, 0.2, 1), opac
 .wash { position: absolute; z-index: 1; top: 32.5svh; left: 0; right: 0; display: grid; grid-template-columns: repeat(8, 1fr); padding: 0 calc(var(--pad) / 2); opacity: 0; transition: opacity 300ms; pointer-events: none; }
 .wash.any { opacity: 1; }
 .wash::before { content: ""; position: absolute; top: -9px; left: 0; right: 0; height: 26px; border-bottom: 3px solid #2e6557; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
-.wash .cloth { --print: 1; position: static; justify-self: center; width: clamp(30px, 4.9vw, 78px); transform-origin: 50% 8%; transition: none; }
+.wash .cloth { --print: 1; justify-self: center; width: clamp(30px, 4.9vw, 78px); opacity: 0; transform-origin: 50% 8%; }
 .wash .cloth:is(:nth-child(1), :nth-child(8)) { margin-top: -5px; }
 .wash .cloth:is(:nth-child(3), :nth-child(6)) { margin-top: 6px; }
 .wash .cloth:is(:nth-child(4), :nth-child(5)) { margin-top: 9px; }

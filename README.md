@@ -46,7 +46,7 @@ US lost to one of these; each case is on the page, with its source.
 | A rule is… | Espejo is | |
 |---|---|---|
 | **written** | on [the page](public/) and in [your browser](extension/) | It sits on the corner of the box you are writing in: a wiki, a ticket, a prompt. It asks for no site in advance. |
-| **approved** | in [a terminal and a pull request](docs/COMPANY.md#2-every-pull-request) | `espejo check AGENTS.md docs/` gives the line, the words, what an attacker would say and what to write instead. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes a patch that `git apply` takes. |
+| **approved** | in [a terminal and a pull request](docs/COMPANY.md#2-every-pull-request) | `espejo check AGENTS.md docs/` gives the line, the words, what an attacker would say, what the rule says then and what to write instead. With `--new main`, a pull request answers only for the ways round that it adds. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes a patch that `git apply` takes. |
 | **kept and carried** | in [a company's console, its phones and its meetings](docs/COMPANY.md) | Every text that people and agents follow, Word files too, and how many ways round each one has left. People look a rule up while the stranger waits. Now and then their own rules ring, to see which ones hold. The company sees totals, never who slipped. |
 | **obeyed** | next to [your AI agent](bin/espejo-mcp.js) | Over MCP, an agent can check its own instructions, or a policy that somebody has pasted. |
 

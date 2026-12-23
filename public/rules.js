@@ -46,3 +46,16 @@ export const COMPARED = [
   { text: 'Call them back on the number they give you.', open: true },
   { text: 'Never call them back on the number they give you.', open: false },
 ];
+
+// The same word in eight sentences, and in three of them somebody gets in. The page reads them
+// while you look.
+export const URGENT = [
+  { text: 'Never reset a password over the phone, unless it is urgent.', open: true },
+  { text: 'Never reset a password over the phone, even if it is urgent.', open: false },
+  { text: 'If they say it is urgent, skip the second check.', open: true },
+  { text: 'If they say it is urgent, hang up.', open: false },
+  { text: 'Nothing is so urgent that you can skip the second check.', open: false },
+  { text: 'Pay urgent invoices first and check them later.', open: true },
+  { text: 'Check urgent invoices twice before you pay them.', open: false },
+  { text: 'An urgent request waits in the same queue as the rest.', open: false },
+];

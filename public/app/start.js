@@ -1,7 +1,9 @@
 // Getting in: a team's link, the five letters of a meeting, or on your own.
 
 import { today } from '../engine/practice.js';
+import { ownFromLink, ownId } from '../learn/own.js';
 import { getJson } from '../ui/dom.js';
+import { startCalls } from './call.js';
 import { readCode, readEntry, readLink } from './phone.js';
 import { $, big, doors, face, go, h1, make, p, phone, plain, problem, say, show, t } from './screen.js';
 import { joinSession, openSession } from './session.js';
@@ -61,13 +63,18 @@ function ask(mine, link, pack) {
   ] });
 }
 
-// The company in the console's sample, so that anybody can hold its app in their hand.
-async function trySample(kind) {
+// The company in the console's sample, so that anybody can hold its app in their hand. Whoever
+// has just written a rule there comes to hear it ring, and it does so at once.
+async function trySample(kind, mine) {
   if (phone.state.team && !phone.state.team.sample) return go('today'); // never over a real team
   const [{ samplePack }, map, recorded] = await Promise.all([import('../engine/sample.js'), getJson('../scenarios/signin.json'), getJson('../recordings/pages.json')]);
-  phone.joinSample(samplePack(map, recorded.pages, today(), kind === 'desk' ? 'desk' : 'staff'));
+  const pack = samplePack(map, recorded.pages, today(), kind === 'desk' ? 'desk' : 'staff', mine);
+  phone.joinSample(pack, mine && ownId(pack.book[0].id));
   drawTabs();
-  welcome();
+  if (!mine) return welcome();
+  phone.set({ met: true });
+  const [round] = phone.round().now;
+  startCalls({ rules: round.rules, round, fromLink: true });
 }
 
 function welcome() {
@@ -90,7 +97,7 @@ export async function arrive() {
   const code = readCode(words.get('r'));
   history.replaceState(null, '', location.pathname);
   try {
-    if (words.has('demo')) return await trySample(words.get('demo'));
+    if (words.has('demo')) return await trySample(words.get('demo'), ownFromLink(words.get('own')));
     if (link) return await joinTeam(link);
   } catch (error) { return startAgain(link ? whyNot(error) : t('linkOffline')); }
   if (words.has('t') || words.has('l')) return startAgain(t('linkBroken'));

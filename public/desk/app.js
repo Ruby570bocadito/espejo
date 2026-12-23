@@ -1,15 +1,18 @@
 // The console: one space, seven sections, and whoever holds the key.
 
+import { bringIn } from '../engine/ring.js';
 import { sampleCompany, samplePlace } from '../engine/sample.js';
 import { newSecret } from '../engine/vault.js';
+import { given, unpack } from '../ui/link.js';
 import { calls } from './calls.js';
-import { campaigns } from './campaigns.js';
+import { campaigns, forgetCampaign } from './campaigns.js';
 import { company, ctx } from './ctx.js';
 import { overview } from './overview.js';
 import { forgetPage, page } from './page.js';
-import { $, actions, button, head, make, p, plain, say } from './parts.js';
+import { $, actions, button, forgetDoors, head, make, p, plain, say } from './parts.js';
+import { eye, load, readSlowly } from './reading.js';
 import { results } from './results.js';
-import { allRules, forgetRules, rules } from './rules.js';
+import { allRules, forgetRules, rules, showText } from './rules.js';
 import { settings } from './settings.js';
 import { createSpace, forgetSent, spaceHere } from './space.js';
 import { readKey, reason, start } from './start.js';
@@ -32,17 +35,18 @@ function menu() {
   $('company').textContent = company().name;
 }
 
-// On a phone the menu and the wide tables slide sideways: start where today is.
-const centre = (box, node) => { if (box && node) box.scrollLeft = node.offsetLeft - box.offsetLeft - (box.clientWidth - node.offsetWidth) / 2; };
+// On a phone the menu and the wide tables slide sideways: start where today is, in what the
+// names on the left leave free.
+const centre = (box, node, names = 0) => { if (box && node) box.scrollLeft = node.offsetLeft - box.offsetLeft - (box.clientWidth + names - node.offsetWidth) / 2; };
 
 function draw() {
   if (!ctx.space) return;
   menu();
   const nodes = VIEWS[view][1]().filter(Boolean);
-  if (ctx.sample) nodes.unshift(make('p', 'sample', 'A sample company. The page and the counting are real; the people and their numbers are invented. ', plain('Open your own', () => leave())));
+  if (ctx.sample) nodes.unshift(make('p', 'sample', `A sample company. ${ctx.mine && view === 'rules' ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `, plain('Open your own', () => leave())));
   $('main').replaceChildren(...nodes);
   centre($('menu'), $('menu').querySelector('[aria-current]'));
-  centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'));
+  centre($('main').querySelector('.scroll:has(.timeline)'), $('main').querySelector('.weeks .now'), $('main').querySelector('.weeks .name')?.offsetWidth);
 }
 
 export function go(id = view) {
@@ -53,7 +57,17 @@ export function go(id = view) {
   $('main').focus({ preventScroll: true });
 }
 Object.assign(ctx, { draw, go });
-addEventListener('popstate', () => { if (ctx.space && VIEWS[location.hash.slice(1)]) { view = location.hash.slice(1); draw(); } });
+// Where the sample opens: on the rule that somebody brought (`ctx.mine`), or on its first page.
+function home() {
+  if (ctx.mine) showText(ctx.mine);
+  return ctx.mine ? 'rules' : 'today';
+}
+addEventListener('popstate', () => {
+  const id = location.hash.slice(1);
+  if (!ctx.space || !(VIEWS[id] || (ctx.sample && isSample(id)))) return;
+  view = VIEWS[id] ? id : home();
+  draw();
+});
 
 // Anything that could not be saved says so, on top of what you were doing.
 addEventListener('unhandledrejection', ({ reason: error }) => {
@@ -79,23 +93,25 @@ export async function enter(secret, fresh = null) {
   if (!fresh) await space.share().catch(() => {});
 }
 
-export async function openSample() {
-  const own = sampleCompany(ctx.map, ctx.pages, ctx.day);
+// With `rule`, it is one more of the company's texts, and the first thing on the screen.
+export async function openSample(rule = null) {
+  const own = sampleCompany(ctx.map, ctx.pages, ctx.day, rule);
+  if (rule) own.book[0] = { ...rule, id: own.book[0].id };
   const space = await createSpace({ map: ctx.map, secret: newSecret(), call: await samplePlace(own, ctx.day) });
   await space.start(own);
   await space.refresh();
-  Object.assign(ctx, { space, sample: true });
+  Object.assign(ctx, { space, sample: true, mine: rule && own.book[0].id });
   $('console').dataset.open = 'yes';
-  view = 'today';
-  if (location.hash !== '#sample') history.replaceState(null, '', '#sample');
+  view = home();
+  if (!rule && location.hash !== '#sample') history.replaceState(null, '', '#sample');
   draw();
   $('main').focus({ preventScroll: true });
 }
 
 export function leave() {
   if (!ctx.sample) { localStorage.removeItem(KEY); forgetSent(); }
-  Object.assign(ctx, { space: null, sample: false });
-  forgetPage(); forgetRules();
+  Object.assign(ctx, { space: null, sample: false, mine: null });
+  forgetPage(); forgetRules(); forgetCampaign(); forgetDoors();
   history.replaceState(null, '', location.pathname);
   welcome();
 }
@@ -108,6 +124,21 @@ function welcome(problem) {
 }
 
 /* ---- the first thing ---- */
+
+const isSample = (words) => /^sample\b/.test(words);
+// Anybody can make a link: what does not open, or has something to dial in it, is no rule. The
+// one that comes through stays in the address, so that Back and a second look find it there.
+const ruleIn = (packed) => (given(packed) ? unpack(packed).trim() : '');
+async function brought() {
+  const words = new URLSearchParams(location.hash.slice(1));
+  const text = ruleIn(words.get('sample'));
+  if (!text) return null;
+  $('main').replaceChildren(head('Reading it.'));
+  await load();
+  const rule = bringIn(eye, { text, was: ruleIn(words.get('was')) }, ctx.day);
+  await readSlowly(rule);
+  return rule;
+}
 
 const [, key] = /^#k=(.+)$/.exec(location.hash) ?? [];
 const wanted = location.hash.slice(1);
@@ -125,7 +156,7 @@ const another = (from) => new Promise((done) => {
   );
 });
 
-if (wanted === 'sample') await openSample();
+if (isSample(wanted)) await openSample(await brought().catch(() => null));
 else if (key && !secret) welcome('That is not a whole key.');
 else if (secret) {
   try {

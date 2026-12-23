@@ -542,12 +542,27 @@ function doneHelp() {
   // It only makes sense for our own rule: they may have written another one over it.
   if (at === 0 && !rules[0].asked && sameRule(rules[0].text, writer.text)) {
     const ask = () => { Object.assign(rules[0], { asked: true, mended: writer.text }); return change(TWIN); };
-    return [said, make('div', 'fixes row', button('Is it just the word “urgent”?', 'answer main', ask), toNext()), ...undo()];
+    return [said, make('div', 'fixes row', button('Is it just the word “urgent”?', 'answer main', ask), toNext(false), toSwap(false)), ...undo()];
   }
-  return [said, make('div', 'fixes row', left ? toNext('main') : toMine()), ...undo()];
+  // After three of them the other side of the mirror is the better thing to do, once.
+  const turn = CASES.length - left > 2 && !swapped;
+  return [said, make('div', 'fixes row', left ? toNext(!turn) : toMine(!turn), toSwap(turn)), ...undo()];
 }
-const toNext = (main = '') => { const next = nextRule(); return next < CASES.length ? button(`Next: ${rules[next].name}`, `answer ${main}`, () => open(next)) : ''; };
-const toMine = () => button('Now one of yours', 'answer main', () => open(CASES.length));
+// Where they can go from here. Only one of the buttons is dark: the next step.
+const step = (words, main, act) => button(words, main ? 'answer main' : 'answer', act);
+const toNext = (main) => { const next = nextRule(); return next < CASES.length ? step(`Next: ${rules[next].name}`, main, () => open(next)) : ''; };
+const toMine = (main) => step('Now one of yours', main, () => open(CASES.length));
+const toSwap = (main) => step('Swap places', main, () => swap());
+
+let swapped = false; // they have been on the other side
+async function swap() {
+  swapped = true;
+  const { swapPlaces } = await import('./swap.js');
+  await swapPlaces(loading.then(() => eye));
+  if (rules[at].state !== 'done') return;
+  shown = ''; // back here, the next step is another one
+  look();
+}
 
 // What its words let in before and what they let in now, read there and then.
 function twinHelp() {
@@ -563,7 +578,7 @@ function twinHelp() {
   return [
     make('div', '', make('p', 'said', 'Same words. Another sentence.'), make('p', '', 'How sure the network is, out of 100, that the word lets somebody in.')),
     make('ul', 'falls', ...rows),
-    make('div', 'fixes row', toMine(), toNext()),
+    make('div', 'fixes row', toMine(true), toNext(false)),
     ...undo(),
   ];
 }
@@ -695,6 +710,7 @@ where();
 addEventListener('hashchange', () => { if (brought()) open(CASES.length); });
 if (brought() || new URLSearchParams(location.search).has('mine')) open(CASES.length);
 else open(0, { slowly: true });
+if (new URLSearchParams(location.search).has('swap')) Promise.all([import('./swap.js'), wait(900)]).then(swap);
 loading.catch(() => { learning = 'I can’t read right now. Load the page again.'; say(learning); });
 
 // ---- further down ----

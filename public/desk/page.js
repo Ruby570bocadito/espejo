@@ -6,6 +6,8 @@ import { languageOf, pageState, questionsFor } from '../engine/company.js';
 import { closeAll, plainWords, survey } from '../engine/book.js';
 import { waysIn } from '../engine/graph.js';
 import { applies, askAgain, carry, cutPage, emptyReading, fewest, moveAsks, PAGE, settle, writeRule } from '../engine/page.js';
+import { proseOf } from '../engine/pages.js';
+import { thenSays } from '../engine/then.js';
 import { RULES } from '../learn/more.js';
 import { change, company, ctx } from './ctx.js';
 import { actions, big, button, capital, choices, copy, date, door, doors, h2, head, inWords, make, p, plain, plural, say, small, textarea } from './parts.js';
@@ -137,6 +139,8 @@ function withRule(page, id) {
   const { [id]: __, ...asks } = moveAsks(page.asks ?? {}, cutPage(page.text), cutPage(text));
   return { ...page, text, reading, said, asks };
 }
+// From a window of the building: one of its sentences written in another way, or left as it is.
+export const putPage = ({ text, fine }) => { const { page: now } = company(); return put(text === undefined ? { ...now, fine } : reword(now, text)); };
 const answered = (page, id) => { const { [id]: _, ...asks } = page.asks ?? {}; return asks; };
 
 function ruleRow(id, page, holds) {
@@ -192,7 +196,7 @@ function review() {
     make('p', 'fine', make('mark', 'weak', 'Orange'), ' lets somebody in. ', make('mark', 'firm', 'Underlined'), ' stops them.'),
     actions(small('Change the text', () => { editing = true; ctx.draw(); }), copy('Copy it', page.text), pending.length > 0 ? undoOne : null),
     make('fieldset', 'field', make('legend', '', 'How it works at your company'), make('div', 'chips', ...Object.keys(DOORS).map(tick))));
-  const past = [round > 0 && h2(`${capital(inWords(round))} ${rounds(round)} its words`), round > 0 && make('ul', 'rules', ...words.ways.map((way) => wayRow(way, ({ text }) => put(reword(page, text)), leave(way)))), asItIs(words.left, lookBack)].filter(Boolean);
+  const past = [round > 0 && h2(`${capital(inWords(round))} ${rounds(round)} its words`), round > 0 && make('ul', 'rules', ...words.ways.map((way) => wayRow({ ...way, then: thenSays(proseOf(page.text), way) }, ({ text }) => put(reword(page, text)), leave(way)))), asItIs(words.left, lookBack)].filter(Boolean);
   if (pending.length > 0) {
     return [
       head(pending.length === 1 ? 'One question first.' : `${capital(inWords(pending.length))} questions first.`, page.unread ? 'Nobody has read the page for these rules yet, so nobody knows. Does it say them, with no exception? You answer, and then it counts.' : 'It is not sure what these sentences mean. You have the last word, and then it counts.'),
@@ -206,7 +210,7 @@ function review() {
     open > 0 ? head(`Your page leaves ${inWords(open)} ${plural(open)}.`, `${capital(inWords(size))} ${size === 1 ? 'sentence' : 'sentences'} would close ${open === 1 ? 'it' : 'every one of them'}. Fewer would not do: our code tried every smaller set.`)
       : round > 0 ? head(`${capital(inWords(round))} ${rounds(round)} its words.`, `It has every rule it needs.${before} But whoever asks can get past ${round === 1 ? 'one of its sentences' : 'some of its sentences'}.`)
         : head('It finds no way in.', `Now people have to follow it.${before}`),
-    doors(open, all),
+    doors(open, all, 'page'),
     actions(open > 0 ? big(`Write ${size === 1 ? 'it' : `those ${inWords(size)}`} in`, () => put(set.reduce(withRule, page)))
       : round > 0 ? canClose && big('Close what it can', () => put(reword(page, closeAll(eye, pageAsText()))))
         : big('Choose who practises it', () => ctx.go(company().teams.length > 0 ? 'campaigns' : 'teams')), undoOne),

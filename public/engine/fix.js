@@ -55,7 +55,7 @@ export function checkFor(who, sentence, shape = '', words = sentence) {
 /* ---- the parts of a sentence ---- */
 
 const cutter = new Intl.Segmenter('en', { granularity: 'sentence' });
-const BULLET = /^\s*(?:(?:[-*•+>]|\d{1,3}[.)]|[a-z][.)])\s+)+(?:\[[ x]\]\s+)?/i;
+export const BULLET = /^\s*(?:(?:[-*•+>]|\d{1,3}[.)]|[a-z][.)])\s+)+(?:\[[ x]\]\s+)?/i;
 export function sentenceAt(text, at) {
   const start = text.lastIndexOf('\n', at - 1) + 1;
   // The dash or the number of a list is not part of it.
@@ -75,11 +75,11 @@ const OPENS = `${EXCEPT}|if|when(?:ever)?|once|as soon as|as long as|provided(?:
 const BEFORE = '[\\s,;(—–-]*(?:\\b(?:but|and|or|even|only) )?\\b';
 const STARTS = new RegExp(`^${BEFORE}(${OPENS})\\b`, 'i');
 const LAST = new RegExp(`${BEFORE}(${OPENS})\\b(?![^]*${BEFORE}(?:${OPENS})\\b)`, 'i');
-const count = (words) => words.split(/\s+/).filter(Boolean).length;
+export const count = (words) => words.split(/\s+/).filter(Boolean).length;
 
 // The condition a mark is in, from its "if" or "unless" to where it ends. A mark can stop in the
 // middle of it, or go on into the next part.
-function conditionOf(text, sentence, { from, to }) {
+export function conditionOf(text, sentence, { from, to }) {
   const opener = STARTS.exec(text.slice(from, sentence.to)) ?? null;
   const before = opener ? null : LAST.exec(text.slice(sentence.from, from));
   if (!opener && (!before || /[,;:]/.test(before.input.slice(before.index + before[0].length)) || count(before.input.slice(before.index)) > 10)) return null;
@@ -104,7 +104,7 @@ const keepsOut = (rest) => /^\W*(?:never|nobody|no one|do not|don[’']t|cannot|
 
 /* ---- writing ---- */
 
-const capital = (words) => words[0].toUpperCase() + words.slice(1);
+export const capital = (words) => words[0].toUpperCase() + words.slice(1);
 
 // Removes a piece and leaves the text as if it had never been there.
 function without(text, from, to) {
@@ -302,8 +302,8 @@ function channel(text, sentence, mark, check) {
 }
 
 // The repairs that work: each one is read again, and offered only if it closes something. The ones
-// that leave nothing open go first, not even something it would be less sure of. In a long document only what is near is read again, from one
-// whole line to another.
+// that leave nothing open go first, then those that leave something faint: a short rule still grins
+// at it. In a long document only what is near is read again, from one whole line to another.
 const NEAR = 1200;
 export function closing(eye, text, hole, checks = 'people') {
   const from = text.lastIndexOf('\n', hole.from - NEAR) + 1;
@@ -313,7 +313,7 @@ export function closing(eye, text, hole, checks = 'people') {
   const bar = Math.min(least(text), hole.score ?? 0);
   const holesIn = (words) => eye.read(words).holes.filter(({ score }) => score >= bar);
   const now = holesIn(near);
-  const last = ({ way }) => (way.gone ? Infinity : eye.read(way.text).holes.filter(({ score }) => score >= DOUBT).length);
+  const last = ({ way, left }) => (way.gone ? Infinity : eye.read(way.text).holes.filter(({ score }) => score >= DOUBT).length || (left.length > 0 ? 0.5 : 0));
   return repairs(near, { ...hole, from: hole.from - from, to: hole.to - from }, checks)
     .map((way) => ({ way, left: holesIn(way.text) }))
     .filter(({ left }) => openness(left) < openness(now) - HELPS)
