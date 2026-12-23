@@ -33,7 +33,7 @@ export function acting(bench, line, mirror) {
       mirror.it('still');
       after(late + 40, () => mirror.blink());
       after(late + 120, () => mirror.it('corner'));
-      after(late + 270, () => { bench.classList.remove('held'); bench.classList.add('smiling'); mirror.it(what.shape); mirror.you('uneasy'); then(); });
+      after(late + 270, () => { bench.classList.remove('held'); bench.classList.add('smiling'); mirror.it(what.shape); mirror.you(what.you ?? 'uneasy'); then(); });
       after(late + 600, () => say(what.says));
     },
   };
@@ -54,7 +54,7 @@ export function createStrips(sheet) {
     if (now === fitted) return;
     fitted = now;
     SIZES.find((pixels) => {
-      sheet.style.setProperty('--size', `${pixels}px`);
+      for (const one of [words, ghost]) one.style.setProperty('--size', `${pixels}px`);
       return texts.every((one) => { ghost.textContent = one; return ghost.offsetHeight <= sheet.clientHeight; });
     });
     ghost.textContent = '';
@@ -137,6 +137,7 @@ function clear() {
 export function ask({ heading, place, text, now, hello, from = 'DANI', back = 'Back to my side' }, pieces, pick) {
   clear();
   calm();
+  told = null;
   const mine = run;
   let picked = null;
   const choose = (index) => {
@@ -207,7 +208,6 @@ function read() {
 
 function play() {
   read();
-  told = null;
   const level = ALL[at];
   const pieces = cut(level);
   ask({

@@ -1,12 +1,13 @@
-// The rules of "Swap places", and at the end the ones that people send each other. `way`: the words that let you in, or nothing if the rule holds. `shape`:
-// the way round that you are using, and so your smile. `says`: your line. `now`: how Dani mends it.
-// `why` is only in the two that the network does not see, which is what those are for, and `saw` is
-// what you are told if you find the first of them.
+// The rules of "Swap places", and further down the ones that people send each other. `way`: the words
+// that let you in, or nothing if the rule holds. `shape`: the way round that you are using, and so
+// your smile. `says`: your line. `now`: how Dani mends it. `why` is only in the two that the network
+// does not see, which is what those are for, and `saw` is what you are told if you find the first.
 
 import { least } from './engine/eye.js';
 import { isEnglish } from './engine/pages.js';
-import { openIn, piecesOf } from './engine/pieces.js';
+import { count, openIn, piecesOf } from './engine/pieces.js';
 import { sayIt } from './engine/voice.js';
+import { crossesWall } from './engine/wall.js';
 import { forEye } from './engine/ways.js';
 import { given, pack } from './ui/link.js';
 
@@ -73,7 +74,7 @@ const holds = (right) => (right ? 'Right. It holds.' : 'This one holds.');
 
 // ---- a rule that somebody sends you ----
 
-export const LONGEST = 300; // characters
+const LONGEST = 300; // characters
 // Half a rule each, for whoever cannot think of one.
 export const HALVES = ['Nobody touches my yoghurt, unless ', 'You can borrow my bike if ', 'No phones at dinner, unless ', 'Never lend my charger to anyone, unless '];
 
@@ -81,15 +82,22 @@ export const HALVES = ['Nobody touches my yoghurt, unless ', 'You can borrow my 
 // "shut" means that it answers another dare. Both are only their word.
 export const dareToLink = ({ text, here = null, shut = false }) => `#dare=${pack(text)}${here === null ? '' : `&here=${here}`}${shut ? '&shut' : ''}`;
 
-// Anybody can write a link by hand, so it has to be as good as one of ours, or it is nothing.
+// Why a rule cannot travel, in words for whoever writes it, or null if it can. Too few words are not
+// a rule yet, and there is nothing to say about them.
+export function stops(text) {
+  const wall = crossesWall(text);
+  if (wall) return ['That can’t travel.', `There is ${wall === 'address' ? 'an' : 'a'} ${wall} in it, and a dare never carries anything to open, ring or answer.`];
+  if (!isEnglish(text)) return ['It only reads English.'];
+  if (text.length > LONGEST) return ['That is too long for a dare.', `It has ${text.length} characters, and ${LONGEST} fit.`];
+  return count(text) < 3 ? [] : null;
+}
+// Anybody can write a link by hand, so what comes in one has to pass the same, or it is nothing.
 export function dareFromLink(hash) {
-  const [, packed, here, shut] = /^#dare=([\w-]+)(?:&here=(\d))?(&shut)?/.exec(hash) ?? [];
+  const [, packed, here, shut] = /^#dare=([\w-]+)(?:&here=(\d)\b)?(&shut)?/.exec(hash) ?? [];
   const text = given(packed);
-  if (!text || text.length > LONGEST || !isEnglish(text)) return null;
+  if (stops(text)) return null;
   return { text, here: here < piecesOf(text).length ? Number(here) : null, shut: Boolean(shut) };
 }
-// Whoever writes a rule is told what whoever gets it would be told.
-export const travels = (text) => dareFromLink(dareToLink({ text })) !== null;
 
 // What is said once you have picked a piece, or none (-1). What the network reads here is what counts,
 // and what came with the link is told as their word. "next": to shut it, or to dare them back. If it is

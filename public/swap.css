@@ -25,7 +25,7 @@
 :is(.swapped, .dare) .sheet { position: relative; }
 .swapped .sheet { cursor: default; }
 .ghost { position: absolute; inset: 0 10px auto; visibility: hidden; }
-.pieces { font: 800 1em/1.36 Geologica, "Segoe UI", system-ui, sans-serif; letter-spacing: -0.034em; overflow-wrap: break-word; }
+.pieces { font: 800 var(--size)/1.36 Geologica, "Segoe UI", system-ui, sans-serif; letter-spacing: -0.034em; overflow-wrap: break-word; }
 .pieces .piece { margin: 0 -0.06em; padding: 0 0.06em; border-radius: 0.14em; background: linear-gradient(var(--light), var(--light)) 0 0 / 0% 100% no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-color 160ms; }
 .pieces [role="button"] { background-color: var(--paper); cursor: pointer; animation: word 260ms linear var(--at, 0ms) backwards; }
 .pieces [role="button"]:active { background-color: var(--day-3); }
@@ -37,6 +37,7 @@
 @media (hover: hover) { .pieces [role="button"]:hover { background-color: var(--day-3); } }
 
 /* ---- where you hide one ---- */
+:is(.swapped, .dare) .where { text-wrap: pretty; }
 .dare .bar .plain { min-height: 44px; padding-inline: 0; font-size: var(--small); }
 .pointing .page { display: none; }
 .dare .link { width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--soft); background: var(--paper); color: inherit; font: inherit; }

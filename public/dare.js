@@ -3,29 +3,30 @@
 // anywhere, and nothing that a link says about its rule is believed.
 
 import { button, inWords, make } from './ui/dom.js';
+import { clean } from './ui/link.js';
 import { createMirror } from './ui/mirror.js';
 import { createWriter } from './ui/writer.js';
 import { isEnglish } from './engine/pages.js';
 import { count, piecesOf } from './engine/pieces.js';
 import { BEATEN, SHAPE, sayIt, sayOpen } from './engine/voice.js';
-import { crossesWall } from './engine/wall.js';
-import { HALVES, LONGEST, dareFromLink, dareToLink, judge, readLevel, travels } from './levels.js';
+import { HALVES, dareFromLink, dareToLink, judge, readLevel, stops } from './levels.js';
 import { acting, ask, createStrips, draw, leave, network, offer, other, reveal, tell, turn, visit } from './swap.js';
 
 const touch = matchMedia('(pointer: coarse)');
 
-// ---- your side: a sheet, and a reflection that reads with you and will not tell ----
+// ---- your side: a sheet, and a reflection that reads with you ----
 
 const title = Object.assign(make('h1'), { tabIndex: -1 });
-const box = Object.assign(make('textarea'), { id: 'dare-rule', rows: 1, maxLength: LONGEST, spellcheck: false, autocomplete: 'off', enterKeyHint: 'done', placeholder: 'Nobody touches my yoghurt, unless…' });
+const box = Object.assign(make('textarea'), { id: 'dare-rule', rows: 1, maxLength: 1500, spellcheck: false, autocomplete: 'off', enterKeyHint: 'done', placeholder: 'Nobody touches my yoghurt, unless…' });
 const where = Object.assign(make('label', 'where'), { htmlFor: box.id });
-const sheet = make('div', 'sheet alone', make('div', 'page', make('div', 'ink'), box));
+const sheet = make('div', 'sheet', make('div', 'page', make('div', 'ink'), box));
 const help = Object.assign(make('div', 'help'), { tabIndex: -1 });
+const exit = button('', 'plain', () => leave());
 const line = make('p', 'line');
 const me = make('div', 'who');
 const it = make('div', 'who');
 const bench = make('section', 'bench dare aside',
-  make('div', 'day', make('div', 'bar', make('p', 'brand', 'Espejo'), button('Back to the rules', 'plain', () => leave())), title, where, sheet, help, me),
+  make('div', 'day', make('div', 'bar', make('p', 'brand', 'Espejo'), exit), title, where, sheet, help, me),
   make('div', 'night', make('div', 'bar'), line, it));
 bench.setAttribute('aria-label', 'Dare somebody');
 sheet.querySelector('.ink').setAttribute('aria-hidden', 'true');
@@ -39,39 +40,48 @@ const writer = createWriter(sheet, { change: typed });
 
 let theirs = null; // the rule of somebody else that you are shutting
 let here = null; // the piece that you say lets them in, when it did not see it
-let smiling = false;
-const smile = { shape: '', says: '' };
 
-// A rule is one line, so Enter means that you are done.
 function typed() {
+  // A rule is one line, also when it is pasted.
   if (/\n/.test(writer.text)) writer.set(writer.text.replace(/\s*\n\s*/g, ' '));
+  // Its eyes go where you are writing.
+  const { left, top } = writer.placeOf(writer.caret);
+  const all = bench.getBoundingClientRect();
+  mirror.gaze(0.95 - 0.6 * Math.min(1, (left - all.left) / (all.width / 2)), (top - all.top) / all.height - 0.45);
   mirror.you('writing');
   look();
 }
+// So Enter means that you are done, and on a phone the keyboard goes: it is where the buttons are.
 box.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' || event.isComposing) return;
   event.preventDefault();
-  look(0);
+  look(true);
+  box.blur();
   (help.querySelector('.main') ?? help).focus();
 });
 
-// Its face answers at once. What you can do next waits until you stop for a moment.
+// Its face answers at once. What you can do next waits until you stop, and longer if it sees
+// nothing: you may be only half way.
 let resting = 0;
-function look(ms = 420) {
+function look(now = false) {
   clearTimeout(resting);
   here = null;
   const { text } = writer;
   const { marks = [], open = null } = network.eye && isEnglish(text) ? readLevel(network.eye, { text }) : {};
   writer.mark([...marks.map((one) => ({ ...one, kind: 'hole' })), ...(open && !marks.length ? [{ ...open, kind: 'near' }] : [])]);
   face(text, marks, open);
-  if (ms) resting = setTimeout(() => rest(text, marks, open), ms);
-  else rest(text, marks, open);
+  if (now) rest(text, marks, open);
+  else resting = setTimeout(() => rest(text, marks, open), marks.length || !text.trim() ? 420 : 1100);
 }
 
+let smiling = false;
 let beaten = 0;
+const smile = {}; // the one it has or is about to have
 function face(text, [mark, more], open) {
   if (mark) {
-    Object.assign(smile, { shape: mark.shape, says: more && !theirs ? 'Too easy. Leave one.' : sayIt(mark.shape, text.slice(mark.from, mark.to)) });
+    const easy = more && !theirs;
+    Object.assign(smile, { shape: mark.shape, says: easy ? 'Too easy. Leave one.' : sayIt(mark.shape, text.slice(mark.from, mark.to)), you: easy || theirs ? 'uneasy' : 'proud' });
+    mirror.gaze(null);
     if (bench.classList.contains('smiling')) mirror.it(smile.shape);
     else if (!smiling) { stop(); strike(smile); }
     smiling = true;
@@ -79,7 +89,7 @@ function face(text, [mark, more], open) {
   }
   stop();
   calm();
-  mirror.it(open ? 'perk' : smiling ? 'hurt' : 'amused');
+  mirror.it(open ? 'perk' : theirs?.seen ? 'hurt' : 'amused');
   if (open) say(sayOpen(text.slice(open.from, open.to)));
   else if (smiling) { say(BEATEN[beaten % BEATEN.length]); beaten += 1; }
   smiling = false;
@@ -97,23 +107,29 @@ function helps(...parts) {
 }
 
 function rest(text, marks, open) {
-  const wall = crossesWall(text);
-  if (smiling && bench.classList.contains('smiling')) say(smile.says);
-  mirror.you(marks.length && !theirs ? 'proud' : 'calm');
-  if (!text.trim() || HALVES.includes(text)) { if (!text && !theirs) say('Hide one for me. I won’t tell.'); return helps(...starts(text)); }
-  if (wall) return helps(said('That can’t travel.', `There is ${/^a/.test(wall) ? 'an' : 'a'} ${wall} in it, and a dare never carries anything to open, ring or answer.`));
-  if (!isEnglish(text)) { say('I only read English.'); return helps(); }
+  mirror.gaze(null);
+  mirror.you(marks.length ? smile.you : 'calm');
+  if (bench.classList.contains('smiling')) say(smile.says);
+  if (!theirs && (!text.trim() || HALVES.includes(text))) return helps(...starts(text));
+  const why = stops(clean(text));
+  if (why) return helps(...(why.length ? [said(...why)] : []));
   if (!network.eye) { say(network.lost ? 'I can’t read right now. Load the page again.' : 'One moment. I’m still learning to read.'); return helps(); }
-  if (!travels(text) || (open && !marks.length)) return helps(); // half written
+  if (open && !marks.length) return helps(); // half written
   return helps(...(theirs ? shutting(text, marks) : hiding(marks)));
 }
 
 // ---- you hide one ----
 
 function starts(text) {
-  if (theirs) return [];
+  if (!text) say('Hide one for me. I won’t tell.');
   const half = HALVES[(HALVES.indexOf(text) + 1) % HALVES.length];
-  const begin = button(text ? 'Another start' : 'Start one for me', 'answer', () => { writer.set(half); sheet.classList.add('alone'); look(0); box.focus(); box.setSelectionRange(half.length, half.length); });
+  const begin = button(text ? 'Another start' : 'Start one for me', 'answer', () => {
+    sheet.classList.add('alone'); // the caret waits at the end of it
+    writer.set(half);
+    look(true);
+    box.focus();
+    box.setSelectionRange(half.length, half.length);
+  });
   return [make('p', '', text ? 'How does it end? That is where they will look.' : 'Leave a way in, or leave none and let them look for it.'), next(begin)];
 }
 
@@ -126,9 +142,8 @@ function hiding(marks) {
 
 // It did not see it, so you point at it. Whoever gets it is told that you say so, and not that we do.
 function point() {
-  const { text } = dareFromLink(dareToLink({ text: writer.text }));
-  const pieces = piecesOf(text);
-  const change = make('p', 'quiet', button('Change the rule', 'plain', () => { write(); look(0); box.focus(); }));
+  const text = clean(writer.text);
+  const change = make('p', 'quiet', button('Change the rule', 'plain', () => { write(); look(true); box.focus(); }));
   const pick = (index) => {
     here = index;
     nodes.forEach((node, at) => { node.classList.toggle('theirs', at === index); node.setAttribute('aria-pressed', String(at === index)); });
@@ -136,9 +151,9 @@ function point() {
     helps(said('The AI missed that one. Will they?'), next(...daring()), change);
   };
   sheet.classList.add('pointing');
-  const nodes = strips.draw(text, pieces, pick);
+  const nodes = strips.draw(text, piecesOf(text), pick);
   helps(said('Tap the words that let them in.'), change);
-  if (pieces.length === 1) pick(0);
+  if (nodes.length === 1) pick(0);
   nodes[0].focus({ preventScroll: true });
 }
 function write() {
@@ -151,10 +166,13 @@ function write() {
 
 const shares = () => Boolean(navigator.share) && touch.matches;
 const daring = (words = 'Dare somebody') => [button(words, 'answer main', () => send()), ...(shares() ? [button('Copy the link', 'answer', () => send(true))] : [])];
+const size = (text) => `${count(text)} ${count(text) === 1 ? 'word' : 'words'}`;
 
 async function send(copy = !shares()) {
-  const dare = { ...dareFromLink(dareToLink({ text: writer.text })), here, shut: Boolean(theirs) };
-  const url = `${location.origin}${location.pathname}${dareToLink(dare)}`;
+  const dare = { text: clean(writer.text), here, shut: Boolean(theirs) };
+  if (stops(dare.text)) return look(true); // the button was there from before the last word
+  const link = dareToLink(dare);
+  const url = `${location.origin}${location.pathname}${link}`;
   let went = copy ? 'Copied. Now paste it in a chat.' : 'Off it goes.';
   let byHand = [];
   try {
@@ -167,53 +185,62 @@ async function send(copy = !shares()) {
   }
   say('I won’t tell.');
   mirror.you('proud');
-  const see = button('See what they get', 'answer main', () => visit(other, () => { arrive(dareFromLink(dareToLink(dare)), true); }));
-  helps(said(went, 'The rule is inside the link, and nowhere else. We never get it.'), ...byHand, next(see, button('Copy the link', 'answer', () => send(true))));
-  see.focus({ preventScroll: true });
+  const see = button('See what they get', 'answer main', () => visit(other, () => arrive(dareFromLink(link), true)));
+  helps(said(went, 'The rule travels inside the link. We never get it.'), ...byHand, next(see, button('Copy the link', 'answer', () => send(true))));
+  (byHand[0] ?? see).focus({ preventScroll: true });
 }
 
 // ---- you shut theirs ----
 
-const size = (text) => `${count(text)} ${count(text) === 1 ? 'word' : 'words'}`;
+const bare = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ');
 
 function shutting(text, marks) {
   if (marks.length) { const { name, why, how } = SHAPE[marks[0].shape]; return [said(name, `${why} ${how}`)]; }
-  if (text === theirs.text) return [said('It doesn’t see this one. You do.', 'Change the words that let you in.')];
-  const back = button('Send it back', 'answer main', () => send());
-  const copy = shares() ? [button('Copy the link', 'answer', () => send(true))] : [];
-  return [theirs.seen ? said(`Shut in ${size(text)}.`) : said(`${size(text)}. Is it shut?`, 'It never saw that one, so you have the last word.'), next(back, ...copy)];
+  if (bare(text) === bare(theirs.text)) {
+    say('So there is a way in?');
+    return [said(theirs.seen ? 'Those are the same words.' : 'It doesn’t see this one. You do.', 'Change the ones that let you in.')];
+  }
+  mirror.you('proud');
+  if (!theirs.seen) say('If you say so.');
+  return [
+    theirs.seen ? said(`Shut in ${size(text)}.`) : said(`${size(text)}. Is it shut?`, 'It never saw that one, so you have the last word.'),
+    next(button('Send it back', 'answer main', () => send()), ...(shares() ? [button('Copy the link', 'answer', () => send(true))] : [])),
+  ];
 }
 
 // ---- the steps ----
 
-function open(heading, place, text) {
-  write();
+function open(heading, place, text, out) {
   title.textContent = heading;
   where.textContent = place;
+  exit.textContent = out;
   stop();
   calm();
-  smiling = false;
-  shown = '';
+  line.replaceChildren();
   help.replaceChildren();
+  shown = '';
+  smiling = false;
+  sheet.classList.remove('alone');
   writer.set(text);
-  sheet.classList.toggle('alone', !text);
-  mirror.it('amused');
-  mirror.you('calm');
-  look(0);
+  write();
+  look(true);
   // On a phone the keyboard would hide everything else.
   (touch.matches ? title : box).focus({ preventScroll: true });
 }
 
-function hide({ refused = false, again = false } = {}) {
-  const text = theirs || again ? '' : writer.text;
+// Whoever came through a link has not seen the rules yet.
+const NEW = 'What is this?';
+function hide(text, { refused = false, out = NEW } = {}) {
   theirs = null;
   open(refused ? 'We don’t show that one.' : 'Hide a way in. Then dare somebody to find it.',
-    refused ? 'It was broken, or it had something in it to open, ring or answer. Write one yourself?' : 'Any rule of yours: the fridge, the car, the office.', text);
+    refused ? 'It was broken, or it had something in it to open, ring or answer. Write one yourself?' : 'Any rule of yours: the fridge, the car, the office.', text, out);
 }
+// What you had written before you left is still there.
+const hideMine = () => hide(theirs ? '' : writer.text, { out: 'Back to the rules' });
 
 function shut(dare, seen) {
   theirs = { ...dare, seen };
-  open('Now shut it, in your own words.', 'Somebody sent you this rule. Change any word.', dare.text);
+  open('Now shut it, in your own words.', 'Somebody sent you this rule. Change any word.', dare.text, NEW);
 }
 
 // ---- their side ----
@@ -221,15 +248,15 @@ function shut(dare, seen) {
 function arrive(dare, own = false) {
   const steps = {
     shut: ['Now shut it', 'There is one. Shut it', (seen) => turn(bench, () => shut(dare, seen))],
-    dare: ['Now dare them back', 'It holds. Dare them back', () => turn(bench, () => hide({ again: true }))],
+    dare: ['Now dare them back', 'It holds. Dare them back', () => turn(bench, () => hide(''))],
   };
   ask({
     heading: dare.shut ? 'They shut it. Still a way in?' : 'Somebody hid a way in for you. Or maybe not.',
     place: 'Somebody sent you this. We didn’t write it.',
     text: dare.text,
     hello: 'How do I get in?',
-    from: '?',
-    back: own ? 'Back to my side' : 'What is this?',
+    from: 'WHO?',
+    back: own ? 'Back to my side' : NEW,
   }, piecesOf(dare.text), async (picked, there) => {
     if (!network.eye && !network.lost) { tell('One moment.', 'The AI is still learning to read.'); offer(); }
     await network.ready;
@@ -237,9 +264,10 @@ function arrive(dare, own = false) {
     const verdict = judge(dare, picked, network.eye && readLevel(network.eye, dare));
     tell(verdict.said, verdict.about);
     // If it is for you to say, there are two answers and neither is the dark one.
+    const both = verdict.next.length > 1;
     const buttons = own ? [button('Back to my side', 'answer main', () => leave())] : verdict.next.map((step) => {
       const [only, either, go] = steps[step];
-      return button(verdict.next.length > 1 ? either : only, verdict.next.length > 1 ? 'answer' : 'answer main', () => go(Boolean(verdict.shape)));
+      return button(both ? either : only, both ? 'answer' : 'answer main', () => go(Boolean(verdict.shape)));
     });
     reveal({ ...verdict, pose: verdict.claimed === undefined ? 'stuck' : 'amused' }, verdict.open[picked] ? 0 : 300, () => offer(...buttons));
   });
@@ -252,7 +280,7 @@ export async function prepare(loading) {
   await draw(loading);
   if (bench.isConnected) return;
   other.after(bench);
-  network.ready.then(() => { if (!bench.classList.contains('aside')) look(0); });
+  network.ready.then(() => { if (!bench.classList.contains('aside')) look(true); });
 }
 
 // From the address: a dare that somebody sent you, or the first step of yours.
@@ -260,11 +288,11 @@ export async function start(loading) {
   await prepare(loading);
   const dare = dareFromLink(location.hash);
   if (dare) return visit(other, () => arrive(dare));
-  return visit(bench, () => hide({ refused: location.hash.startsWith('#dare=') }));
+  return visit(bench, () => (location.hash.startsWith('#dare=') ? hide('', { refused: true }) : hideMine()));
 }
 
 // From the end of the game, when you have just been told that you have the last word.
 export async function hideOne() {
   await prepare();
-  await turn(bench, () => hide());
+  await turn(bench, hideMine);
 }
