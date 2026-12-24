@@ -16,8 +16,7 @@ a rule with a way round it does not go in.
 - Short, plain English. The phone has every sentence twice, in English and in Spanish.
 - Write one line of what an attacker would say. Never write a script, a link or a sender that somebody could use.
 - Nobody is scored by name.
-- A company's text leaves the browser sealed, or it does not leave it. Only the two old games talk to a language model, when live mode is on, and
-  their page says so.
+- A company's text leaves the browser sealed, or it does not leave it. Nothing here calls anybody else's AI.
 
 ## The code
 

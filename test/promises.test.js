@@ -171,6 +171,27 @@ test('what you write on the page stays on your computer', { timeout: 20_000 }, a
   assert.deepEqual([...new Set(policy.split(/;\s*/).flatMap((one) => one.split(' ').slice(1)))].sort(), ['\'none\'', '\'self\'']);
 });
 
+// There is no API behind it. Whoever adds one has to write its address somewhere, and it comes out here.
+test('the code knows nobody’s address but the sources that it links to', () => {
+  const files = ['public', 'server', 'bin', 'extension'].flatMap((folder) => readdirSync(at(folder), { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile() && /\.(?:js|html|json|webmanifest)$/.test(entry.name) && !/[\\/]extension[\\/]build/.test(entry.parentPath));
+  assert.ok(files.length > 90);
+  const texts = files.map(({ parentPath, name }) => readFileSync(join(parentPath, name), 'utf8'));
+  const hosts = new Set(texts.flatMap((text) => [...text.matchAll(/\b(?:https?|wss?):\/\/([\w.-]+)/g)].map(([, host]) => host)));
+  const sources = ['pages.nist.gov', 'retool.com', 'sec.okta.com', 'today.ucsd.edu', 'www.aha.org', 'www.cisa.gov', 'www.dfs.ny.gov', 'www.ic3.gov', 'www.sec.gov'];
+  const names = ['www.w3.org', 'json.schemastore.org', 'nodejs.org']; // two formats, and where to get a newer Node
+  assert.deepEqual([...hosts].filter((host) => !['localhost', '127.0.0.1'].includes(host)).sort(), [...sources, ...names].sort());
+});
+
+test('no key is written anywhere in the project, and none is asked for', () => {
+  const files = readdirSync(at('.'), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(?:m?js|json|html|css|md|yml)$/.test(entry.name) && !/node_modules|[\\/]\.git(?:[\\/]|$)|[\\/]data(?:[\\/]|$)/.test(entry.parentPath));
+  for (const file of files) {
+    const text = readFileSync(join(file.parentPath, file.name), 'utf8');
+    assert.doesNotMatch(text, /_API_KEY\b[ \t]*[=:]|Bearer [A-Za-z0-9_-]{16,}|\b(?:oc_)?sk[-_][A-Za-z0-9_-]{16,}/, file.name);
+  }
+});
+
 test('the command, its repairs and the agent’s tool read without ever trying to connect', () => {
   // Whatever tries ends there and then, with a 9.
   const cut = encodeURIComponent('import net from "node:net"; net.Socket.prototype.connect = () => process.exit(9);');
@@ -188,28 +209,6 @@ test('the command, its repairs and the agent’s tool read without ever trying t
     assert.match(stdout, said, stderr);
     assert.equal(status, ends, `${args.slice(0, 2).join(' ')} ended with ${status}`);
   }
-});
-
-test('a page that the model reads leaves without its numbers, addresses and links, and a list does not leave', { timeout: 20_000 }, async () => {
-  const model = (path, { body = '{}' }) => {
-    const { job } = JSON.parse(body);
-    return job === 'plan-page' ? new Response('', { status: 500 }) : Response.json(job ? { readings: Array(5).fill({ rules: [], doors: [] }) } : { live: true });
-  };
-  const { $, press, sent: asked } = await openPage('app.js', 'dani.html#page', model);
-  const said = () => asked.flatMap(({ body }) => body ?? []);
-  await until(() => press('Your own'));
-  $('list').heard.click();
-  await until(() => $('rulesnote').textContent.includes('Nothing you tick leaves this browser.'));
-  await wait(200);
-  assert.deepEqual(said(), []);
-
-  press('Your own');
-  $('page').value = 'Ring +34 952 123 456 or write to desk@ostrel.example first. The list is at https://ostrel.example/list for everybody.';
-  $('page').heard.input();
-  $('hold').heard.click();
-  await until(() => said().length === 2);
-  assert.match(said()[0], /Ring \[number\] or write to \[email\] first/);
-  for (const one of said()) assert.doesNotMatch(one, /952|ostrel/);
 });
 
 // The console on the sample company, opened once.
@@ -256,12 +255,12 @@ test('in a meeting the rule stays on the big screen: what leaves it is numbers',
 
 test('without HOST the server only answers on its own computer, and it keeps one file where it was told', async (t) => {
   const port = await new Promise((done) => { const free = createServer().listen(0, '127.0.0.1', () => { const { port: one } = free.address(); free.close(() => done(one)); }); });
-  const { HOST, SPACES, TRUST_PROXY, LIVE_MODE, DEEPSEEK_API_KEY, ...env } = process.env;
+  const { HOST, SPACES, TRUST_PROXY, ...env } = process.env;
   const DATA_DIR = join(folder, 'data');
   const child = spawn(process.execPath, [at('server/index.js')], { env: { ...env, PORT: port, DATA_DIR } });
   t.after(() => { child.kill(); return once(child, 'close'); });
   const [line] = await once(child.stdout, 'data');
-  assert.match(String(line), /live mode off/);
+  assert.match(String(line), new RegExp(`http://localhost:${port}`));
   const answers = (host) => fetch(`http://${host}:${port}/`, { signal: AbortSignal.timeout(2000) }).then(({ ok }) => ok, () => false);
   assert.deepEqual([await answers('127.0.0.1'), await answers('127.0.0.2')], [true, false]);
   assert.ok(readdirSync(DATA_DIR).every((name) => name.startsWith('espejo.db')));

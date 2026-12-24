@@ -12,11 +12,7 @@
     "start": "node server/index.js",
     "test": "node --test \"test/*.test.js\"",
     "check": "node bin/espejo.js check",
-    "extension": "node scripts/build-extension.js",
-    "record": "node scripts/record.js",
-    "record:pages": "node scripts/record-pages.js",
-    "bench": "node scripts/bench.js",
-    "bench:pages": "node scripts/bench-pages.js"
+    "extension": "node scripts/build-extension.js"
   },
   "bin": {
     "espejo": "bin/espejo.js"

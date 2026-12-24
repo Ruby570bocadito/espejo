@@ -1,8 +1,8 @@
 // A company's page: the one that says how somebody who is locked out gets back in.
 //
-// The model only points at sentences, by number, and it is asked five times. This file
-// cuts the page into those sentences, counts the votes, and decides which rules hold.
-// Nothing here calls a model, and the same reading always gives the same answer.
+// Whoever reads it only points at sentences, by number. This file cuts the page into those
+// sentences, counts the votes when several have read it, and decides which rules hold. The
+// same reading always gives the same answer.
 
 import { waysIn } from './graph.js';
 
@@ -28,13 +28,7 @@ export function cutPage(text) {
   return sentences;
 }
 
-// Numbers to dial, addresses and links never need to leave the browser.
-export const mask = (text) => text
-  .replace(/(?:https?:\/\/|www\.)\S+/gi, '[link]')
-  .replace(/\S+@\S+\.\w+/g, '[email]')
-  .replace(/\+?\d[\d\s().\/-]{4,}\d/g, '[number]');
-
-// "Where possible" is not a rule. The code is stricter than the model here.
+// "Where possible" is not a rule, whoever says that it is.
 const SOFT = /\b(?:where|wherever|when|whenever|if|as far as) (?:possible|practical|you can|there is time|time allows)\b|\b(?:usually|normally|generally|ideally|preferably)\b|\btry to\b|\bin most cases\b/i;
 
 function judge({ rule, hole }, sentences) {
@@ -78,12 +72,6 @@ export function mergeReadings(map, sentences, readings) {
   return { rules, doors };
 }
 
-// The part of a reading the planner needs, rebuilt from whatever the browser sent.
-export const cleanReading = (map, top, raw) => ({
-  rules: Object.fromEntries(Object.keys(map.habits).map((id) => [id, { hole: numbers(raw?.rules?.[id]?.hole, top) }])),
-  doors: Object.fromEntries(Object.keys(map.clues).map((id) => [id, numbers(raw?.doors?.[id], top)])),
-});
-
 export const emptyReading = (map) => ({
   rules: Object.fromEntries(Object.keys(map.habits).map((id) => [id, { state: 'silent', rule: [], hole: [], sure: true }])),
   doors: Object.fromEntries(Object.keys(map.clues).map((id) => [id, []])),
@@ -99,12 +87,6 @@ export function stateOf(map, reading, said = {}) {
 
 // A rule about the web page means nothing where there is no web page.
 export const applies = (map, id, clues) => map.moves.some((move) => move.habit === id && move.needs.every((need) => !need.startsWith('clue:') || clues.includes(need.slice(5))));
-
-// The sentences that let this move happen. None means the page does not mention it.
-export function lets(reading, move) {
-  const hole = move.habit ? reading.rules[move.habit].hole : [];
-  return hole.length > 0 ? hole : move.needs.filter((need) => need.startsWith('clue:')).flatMap((need) => reading.doors[need.slice(5)] ?? []);
-}
 
 // Where each sentence of the old page sits in the new one. One that changed has no place.
 export function follow(before, after) {
@@ -154,7 +136,7 @@ export function moveAsks(asks, before, after) {
   return Object.fromEntries(Object.entries(asks).map(([id, said]) => [id, [...new Set(said.map((n) => places.get(n) ?? reworded(places, n, after.length)).filter(Boolean))]]));
 }
 // A sentence was reworded: whatever it said about a rule, a person has to say again.
-export function askAgain(reading, before, after) {
+function askAgain(reading, before, after) {
   const places = follow(before, after);
   const asks = {};
   for (const [id, { rule, hole }] of Object.entries(reading.rules)) {
@@ -220,20 +202,6 @@ export function writeRule(map, text, reading, id) {
   };
 }
 
-// Every rule falls the same way: somebody adds an exception to be kind. These words are
-// our own, so the code knows what they undo without anybody reading the page again.
-export function loosen(text, reading, id) {
-  const sentences = cutPage(text);
-  const [n] = reading.rules[id].rule;
-  const { end } = sentences[n - 1];
-  const page = `${text.slice(0, end).replace(/[.!]?$/, ', unless it is urgent.')}${text.slice(end)}`;
-  const { rules, doors } = carry(reading, sentences, cutPage(page));
-  for (const [other, { state, rule }] of Object.entries(reading.rules)) {
-    if (state === 'holds' && rule.includes(n)) rules[other] = { state: 'hole', rule: [], hole: [n], sure: true };
-  }
-  return { text: page, reading: { rules, doors } };
-}
-
 // Lines left empty go, and a numbered list counts on without a gap.
 function tidy(page) {
   let count = null;
@@ -265,25 +233,3 @@ export function fewest(map, { clues, habits }) {
   }
   return { size: Infinity, sets: [], tried: 0 };
 }
-
-// The ways in that lean most on the page's own sentences. Those teach the most, because
-// the company wrote them, so they are the only ones worth talking about.
-export function ownWays(map, state, reading) {
-  const ways = waysIn(map, state);
-  const byId = Object.fromEntries(map.moves.map((move) => [move.id, move]));
-  const leans = ways.map((way) => new Set(way.flatMap((id) => lets(reading, byId[id]))).size);
-  return ways.filter((_, index) => leans[index] === Math.max(...leans));
-}
-
-// Without a model there is still a mirror: the shortest of those ways, told in our words.
-export function pageByCode(map, state, reading, change = {}) {
-  const [way = []] = ownWays(map, state, reading).toSorted((a, b) => a.length - b.length);
-  const line = way.length === 0 ? 'I have nothing left. I can only copy you now.'
-    : change?.added ? map.habits[change.added].reply
-      : change?.worse ? 'Thank you. That lets me back in.'
-        : change ? 'You changed something. So did I.'
-          : 'Somebody follows this page to the letter. So will I.';
-  return { line, stuck: way.length === 0, steps: way.map((id) => ({ move: id, quote: '', thought: byIdThought(map, id) })) };
-}
-
-const byIdThought = (map, id) => map.moves.find((move) => move.id === id).alone;

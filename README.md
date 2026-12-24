@@ -156,13 +156,12 @@ wrong: [docs/BUILT.md](docs/BUILT.md). The rules they follow are in [AGENTS.md](
 
 ## How it works
 
-How everything fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The two games that came before the smile are still in the
-repository, apart from all of the above: [docs/GAMES.md](docs/GAMES.md).
+How everything fits together, and the five files to open first: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Credits
 
-Everything here was made during ForgeHacks, December 2026. AI coding tools helped write the code, the marked rules and the texts. The
-two earlier games use DeepSeek V4.1 Flash when they are live. Dani was drawn in code for this project. Typeface:
+Everything here was made during ForgeHacks, December 2026. AI coding tools helped write the code, the marked rules and the texts.
+Dani was drawn in code for this project. Typeface:
 [Geologica](https://github.com/googlefonts/geologica), under the [SIL Open Font License](public/fonts/OFL.txt). Technique numbers in the
-games are from [MITRE ATT&CK](https://attack.mitre.org/). © 2026 The MITRE Corporation. This work is reproduced and distributed with
+map of a help desk are from [MITRE ATT&CK](https://attack.mitre.org/). © 2026 The MITRE Corporation. This work is reproduced and distributed with
 the permission of The MITRE Corporation. Code under the [MIT License](LICENSE).

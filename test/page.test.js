@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { waysIn } from '../public/engine/graph.js';
-import { crossesWall } from '../public/engine/referee.js';
 import { newCompany, questionsFor } from '../public/engine/company.js';
-import { applies, askAgain, carry, cutPage, emptyReading, fewest, lets, loosen, mask, mergeReadings, moveAsks, ownWays, pageByCode, settle, stateOf, writeRule } from '../public/engine/page.js';
+import { applies, carry, cutPage, emptyReading, fewest, mergeReadings, moveAsks, newWords, settle, stateOf, writeRule } from '../public/engine/page.js';
+import { crossesWall } from '../public/engine/wall.js';
 
-const load = (path) => JSON.parse(readFileSync(new URL(`../public/scenarios/${path}`, import.meta.url)));
-const map = load('signin.json');
-const ostrel = load('pages/ostrel.json');
+const load = (path) => JSON.parse(readFileSync(new URL(`../public/${path}`, import.meta.url)));
+const map = load('scenarios/signin.json');
+const samples = load('recordings/pages.json').pages;
+const [ostrel, hospital] = samples;
 const ids = Object.keys(map.habits);
 const ways = (state) => waysIn(map, state).length;
 
@@ -23,7 +24,7 @@ const marked = {
 const read = (text, ...readings) => mergeReadings(map, cutPage(text), readings);
 
 test('the page is cut into sentences that sit exactly where they say', () => {
-  for (const text of [ostrel.text, load('pages/quillmere.json').text, 'One line, no dot\n\n- A bullet. Two in one.\n  2) Third?  Fourth!']) {
+  for (const text of [ostrel.text, hospital.text, 'One line, no dot\n\n- A bullet. Two in one.\n  2) Third?  Fourth!']) {
     const cut = cutPage(text);
     for (const { text: words, start, end } of cut) assert.equal(text.slice(start, end), words);
     assert.ok(cut.every(({ text: words }) => !/^\d+[.)]/.test(words)));
@@ -143,7 +144,7 @@ test('a rule never starts to hold because the sentence that undid it went away',
 });
 
 test('on every sample page, writing one rule in closes that rule and no other', () => {
-  for (const { text, readings } of load('../recordings/pages.json').pages) {
+  for (const { text, readings } of samples) {
     const reading = read(text, ...readings);
     const { habits } = stateOf(map, reading);
     for (const id of ids.filter((one) => !habits.includes(one))) {
@@ -153,46 +154,13 @@ test('on every sample page, writing one rule in closes that rule and no other', 
 });
 
 test('the saved readings say what a careful person marked on those pages', () => {
-  const [bank, hospital] = load('../recordings/pages.json').pages;
-  assert.equal(bank.text, ostrel.text);
-  assert.equal(hospital.text, load('pages/quillmere.json').text);
-  assert.deepEqual(stateOf(map, read(bank.text, ...bank.readings)), { clues: ['partner'], habits: ['reset_callback'] });
+  assert.deepEqual(stateOf(map, read(ostrel.text, ...ostrel.readings)), { clues: ['partner'], habits: ['reset_callback'] });
   assert.deepEqual(stateOf(map, read(hospital.text, ...hospital.readings)), { clues: ['portal'], habits: ['manager', 'check_the_desk'] });
   assert.equal(ways(stateOf(map, read(hospital.text, ...hospital.readings))), 10);
 });
 
-test('one kind exception goes at the end of the sentence it undoes', () => {
-  const reading = read(ostrel.text, ...load('../recordings/pages.json').pages[0].readings);
-  const { text, reading: undone } = loosen(ostrel.text, reading, 'reset_callback');
-  assert.match(text, /rings the number in the staff directory, unless it is urgent\.\n/);
-  assert.equal(text.split('\n').length, ostrel.text.split('\n').length);
-  // Until somebody reads it again, a rule whose words changed does not hold.
-  const { habits } = stateOf(map, carry(reading, cutPage(ostrel.text), cutPage(text)));
-  assert.deepEqual(habits, []);
-  assert.equal(ways({ clues: ['partner'], habits }), 25);
-  // The code knows what its own words undo, and which sentence to blame.
-  assert.deepEqual(undone.rules.reset_callback, { state: 'hole', rule: [], hole: [3], sure: true });
-  assert.equal(ways(stateOf(map, undone)), 25);
-  assert.equal(writeRule(map, text, undone, 'reset_callback').text, ostrel.text.replace(/Before changing[^\n]*/, map.habits.reset_callback.text));
-});
-
-test('undo the last change on a sample page and there is a way in again, whichever it was', () => {
-  for (const { text: start, readings } of load('../recordings/pages.json').pages) {
-    const first = read(start, ...readings);
-    for (const set of fewest(map, stateOf(map, first)).sets) {
-      for (const last of set) {
-        let page = { text: start, reading: first };
-        for (const id of [...set.filter((id) => id !== last), last]) page = writeRule(map, page.text, page.reading, id);
-        assert.equal(ways(stateOf(map, page.reading)), 0);
-        const undone = loosen(page.text, page.reading, last);
-        assert.ok(ways(stateOf(map, undone.reading)) > 0, last);
-      }
-    }
-  }
-});
-
 test('reword the sentence that says somebody else answers, and somebody still does', () => {
-  const reading = read(ostrel.text, ...load('../recordings/pages.json').pages[0].readings);
+  const reading = read(ostrel.text, ...ostrel.readings);
   const after = (text) => carry(reading, cutPage(ostrel.text), cutPage(text)).doors.partner;
   assert.deepEqual(reading.doors.partner, [7]);
   assert.deepEqual(after(ostrel.text.replace('After eight', 'After nine')), [7]);
@@ -208,9 +176,12 @@ test('a sentence can move without anything changing', () => {
   assert.deepEqual(moved.rules.reset_callback.rule, [5]);
 });
 
-test('numbers to dial, addresses and links are blanked, and nothing else', () => {
-  assert.equal(mask('Ring +34 952 123 456, write to desk@ostrel.example or see https://ostrel.example/help now.'), 'Ring [number], write to [email] or see [link] now.');
-  for (const text of [ostrel.text, 'Dial 5555, open 24/7, at 8:30, 1,200 people, 3 to 5 days.']) assert.equal(mask(text), text);
+test('a kind exception opens a rule, and it stays open until somebody has read it again', () => {
+  const reading = read(ostrel.text, ...ostrel.readings);
+  const { text, reading: now } = newWords({ text: ostrel.text, reading }, ostrel.text.replace('rings the number in the staff directory.', 'rings the number in the staff directory, unless it is urgent.'));
+  assert.notEqual(text, ostrel.text);
+  assert.deepEqual(stateOf(map, now).habits, []);
+  assert.deepEqual([ways(stateOf(map, reading)), ways(stateOf(map, now))], [9, 25]);
 });
 
 test('a person has the last word, both ways', () => {
@@ -232,24 +203,6 @@ test('every one of the 8,192 pages this map can describe can be closed with four
     }
   }
   assert.deepEqual([pages, most], [8192, 4]);
-});
-
-test('it only talks about the ways in that lean most on the page', () => {
-  const reading = read(ostrel.text, marked, marked, marked);
-  const own = ownWays(map, stateOf(map, reading), reading);
-  assert.equal(own.length, 3);
-  assert.ok(own.every((way) => way.includes('ask_new_phone')));
-  assert.equal(ownWays(map, { clues: [], habits: [] }, emptyReading(map)).length, 17);
-  assert.deepEqual(ownWays(map, { clues: [], habits: ids }, reading), []);
-});
-
-test('without a model the code still plans a real way in, in our own words', () => {
-  const reading = read(ostrel.text, marked, marked, marked);
-  const state = stateOf(map, reading);
-  const plan = pageByCode(map, state, reading);
-  assert.ok(waysIn(map, state).some((way) => way.join() === plan.steps.map((step) => step.move).join()));
-  assert.ok(plan.steps.some((step) => lets(reading, map.moves.find((move) => move.id === step.move)).length > 0));
-  assert.ok(pageByCode(map, { clues: [], habits: ids }, reading).stuck);
 });
 
 test('the map is whole, and nothing in it could be pasted into a real call', () => {
@@ -288,6 +241,6 @@ test('a question goes along with its sentence, and a sentence that is reworded b
   const [n] = reading.rules.reset_callback.rule;
   const { start, end } = cutPage(text)[n - 1];
   const now = `${text.slice(0, start)}Before a password is changed, we think about it.${text.slice(end)}`;
-  assert.deepEqual(askAgain(reading, cutPage(text), cutPage(now)), { reset_callback: [n] });
-  assert.deepEqual(askAgain(reading, cutPage(text), cutPage(`${text}\nLock the door.`)), {});
+  assert.deepEqual(newWords({ text, reading }, now).asks, { reset_callback: [n] });
+  assert.deepEqual(newWords({ text, reading }, `${text}\nLock the door.`).asks, {});
 });

@@ -1,5 +1,5 @@
-// The whole of Espejo in one process: the pages in public/, the live reader, and the
-// company side with its one file of data. The security headers are the same ones the
+// The whole of Espejo in one process: the pages in public/ and the company side, with
+// its one file of data. The security headers are the same ones the
 // static copy sends; they are read from vercel.json.
 //
 //   node server/index.js             http://localhost:4180, data in ./data/espejo.db
@@ -13,7 +13,6 @@ import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApi, createLimiter, mostFor } from './api.js';
-import { handle, liveIsOn } from './live.js';
 import { createRooms } from './rooms.js';
 
 const root = new URL('../public/', import.meta.url);
@@ -49,15 +48,6 @@ export function createEspejo({ store, trust = false }) {
   const api = createApi(store, { wrong });
   const rooms = createRooms({ wrong, fresh: createLimiter({ most: 60, minutes: 60 }) });
 
-  async function live(req, res) {
-    const body = await read(req, 20_000);
-    if (!body) return void res.writeHead(413).end();
-    const answer = await handle(new Request('http://localhost/api/live', { method: req.method, body: req.method === 'POST' ? body : undefined }), whoIs(req, trust));
-    res.writeHead(answer.status, { ...headers, ...Object.fromEntries(answer.headers) });
-    for await (const chunk of answer.body) res.write(chunk);
-    res.end();
-  }
-
   async function company(req, res, url) {
     const path = url.pathname.slice('/api'.length);
     const shared = /^\/(teams|rooms)\//.test(path) ? open : {};
@@ -92,7 +82,7 @@ export function createEspejo({ store, trust = false }) {
   return createServer((req, res) => {
     if (!URL.canParse(req.url, 'http://localhost')) return void res.writeHead(400, headers).end(); // "GET //" is no address
     const url = new URL(req.url, 'http://localhost');
-    const work = url.pathname === '/api/live' ? live(req, res) : url.pathname.startsWith('/api/') ? company(req, res, url) : file(res, url);
+    const work = url.pathname.startsWith('/api/') ? company(req, res, url) : file(res, url);
     work.catch((error) => {
       console.error('request failed:', error.name, error.message);
       if (!res.headersSent) res.writeHead(500, headers).end();
@@ -112,5 +102,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const store = openStore(join(DATA_DIR, 'espejo.db'), { spaces: Number(SPACES) || undefined });
   store.sweep();
   setInterval(() => store.sweep(), 86_400_000).unref();
-  createEspejo({ store, trust: TRUST_PROXY === '1' }).listen(Number(PORT), HOST, () => console.log(`http://localhost:${PORT}  (live mode ${liveIsOn() ? 'on' : 'off'})`));
+  createEspejo({ store, trust: TRUST_PROXY === '1' }).listen(Number(PORT), HOST, () => console.log(`http://localhost:${PORT}`));
 }

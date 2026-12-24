@@ -40,7 +40,6 @@ export const readAll = () => {
   working ??= (async () => { for (const one of everything()) await readSlowly(one); })().finally(() => { working = null; });
   return working;
 };
-export const allRead = () => everything().every(isRead);
 // Draws again when it knows more, if what was waiting is still on the screen.
 export function wake(node) {
   const before = counts();

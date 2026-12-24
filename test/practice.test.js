@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { waysIn } from '../public/engine/graph.js';
 import { addDays, calendar, inPractice, KINDS, marksOf, mondayAfter, onNow, pickExtra, pickScenes, planWeeks, readTeams, remember, rounds, rulesFor, sticks, tally, tamed, today, worth } from '../public/engine/practice.js';
 import { qr } from '../public/engine/qr.js';
-import { crossesWall } from '../public/engine/referee.js';
+import { crossesWall } from '../public/engine/wall.js';
 import { CASES, DESK_RULES, EXCEPTION_REPLIES, EXCEPTIONS, PROMPTS, RULES, SPOTS, STAFF_RULES } from '../public/learn/more.js';
 import { SCENES, scenesFor } from '../public/learn/scenes.js';
 import { LANGUAGES, speaker, WORDS } from '../public/learn/words.js';

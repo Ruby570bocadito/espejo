@@ -20,3 +20,9 @@ test('a page opens with a sentence in English, not with a name in Spanish', () =
 test('without JavaScript, a page says that it needs it', () => {
   for (const { path, html } of pages) assert.match(html, /<noscript><p>This page needs JavaScript\./, path);
 });
+
+test('no page carries code or styles of its own, so the strict policy can stay', () => {
+  for (const { path, html } of pages) assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>|<style|\sstyle=|\son[a-z]+=/i, path);
+  const policy = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers[0].headers.find(({ key }) => key === 'Content-Security-Policy').value;
+  assert.doesNotMatch(policy, /unsafe|\*|data:/);
+});

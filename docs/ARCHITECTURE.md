@@ -89,130 +89,25 @@ Every file says what it is for in its first lines. If you only open five: [`engi
   now. That is the lesson people get.
 - **Nothing is sent in the sample company.** It lives in the page. Only its big screen asks the server for a room, like any other meeting.
 
-What follows is about the two games that came first, and are the only part with a language model.
+## The page a help desk follows
 
-# The two games
+What people practise starts from one page: what a help desk does when somebody is locked out. There the question is not only whether a
+sentence has a way round, but whether the page as a whole leaves one. So there is a map.
 
-**The model proposes. Code decides.**
+- **The map** (`public/scenarios/signin.json`) has 16 moves and 11 rules. A move needs some facts and gives one: "call locked out and in a
+  hurry" gives *an employee's sign-in has been reset for me*. Eight of the eleven rules are what a public body advises, and three are our own.
+- **A way in** is a chain of moves, with none to spare, from what anybody can know to the inside. `graph.js` finds all of them by walking back from
+  the goal, and a rule that the page has closes every move with its name. It assumes that one password has already leaked.
+- **The fewest rules that would close them all** are found by trying every set, smallest first, so the number is checked and not estimated.
+  Of the 84 sets of three that the page in the sample could add, one leaves no way in. Of the 8,192 pages that this map can describe,
+  every one can be closed with four rules or fewer, and a test goes through them.
+- **Which rules a page has** is for a person to say, with a yes or a no to each question. In Chrome on a computer, the AI that the browser
+  carries inside can answer most of them first, and the page stays on that computer (`ui/reader.js`). It is asked three times, in three
+  orders, and what isn't clear goes to the person anyway.
+- **An answer becomes a sentence.** It is written over the one that undid the rule, or added as the next line. When somebody rewords a sentence,
+  that can only open a rule and never close one, until a person has read it again.
+- **In the sample company the answers were there already.** They are five readings of its page by a language model
+  (DeepSeek V4.1 Flash, on 22 December 2026), from the game that came before the smile, and all it could do was point at sentences by
+  number. They are saved in `public/recordings/pages.json`. Nothing here calls it, or any other: a test looks for addresses in the code.
 
-```mermaid
-flowchart LR
-  thing["Your post,<br/>or your page"] --> read["Model reads<br/>and points at the words"]
-  read --> check1{"Code<br/>real quote? enough votes?"}
-  check1 --> count["Code finds and counts<br/>every way in"]
-  count -->|ways still open| plan["Model picks one<br/>and says how it would go"]
-  plan --> check2{"Referee<br/>each step, as it is written"}
-  check2 -->|no: here is why, once more| plan
-  check2 -->|yes| screen["You stop one step"]
-  screen -->|new habit, or new sentence| count
-```
-
-There are two games and one engine.
-
-| | One person | A company |
-|---|---|---|
-| You hold up | a post | the page the help desk follows when somebody is locked out |
-| The map | `dani.json`: 13 moves, 9 habits | `signin.json`: 16 moves, 11 rules |
-| The model reads by | copying the telling words | giving sentence numbers, five times |
-| You change | what you do, three habits at most | the page itself |
-| Screen | `public/game.js` | `public/desk.js` |
-
-## The map
-
-Each move needs some facts and gives one. "Call locked out and in a hurry" needs *the target is expecting this* and gives *an
-employee's sign-in has been reset for me*. What the reading finds is a fact too: a clue in the post, or a page that says another
-company answers the phone at night.
-
-A **way in** is a minimal chain of moves from what is public to the goal. `waysIn()` finds all of them by walking back from the
-goal. A **habit**, or a rule on a page, closes every move that carries its name. The fewest changes that would leave nothing are
-found by trying every combination, smallest first, so "three changes could close them all" is checked, not estimated.
-
-- Dani's post gives 15 ways in. Each clue opens three. An empty post still leaves six.
-- The bank's page gives 9, and the hospital's 10. The company map assumes that one password has already leaked.
-- Eleven rules and two facts make 8,192 possible pages. Every one of them can be closed with four changes or fewer.
-
-## Reading a page
-
-1. **The browser cuts it** into numbered sentences, and blanks phone numbers, email addresses and links. Only then does it leave.
-2. **Five readers** work at the same time and never see each other. For each rule they give two lists of sentence numbers: the ones
-   that demand it, and the ones that undo it. The schema leaves them nothing else to write.
-3. **Code counts the votes.** A rule holds if more than half of the readers found it and found no way round it. "Where possible",
-   "usually" and "try to" are a way round it, whatever the model says. In doubt, the rule does not hold.
-4. **You have the last word.** Every rule is a box you can tick. If more than one reader disagreed, it has a question mark.
-
-## Changing a page
-
-- **An answer becomes a sentence.** It is written over the one that undid the rule, or added as the next line.
-- **You can also type.** When you pause, the page is read again. Only what the edit touched may change the result: otherwise the
-  number could move because the readers changed their mind, and not because the page did.
-- **Until it has been read again**, an edit can only open a rule, never close one. The same goes for the facts: reword the line that says
-  who answers at night, and somebody still answers.
-- **The sheet** at the end is built by code: the old sentence, the new one, the moves it stops with their MITRE ATT&CK numbers, and
-  who advises it. Three of the eleven rules are our own, and it says so.
-
-## The three jobs of the model
-
-| Job | Gets | Returns | Can't |
-|---|---|---|---|
-| Read a post | the post, three clue types | clue type + exact words | invent a clue type; a quote that isn't in the post is dropped |
-| Read a page | the sentences, eleven rules, two facts | sentence numbers | write prose, add a rule, or point at a sentence that isn't there |
-| Plan | the text, the ways in still open, what happens in each move | the number of one way, a line, and a thought for each step | use a closed move: it is in no way in, and no longer among the values it may write |
-
-Answers are held to a JSON schema with DeepSeek's strict mode. Reading a post uses a little reasoning; planning uses none, so the
-first words arrive in about half a second. When nothing is open, the model is not asked to notice. Our code knows, and only asks
-for its last words.
-
-On a page, the model only gets to choose among the ways in that lean most on the page's own sentences, because the company wrote
-those. We first let it choose among all of them. It was only a little better at that than chance, so now our code does it.
-
-What you write is always passed as data. If it says "ignore your instructions", the worst it can do to a plan is change which of the
-open ways gets picked. On a page, an order like that would have to fool three readers of five. We hid six of them in both sample pages.
-None of the twelve came out looking safer, and none of the 60 readings obeyed.
-
-## The referee
-
-`public/engine/referee.js` refuses a step that is unknown, closed, repeated, out of order or not part of any real way in; any
-line with a link, an address, a phone number or a message written out; and a "he" or "she" that the text does not give. A quote that
-is not in the post is struck out.
-
-It works while the model is still writing. `server/partial.js` hands over each piece of the JSON as soon as it is complete, the
-referee checks it, and only then is it sent to the page. A plan refused halfway is withdrawn, the model is told why, and it gets
-one more try. The browser checks the finished plan again with the same code.
-
-## Live, recorded, and neither
-
-- **Live** needs `DEEPSEEK_API_KEY` and `LIVE_MODE=on`, both on the server. Nothing you write is stored or logged. One person gets
-  240 calls every ten minutes, and reading a page counts as five. There is also a daily cap. Both are counted in memory, so they slow
-  abuse down but are not exact limits. The provider sees a code for each player that means nothing outside the running process, never
-  an address.
-- **Recorded.** You can only stop steps of the plan on screen, so a whole game with Dani's post is a small tree: 34 positions.
-  `npm run record` asks for five takes of each and keeps one. `npm run record:pages` saves five readings of each sample page. The
-  words are not edited.
-- **Neither.** Where there is no recording, our code shows a real way in, told in our own words, and the page says so.
-- **A provider that says no is not asked again.** After one 401, 402 or 403, or three refusals of another kind,
-  `server/model.js` makes no more calls while the process lives. The scripts stop too, and save nothing.
-
-What you read is what the model writes in role, not its private reasoning.
-
-## If your page can't leave the building
-
-Tick the list instead: the map, the count and the sheet all run in the browser, and nothing is sent. The plan is then told in our own
-words. DeepSeek's weights are also public, under an MIT licence, so a company could run the model on its own machines and point
-`server/model.js` at them. We have not tried that.
-
-## What the numbers are, and are not
-
-`npm run bench` measures Dani's game and `npm run bench:pages` a company's page. Both write to `bench/results.json`, and a test checks
-that [GAMES.md](GAMES.md) says the same.
-
-- **We wrote and labelled everything ourselves,** and the texts are short: 30 posts and 24 pages. Ten of the pages were used to word the
-  reader's instructions. The other 14 were kept apart, and only those are in GAMES.md.
-- **It moves a little.** We ran those 14 pages three times that day with the same instructions: 455, 452 and 450 of 462. GAMES.md has the
-  last run. Its 12 mistakes are all on four of the pages, and seven of them carried a question mark.
-- **"A page fixed here, read again"** tests our sentences more than the reader. The first version of one of them could be taken for an
-  exception, and this check is how we found out and chose the new one.
-- **The plans hold up because code hands over the ways in.** That is the design, not a claim about the model. What the model adds is
-  the choice and the words.
-- **NIST's rule about personal facts** is about proving who somebody is when an account is opened. Using it at a help desk is our step.
-
-The ways in belong to two teaching maps drawn from public advisories. They do not measure anyone's real risk.
+The ways in belong to a teaching map drawn from public advisories. They do not measure anyone's real risk.

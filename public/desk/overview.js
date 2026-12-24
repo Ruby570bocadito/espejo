@@ -181,4 +181,3 @@ export function thisWeek(on) {
       return make('li', '', make('span', 'name', team.name), bar, make('span', 'figure', isSmall(team) ? 'not counted' : done === 0 ? 'fewer than 5' : team.people ? `${done} of ${team.people}` : String(done)));
     })));
 }
-export const lastDay = (round) => addDays(round.from, 6);

@@ -8,7 +8,7 @@ import { book, look, textOf, whole } from './book.js';
 import { isHere, ruleRow, startCalls } from './call.js';
 import { cases, changed, changes, hole, prompts, spot, startExtra, unseen, wholeRules } from './lessons.js';
 import { sessionCode } from './session.js';
-import { $, big, button, close, copyNote, doors, fill, go, h1, h2, language, make, open, p, phone, pick, plain, problem, say, setLanguage, show, status, t, tell, text, theirs } from './screen.js';
+import { $, big, button, close, copyNote, doors, fill, go, h1, h2, language, make, open, p, phone, pick, plain, problem, say, setLanguage, show, t, text, theirs } from './screen.js';
 import { canSpeak } from './sound.js';
 
 const team = () => phone.state.team;
@@ -105,7 +105,7 @@ function practise() {
     make('div', 'list',
       way('prompts', 'promptsText', prompts), way('spot', 'spotText', () => spot()), way('hole', 'holeText', hole),
       changes().length > 0 ? way('changed', 'changedText', () => changed()) : '',
-      way('cases', 'casesText', () => cases()), way('session', 'sessionText', () => sessionCode()), ...longStory()),
+      way('cases', 'casesText', () => cases()), way('session', 'sessionText', () => sessionCode())),
     h2(t('yourRules')), p(t('yourRulesText'), 'fine'),
     make('ul', 'list', ...myRules().map((id) => make('li', '', ruleRow(id, kept(id), () => ringAbout(id))))),
   ] });
@@ -123,20 +123,6 @@ function ringAbout(id) {
     say(t('itNews'), 'uneasy');
     whole(textOf(id) ?? { title: pick(RULES[id].name), text: team().pack.rules[id] }, { fresh, foot: big(t('ring'), ring) });
   });
-}
-
-// Dani's week is a page of its own, and the phone keeps no copy of it: it is worth asking
-// before going, because without a connection there is nothing to come back from.
-function longStory() {
-  const told = status('why');
-  const link = Object.assign(make('a', 'way', t('long'), make('small', '', t('longText'))), { href: '../dani.html' });
-  link.addEventListener('click', async (event) => {
-    event.preventDefault();
-    const { ok } = await fetch(link.href, { method: 'HEAD' }).catch(() => ({ ok: false }));
-    if (ok) location.assign(link.href);
-    else tell(told, t('longOffline'));
-  });
-  return [link, told];
 }
 
 /* ---- the card ---- */

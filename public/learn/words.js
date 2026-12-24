@@ -175,10 +175,6 @@ export const WORDS = {
   itCaseWrong: ['That’s how it went.', 'Así fue.'],
   source: ['Source', 'Fuente'],
 
-  long: ['The long story', 'La historia larga'],
-  longText: ['Be Dani for a week, and leave it no way in.', 'Ponte una semana en el lugar de Dani y no le dejes por dónde entrar. Está en inglés.'],
-  longOffline: ['This one needs a connection, and there isn’t one right now.', 'Esta necesita conexión, y ahora no hay.'],
-
   session: ['Team session', 'Sesión en equipo'],
   sessionText: ['Everybody votes, on one big screen.', 'Todo el mundo vota, en una pantalla grande.'],
   sessionCode: ['The five letters on the big screen', 'Las cinco letras de la pantalla grande'],

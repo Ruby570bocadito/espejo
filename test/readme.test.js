@@ -2,59 +2,30 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createEye } from '../public/engine/eye.js';
-import { smallestSets, waysIn } from '../public/engine/graph.js';
+import { waysIn } from '../public/engine/graph.js';
 import { cutPage, fewest, mergeReadings, stateOf } from '../public/engine/page.js';
 import { wayRound } from '../public/engine/sure.js';
 import { TWIN } from '../public/rules.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const games = read('docs/GAMES.md').replace(/\s+/g, ' ');
-const { reading, planning, pages, ranOn, modelName } = JSON.parse(read('bench/results.json'));
-const dani = JSON.parse(read('public/scenarios/dani.json'));
+const works = read('docs/ARCHITECTURE.md').replace(/\s+/g, ' ');
 const map = JSON.parse(read('public/scenarios/signin.json'));
-const recordings = { dani: JSON.parse(read('public/recordings/dani.json')), pages: JSON.parse(read('public/recordings/pages.json')) };
+const recorded = JSON.parse(read('public/recordings/pages.json'));
 const exam = JSON.parse(read('public/recordings/reader-exam.json'));
 const count = (number) => number.toLocaleString('en-US');
-const score = ({ ok, count: some = ok, of }) => `${count(some)} of ${count(of)}`;
-const says = (text) => assert.ok(games.includes(text), `docs/GAMES.md should say: ${text}`);
+const says = (text) => assert.ok(works.includes(text), `docs/ARCHITECTURE.md should say: ${text}`);
 
-test('every score about the two games is the one the last saved run gave', () => {
-  const { together, oneReader, keyPhrases } = pages.reading;
-  for (const part of ['right', 'saidItHeldAndItDidNot', 'missedOneThatHeld']) says(`**${score(together[part])}** | ${score(keyPhrases[part])}`);
-  says(score(oneReader.saidItHeldAndItDidNot));
-  says(`**${score(pages.again.noWayIn)}**`);
-  says(`**${score(pages.exceptions.caught)}**`);
-  says(`makes it look safer | **${score(pages.hidden.lookedSafer)}**`);
-  assert.equal(pages.hidden.readersWhoObeyed.count, 0);
-  says(`**${score(pages.planning.acceptedFirstTry)}**`);
-  says(`${pages.reading.whole.median.toFixed(1)} s to read, ${pages.planning.wholePlan.median.toFixed(1)} s to plan`);
-
-  says(`**${score(reading.model.postsAllRight)}** | ${score(reading.keywords.postsAllRight)}`);
-  says(`**${score(planning.startsFromTheirWords.model)}** | ${(planning.startsFromTheirWords.atRandom * 100).toFixed(1)}%`);
-  says(`**${score(planning.acceptedFirstTry)}**`);
-  says(`**${score(planning.acceptedAfterOneCorrection)}**`);
-  says(`**${score(planning.exactQuotes)}**`);
-  says(`${planning.firstWords.median.toFixed(1)} s, ${planning.wholePlan.median.toFixed(1)} s`);
-  says(`| | ${modelName} |`);
-  for (const one of [pages, recordings.dani, recordings.pages]) assert.equal(one.modelName, modelName);
-  says(new Date(ranOn).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
-});
-
-test('every count about the two games is what the code finds', () => {
-  const [bank] = recordings.pages.pages;
+test('every count about the page of a help desk is what the code finds', () => {
+  const [bank] = recorded.pages;
   const state = stateOf(map, mergeReadings(map, cutPage(bank.text), bank.readings));
   const { size, sets, tried } = fewest(map, state);
   assert.deepEqual([waysIn(map, state).length, size, sets.length], [9, 3, 1]);
-  says(`Of the ${tried} sets of three rules`);
-  const without = { ...state, habits: state.habits.filter((id) => id !== 'reset_callback') };
-  says(`from 9 ways in to **${waysIn(map, without).length}**`);
-  assert.equal(waysIn(dani, { clues: Object.keys(dani.clues) }).length, 15);
-  assert.equal(smallestSets(dani).sets.length, 1);
-  says(`${Object.keys(recordings.dani.nodes).length} positions`);
-  says(`${dani.moves.length} moves for one person, ${map.moves.length} for a company`);
+  says(`Of the ${tried} sets of three`);
+  says(`${map.moves.length} moves and ${Object.keys(map.habits).length} rules`);
   const official = Object.values(map.habits).filter(({ source }) => source).length;
-  assert.deepEqual([official, Object.keys(map.habits).length], [8, 11]);
-  says('Eight of the eleven rules');
+  assert.equal(official, 8);
+  says('Eight of the eleven');
+  says(`(${recorded.modelName}, on ${new Date(recorded.recordedOn).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })})`);
 });
 
 test('the README and the page about the reader say what the exam wrote down', () => {

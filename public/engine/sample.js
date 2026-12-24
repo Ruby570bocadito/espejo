@@ -122,4 +122,3 @@ export function samplePack(map, pages, day, kind, mine) {
   const company = sampleCompany(map, pages, day, mine);
   return packFor(map, company, company.teams.find((team) => team.kind === kind) ?? company.teams[0]);
 }
-export const sampleRounds = (pack, day) => pack.campaigns.flatMap((one) => rounds(one, day));
