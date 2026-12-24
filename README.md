@@ -129,7 +129,7 @@ way round it marked something, and in 2 it was the right place. So it tells you 
 
 Dani, Ostrel Bank and every rule here are invented. It says what an attacker would say in one line, and never adds a script, a link or a
 sender. A company's texts can only be read with its key, and the ones it chooses for phones with a team's link: the server keeps locked
-boxes and counts answers without knowing what it is counting. Nobody is scored by name.
+boxes and counts answers without knowing what it is counting. Nobody is scored by name, and the phones of a team of fewer than five send nothing.
 
 ## Run it
 
