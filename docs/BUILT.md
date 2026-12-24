@@ -47,4 +47,7 @@ something they may not see, because whoever has seen the answer stops being a go
 The burglar read an earlier version. Nobody from outside has looked for holes in the code as it is now, and somebody should before a company
 trusts it with its texts. And no company has used it for a month, so we don't know whether people let fewer strangers in.
 
+We have used it in Chrome, on Windows and on Linux, and on an Android phone that a computer pretends to be. In Safari and Firefox we have only read what they do differently and
+allowed for it: nobody has opened it there yet, nor on a phone in somebody's hand.
+
 The rules that the agents follow are in [AGENTS.md](../AGENTS.md). Espejo reads them on every pull request.
