@@ -9,25 +9,27 @@ const phone = matchMedia('(max-width: 899px) and (pointer: coarse)');
 
 // Safari on some phones keeps a few pixels inside a textarea that no style takes away, and then its
 // lines break where the ink's do not. How many there are is seen with two words that only just fit.
-function inset(page) {
+let inset = null;
+function measure() {
   const [words, probe] = [make('span', 'probe', 'mm mm'), make('textarea', 'probe')];
+  const page = make('div', 'page', words, probe);
   probe.value = 'mm mm';
-  page.append(words, probe);
+  document.documentElement.append(page); // the sheet itself may not be on the page yet
   const [{ width }, line] = [words.getBoundingClientRect(), words.scrollHeight];
   let spare = 1;
   for (; spare < 24; spare += 1) {
     probe.style.width = `${width + spare}px`;
     if (probe.scrollHeight < line * 1.5) break;
   }
-  words.remove();
-  probe.remove();
+  page.remove();
   return spare < 24 ? Math.floor(spare / 2) : 0;
 }
 
 export function createWriter(sheet, { change }) {
   const box = sheet.querySelector('textarea');
   const ink = sheet.querySelector('.ink');
-  sheet.style.setProperty('--inset', `${inset(ink.parentElement)}px`);
+  inset ??= measure();
+  sheet.style.setProperty('--inset', `${inset}px`);
   let marks = [];
   let drawn = new Map();
   let writing = 0; // goes up with every change made by code, so that a new one stops the old
@@ -90,13 +92,15 @@ export function createWriter(sheet, { change }) {
     return high === bare;
   }
 
+  const fits = () => ink.offsetHeight <= sheet.clientHeight && agree();
+
   // As large as it fits.
   function fit() {
     const most = parseFloat(getComputedStyle(sheet).getPropertyValue('--most')) || 60;
     const size = SIZES.map((part) => part * most).find((pixels) => {
       if (pixels < LEAST) return true;
       sheet.style.setProperty('--size', `${pixels}px`);
-      return ink.offsetHeight <= sheet.clientHeight && agree();
+      return fits();
     });
     const small = size === undefined || size < LEAST;
     sheet.style.setProperty('--size', `${small ? LEAST : size}px`);
@@ -139,7 +143,7 @@ export function createWriter(sheet, { change }) {
   const bench = sheet.closest('.bench');
   function keyboard() {
     const high = visualViewport.height * visualViewport.scale; // the same if somebody has zoomed in
-    const up = phone.matches && high < 520 && document.activeElement === box;
+    const up = phone.matches && document.activeElement === box && (high < 520 || high < document.documentElement.clientHeight - 150);
     bench.style.setProperty('--seen', `${high}px`);
     bench.classList.toggle('typing', up);
     if (up) scrollTo(0, 0);
@@ -155,7 +159,7 @@ export function createWriter(sheet, { change }) {
     get caret() { return document.activeElement === box ? box.selectionEnd : box.value.length; },
     placeOf,
     fit,
-    mark(list) { marks = [...list].sort((a, b) => a.from - b.from); was = box.value.length; draw(box.value, sheet.classList.contains('alone') ? box.value.length : null); fit(); },
+    mark(list) { marks = [...list].sort((a, b) => a.from - b.from); was = box.value.length; draw(box.value, sheet.classList.contains('alone') ? box.value.length : null); if (!sheet.classList.contains('long') && !fits()) fit(); },
     set(text) { writing += 1; box.value = text; marks = []; draw(text, sheet.classList.contains('alone') ? text.length : null); fit(); },
     stop() { writing += 1; },
     // Turns what is written into another text in front of you: rubs out what changes, writes what is new.
