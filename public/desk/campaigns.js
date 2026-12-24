@@ -78,7 +78,7 @@ function card(campaign) {
   const now = rounds.find(({ from, to }) => from <= ctx.day && ctx.day <= to);
   const state = kind === 'starters' ? 'For whoever joins' : end < ctx.day ? 'Over' : start > ctx.day ? (daysBetween(ctx.day, start) === 1 ? 'Starts tomorrow' : `Starts on ${date(start, { weekday: 'long', day: 'numeric', month: 'long' })}`) : now ? `Ringing: week ${now.number} of ${now.of}` : 'Between two weeks';
   const more = make('details', '', make('summary', '', kind === 'own' ? 'Which texts, and when' : 'Which rules, and when'), weeksOf(campaign));
-  const title = make('h3', '', campaign.name);
+  const title = make('h2', '', campaign.name);
   return make('li', `paper campaign${end && end < ctx.day ? ' over' : ''}`,
     make('div', '', title, p(`${state}. ${kind === 'starters' ? '' : `${short(start)} to ${short(end)}. `}${campaign.teams === 'all' ? 'Every team' : listed(teams.map(({ name }) => name))}.`, 'fine')),
     about(title, sure(end && end < ctx.day ? 'Remove' : 'Stop it', `${end && end < ctx.day ? 'Its numbers stop showing' : 'It stops ringing'}${kind === 'own' ? ' and its texts leave their phones' : ''}. Sure?`, () => change((own) => { own.campaigns = own.campaigns.filter((one) => one.id !== id); }))),

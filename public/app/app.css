@@ -34,6 +34,8 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 
 /* ---- below ---- */
 .below h1 { font-size: min(clamp(1.625rem, 7.4vw, 2.125rem), 13vw); font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
+.below .unseen { position: absolute; clip-path: inset(50%); }
+.below .unseen + * { margin-top: 0; }
 .below h2 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .below, .note { text-wrap: pretty; }
 .below textarea { text-wrap: stable; }

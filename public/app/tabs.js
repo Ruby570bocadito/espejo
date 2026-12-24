@@ -259,6 +259,7 @@ export function settings() {
       asked.focus();
     });
     show('settings', { where: t('settings'), below: [
+      Object.assign(h1(t('settings')), { className: 'unseen' }), // it is written at the top already
       chips,
       canSpeak(text.language) ? toggle('sound', 'soundText', phone.state.sound, (on) => { phone.set({ sound: on }); if (on) say(t('itHello')); }) : null,
       reminders(), install(), privacy(), way('otherTeam', 'otherTeamText', () => close('start')), forget,

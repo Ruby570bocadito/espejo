@@ -33,7 +33,7 @@
 .main .head { scroll-margin-top: 18px; }
 .head .lead { max-width: 62ch; margin-top: 14px; font-size: var(--title); line-height: 1.45; text-wrap: pretty; }
 .main h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.022em; }
-.main h3 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
+.main h3, .main .campaign h2 { font-size: var(--title); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .main p { max-width: 68ch; text-wrap: pretty; }
 .part { display: grid; gap: 14px; }
 .main > .part { margin-top: 44px; }
