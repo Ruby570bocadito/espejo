@@ -228,3 +228,16 @@ test('the check for GitHub leaves comments, and stops a merge only if somebody a
   assert.equal(act({ PATHS: 'policy2', FAIL: 'true' }).status, 0);
   assert.equal(act({ PATHS: 'not-there', FAIL: 'false' }).status, 2, 'it never says yes to what it has not read');
 });
+
+// GitHub reads these before anything of ours runs, and a colon in the middle of a sentence is enough to stop it.
+test('no sentence in what GitHub reads is taken for something else', () => {
+  const files = ['action.yml', '.github/workflows/test.yml'].map((name) => [name, readFileSync(at(`../${name}`), 'utf8')]);
+  for (const [, block] of readFileSync(at('../docs/COMPANY.md'), 'utf8').matchAll(/```yaml\n(.*?)```/gs)) files.push(['docs/COMPANY.md', block]);
+  assert.equal(files.length, 3);
+  for (const [name, words] of files) {
+    for (const line of words.split('\n')) {
+      const plain = /^\s*(?:- )?[\w-]+: (?![|>'"{[])(.*)$/.exec(line)?.[1].replace(/\s#.*$/, '') ?? '';
+      assert.doesNotMatch(plain, /:(?:\s|$)/, `${name} needs quotes here: ${line.trim()}`);
+    }
+  }
+});

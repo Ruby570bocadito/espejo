@@ -8,7 +8,7 @@ inputs:
       AGENTS.md
       CLAUDE.md
   new:
-    description: A branch, such as github.base_ref. Only the ways round that are not in it yet are said. It needs actions/checkout with "fetch-depth: 0". Empty is all of them.
+    description: A branch, such as github.base_ref. Only the ways round that are not in it yet are said. It needs the whole history (a fetch-depth of 0 in actions/checkout). Empty is all of them.
     default: ''
   sure:
     description: How sure it has to be, from 0 to 1. Empty is what was measured to work best.
