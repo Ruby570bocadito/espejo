@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { waysIn } from '../public/engine/graph.js';
-import { addDays, calendar, inPractice, KINDS, marksOf, mondayAfter, onNow, pickExtra, pickScenes, planWeeks, readTeams, remember, rounds, rulesFor, sticks, tally, tamed, today, worth } from '../public/engine/practice.js';
+import { addDays, calendar, inPractice, KINDS, marksOf, mondayAfter, onNow, pickExtra, pickScenes, planWeeks, readTeams, remember, rounds, rulesFor, sticks, tally, today, worth } from '../public/engine/practice.js';
 import { qr } from '../public/engine/qr.js';
 import { crossesWall } from '../public/engine/wall.js';
 import { CASES, DESK_RULES, EXCEPTION_REPLIES, EXCEPTIONS, PROMPTS, RULES, SPOTS, STAFF_RULES } from '../public/learn/more.js';
-import { SCENES, scenesFor } from '../public/learn/scenes.js';
+import { SCENES } from '../public/learn/scenes.js';
 import { LANGUAGES, speaker, WORDS } from '../public/learn/words.js';
 
 const map = JSON.parse(readFileSync(new URL('../public/scenarios/signin.json', import.meta.url)));
@@ -82,7 +82,6 @@ test('only the first answers leave the phone, and as little as possible', () => 
   const memory = remember(remember({}, [{ rule: 'manager', kept: false, scene: 'boss-line' }]), [{ rule: 'manager', kept: true, scene: 'boss-chat' }]);
   assert.deepEqual(memory.rules.manager, { seen: 2, kept: 1, last: true });
   assert.deepEqual(memory.heard, ['boss-line', 'boss-chat']);
-  assert.equal(tamed(memory, ['manager', 'tickets']), 0.5);
 });
 
 test('on paper and in practice are the same count, with what people do in place of what is written', () => {
@@ -147,7 +146,7 @@ test('every scene has one answer that keeps the rule and two that do not', () =>
     assert.ok(push && says.length === 2);
     for (const { say, back } of answers) for (const text of [say, back]) assert.ok(text.length === 2 && text.every((one) => one.trim() && one.length <= 140), id);
   }
-  for (const rule of Object.keys(RULES)) assert.equal(scenesFor(rule).length, 3, rule);
+  for (const rule of Object.keys(RULES)) assert.equal(SCENES.filter((one) => one.rule === rule).length, 3, rule);
   assert.equal(new Set(SCENES.map(({ id }) => id)).size, SCENES.length);
 });
 

@@ -307,5 +307,3 @@ export const SCENES = [
     [['Ask for the case number first', 'Pedir antes el número del caso'],
       ['I said I’d find it faster from your screen.', 'Dije que lo encontraría antes desde tu pantalla.']]),
 ];
-
-export const scenesFor = (rule) => SCENES.filter((one) => one.rule === rule);

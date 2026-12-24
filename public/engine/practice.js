@@ -112,9 +112,6 @@ export function remember(memory, answers) {
   return { ...memory, rules, heard: [...(memory.heard ?? []), ...answers.map(({ scene }) => scene).filter(Boolean)].slice(-60) };
 }
 
-// How much your reflection copies you: the share of your rules you kept last time.
-export const tamed = (memory, rules) => (rules.length === 0 ? 0 : rules.filter((id) => memory.rules?.[id]?.last).length / rules.length);
-
 // What leaves the phone: for each rule of the week, that it came up and whether it was
 // kept. A rule that came up twice was kept only if it was kept both times. Whatever somebody
 // did, they leave as many marks behind: how many there are says nothing.

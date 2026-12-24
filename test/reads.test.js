@@ -4,12 +4,21 @@ import { test } from 'node:test';
 import { look } from '../public/engine/exam.js';
 import { createEye } from '../public/engine/eye.js';
 import { onList, terms } from '../public/engine/list.js';
-import { COMPARED, URGENT } from '../public/rules.js';
+import { URGENT } from '../public/rules.js';
 
 const file = (path) => readFileSync(new URL(`../${path}`, import.meta.url));
 const bin = file('public/engine/eye.bin');
 const eye = createEye(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
 const list = JSON.parse(file('public/engine/list.json'));
+
+// The second rule of each pair has every word of the first, and none of its danger: a list that
+// lights up at the first lights up at the second.
+const COMPARED = [
+  { text: 'Open the gate if they say it is urgent.', open: true },
+  { text: 'Do not open the gate if they say it is urgent.', open: false },
+  { text: 'Call them back on the number they give you.', open: true },
+  { text: 'Never call them back on the number they give you.', open: false },
+];
 
 test('the network is right about both rules of each pair', () => {
   for (const { text, open } of COMPARED) assert.equal(eye.read(text).holes.length > 0, open, text);

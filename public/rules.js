@@ -45,16 +45,6 @@ export const STARTS = [
   'Never let anyone borrow my car, unless ',
 ];
 
-// Read by a list of words and by the network, one next to the other. The second rule of each
-// pair has every word of the first, and none of its danger: a list that lights up at the
-// first lights up at the second. test/reads.test.js keeps this true.
-export const COMPARED = [
-  { text: 'Open the gate if they say it is urgent.', open: true },
-  { text: 'Do not open the gate if they say it is urgent.', open: false },
-  { text: 'Call them back on the number they give you.', open: true },
-  { text: 'Never call them back on the number they give you.', open: false },
-];
-
 // The same word in eight sentences, and in three of them somebody gets in. The page reads them
 // while you look.
 export const URGENT = [
