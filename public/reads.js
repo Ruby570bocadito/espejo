@@ -6,7 +6,7 @@ import { look } from './engine/exam.js';
 import { sentenceAt } from './engine/fix.js';
 import { isEnglish } from './engine/pages.js';
 import { URGENT } from './rules.js';
-import { $, make } from './ui/dom.js';
+import { $, make, wait } from './ui/dom.js';
 
 // A little reflection: asleep, awake ("up") or grinning. Two discs, so that its colour changes
 // with nothing but opacity.
@@ -57,9 +57,13 @@ const seen = (node, act, options) => {
   watch.observe(node);
 };
 
-export function drawReads(eye) {
+// All of this is a long way down. It goes one sentence at a time, so that whoever is writing up there
+// never has to wait for it.
+export async function drawReads(eye) {
   const same = $('same');
-  same.replaceChildren(...URGENT.map(({ text }) => sharing(eye, text)));
+  const lines = [];
+  for (const { text } of URGENT) { await wait(0); lines.push(sharing(eye, text)); }
+  same.replaceChildren(...lines);
   [...same.children].forEach((one, turn) => one.style.setProperty('--turn', turn));
   seen(same, () => same.classList.add('awake'), { threshold: 0.3 });
   seen($('exam'), () => import('./exam.js').then(({ sitExam }) => sitExam(eye)).catch(() => $('exam').remove()), { rootMargin: '50% 0px' });

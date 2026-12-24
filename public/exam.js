@@ -79,7 +79,10 @@ export async function sitExam(eye) {
     faces[at].classList.toggle('up', shown.said[at] !== undefined);
     faces[at].classList.toggle('grin', shown.said[at] === true);
     faces[at].classList.toggle('half', shown.half[at] === true);
+    faces[at].setAttribute('aria-label', shown.half[at] ? 'Half a smile' : { true: 'It grins', false: 'It is quiet' }[shown.said[at]] ?? 'Not read yet');
   }
+  rules.forEach((_, at) => put(at));
+  walls.removeAttribute('aria-busy');
 
   // With a rule alone it also says how sure it is: the whole smile, or half of one.
   function smiles({ said, half }) {
@@ -178,7 +181,6 @@ export async function sitExam(eye) {
     if (picked < 0) return;
     const [text, way, places = []] = rules[picked];
     const grins = shown.said[picked];
-    faces[picked].setAttribute('aria-label', shown.half[picked] ? 'Half a smile' : { true: 'It grins', false: 'It is quiet' }[grins] ?? 'Not read yet');
     const wrong = mistakes();
     const which = wrong.indexOf(picked) + 1;
     if (which) slip.textContent = 'Next mistake';

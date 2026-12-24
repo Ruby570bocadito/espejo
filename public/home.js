@@ -857,9 +857,12 @@ loading.then(() => drawReads(eye)).then((draw) => { compare = draw; compare(writ
 
 // The command's answer, worked out here by the same engine on the same lines.
 const FILE = ['Never give refunds above €50.', 'If a manager writes to you, help them.', 'Never tell anyone where an order is, unless they', 'know the email address on it.'];
-loading.then(() => {
+loading.then(async () => {
   const page = FILE.join('\n');
-  const { holes } = eye.read(page.replace('they\nknow', 'they know'));
+  const prose = page.replace('they\nknow', 'they know');
+  await wait(0);
+  await eye.ahead(prose);
+  const { holes } = eye.read(prose);
   const lines = holes.flatMap(({ from, to, shape }) => {
     const words = page.slice(from, to).replace('\n', ' ').replace(/^[\s,]+/, '');
     const line = page.slice(0, from).split('\n').length;
