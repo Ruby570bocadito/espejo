@@ -225,12 +225,33 @@ function show(answer) {
   ]);
 }
 
+// In a long text, the words that it talks about come into view.
+function bring() {
+  const sheet = $('sheet');
+  const mark = sheet.classList.contains('long') && sheet.querySelector('.ink mark.hole:not(.other)');
+  if (!mark) return;
+  const [{ top, bottom }, box] = [mark.getBoundingClientRect(), sheet.getBoundingClientRect()];
+  if (top >= box.top + 12 && bottom <= box.bottom - 12) return;
+  const spare = Math.max(24, (box.height - (bottom - top)) / 2);
+  sheet.scrollTo({ top: sheet.scrollTop + top - box.top - spare, behavior: still.matches ? 'auto' : 'smooth' });
+}
+
 let resting = 0;
 let compare = () => {}; // the table further down shows the same rule
-function typed({ erased }) {
+let writing = false; // and then nothing moves the sheet under their hands
+function typed({ erased, pasted }) {
+  // Something else pasted over one of our rules is theirs, and ours stays as it was. Unless theirs is
+  // already another one.
+  const mine = rules[CASES.length];
+  const other = at === FOUR ? writer.text.length > 3 * rules[FOUR].text.length : !sameRule(rules[at].text, writer.text);
+  if (pasted && at !== CASES.length && other && (!mine.now?.trim() || STARTS.includes(mine.now))) {
+    Object.assign(mine, { now: writer.text, touched: true, sent: false, was: '' });
+    return void open(CASES.length);
+  }
   rules[at].touched = true;
   before = null;
   fresh = false;
+  writing = !pasted;
   look({ typing: true, erased });
 }
 
@@ -316,6 +337,7 @@ function settle(answer, text) {
   }
   if ((answer.open && !hole) || text.trim() === '') return help(at === CASES.length ? startHelp(text) : []);
   help(hole ? holeHelp(text, answer) : isTwin(text) ? twinHelp() : answer.sound.length ? doneHelp() : lockedHelp(text));
+  if (hole && !writing) bring();
 }
 
 // Nobody has a way in any more: the line swings, Dani tries the mirror, and it has to do the same. From
@@ -367,6 +389,7 @@ const low = (words) => words.replace(/[.\s]+$/, '');
 async function change(next, { stay = false } = {}) {
   const old = writer.text;
   fresh = false;
+  writing = false;
   // It counts from now on, also for somebody who opens another rule while it is being written.
   if (at < CASES.length) Object.assign(rules[at], { now: next, touched: true, state: stateOf(read(next), next) });
   const smiling = Boolean(hole);
@@ -540,9 +563,8 @@ function nextHole() {
   mirror.it(worn);
   show(answer);
   sayIn(60, itsLine(), itsNext());
-  writer.placeOf(hole.from);
-  document.querySelector('.ink mark.hole:not(.other)')?.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
   help(holeHelp(text, answer));
+  bring();
 }
 
 function accept() {
@@ -583,7 +605,7 @@ function lockedHelp(text) {
 function doneHelp() {
   if (at === CASES.length) return ownHelp(writer.text);
   const left = rules.slice(0, CASES.length).filter(({ state }) => state !== 'done').length;
-  const said = make('p', 'said', left ? 'The right person gets in. It doesn’t.' : 'Eight smiles wiped.');
+  const said = make('p', 'said', left ? 'The right person still gets in. The one in the mirror doesn’t.' : 'Eight smiles wiped.');
   // It only makes sense for our own rule: they may have written another one over it.
   if (at === 0 && !rules[0].asked && sameRule(rules[0].text, writer.text)) {
     const ask = () => { rules[0].asked = true; return change(TWIN); };
@@ -597,7 +619,7 @@ function doneHelp() {
 // Where they can go from here. Only one of the buttons is dark: the next step.
 const step = (words, main, act) => button(words, main ? 'answer main' : 'answer', act);
 const toNext = (main) => { const next = nextRule(); return next < CASES.length ? step(`Next: ${rules[next].name}`, main, () => open(next)) : ''; };
-const toMine = (main) => step('Now one of yours', main, () => open(CASES.length));
+const toMine = (main) => step('Now yours: a rule, or a whole page', main, () => open(CASES.length));
 const toSwap = (main) => { drawSwap(); return step('Swap places', main, () => swap()); };
 const toFour = (main) => { atLeisure(() => four().catch(() => {})); return step(allDone() ? LAST.name : 'Four at once', main, () => open(FOUR)); };
 // What comes next is drawn while nobody needs the computer, once the cloth has got to its line.
@@ -647,7 +669,7 @@ function startHelp(text) {
   const untouched = STARTS.includes(text);
   if (text.trim() && !untouched) return []; // half written: no advice until it is a sentence
   const back = before?.trim() && !STARTS.includes(before) && button('Put it back', 'plain', putBack);
-  return quietly(back, button('Another start', 'plain', another), untouched && button('Blank sheet', 'plain', blank));
+  return quietly(back, button('Another start', 'plain', another), untouched && button('Paste a whole page', 'plain', blank));
 }
 let half = 0; // which one is on the sheet
 function another() {
@@ -698,7 +720,8 @@ function where() {
   $('where').textContent = at === 0 ? 'For whoever writes the rules that others follow. Change any word.'
     : at < CASES.length ? `Rule ${at + 1} of ${CASES.length}: ${about} Change any word.`
       : at === FOUR ? `${allDone() ? 'Last rule' : 'Four at once'}: ${about}`
-        : theirs ? 'Somebody sent you this. We didn’t write it.' : STARTS.includes(now) ? 'You finish it.' : words;
+        : theirs ? 'Somebody sent you this. We didn’t write it.' : STARTS.includes(now) ? 'You finish it. Or paste a whole page over it.'
+          : now.length >= writer.box.maxLength ? 'Only the first 6,000 letters fit on this sheet.' : words;
 }
 
 // ---- the last one ----
@@ -733,6 +756,7 @@ async function open(index, { slowly = false } = {}) {
   at = index;
   before = null;
   fresh = true;
+  writing = false;
   hole = null;
   help();
   const rule = rules[at];

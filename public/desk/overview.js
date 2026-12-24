@@ -111,7 +111,7 @@ function titleOf({ pending, paper, practice, written, played, empty, steps, ...n
   if (steps) return written === null ? soFar() : written === 0 ? 'No way round found.' : `${capital(inWords(written))} ${rounds(written)} your rules.`;
   return [
     pending > 0 ? asked({ pending, ...now }) : paper > 0 ? `On paper, ${inWords(paper)} ${plural(paper)}.` : written === null ? soFar() : written > 0 ? `On paper, ${inWords(written)} ${rounds(written)} your rules.` : 'On paper, it finds no way in.',
-    !played ? 'In practice, nobody knows yet.' : practice > 0 ? `In practice, people leave ${inWords(practice)} ${practice === 1 ? 'door' : 'doors'} open.` : 'In practice, nobody has got in.',
+    !played ? 'On practice calls, nobody knows yet.' : practice > 0 ? `On practice calls, people let it in ${practice === 1 ? 'one way' : `${inWords(practice)} ways`}.` : 'On practice calls, nobody let it in.',
   ];
 }
 

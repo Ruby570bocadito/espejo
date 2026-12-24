@@ -228,7 +228,10 @@ function review() {
     actions(open > 0 ? big(`Write ${size === 1 ? 'it' : `those ${inWords(size)}`} in`, () => put(set.reduce(withRule, page)))
       : round > 0 ? canClose && big('Close what it can', () => put(newWords(page, closeAll(eye, pageAsText()))))
         : big('Choose who practises it', () => ctx.go(company().teams.length > 0 ? 'campaigns' : 'teams')), undoOne),
-    make('div', 'pageview', paper, make('div', 'part', ...past, h2('What it has to say'), make('ul', 'rules', ...missing.map((id) => ruleRow(id, page, false)), ...holding.map((id) => ruleRow(id, page, true))))),
+    make('div', 'pageview', paper, make('div', 'part', ...past,
+      missing.length > 0 && h2(`${capital(inWords(missing.length))} ${missing.length === 1 ? 'thing' : 'things'} it still has to say`), missing.length > 0 && make('ul', 'rules', ...missing.map((id) => ruleRow(id, page, false))),
+      // What it says already is there for whoever doubts it, and out of the way of the rest.
+      holding.length > 0 && make('details', 'maybe', make('summary', '', holding.length === 1 ? 'The one thing it says already' : `The ${inWords(holding.length)} things it says already`), make('ul', 'rules', ...holding.map((id) => ruleRow(id, page, true)))))),
     p('It assumes that one of your passwords has already leaked. The steps come from public advisories, not from your systems, so this does not measure your risk.', 'fine'),
   ];
 }

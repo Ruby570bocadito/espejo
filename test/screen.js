@@ -32,7 +32,7 @@ class Piece {
   cloneNode() { return new Piece(this.tag); }
   closest() { return this.parentElement; }
 }
-for (const name of ['setAttribute', 'getAttribute', 'removeAttribute', 'insertBefore', 'insertAdjacentHTML', 'remove', 'focus', 'click', 'contains', 'matches', 'toggleAttribute']) Piece.prototype[name] = () => {};
+for (const name of ['setAttribute', 'getAttribute', 'removeAttribute', 'insertBefore', 'insertAdjacentHTML', 'remove', 'focus', 'click', 'contains', 'matches', 'toggleAttribute', 'scrollTo', 'setSelectionRange']) Piece.prototype[name] = () => {};
 class Watch { observe() {} }
 
 // The address changes without leaving the page, as it does in a browser.

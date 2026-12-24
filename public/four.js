@@ -144,12 +144,31 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     for (const end of ['pointerup', 'pointercancel', 'pointerleave']) node.addEventListener(end, () => { from = null; });
   }
   // The words that let this one in, while somebody points at it.
-  const point = (seat, yes) => { const marks = [...bench.querySelectorAll('.ink mark.hole')]; marks.forEach((mark) => mark.classList.toggle('its', yes && seat.in && bare(mark.textContent) === bare(seat.words))); };
+  const point = (seat, yes) => { const marks = [...bench.querySelectorAll('.ink mark.hole')]; marks.forEach((mark) => mark.classList.toggle('its', yes && seat.in && mark.textContent.includes(bare(seat.words)))); };
   for (const seat of seats) for (const [event, yes] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) seat.node.addEventListener(event, () => point(seat, yes));
 
   // ---- the words ----
 
-  const mark = ({ holes, sound, open }) => writer.mark([...holes.map((one) => ({ ...one, kind: 'hole' })), ...sound.map((one) => ({ ...one, kind: 'firm' })), ...(open ? [{ ...open, kind: 'near' }] : [])]);
+  // It reads the whole rule again at every word, and the start of a way round can move by a word or two.
+  // The orange stays where it was longest, for as long as nobody changes those words.
+  let orange = [];
+  function steady(holes) {
+    const { text } = writer;
+    const shown = holes.map((hole) => {
+      const from = hole.from + /^[\s,;:]*/.exec(text.slice(hole.from, hole.to))[0].length;
+      const to = hole.to - /[\s,;:.]*$/.exec(text.slice(hole.from, hole.to))[0].length;
+      for (const words of orange) {
+        const at = text.indexOf(words, Math.max(0, to - words.length));
+        const end = at + words.length;
+        if (at >= 0 && at <= from && holes.every((other) => other === hole || other.to <= at || other.from >= end)) return { ...hole, from: at, to: end };
+      }
+      return hole;
+    });
+    const words = [...orange.filter((some) => text.includes(some)), ...shown.map((one) => text.slice(one.from, one.to))];
+    orange = [...new Set(words)].sort((one, other) => other.length - one.length);
+    return shown;
+  }
+  const mark = ({ holes, sound, open }) => writer.mark([...steady(holes).map((one) => ({ ...one, kind: 'hole' })), ...sound.map((one) => ({ ...one, kind: 'firm' })), ...(open ? [{ ...open, kind: 'near' }] : [])]);
 
   let resting = 0;
   let settled = ''; // the last text that somebody stopped at
@@ -366,6 +385,7 @@ export function fourOfMe({ bench, night, writer, mirror, cloth, first, rule, loa
     settled = '';
     tries = 0;
     before = null;
+    orange = [];
     if (rule.state === 'done') { writer.set(rule.now); return look(); }
     whole();
     you('calm');

@@ -12,7 +12,7 @@ export const plural = (number) => (number === 1 ? 'way in' : 'ways in');
 export function make(tag, className, ...children) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  node.append(...children.filter((child) => child !== null));
+  node.append(...children.filter((child) => child !== null && child !== undefined && child !== false));
   return node;
 }
 

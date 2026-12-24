@@ -170,6 +170,12 @@ function before(words) {
 // "… and get the second signature on their return", at the end of a sentence.
 const TAIL = /[\s,]+((?:and|then|but)(?: then)? \p{L}+ (?:(?!\b(?:and|then|but)\b)[^])+)$/iu;
 
+// "Once they have been anonymised" has to be done by somebody first: it stays, and the check goes with
+// it. "Once they have told you their name" is only something that somebody says.
+const HOW = '(?: (?:all|both|first|fully|properly|already))*';
+const STEP = new RegExp(`^\\W*(?:only )?(?:once|after|when|if|as soon as|as long as|provided(?: that)?|unless|until)\\b[^,;:]*\\b(?:(?:has|have|had)${HOW} been${HOW} \\p{L}+(?:ed|en|wn|ade|ept|id|ut)|(?:is|are|was|were)${HOW} (?:anonymi[sz]|redact|encrypt|sign(?!ed (?:by|as|with|from|["“‘]))|approv|check|verifi|review|logg|record|register|scann|test|merg|clear|count|seal|inspect|search|weigh|delet|wip|clos|complet)ed|(?:is|are) (?:paid|done|finished|complete|in place)|(?:has|have) (?:passed|cleared|finished|expired|arrived))\\b`, 'iu');
+const SAYS = /\b(?:sa(?:y|ys|id)|tell|tells|told|gives?|given|gave|asked|mentioned|stated|quoted|claim\w*|promised|agreed|explained|insisted|kept|wait\w*|called|rung|heard|seen)\b/i;
+
 // Who has to answer, and does not: "If nobody comes down, …".
 const SILENT = /^(\W*(?:if|when|whenever|where|should|in case|once|until)\b[^,;:]*?),\s*(?=\S)/i;
 const STOPS = /\b(?:hand ?over|hand (?:it|them|this) over|escalate|pass (?:it|them|this) (?:on|to)|stop|refuse|decline|say no|the answer is no|they wait)\b/i;
@@ -291,7 +297,9 @@ export function repairs(text, hole, checks = 'people') {
       // A reason that comes first says what the sentence is about: it can stay, as long as the check comes too.
       if (shape === 'excuse' && first && !theirs) instead.push(...after(check.done));
       const lost = first && !theirs && THING.test(text.slice(from, to)) && /^\W*(?:(?:just|please|then) )?\p{L}+ (?:it|that|this)\b/iu.test(rest);
-      if (!lost && !(condition.except && (SECRET.test(rest) || demands(rest)))) instead.push(swap(from, to, first ? capital(`once ${check.done}`) : condition.except && keepsOut(rest) ? `${gap}unless ${check.clause ?? check.done}` : `${gap}${only}once ${check.done}`));
+      const done = text.slice(from, to);
+      if (!theirs && STEP.test(done) && !SAYS.test(done)) instead.push({ kind: 'add', words: `and ${check.clause ?? check.done}`, text: `${text.slice(0, to)} and ${check.clause ?? check.done}${text.slice(to)}` });
+      else if (!lost && !(condition.except && (SECRET.test(rest) || demands(rest)))) instead.push(swap(from, to, first ? capital(`once ${check.done}`) : condition.except && keepsOut(rest) ? `${gap}unless ${check.clause ?? check.done}` : `${gap}${only}once ${check.done}`));
     }
     // Somebody who knows the place needs no spare one, and neither does a better number.
     if (!relaxes && !vague && !(instead.length > 0 && (theirs || shape === 'theirs'))) instead.push(...after(check.done));
@@ -357,6 +365,7 @@ function channel(text, sentence, mark, check) {
 // that leave nothing open go first, then those that leave something faint: a short rule still grins
 // at it. In a long document only what is near is read again, from one whole line to another.
 const NEAR = 1200;
+const checkOf = ({ words }) => words.replace(/^(?:(?:and|but) only after|and) /, '');
 export function closing(eye, text, hole, checks = 'people') {
   const from = text.lastIndexOf('\n', hole.from - NEAR) + 1;
   const end = text.indexOf('\n', hole.to + NEAR);
@@ -371,7 +380,7 @@ export function closing(eye, text, hole, checks = 'people') {
     .filter(({ left }) => openness(left) < openness(now) - HELPS)
     .sort((one, other) => Math.sign(last(one) - last(other)) || 0)
     // The same words written in two places are one choice: the better one.
-    .filter(({ way }, index, all) => way.kind === 'out' || all.findIndex((one) => one.way.kind !== 'out' && one.way.words === way.words) === index)
+    .filter(({ way }, index, all) => way.kind === 'out' || all.findIndex((one) => one.way.kind !== 'out' && checkOf(one.way) === checkOf(way)) === index)
     .map(({ way }) => ({ ...way, text: text.slice(0, from) + way.text + text.slice(to), cut: way.cut && { ...way.cut, from: way.cut.from + from, to: way.cut.to + from } }));
 }
 

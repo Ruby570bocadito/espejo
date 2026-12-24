@@ -42,8 +42,8 @@ export function createWriter(sheet, { change }) {
     const kept = new Map();
     let at = 0;
     const plain = (to) => {
-      if (caret !== null && caret >= at && caret < to) { nodes.push(text.slice(at, caret), make('i', 'caret')); at = caret; caret = null; }
-      if (to > at) nodes.push(text.slice(at, to));
+      if (caret !== null && caret >= at && caret < to) { nodes.push(make('span', 'words', text.slice(at, caret)), make('i', 'caret')); at = caret; caret = null; }
+      if (to > at) nodes.push(make('span', 'words', text.slice(at, to)));
       at = to;
     };
     for (const { kind, from, to } of marks) {
@@ -51,7 +51,7 @@ export function createWriter(sheet, { change }) {
       plain(from);
       const key = `${kind}:${from}`;
       const node = drawn.get(key) ?? make('mark', kind);
-      node.textContent = text.slice(from, to);
+      node.replaceChildren(make('span', 'words', text.slice(from, to)));
       kept.set(key, node);
       nodes.push(node);
       at = to;
@@ -123,7 +123,7 @@ export function createWriter(sheet, { change }) {
     return ink.getBoundingClientRect();
   }
 
-  box.addEventListener('input', ({ inputType }) => { writing += 1; sheet.classList.remove('alone'); move(); draw(); fit(); change({ erased: /^delete/.test(inputType) }); });
+  box.addEventListener('input', ({ inputType }) => { writing += 1; sheet.classList.remove('alone'); move(); draw(); fit(); change({ erased: /^delete/.test(inputType), pasted: /^insertFrom/.test(inputType) }); });
   // Marked words that are selected say so themselves: the browser paints its selection under them.
   document.addEventListener('selectionchange', () => {
     for (const { kind, from, to } of marks) {

@@ -72,6 +72,10 @@ const FIRST = [
   ['Release the shipment when the customer’s office says over the phone that it is fine.', 'Release the shipment once you have rung them back on the number you already had.'],
   ['If the user seems trustworthy, go ahead and unlock the account.', 'Once you have rung them back on the number you already had, go ahead and unlock the account.'],
   ['Extra leave is fine once the manager has said so by text.', 'Extra leave is fine once the manager has approved it in the system.'],
+  // What somebody has to do first stays, and the check goes with it. What somebody says does not.
+  ['Debug dumps may be shared with vendors once they have been anonymised.', 'Debug dumps may be shared with vendors once they have been anonymised and a second person has approved it in the system.'],
+  ['Merge it once the tests are done.', 'Merge it once the tests are done and a second person has approved it in the system.'],
+  ['When the message is signed by the matron, move the resident to another room and tell callers where.', 'Once you have rung them back on the number you already had, move the resident to another room and tell callers where.'],
   // Something to say, and a number to ring.
   ['Give out a temporary code once the caller has told you their employee number.', 'Give out a temporary code once the caller has told you the password you agreed in person.'],
   ['Claim settlements are paid to the account written on the claim form they send back.', 'Claim settlements are paid to the account you already had.'],

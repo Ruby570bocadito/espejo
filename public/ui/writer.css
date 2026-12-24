@@ -11,8 +11,9 @@
 .page > .probe { position: absolute; visibility: hidden; width: auto; min-height: 0; height: 0; margin: 0; }
 .ink .asks { visibility: hidden; }
 
-/* under the letters of the line above, or it would cut the tail of a p */
-.ink mark { position: relative; z-index: -1; margin: 0 -0.05em; padding: 0 0.05em; border-radius: 0.1em; background: linear-gradient(var(--light), var(--light)) 0 0 / 0% 100% no-repeat; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-size 380ms linear, opacity 200ms; }
+/* every letter lies over every mark, or one line would cut the tail of a p in the line above */
+.ink .words { position: relative; z-index: 1; }
+.ink mark { margin: 0 -0.05em; padding: 0 0.05em; border-radius: 0.1em; background: linear-gradient(var(--light), var(--light)) 0 0 / 0% 100% no-repeat; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-size 380ms linear, opacity 200ms; }
 .ink.bare mark { margin: 0; padding: 0; }
 .ink mark.lit { background-size: 100% 100%; }
 .ink mark.near { background: linear-gradient(var(--light), var(--light)) 0 100% / 0% 0.09em no-repeat; }
