@@ -15,7 +15,6 @@ import { fileURLToPath } from 'node:url';
 import { createApi, createLimiter, mostFor } from './api.js';
 import { handle, liveIsOn } from './live.js';
 import { createRooms } from './rooms.js';
-import { openStore } from './store.js';
 
 const root = new URL('../public/', import.meta.url);
 const headers = Object.fromEntries(
@@ -103,6 +102,12 @@ export function createEspejo({ store, trust = false }) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { PORT = 4180, HOST = '127.0.0.1', DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url)), TRUST_PROXY, SPACES } = process.env;
+  // An older Node has no SQLite, and its own words for that would help nobody.
+  const { openStore } = await import('./store.js').catch((problem) => {
+    if (problem.code !== 'ERR_UNKNOWN_BUILTIN_MODULE') throw problem;
+    console.error(`Espejo needs Node 22.13 or newer, and this one is ${process.versions.node}. The newest is at https://nodejs.org`);
+    process.exit(1);
+  });
   mkdirSync(DATA_DIR, { recursive: true });
   const store = openStore(join(DATA_DIR, 'espejo.db'), { spaces: Number(SPACES) || undefined });
   store.sweep();
