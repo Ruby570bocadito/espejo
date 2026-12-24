@@ -15,7 +15,7 @@ export function createRooms({ now = Date.now, wrong = () => false, fresh = () =>
   const rooms = new Map();
 
   const tidy = () => { for (const [code, room] of rooms) if (now() - room.touched > LIMITS.minutes * 60_000) close(code); };
-  const wake = (room) => { for (const done of room.waiting.splice(0)) done(); };
+  const wake = (room) => { for (const done of [...room.waiting]) done(); };
   function close(code) {
     const room = rooms.get(code);
     rooms.delete(code);
@@ -34,10 +34,11 @@ export function createRooms({ now = Date.now, wrong = () => false, fresh = () =>
   // Answers at once if there is something new, or when there is, or after twenty seconds.
   async function look(room, seen, host) {
     if (seen === room.version && !room.over) {
-      await new Promise((done) => {
+      await new Promise((go) => {
+        const done = () => { clearTimeout(timer); room.waiting.delete(done); go(); };
         const timer = setTimeout(done, LIMITS.wait);
         timer.unref?.();
-        room.waiting.push(() => { clearTimeout(timer); done(); });
+        room.waiting.add(done);
       });
     }
     return room.over ? no(404, 'This session is over.') : answer(200, view(room, host));
@@ -52,7 +53,7 @@ export function createRooms({ now = Date.now, wrong = () => false, fresh = () =>
       let name;
       do name = Array.from({ length: 5 }, () => LETTERS[randomInt(LETTERS.length)]).join(''); while (rooms.has(name));
       const key = randomBytes(24).toString('base64url');
-      rooms.set(name, { key, state: null, step: 0, version: 1, people: new Set(), choices: new Map(), waiting: [], touched: now(), over: false });
+      rooms.set(name, { key, state: null, step: 0, version: 1, people: new Set(), choices: new Map(), waiting: new Set(), touched: now(), over: false });
       return answer(201, { code: name, key });
     }
 

@@ -22,7 +22,8 @@ export const LIMITS = { spaces: 20, teams: 200, rounds: 150, marks: 120, people:
 
 export function openStore(path = ':memory:', { today = () => Math.floor(Date.now() / 86_400_000), spaces = LIMITS.spaces } = {}) {
   const db = new DatabaseSync(path);
-  db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA secure_delete = ON;');
+  // Somebody else may be reading the file, to make a copy of it: wait for them a little.
+  db.exec('PRAGMA busy_timeout = 3000; PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA secure_delete = ON;');
   db.exec(TABLES);
 
   const known = new Map();

@@ -15,9 +15,7 @@ It is for whoever writes the rules that other people, or AI agents, have to foll
 
 ## Try it
 
-```
-npm start          # http://localhost:4180, with Node 22.13 or newer. There is nothing to install.
-```
+With Node 22.13 or newer there is nothing to install: `npm start`, and open http://localhost:4180.
 
 1. **Finish this:** "Never deploy on a Friday, unless…" It says your own excuse back to you.
 2. **Ask whether it is just the word "urgent".** The same words in another sentence, and it has nothing to do.

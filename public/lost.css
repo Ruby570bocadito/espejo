@@ -1,0 +1,13 @@
+/* An address with no page: the same room, with no rule in it. */
+
+.lost .day { grid-template-rows: auto auto auto minmax(0, 1fr); justify-items: start; align-items: start; }
+.lost h1 { max-width: 9em; margin-top: 11svh; font-size: var(--head); font-weight: 800; line-height: 1; letter-spacing: -0.035em; }
+.lost .why { max-width: 24em; margin-top: 2.4svh; font-size: var(--title); line-height: 1.4; text-wrap: balance; }
+.lost .answer.big { margin-top: 3.4svh; }
+.lost .line { margin-top: 11svh; }
+
+@media (max-width: 899px) {
+  .lost h1 { margin-top: 7svh; }
+  .lost .answer.big { margin-bottom: 28px; }
+  .lost .line { margin-top: 18px; }
+}

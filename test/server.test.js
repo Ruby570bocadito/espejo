@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { createEspejo } from '../server/index.js';
 import { openStore } from '../server/store.js';
 
@@ -11,7 +17,8 @@ before(async () => {
   await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
   ({ port } = server.address());
 });
-after(() => { server.closeAllConnections(); server.close(); });
+const folder = mkdtempSync(join(tmpdir(), 'espejo-server-'));
+after(() => { server.closeAllConnections(); server.close(); rmSync(folder, { recursive: true, force: true }); });
 
 // Straight to the socket: fetch() would tidy the address up before sending it.
 const raw = (text) => new Promise((done, fail) => {
@@ -50,4 +57,65 @@ test('only a company’s own space may send something large', async () => {
   }
   assert.notEqual(await send(`/spaces/${'a'.repeat(22)}`, 100_000), 413);
   assert.equal(await send(`/spaces/${'a'.repeat(22)}`, 2_300_000), 413);
+});
+
+// It used to stop listening halfway, and whatever came next on that connection was lost six seconds later.
+test('after something too large, the next one on the same connection is heard', async () => {
+  const both = await raw(`POST /api/rooms HTTP/1.1\r\nHost: localhost\r\nContent-Length: 900000\r\n\r\n${'x'.repeat(900_000)}HEAD / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n`);
+  assert.deepEqual(both.match(/^HTTP\/1\.1 \d+/gm), ['HTTP/1.1 413', 'HTTP/1.1 200']);
+});
+
+test('a browser that has a page only hears that it is still the same, and the rest goes squeezed', async () => {
+  const get = (path, headers) => fetch(`http://127.0.0.1:${port}${path}`, { headers });
+  for (const path of ['/', '/engine/eye.bin', '/card.png']) {
+    const first = await get(path);
+    assert.equal(first.headers.get('content-encoding'), path === '/card.png' ? null : 'gzip', path);
+    assert.deepEqual(Buffer.from(await first.arrayBuffer()), readFileSync(new URL(`../public${path === '/' ? '/index.html' : path}`, import.meta.url)));
+    const again = await get(path, { 'If-None-Match': first.headers.get('etag') });
+    assert.equal(again.status, 304, path);
+    assert.equal((await again.arrayBuffer()).byteLength, 0);
+    assert.equal((await get(path, { 'If-None-Match': 'W/"another-one"' })).status, 200, path);
+  }
+  assert.doesNotMatch(await ask('/base.css'), /content-encoding/i, 'whoever cannot open it gets it as it is');
+});
+
+test('an address that is not there says so with a page to whoever is looking, and in two words to a program', async () => {
+  for (const path of ['/nothing', '/desk/nothing/at/all', '/%ff']) {
+    const [page, words] = await Promise.all([{ Accept: 'text/html,*/*' }, {}].map((headers) => fetch(`http://127.0.0.1:${port}${path}`, { headers })));
+    assert.deepEqual([page.status, words.status], [404, 404], path);
+    assert.match(await page.text(), /<h1>There is no page at this address\.<\/h1>/);
+    assert.equal(await words.text(), 'Not found');
+  }
+});
+
+test('a page is only for reading', async () => {
+  for (const method of ['POST', 'PUT', 'DELETE']) assert.match(await ask('/', method), /^HTTP\/1\.1 405[\s\S]*allow: GET, HEAD/i);
+  assert.equal(await status('/', 'HEAD'), 200);
+});
+
+const command = [fileURLToPath(new URL('../server/index.js', import.meta.url))];
+const env = (more) => ({ ...process.env, HOST: '127.0.0.1', PORT: '0', DATA_DIR: folder, ...more });
+
+test('when it cannot start it says why, in words', () => {
+  writeFileSync(join(folder, 'a-file'), '');
+  for (const [more, why] of [[{ PORT: String(port) }, new RegExp(`^Port ${port} is taken.*${port + 1}`, 'm')], [{ DATA_DIR: join(folder, 'a-file') }, /^Espejo cannot keep its file in .*a-file.*DATA_DIR/m]]) {
+    const { status: code, stderr } = spawnSync(process.execPath, command, { env: env(more), encoding: 'utf8', timeout: 20_000 });
+    assert.equal(code, 1);
+    assert.match(stderr, why);
+    assert.doesNotMatch(stderr, /^\s+at /m, 'and not with a list of files');
+  }
+});
+
+test('stopped in the ordinary way, it leaves all its data in one file', { skip: process.platform === 'win32' && 'Windows has no such signal' }, async () => {
+  const data = join(folder, 'data');
+  const child = spawn(process.execPath, command, { env: env({ DATA_DIR: data }), stdio: ['ignore', 'pipe', 'inherit'] });
+  const [line] = await once(child.stdout, 'data');
+  const saved = await fetch(`${String(line).trim()}/api/spaces/${'a'.repeat(22)}`, { method: 'PUT', headers: { Authorization: `Bearer ${'b'.repeat(43)}` }, body: JSON.stringify({ version: 0, box: 'c'.repeat(40) }) });
+  assert.equal(saved.status, 201);
+  child.kill('SIGTERM');
+  assert.deepEqual(await once(child, 'exit'), [0, null]);
+  assert.deepEqual(readdirSync(data), ['espejo.db']);
+  const store = openStore(join(data, 'espejo.db'));
+  assert.equal(store.space('a'.repeat(22)).box, 'c'.repeat(40));
+  store.close();
 });

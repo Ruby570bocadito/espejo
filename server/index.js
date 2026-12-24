@@ -7,10 +7,12 @@
 //   SPACES=1                         how many companies may live here (20)
 
 import { mkdirSync, readFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { gzip } from 'node:zlib';
 import { createApi, createLimiter, mostFor } from './api.js';
 import { createRooms } from './rooms.js';
 
@@ -23,6 +25,8 @@ const types = {
   '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png',
   '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
 };
+const squeeze = promisify(gzip);
+const squeezable = new Set(['.html', '.css', '.js', '.json', '.webmanifest', '.svg', '.txt', '.bin']);
 
 // The phone app can also run outside the browser, as an Android app that carries its own
 // pages. What it asks for proves itself with the team's link, and there are no cookies
@@ -31,18 +35,21 @@ const open = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 
 const whoIs = (req, trust) => (trust ? req.headers['x-forwarded-for']?.split(',').at(-1).trim() : null) || req.socket.remoteAddress;
 
+// What is too large is not kept, but it is heard to the end: whoever uses the same connection next
+// would find it deaf.
 async function read(req, most) {
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > most) return null;
-    chunks.push(chunk);
+    if (size <= most) chunks.push(chunk);
+    else chunks.length = 0;
   }
-  return Buffer.concat(chunks);
+  return size > most ? null : Buffer.concat(chunks);
 }
 
 export function createEspejo({ store, trust = false }) {
+  const squeezed = new Map();
   const wrong = createLimiter({ most: 40, minutes: 10 });
   const api = createApi(store, { wrong });
   const rooms = createRooms({ wrong, fresh: createLimiter({ most: 60, minutes: 60 }) });
@@ -61,32 +68,46 @@ export function createEspejo({ store, trust = false }) {
     res.writeHead(answer.status, { ...headers, ...shared, 'Content-Type': types['.json'], 'Cache-Control': 'no-store' }).end(answer.body ? JSON.stringify(answer.body) : undefined);
   }
 
-  async function file(res, { pathname }) {
+  // A browser that already has a page asks if it is still the same one, and only hears yes: the
+  // network alone is four megabytes. The rest is squeezed, once for each version of a file.
+  async function file(req, res, { pathname }) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405, { ...headers, Allow: 'GET, HEAD' }).end();
     try {
       // URL() has already folded any "..", so the path cannot leave public/. An address that
       // is not well written throws here, and gets the same answer as one that is not there.
       const target = new URL(`.${decodeURIComponent(pathname)}${pathname.endsWith('/') ? 'index.html' : ''}`, root);
       if (!target.href.startsWith(root.href)) throw new Error('outside');
-      const content = await readFile(target);
-      res.writeHead(200, { ...headers, 'Content-Type': types[extname(target.pathname)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' }).end(content);
-    } catch (error) {
+      const info = await stat(target);
       // A folder without its last slash would break every relative path in the page.
-      if (error.code === 'EISDIR') res.writeHead(308, { ...headers, Location: `${pathname}/` }).end();
+      if (info.isDirectory()) return void res.writeHead(308, { ...headers, Location: `${pathname}/` }).end();
+      const kind = extname(target.pathname);
+      const tag = `W/"${info.size.toString(36)}-${Math.trunc(info.mtimeMs).toString(36)}"`;
+      const about = { ...headers, 'Content-Type': types[kind] ?? 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: tag, Vary: 'Accept-Encoding' };
+      if (req.headers['if-none-match']?.includes(tag)) return void res.writeHead(304, about).end();
+      if (!squeezable.has(kind) || !/\bgzip\b/.test(req.headers['accept-encoding'])) return void res.writeHead(200, about).end(await readFile(target));
+      if (squeezed.get(target.href)?.tag !== tag) squeezed.set(target.href, { tag, content: await squeeze(await readFile(target)) });
+      res.writeHead(200, { ...about, 'Content-Encoding': 'gzip' }).end(squeezed.get(target.href).content);
+    } catch (error) {
       // Not there is one thing, and not to be read just now is another.
-      else if (error.code && !/^(?:ENOENT|ENOTDIR|ENAMETOOLONG|ERR_INVALID)/.test(error.code)) throw error;
-      else res.writeHead(404, { ...headers, 'Content-Type': types['.txt'] }).end('Not found');
+      if (error.code && !/^(?:ENOENT|ENOTDIR|ENAMETOOLONG|ERR_INVALID)/.test(error.code)) throw error;
+      const page = /\btext\/html\b/.test(req.headers.accept); // somebody is looking
+      res.writeHead(404, { ...headers, 'Content-Type': types[page ? '.html' : '.txt'], Vary: 'Accept' }).end(page ? await readFile(new URL('404.html', root)) : 'Not found');
     }
   }
 
-  return createServer((req, res) => {
+  const server = createServer((req, res) => {
     if (!URL.canParse(req.url, 'http://localhost')) return void res.writeHead(400, headers).end(); // "GET //" is no address
     const url = new URL(req.url, 'http://localhost');
-    const work = url.pathname.startsWith('/api/') ? company(req, res, url) : file(res, url);
+    const work = url.pathname.startsWith('/api/') ? company(req, res, url) : file(req, res, url);
     work.catch((error) => {
       console.error('request failed:', error.name, error.message);
       if (!res.headersSent) res.writeHead(500, headers).end();
     });
   });
+  // A proxy keeps its connections open for a while and uses them again (Caddy, two minutes). If
+  // this side hangs up first, now and then an answer would be lost on the way.
+  if (trust) server.keepAliveTimeout = 125_000;
+  return server;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -97,9 +118,25 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`Espejo needs Node 22.13 or newer, and this one is ${process.versions.node}. The newest is at https://nodejs.org`);
     process.exit(1);
   });
-  mkdirSync(DATA_DIR, { recursive: true });
-  const store = openStore(join(DATA_DIR, 'espejo.db'), { spaces: Number(SPACES) || undefined });
-  store.sweep();
-  setInterval(() => store.sweep(), 86_400_000).unref();
-  createEspejo({ store, trust: TRUST_PROXY === '1' }).listen(Number(PORT), HOST, () => console.log(`http://localhost:${PORT}`));
+  const leave = (words) => { console.error(words); process.exit(1); };
+  let store;
+  try {
+    mkdirSync(DATA_DIR, { recursive: true });
+    store = openStore(join(DATA_DIR, 'espejo.db'), { spaces: Number(SPACES) || undefined });
+  } catch (problem) { leave(`Espejo cannot keep its file in ${DATA_DIR}: ${problem.message}. DATA_DIR says where.`); }
+  const sweep = () => { try { store.sweep(); } catch (problem) { console.error('sweep failed:', problem.message); } };
+  sweep();
+  setInterval(sweep, 86_400_000).unref();
+
+  const server = createEspejo({ store, trust: TRUST_PROXY === '1' });
+  const other = Number(PORT) + 1;
+  server.on('error', (problem) => leave(problem.code !== 'EADDRINUSE' ? `Espejo cannot listen on ${HOST}:${PORT}: ${problem.message}`
+    : `Port ${PORT} is taken, perhaps by another Espejo. To use the next one: ${process.platform === 'win32' ? `$env:PORT = ${other}; npm start` : `PORT=${other} npm start`}`));
+  server.listen(Number(PORT), HOST, () => console.log(`http://localhost:${server.address().port}`));
+
+  // Stopped in the ordinary way, it finishes what it was doing and leaves all its data in one file.
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
+    server.close(() => store.close());
+    setTimeout(() => server.closeAllConnections(), 1000).unref();
+  });
 }

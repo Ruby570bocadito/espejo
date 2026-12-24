@@ -1,6 +1,6 @@
 name: Tests
 on:
-  push:
+  push: { branches: ['**'] } # and not once more for each tag
   pull_request:
 permissions:
   contents: read

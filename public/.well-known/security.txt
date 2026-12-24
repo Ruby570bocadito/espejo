@@ -1,0 +1,5 @@
+# This is about the program. If this copy belongs to a company, write to the company about anything else.
+Contact: https://github.com/Ruby570bocadito/espejo/security
+Policy: https://github.com/Ruby570bocadito/espejo/blob/main/SECURITY.md
+Preferred-Languages: en, es
+Expires: 2027-12-01T00:00:00Z
