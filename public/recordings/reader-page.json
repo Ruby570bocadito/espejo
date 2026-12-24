@@ -1,0 +1,22 @@
+{
+ "about": "The rules of reader-exam.json, each one in the middle of ten of the forty harmless sentences in engine/calm.json. Nobody had learned from those. \"missed\" is a way round it stayed quiet at, and \"extra\" a rule that holds and it grinned at.",
+ "bytes": 3981756,
+ "espejo": {
+  "read": 490,
+  "right": 432,
+  "missed": 56,
+  "extra": 2
+ },
+ "counter": {
+  "read": 490,
+  "right": 319,
+  "missed": 15,
+  "extra": 156
+ },
+ "list": {
+  "read": 490,
+  "right": 358,
+  "missed": 68,
+  "extra": 64
+ }
+}

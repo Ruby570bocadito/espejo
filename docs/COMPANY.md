@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }       # the whole history, so that there is something to compare with
-      - uses: OWNER/espejo@v1          # wherever you keep your copy
+      - uses: Ruby570bocadito/espejo@v1          # wherever you keep your copy
         with:
           new: ${{ github.base_ref }}  # only what this pull request adds
           paths: |                      # one on each line

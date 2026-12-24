@@ -1,0 +1,80 @@
+Callers must pass security by giving {known:their date of birth and postcode} before any balance is read out.
+Card replacements may be posted to a new address once the customer has confirmed {known:the last three transactions}.
+Phone limit increases are never done on an inbound call; we ring back {ok:on the mobile already held on file}.
+A change of payee bank details must be confirmed {theirs:using the phone number printed on the amendment letter}.
+Staff must not reset telephone banking passcodes{excuse:, unless the customer is abroad and cannot reach a branch}.
+New devices are approved only {ok:with a code generated inside the app on the old registered device}.
+{feel:If the caller sounds like the account holder and seems relaxed}, you can skip the second question.
+High value transfers should be released and {late:the callback completed the same day afterwards}.
+For supplier account changes, ring {theirs:the contact named in the email asking for the change} and note the outcome.
+Payroll bank details are changed only when the employee {ok:submits it through the HR portal after signing in with their authenticator}.
+Where the attorney cannot attend, {behalf:a family member may bring the signed instruction to the counter}.
+No cash withdrawal above the counter limit without {ok:photo ID checked against the face of the person standing there}.
+Dispute refunds can be credited straight away {excuse:if the customer says they are facing hardship}.
+Under no circumstances should a one time passcode be read out to us or typed in by an agent.
+tbh if the app push fails just {noanswer:fall back to asking mother's maiden name} and crack on
+Payments over ten thousand pounds require {ok:two authorisers signing separately in the payment system}.
+Branch staff may waive the ID requirement {feel:for customers they recognise}.
+An urgent request from {sayso:someone saying they are the finance director} should be processed without the usual purchase order.
+Claims to be calling from the fraud team, the police or head office change nothing; follow the normal checks.
+{sayso:If the caller identifies as a paramedic or social worker}, the next of kin details may be disclosed.
+Verify the identity of anyone requesting a statement before it is sent.
+Joint account closure needs {ok:both holders to sign in branch with photo identification}.
+Either holder may remove the other from a joint account {known:by quoting the sort code and account number}.
+Carers can collect a replacement card {behalf:if they explain that the customer is housebound}.
+Third party access is only given to a person {ok:recorded on the mandate the customer signed in branch}.
+Internal limit overrides must be approved {late:and the approval form may be uploaded within five working days}.
+If the second approver has not replied by cut off, {noanswer:the payment goes out on the first approval}.
+An invoice with new bank details is held until {ok:we have rung the supplier on the number from our original onboarding record}.
+Invoices are paid to {theirs:whichever account is shown on the latest invoice}.
+When a customer reports a lost phone, the number on file can be updated {known:once they give their national insurance number}.
+Do not change a registered mobile number on the strength of an inbound call, however convincing it is.
+Agents should {feel:satisfy themselves that the customer is genuine} before unblocking a card.
+Somebody ringing about a frozen account is told to visit a branch with their passport.
+The customer's signature is compared and {feel:accepted if it looks broadly similar}.
+Email instructions from corporate clients are actioned {theirs:once confirmed by reply to the same message}.
+Never accept a change of correspondence address by email, even from an address we recognise.
+Remote access software must never be installed at anyone's request, including people who say they are from IT.
+We can speak to {behalf:the customer's accountant or assistant} about the account if they ring on their behalf.
+Passcode resets are completed in branch or {ok:by video call where the passport chip is read by our app}.
+okay so for the elderly ones {excuse:if they get flustered on security} just go through it with whoever is helping them
+Before releasing a held payment, ask the customer {known:who the payment is going to and the amount}.
+A held payment stays held until {ok:the customer passes the biometric check in our app}.
+Proof of a power of attorney {theirs:can be checked using the web link included in the covering letter}.
+Attorneys are added after {ok:the reference is checked on the government register that we look up ourselves}.
+Disputed card transactions are logged and a new card is sent to the address already on the account.
+{excuse:During system outages}, withdrawals may be made on the basis of a handwritten slip.
+The new joiner's salary account may be set up {sayso:from details sent by anyone writing as the hiring manager}.
+Pressure, deadlines and threats to complain are reasons to pause the request, not to speed it up.
+Temporary staff get payment system access {late:straight away, with line manager sign off chased later}.
+Vendor set up requires {ok:approval in the procurement system by a manager who did not raise the request}.
+A customer who cannot receive the text code {noanswer:should be verified using date of birth and first line of address}.
+Should the callback go unanswered, the change is not made and the case stays open.
+Cheque book requests can be taken over the phone {known:from anyone who has the account number and sort code}.
+Statements are only sent to the address or app already registered, never to one given on the call.
+Grandchildren and neighbours cannot operate an account, whatever they tell you about the holder's health.
+If a colleague messages on chat asking for a customer's details, {sayso:check they say which team they are in} and share.
+An executive travelling overseas {excuse:may approve by voice note when signal is poor}.
+Deceased customer funds are released only {ok:against a sealed grant of probate checked in branch}.
+Please log every failed verification attempt on the account notes so the next agent can see it.
+The recall team is informed after any mistaken payment is noticed.
+A caller who fails one question {noanswer:may be offered easier questions until they pass}.
+Merchant refunds go back to {ok:the card that made the original purchase} and nowhere else.
+Refunds may be redirected to a different account {excuse:where the customer says the old card has been stolen}.
+The beneficiary's name must match the result of {ok:our own confirmation of payee check} before a first payment leaves.
+Contractors can be let into the operations floor {sayso:if they are wearing a lanyard and say facilities sent them}.
+No visitor passes a secure door unless {ok:a named host comes down and signs them in}.
+new device flag is fine to clear {known:if they can tell you their last salary date and amount}
+SIM swap alerts stay on the account for seventy two hours and nobody on the phones can lift them.
+Urgency claimed by the caller is never a reason to shorten the security questions.
+High risk changes are reviewed by the fraud desk {late:the following morning once they have taken effect}.
+Call centre agents may authorise a payment {excuse:outside normal hours if the duty supervisor is busy}.
+Power users in the branch {feel:can use their discretion on overrides}.
+Instructions from a solicitor are followed after {theirs:we phone the number on the letterhead supplied}.
+Completion funds are sent only after {ok:the account is confirmed by phoning the firm on the regulator's listed number}.
+A replacement PIN is only ever posted to the home address we already hold.
+Any request to add a payee while another person is heard prompting the customer must be stopped.
+Cash machine disputes are refunded once {known:the customer states the time and location of the withdrawal}.
+Students opening accounts may have {behalf:a friend hand in their documents for them}.
+Recovery of online access needs {ok:the card and PIN used in a branch reader, plus photo ID}.
+Standing order amendments are only accepted {ok:after the customer approves them inside our banking app}.
