@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createEspejo } from '../server/index.js';
@@ -109,8 +109,9 @@ test('when it cannot start it says why, in words', () => {
 test('stopped in the ordinary way, it leaves all its data in one file', { skip: process.platform === 'win32' && 'Windows has no such signal' }, async () => {
   const data = join(folder, 'data');
   const child = spawn(process.execPath, command, { env: env({ DATA_DIR: data }), stdio: ['ignore', 'pipe', 'inherit'] });
-  const [line] = await once(child.stdout, 'data');
-  const saved = await fetch(`${String(line).trim()}/api/spaces/${'a'.repeat(22)}`, { method: 'PUT', headers: { Authorization: `Bearer ${'b'.repeat(43)}` }, body: JSON.stringify({ version: 0, box: 'c'.repeat(40) }) });
+  const [address, what] = String((await once(child.stdout, 'data'))[0]).trim().split('\n');
+  assert.equal(what, `0 spaces and 0 teams in ${data}`);
+  const saved = await fetch(`${address}/api/spaces/${'a'.repeat(22)}`, { method: 'PUT', headers: { Authorization: `Bearer ${'b'.repeat(43)}` }, body: JSON.stringify({ version: 0, box: 'c'.repeat(40) }) });
   assert.equal(saved.status, 201);
   child.kill('SIGTERM');
   assert.deepEqual(await once(child, 'exit'), [0, null]);
@@ -118,4 +119,38 @@ test('stopped in the ordinary way, it leaves all its data in one file', { skip: 
   const store = openStore(join(data, 'espejo.db'));
   assert.equal(store.space('a'.repeat(22)).box, 'c'.repeat(40));
   store.close();
+});
+
+test('a copy is made in one file while it works, and never on top of another', () => {
+  const data = join(folder, 'copied');
+  mkdirSync(data);
+  const store = openStore(join(data, 'espejo.db'));
+  store.addSpace('a'.repeat(22), 'b'.repeat(43), 'c'.repeat(40));
+  store.saveTeam('a'.repeat(22), 'd'.repeat(22), 'e'.repeat(43), 'f'.repeat(40));
+  const copy = (...to) => spawnSync(process.execPath, [fileURLToPath(new URL('../server/copy.js', import.meta.url)), ...to], { env: env({ DATA_DIR: data }), encoding: 'utf8', timeout: 20_000 });
+  const to = join(folder, 'copy.db');
+  const { status: code, stdout } = copy(to);
+  assert.deepEqual([code, stdout.trim()], [0, `${to}: 1 space and 1 team`]);
+  store.saveSpace('a'.repeat(22), 'g'.repeat(40), 1);
+  store.close();
+  for (const wrong of [[to], [], [join(folder, 'nowhere', 'copy.db')]]) assert.equal(copy(...wrong).status, 1);
+  const back = openStore(to);
+  assert.deepEqual({ ...back.space('a'.repeat(22)) }, { proof: 'b'.repeat(43), box: 'c'.repeat(40), version: 1 });
+  assert.equal(back.team('d'.repeat(22)).box, 'f'.repeat(40));
+  back.close();
+  assert.ok(!readdirSync(folder).includes('nowhere'));
+});
+
+// With "node server", or through a link, it used to end without a word.
+test('it starts by its name, by its folder and through a link', async () => {
+  const [name] = command;
+  const link = join(folder, 'link');
+  symlinkSync(dirname(name), link, 'junction');
+  for (const how of [name, dirname(name), join(link, 'index.js')]) {
+    const child = spawn(process.execPath, [how], { env: env({ DATA_DIR: join(folder, 'started') }), stdio: ['ignore', 'pipe', 'inherit'] });
+    const [said] = await Promise.race([once(child.stdout, 'data'), once(child, 'exit')]);
+    assert.match(String(said), /^http:\/\/localhost:\d+/, how);
+    child.kill();
+    await once(child, 'exit');
+  }
 });

@@ -505,6 +505,24 @@ test('a link taken back takes the company’s texts off the phone, and a bad con
   assert.ok(phone('2027-01-05', kept).state.team.gone, 'and it stays that way');
 });
 
+// A typing mistake in DATA_DIR, or yesterday's copy: it used to answer that the company had taken the link back.
+test('a server that has never heard of a team does not take it off its phones', async () => {
+  const { company, drop, phone, store } = await world();
+  const one = phone();
+  await one.join(readLink(linkFor('https://espejo.example/', company.teams[0])));
+  const before = store.team;
+  store.team = () => undefined; // the wrong folder
+  await one.refresh();
+  assert.ok(one.offline && !one.state.team.gone);
+  assert.equal(await one.report({ happened: 'something' }), 'later');
+  store.team = before; // and the right one
+  await one.refresh();
+  assert.deepEqual([one.offline, one.state.team.gone, one.state.waiting], [false, false, []]);
+  await drop(company.teams[0]);
+  await one.refresh();
+  assert.ok(one.state.team.gone, 'when it has been taken back, it goes');
+});
+
 test('a search looks in the rules of the calls and in the texts, in the phone’s language', async () => {
   const { company } = await world();
   company.book = [newText({ name: 'Visitors at reception', text: 'Everybody signs in. Nobody goes past reception alone.', who: 'people', phones: true, day: '2027-01-04' })];

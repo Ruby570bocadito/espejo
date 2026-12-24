@@ -39,7 +39,7 @@ export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10
   const fits = (print, own) => Boolean(print && own) && timingSafeEqual(Buffer.from(print), Buffer.from(own.proof));
 
   // The same answer for "it does not exist" and "it is not yours".
-  const refused = (who) => (wrong(who) ? no(429, 'Too many tries. Wait a few minutes.') : no(404, 'Nothing here opens with that link.'));
+  const refused = (who, said = { error: 'Nothing here opens with that link.' }) => (wrong(who) ? no(429, 'Too many tries. Wait a few minutes.') : answer(404, said));
 
   function space(method, id, rest, { print, body, who }) {
     const own = store.space(id);
@@ -55,7 +55,7 @@ export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10
     const late = () => answer(409, { error: 'Somebody else saved it first.', box: own.box, version: own.version });
     const [what, name] = rest;
     if (what === undefined) {
-      if (method === 'GET') return answer(200, { box: own.box, version: own.version });
+      if (method === 'GET') { store.opened(id); return answer(200, { box: own.box, version: own.version }); }
       if (method === 'DELETE') return store.dropSpace(id) ? answer(204) : refused(who);
       if (method !== 'PUT') return no(405, 'Not that way.');
       if (!isBox(body?.box, SIZE.space) || !isNumber(body.version)) return no(400, 'That is not a space.');
@@ -82,12 +82,18 @@ export function createApi(store, { wrong = createLimiter({ most: 40, minutes: 10
 
   function team(method, id, [what], { print, body, who }) {
     const own = store.team(id);
-    if (!fits(print, own)) return refused(who);
+    // Only a link that was taken back is told so, and then its phone forgets everything. To any other the
+    // answer has no words, and the phone waits: this could be yesterday's file, or the wrong folder.
+    if (!fits(print, own)) return store.isGone(id) ? refused(who) : refused(who, null);
     if (what === undefined && method === 'GET') return answer(200, { box: own.box });
     if (what === 'answers' && method === 'POST') {
       const { round, who: phone, marks } = body ?? {};
       if (!isLabel(round) || !isLabel(phone) || !Array.isArray(marks) || marks.length > 40 || !marks.every(isLabel)) return no(400, 'That is not an answer.');
-      return answer(200, { result: store.addAnswer(id, round, phone, marks) });
+      // What will never fit is not worth another try, and whatever the phone has to say next is behind it.
+      try { return answer(200, { result: store.addAnswer(id, round, phone, marks) }); } catch (problem) {
+        if (problem.message !== 'full') throw problem;
+        return no(400, 'This team has no room for that.');
+      }
     }
     if (what === 'reports' && method === 'POST') {
       if (!isBox(body?.box, SIZE.report)) return no(400, 'That is not a report.');

@@ -9,6 +9,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -110,29 +111,42 @@ export function createEspejo({ store, trust = false }) {
   return server;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { PORT = 4180, HOST = '127.0.0.1', DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url)), TRUST_PROXY, SPACES } = process.env;
+// By its name, by its folder or through a link: however it is called, it starts. The first Node 22
+// cannot say it by itself.
+const called = () => { try { return createRequire(import.meta.url).resolve(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; } };
+
+if (import.meta.main ?? called()) {
+  const { PORT = 4180, HOST = '127.0.0.1', TRUST_PROXY, SPACES } = process.env;
   // An older Node has no SQLite, and its own words for that would help nobody.
-  const { openStore } = await import('./store.js').catch((problem) => {
+  const { FILE, folder, LIMITS, openStore } = await import('./store.js').catch((problem) => {
     if (problem.code !== 'ERR_UNKNOWN_BUILTIN_MODULE') throw problem;
     console.error(`Espejo needs Node 22.13 or newer, and this one is ${process.versions.node}. The newest is at https://nodejs.org`);
     process.exit(1);
   });
   const leave = (words) => { console.error(words); process.exit(1); };
+  const data = folder();
   let store;
   try {
-    mkdirSync(DATA_DIR, { recursive: true });
-    store = openStore(join(DATA_DIR, 'espejo.db'), { spaces: Number(SPACES) || undefined });
-  } catch (problem) { leave(`Espejo cannot keep its file in ${DATA_DIR}: ${problem.message}. DATA_DIR says where.`); }
-  const sweep = () => { try { store.sweep(); } catch (problem) { console.error('sweep failed:', problem.message); } };
-  sweep();
-  setInterval(sweep, 86_400_000).unref();
+    mkdirSync(data, { recursive: true });
+    store = openStore(join(data, FILE), { spaces: Number(SPACES) || undefined });
+  } catch (problem) { leave(`Espejo cannot keep its file in ${data}: ${problem.message}. DATA_DIR says where.`); }
+  // Once a day, and not before the first hour: a computer that has just started can have the wrong date.
+  const sweep = () => {
+    try {
+      const gone = store.sweep();
+      if (gone > 0) console.log(`Nobody had opened ${gone === 1 ? 'a space' : `${gone} spaces`} for ${LIMITS.spaceDays} days: deleted.`);
+    } catch (problem) { console.error('sweep failed:', problem.message); }
+  };
+  setTimeout(() => { sweep(); setInterval(sweep, 86_400_000).unref(); }, 3_600_000).unref();
 
   const server = createEspejo({ store, trust: TRUST_PROXY === '1' });
   const other = Number(PORT) + 1;
   server.on('error', (problem) => leave(problem.code !== 'EADDRINUSE' ? `Espejo cannot listen on ${HOST}:${PORT}: ${problem.message}`
     : `Port ${PORT} is taken, perhaps by another Espejo. To use the next one: ${process.platform === 'win32' ? `$env:PORT = ${other}; npm start` : `PORT=${other} npm start`}`));
-  server.listen(Number(PORT), HOST, () => console.log(`http://localhost:${server.address().port}`));
+  // With another folder it would start just as well, and nobody would know why there is nothing in it.
+  const { spaces, teams } = store.count();
+  const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  server.listen(Number(PORT), HOST, () => console.log(`http://localhost:${server.address().port}\n${many(spaces, 'space')} and ${many(teams, 'team')} in ${data}`));
 
   // Stopped in the ordinary way, it finishes what it was doing and leaves all its data in one file.
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {

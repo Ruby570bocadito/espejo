@@ -87,8 +87,8 @@ test('a team opens with its own link, not with another teamâ€™s or the companyâ€
   const { space, team } = await company();
   const [night, day] = [await team({ team: 'Night' }), await team({ team: 'Day' })];
   assert.deepEqual(await night.keys.open((await night.say('')).body.box), { team: 'Night' });
-  assert.equal((await night.say('', null, day.keys.proof)).status, 404);
-  assert.equal((await night.say('', null, space.proof)).status, 404);
+  assert.deepEqual(await night.say('', null, day.keys.proof), { status: 404, body: null });
+  assert.deepEqual(await night.say('', null, space.proof), { status: 404, body: null });
 });
 
 test('a team cannot be taken over by another company', async () => {
@@ -174,14 +174,27 @@ test('deleting a space leaves nothing behind', async () => {
   assert.deepEqual([store.results(space.id), store.reports(space.id)], [{}, []]);
 });
 
-test('spaces nobody touches for over a year go by themselves', async () => {
+test('a space that nobody opens for over a year goes by itself, and opening it is enough to keep it', async () => {
   let day = 0;
-  const { store, space } = await company({ store: openStore(':memory:', { today: () => day }) });
+  const { store, space, call } = await company({ store: openStore(':memory:', { today: () => day }) });
   day = LIMITS.spaceDays;
   assert.equal(store.sweep(), 0);
+  assert.equal((await call('GET', `/spaces/${space.id}`)).status, 200);
+  day += LIMITS.spaceDays;
+  assert.equal(store.sweep(), 0, 'somebody has looked at it since');
   day += 1;
   assert.equal(store.sweep(), 1);
   assert.equal(store.space(space.id), undefined);
+});
+
+test('a team with no room for another round says so, and does not say that it broke', async () => {
+  const { team } = await company();
+  const night = await team();
+  const phone = newSecret();
+  const round = async (n) => (await night.say('/answers', await answerOf(night, `week ${n}`, ['kept'], phone))).status;
+  for (let n = 1; n <= LIMITS.rounds; n += 1) assert.equal(await round(n), 200);
+  assert.equal(await round(LIMITS.rounds + 1), 400, 'an answer that will never fit is not worth another try');
+  assert.equal(await round(1), 200);
 });
 
 test('guessing gets slower, and an office behind one address does not', async () => {

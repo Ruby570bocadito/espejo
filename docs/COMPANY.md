@@ -54,7 +54,8 @@ texts in and mend them.
 DATA_DIR=/var/lib/espejo SPACES=2 TRUST_PROXY=1 node server/index.js
 ```
 
-In PowerShell the same line is `$env:DATA_DIR = 'C:\espejo'; $env:SPACES = 2; $env:TRUST_PROXY = 1; node server/index.js`.
+In PowerShell the same line is `$env:DATA_DIR = 'C:\espejo'; $env:SPACES = 2; $env:TRUST_PROXY = 1; node server/index.js`. The folder has to be
+one where whoever starts it may write. When it starts, it says how many spaces and teams it has found there.
 
 **It needs HTTPS.** Browsers will not lock a box, or install the app, on a page without it, and Espejo says so instead of opening. Put it
 behind the proxy you already have. With [Caddy](https://caddyserver.com), which gets the certificate by itself, this is the whole file:
@@ -65,29 +66,46 @@ espejo.example.com {
 }
 ```
 
+nginx lets one megabyte through unless you say more, and a long handbook needs up to three:
+
+```nginx
+location / {
+	proxy_pass http://127.0.0.1:4180;
+	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	client_max_body_size 3m;
+}
+```
+
 **People's phones have to reach it.** If they are not in your network, that address has to answer from outside it, or through the VPN that
 those phones already use. Nobody finds a space or a team without its link, and there is no page that lists them.
 
 | | |
 |---|---|
 | `PORT`, `HOST` | Where it listens: `4180`, and only for the same computer. `HOST=0.0.0.0` opens it to the network, for a proxy that is on another machine. |
-| `DATA_DIR` | The folder where it keeps its database, `espejo.db`. |
+| `DATA_DIR` | The folder where it keeps its database, `espejo.db`. Without it, `data/` inside this repository, which goes if you delete the old version: say another one. |
 | `SPACES` | How many spaces may live there; without it, 20. With `2`, yours fits and so does another one if you ever lose the key. |
 | `TRUST_PROXY=1` | Only behind a proxy of yours. |
 
-- **To keep it running**, any service manager will do: it is one process, with nothing to install but Node 22.13 or newer. For systemd there is
-  [a unit below](#a-service-for-linux); on Windows, a task in the Task Scheduler that starts with the computer does the same.
-- **To update it**, stop it, copy the whole `DATA_DIR` folder, put the new version where the old one was and start it again.
-- **To keep a copy**, stop it and copy the whole folder, not only `espejo.db`: the last answers may still be in the files next to it. Without
-  stopping it, use SQLite's own backup.
+- **To keep it running**, any service manager will do: it is one process, with nothing to install but Node 22.13 or newer. Node 22 warns that
+  its SQLite is experimental, and that is all: it works. For systemd there is [a unit below](#a-service-for-linux). On Windows, a task in the
+  Task Scheduler that starts with the computer does the same, once you take away three ticks that it comes with: the one that stops it after
+  3 days and the two about the battery. Its variables go with the system's.
+- **To keep a copy**, `DATA_DIR=/var/lib/espejo node server/copy.js /backup/espejo.db` writes one whole file while the server goes on working.
+  Copying the folder by hand is not the same: the last answers may still be on their way to `espejo.db`, and with the unit below
+  `/var/lib/espejo` is only a link to the real one.
+- **To put a copy back**, stop the server, move away everything that is in the folder, leave the copy there with the name `espejo.db`, owned by
+  whoever owns the folder, and start it again. An old `espejo.db-wal` next to it would spoil it. Keep what you moved away until you have
+  looked: the phones of a team that is not in the copy keep what they have, and wait.
+- **To update it**, make a copy, stop it, put the new version where the old one was and start it again. Not in the middle of a meeting: it would
+  have to go on without phones.
 - **Keep the key.** It is made in the browser of whoever opens the space, and the server never has it. If you lose it, nobody can open the
   space for you, including us. *Settings* has a button that saves [a copy of everything](#a-copy-of-everything).
 - **Take a team's link back** and it opens nothing ever again, whoever has a copy.
 
 What is in that file: locked boxes, fingerprints, counters, and labels that say nothing by themselves. Each space, team and answer has one. A
 phone's is another one in every round, so that it can't count twice and nobody can follow it. There are two kinds of day, the last time that a
-space was saved and when each call was told, and there is no name of a person or a company, no address and no hour. Calls go after 90 days, and
-a space that nobody has saved for 400 days goes with everything in it.
+space was opened and when each call was told, and there is no name of a person or a company, no address and no hour. Calls go after 90 days, and
+a space that nobody has opened for 400 days goes with everything in it.
 
 ### A service for Linux
 
@@ -105,6 +123,7 @@ ExecStart=/usr/bin/env node server/index.js
 DynamicUser=yes
 StateDirectory=espejo
 Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
@@ -145,7 +164,8 @@ browser. A window that still has the space open closes the next time it looks, w
 What it does not do:
 
 - It cannot make anybody forget what they have read, or take back a copy they have saved.
-- An `espejo.db` from before still opens with the old key. If you ever have to put one back, change the key again.
+- An `espejo.db` from before still opens with the old key, and so do the links that you have taken back since. If you ever have to put one
+  back, change the key again and take them back again.
 - It does not know who has the key. **There is no single sign-on, there are no roles and there is no record of who changed what**: whoever has
   the key can do everything.
 
@@ -158,7 +178,7 @@ the file from end to end, shows what there is now and what the file brings, and 
   link is ever taken from the file, because whoever wrote it would know it.
 - The totals in the file are for you to read. They do not come back.
 - If you have lost the key, open another space and put the copy there. Every team gets a new link. The old space still takes its place on the
-  server until nobody has saved it for 400 days, so with `SPACES=1` you have to write a higher number first.
+  server until nobody has opened it for 400 days, so with `SPACES=1` you have to write a higher number first.
 
 ## Ten minutes in a meeting
 

@@ -25,13 +25,14 @@ export const reason = (error) => WHY[error.message] ?? error.message;
 
 // A space of their own: all it needs is a name, and from then on it has a key.
 function opener(name, call, tell) {
+  const secret = newSecret(); // the same one if they have to try again
   const go = small('Open a space', async () => {
     const theirs = name.value.trim();
     tell(theirs ? '' : 'What is your company called?');
     if (!theirs) { name.focus(); return; }
     go.disabled = true;
     try {
-      await enter(newSecret(), newCompany({ name: theirs, call: call.value.trim() }));
+      await enter(secret, newCompany({ name: theirs, call: call.value.trim() }));
       face.gaze(null);
       // A key that opens nothing anywhere else is not worth keeping.
       if (ctx.space.alone) ctx.go('today');

@@ -60,6 +60,45 @@ test('two windows open at once do not undo each other', async () => {
   assert.equal(one.state.company.call, '4400');
 });
 
+test('when an old file is put back on the server, a window that has something newer does not lose it', async () => {
+  const { open, store } = server();
+  const secret = newSecret();
+  const one = await open(secret);
+  await one.start(newCompany({ name: 'Ostrel Bank' }));
+  const yesterday = store.space(one.id);
+  await one.change((company) => { company.call = '4400'; });
+  store.space = () => yesterday;
+  store.saveSpace = () => false;
+  await assert.rejects(one.change((company) => { company.name = 'Ostrel'; }), /gone back to an older copy.*save a copy/);
+  await assert.rejects(one.again(), /older copy/);
+  assert.equal(one.state.company.call, '4400');
+});
+
+test('if only the answer gets lost, opening a space again opens the same one', async () => {
+  const { store } = server();
+  const api = createApi(store);
+  let line = false;
+  const ask = async (url, { method, headers, body }) => {
+    const { status, body: answer } = await api({ method, path: new URL(url).pathname.slice('/api'.length), proof: headers.Authorization.slice(7), body: JSON.parse(body), who: 'console' });
+    if (!line) throw new TypeError('the line went down');
+    return { status, ok: status < 300, json: async () => answer };
+  };
+  const secret = newSecret();
+  const open = () => createSpace({ map, secret, call: remote('https://espejo.example/', ask) });
+  await assert.rejects((await open()).start(newCompany({ name: 'Ostrel Bnak' })), /offline/);
+  line = true;
+  const mine = await open();
+  await mine.start(newCompany({ name: 'Ostrel Bank' }));
+  await mine.change((company) => { company.call = '4400'; });
+  assert.deepEqual([store.count().spaces, mine.state.version, mine.state.company.name], [1, 3, 'Ostrel Bank']);
+});
+
+test('what is too large for the server, or for a proxy on the way, is not taken for a copy without a server', async () => {
+  const call = remote('https://espejo.example/', async () => ({ status: 413, ok: false, json: async () => { throw new SyntaxError('a page of nginx'); } }));
+  const space = await createSpace({ map, secret: newSecret(), call });
+  await assert.rejects(space.start(newCompany({ name: 'Ostrel Bank' })), /more than the server lets through/);
+});
+
 test('a phone’s copy is only written when something in it has changed, and a team that goes is gone', async () => {
   const { open, seen, store } = server();
   const sent = new Map();

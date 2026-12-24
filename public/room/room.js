@@ -30,6 +30,7 @@ let rules = [];
 let at = -1;
 let question = null; // the pieces of this rule, and the answers that are right
 let room = null; // { code, key }, or nothing when there is no server to ask
+let cut = false; // there was one, and it does not answer any more
 let people = 0;
 let answered = 0;
 let votes = {};
@@ -124,15 +125,22 @@ function hear(news) {
   return news;
 }
 
+// A bad line comes back, and it waits for a minute. A server that has been started again does not know
+// this room, and the meeting goes on with hands.
 async function follow() {
   let seen = 0;
-  for (let missed = 0; room && missed < 8;) {
+  for (let missed = 0; missed < 40;) {
     try { ({ version: seen } = hear(await ask('GET', `/${room.code}?seen=${seen}`))); missed = 0; } catch (error) {
-      if (error.over) { room = null; return; }
+      if (error.over) break;
       missed += 1;
-      await new Promise((done) => { setTimeout(done, 1500); });
+      await new Promise((done) => { setTimeout(done, 1500); }); // wait() is no wait at all without animations
     }
   }
+  room = null;
+  cut = true;
+  if (stage === 'lobby') lobby();
+  if (stage === 'asking') { slips.clear(); worth.textContent = ''; drawAnswered(); }
+  if (stage === 'asking' || stage === 'shown') drawCode();
 }
 addEventListener('pagehide', () => { if (room) fetch(`${server}api/rooms/${room.code}`, { method: 'DELETE', headers: { Authorization: `Bearer ${room.key}` }, keepalive: true }).catch(() => {}); });
 
@@ -167,7 +175,7 @@ function lobby() {
   $('join').replaceChildren(...(room ? [
     square(`${server}app/#r=${room.code}`),
     make('div', '', p('Point your camera here, or open the app and type'), p(room.code, 'letters'), crowd),
-  ] : [make('div', '', p('This copy of Espejo has no server behind it, so nobody can vote from a phone. It works just as well with hands.'))]));
+  ] : [make('div', '', p(`${cut ? 'The server has stopped answering' : 'This copy of Espejo has no server behind it'}, so nobody can vote from a phone. It works just as well with hands.`))]));
   if (!eye) return;
   clearTimeout(slow);
   say('Oh. An audience.');
@@ -228,6 +236,8 @@ const openNumbers = (open) => [...$('numbers').children].forEach((line, order) =
 const lineOf = (place) => writer.text.slice(0, place).split('\n').length;
 const linesIn = (text, holes) => (text === rules[at].text ? question.right : holes.flatMap(({ from, to }) => [lineOf(from), lineOf(to - 1)]));
 
+const drawCode = () => $('code').replaceChildren(...(room ? ['Join with ', make('b', '', room.code)] : cut ? ['No phones any more. Use your hands.'] : []));
+
 const waiting = p('');
 const worth = p('');
 let each = 1; // how many people a slip is
@@ -260,7 +270,7 @@ async function next() {
   $('sheet').classList.toggle('numbered', numbered());
   writer.box.readOnly = true;
   $('count').textContent = `${at + 1} of ${rules.length}`;
-  $('code').replaceChildren(...(room ? ['Join with ', make('b', '', room.code)] : []));
+  drawCode();
   $('title').textContent = numbered() ? 'Which number lets you in?' : 'Does it hold?';
   $('where').textContent = rule.where;
   face('copying');

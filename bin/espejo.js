@@ -3,7 +3,8 @@
 // espejo fix writes what closes them. For policies, runbooks and the instructions an AI agent
 // follows (AGENTS.md, CLAUDE.md, system prompts). It runs here; nothing is sent anywhere.
 
-import { readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { text as readAll } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
@@ -242,5 +243,5 @@ async function main(args) {
 }
 
 // Called by its own name, or through the link that npm makes. The first Node 22 cannot say it by itself.
-const called = () => process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+const called = () => { try { return createRequire(import.meta.url).resolve(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; } };
 if (import.meta.main ?? called()) process.exitCode = await main(process.argv.slice(2));

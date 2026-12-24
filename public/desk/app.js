@@ -97,8 +97,8 @@ export async function enter(secret, fresh = null) {
   const space = await spaceHere({ map: ctx.map, secret, server: ctx.server });
   if (fresh) await space.start(fresh);
   else await space.load();
-  await space.refresh();
   localStorage.setItem(KEY, space.secret); // another one, if it was changing when this was closed
+  await space.refresh();
   Object.assign(ctx, { space, sample: false });
   $('console').dataset.open = 'yes';
   view = 'today';

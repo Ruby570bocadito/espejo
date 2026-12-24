@@ -5,6 +5,7 @@
 // to lose something is not to have it.
 
 import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
 
 const TABLES = `
   CREATE TABLE IF NOT EXISTS spaces (id TEXT PRIMARY KEY, proof TEXT NOT NULL, box TEXT NOT NULL, version INTEGER NOT NULL, day INTEGER NOT NULL) STRICT;
@@ -17,8 +18,13 @@ const TABLES = `
   CREATE TABLE IF NOT EXISTS reports (n INTEGER PRIMARY KEY AUTOINCREMENT, team TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE, box TEXT NOT NULL, day INTEGER NOT NULL) STRICT;
 `;
 
+// Where its file is, for whoever starts the server and for whoever makes a copy.
+export const FILE = 'espejo.db';
+export const folder = () => process.env.DATA_DIR ?? fileURLToPath(new URL('../data/', import.meta.url));
+
 export const GROUP = 5; // nobody's answer is ever shown without four others
-export const LIMITS = { spaces: 20, teams: 200, rounds: 150, marks: 120, people: 5000, reports: 300, spaceDays: 400, reportDays: 90 };
+// Ten years of weekly rounds.
+export const LIMITS = { spaces: 20, teams: 200, rounds: 520, marks: 120, people: 5000, reports: 300, spaceDays: 400, reportDays: 90 };
 
 export function openStore(path = ':memory:', { today = () => Math.floor(Date.now() / 86_400_000), spaces = LIMITS.spaces } = {}) {
   const db = new DatabaseSync(path);
@@ -38,7 +44,7 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
       db.exec('COMMIT');
       return answer;
     } catch (error) {
-      db.exec('ROLLBACK');
+      try { db.exec('ROLLBACK'); } catch { /* a full disk has undone it already, and what matters is why */ }
       throw error;
     }
   }
@@ -59,9 +65,15 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
   };
 
   return {
+    count: () => one('SELECT (SELECT count(*) FROM spaces) AS spaces, (SELECT count(*) FROM teams) AS teams'),
+    isGone,
+
     space: (id) => one('SELECT proof, box, version FROM spaces WHERE id = ?', id),
     isFull: () => one('SELECT count(*) AS n FROM spaces').n >= spaces,
     addSpace: (id, proof, box) => add(id, proof, box, 1),
+    // Looking at it is using it, and once a day is enough to know. With a full disk it cannot be written
+    // down, and that is no reason not to let them read.
+    opened(id) { try { run('UPDATE spaces SET day = ? WHERE id = ? AND day < ?', today(), id, today()); } catch { /* another day */ } },
     // Only if nobody saved in between: two open windows must not undo each other.
     saveSpace: (id, box, version) => run('UPDATE spaces SET box = ?, version = version + 1, day = ? WHERE id = ? AND version = ?', box, today(), id, version) === 1,
     // Another key: the space goes to another name with its teams and all they have, or nothing
@@ -120,7 +132,7 @@ export function openStore(path = ':memory:', { today = () => Math.floor(Date.now
     reports: (space) => all('SELECT p.n, p.team, p.box, p.day FROM reports p JOIN teams t ON t.id = p.team WHERE t.space = ? ORDER BY p.n DESC', space),
     dropReport: (space, n) => forgotten(run('DELETE FROM reports WHERE n = ? AND team IN (SELECT id FROM teams WHERE space = ?)', n, space) === 1),
 
-    // Spaces nobody has touched in over a year go, with everything in them.
+    // Spaces nobody has opened in over a year go, with everything in them.
     sweep() {
       const [calls, gone] = together(() => [run('DELETE FROM reports WHERE day < ?', today() - LIMITS.reportDays),
         all('SELECT id FROM spaces WHERE day < ?', today() - LIMITS.spaceDays).filter(({ id }) => bury(id)).length]);

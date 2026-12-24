@@ -11,6 +11,8 @@ export const remote = (server, ask = (...request) => fetch(...request)) => async
   try {
     response = await ask(`${server}api/spaces/${vault.id}${path}`, { method, headers: { Authorization: `Bearer ${vault.proof}`, ...(body && { 'Content-Type': 'application/json' }) }, ...(body && { body: JSON.stringify(body) }) });
   } catch { throw new Error('offline'); }
+  // It can be a proxy on the way there that says so.
+  if (response.status === 413) throw new Error('This is more than the server lets through in one go. Whoever looks after it can raise that limit to 3 MB: docs/COMPANY.md says where.');
   const answer = response.status === 204 ? {} : await response.json().catch(() => null);
   // A copy of the pages without its server, or a server that is not answering just now.
   if (!answer) throw new Error(response.status < 500 || response.status === 501 ? 'nothing here' : 'offline');
@@ -26,6 +28,7 @@ async function each(list, work, lanes = 6) {
 }
 
 const CLOSED = 'This key does not open the space any more. Somebody has changed it, or deleted everything: ask whoever runs this with you.';
+const OLDER = 'The server has gone back to an older copy, and what is in this window is newer. In Settings, save a copy of it. Then load this page again and put that copy back.';
 
 export async function createSpace({ map, secret, call, sent = new Map(), keys = null }) {
   let own = await unlock(secret);
@@ -41,8 +44,10 @@ export async function createSpace({ map, secret, call, sent = new Map(), keys = 
     throw error;
   });
 
-  // What somebody else has saved. They may have written to the phones too.
+  // What somebody else has saved. They may have written to the phones too. If it is older than what
+  // is here, nobody has: an old file has been put back on the server, and nothing here goes for that.
   async function theirs({ box, version }, vault = own) {
+    if (version < state.version) throw new Error(OLDER);
     Object.assign(state, { company: await vault.open(box), version });
     for (const id of sent.keys()) sent.set(id, '');
   }
@@ -133,7 +138,11 @@ export async function createSpace({ map, secret, call, sent = new Map(), keys = 
     get rekeyed() { return keys?.isNew(secret) ? 'done' : keys?.next(own.id) ? 'asked' : null; },
 
     async start(company) {
-      const { version, error } = await call(own, 'PUT', '', { version: 0, box: await own.seal(company) });
+      const put = async (version) => call(own, 'PUT', '', { version, box: await own.seal(company) });
+      let made = await put(0);
+      // The first try got there, and only its answer was lost: the space is there, and it is this one.
+      if (made.box) made = await put(made.version);
+      const { version, error } = made;
       if (error) throw new Error(error);
       Object.assign(state, { company, version });
     },
