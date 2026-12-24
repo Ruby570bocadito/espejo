@@ -175,7 +175,7 @@ function lobby() {
   $('join').replaceChildren(...(room ? [
     square(`${server}app/#r=${room.code}`),
     make('div', '', p('Point your camera here, or open the app and type'), p(room.code, 'letters'), crowd),
-  ] : [make('div', '', p(`${cut ? 'The server has stopped answering' : 'This copy of Espejo has no server behind it'}, so nobody can vote from a phone. It works just as well with hands.`))]));
+  ] : [make('div', '', p(cut ? 'The server has stopped answering, so nobody can vote from a phone. It works just as well with hands.' : 'Here people vote with their hands. With the server that comes with Espejo, they can vote from their phones.'))]));
   if (!eye) return;
   clearTimeout(slow);
   say('Oh. An audience.');

@@ -19,7 +19,7 @@ const WHY = {
   insecure: 'Your browser only locks things on a secure address. Open Espejo with https, or as localhost on the computer that has it.',
   offline: 'There is no connection right now.',
   closed: 'That key does not open anything here. If somebody has changed it, ask them for the new one.',
-  'nothing here': 'This copy of Espejo has no server behind it, so a key from somewhere else opens nothing here. You can open a space of your own: it stays in this browser.',
+  'nothing here': 'A key from somewhere else opens nothing here: on this page, a space stays in the browser that opened it. You can open one of your own.',
 };
 export const reason = (error) => WHY[error.message] ?? error.message;
 

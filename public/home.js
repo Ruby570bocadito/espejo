@@ -445,19 +445,25 @@ const cloth = createWipe(document.querySelector('.bench .night'), $('reflection'
   },
 });
 
+// The last word is not left alone in a line of its own.
+function quoted(words) {
+  const [end] = /\S+\s+\S+$/.exec(words) ?? [words];
+  return make('q', '', `“${words.slice(0, -end.length)}`, make('span', 'tied', `${end}”`));
+}
+
 function holeHelp(text, answer) {
   const rule = rules[at];
   const { name, why, how } = SHAPE[hole.shape];
-  if (unsure()) return doubtHelp(name);
+  if (unsure()) return doubtHelp(name, answer);
   if (ENDS[rule.id]) return [title(name, why), ...yourTurn(text)];
   const ways = mend(eye, text, hole, rule.sound);
   const buttons = ways.map((way, index) => {
     const node = button('', index ? 'answer' : 'answer main', () => repair(text, index));
-    node.append(verbOf(way), ...(way.kind === 'out' ? [] : [' ', make('q', '', `“${low(way.words)}”`)]));
+    node.append(verbOf(way), ...(way.kind === 'out' ? [] : [' ', quoted(low(way.words))]));
     return node;
   });
   const quiet = quietly(
-    answer.holes.length > 1 && button(`Next of ${answer.holes.length}`, 'plain', () => nextHole()),
+    toNextHole(answer),
     at === CASES.length && button('Leave it as it is', 'plain', () => accept()),
     ...sender(),
     toCompany('plain'),
@@ -465,7 +471,7 @@ function holeHelp(text, answer) {
   return [title(name, buttons.length ? why : `${why} ${how}`), make('div', 'fixes', ...buttons), ...quiet];
 }
 // It does not know, and whoever wrote the rule does.
-function doubtHelp(name) {
+function doubtHelp(name, answer) {
   const agree = () => {
     if (!hole) return;
     told.add(leftAs(writer.text, hole));
@@ -477,9 +483,10 @@ function doubtHelp(name) {
   return [
     make('div', '', make('h2', '', `${name}?`), make('p', 'next', ...itsNext()), make('p', '', 'It isn’t sure, and you know the place. Would that get anybody in?')),
     make('div', 'fixes row', button('Yes, close it', 'answer', agree), button('No, it’s fine', 'answer', accept)),
-    ...quietly(...sender(), toCompany('plain')),
+    ...quietly(toNextHole(answer), ...sender(), toCompany('plain')),
   ];
 }
+const toNextHole = ({ holes }) => holes.length > 1 && button(`Next of ${holes.length}`, 'plain', () => nextHole());
 // On a phone, what the rule says next takes the place of the reason: under its face there is no room.
 function title(name, why) {
   const next = itsNext();
@@ -575,14 +582,18 @@ function nextHole() {
 
 function accept() {
   if (!hole) return;
-  fine.add(leftAs(writer.text, hole));
+  const { text } = writer;
+  const { from } = hole;
+  fine.add(leftAs(text, hole));
   localStorage.setItem('espejo:fine', JSON.stringify([...fine].slice(-200)));
   hole = null;
   face('shrug');
   say('If you say so.');
   const answer = read();
   show(answer);
-  setTimeout(() => look(), 1100);
+  // In a page it goes on from there, and not from the top again.
+  const next = answer.holes.find((one) => one.from > from) ?? answer.holes[0] ?? null;
+  setTimeout(() => { if (!hole && writer.text === text) hole = next; look(); }, 1100);
 }
 
 // A rule of your own: it says what it looked for, and nothing about what it cannot know. If the
@@ -724,7 +735,7 @@ function where() {
   const { where: words, sent: theirs, now } = rules[at];
   const about = `${words[0].toLowerCase()}${words.slice(1)}.`;
   $('where').textContent = at === 0 ? 'For whoever writes the rules that others follow. Change any word.'
-    : at < CASES.length ? `Rule ${at + 1} of ${CASES.length}: ${about} Change any word.`
+    : at < CASES.length ? `Rule ${at + 1} of ${CASES.length}: ${about}${at < 2 ? ' Change any word.' : ''}`
       : at === FOUR ? `${allDone() ? 'Last rule' : 'Four at once'}: ${about}`
         : theirs ? 'Somebody sent you this. We didn’t write it.' : STARTS.includes(now) ? 'You finish it. Or paste a whole page over it.'
           : now.length >= writer.box.maxLength ? 'Only the first 6,000 letters fit on this sheet.' : words;
@@ -797,7 +808,7 @@ async function open(index, { slowly = false } = {}) {
   const start = rule.text.split(',')[0];
   const untouched = () => at === index && ['', start].includes(writer.text);
   if (!eye && untouched()) {
-    if (slowly) await writer.turnInto(start, { pace: 52, step: () => reading() });
+    if (slowly) await writer.turnInto(start, { pace: 52, whole: rule.text, step: () => reading() });
     if (!eye && untouched()) sayIn(900, learning);
     await loading;
   }

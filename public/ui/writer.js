@@ -35,6 +35,7 @@ export function createWriter(sheet, { change }) {
   let drawn = new Map();
   let writing = 0; // goes up with every change made by code, so that a new one stops the old
   let was = 0; // how long the text was when its marks were put
+  let first = 0; // the first of the sizes it may have: while it writes, the one that the whole text needs
 
   // Marks that were already there keep their element, and so their highlight does not start again.
   function draw(text = box.value, caret = null) {
@@ -98,7 +99,7 @@ export function createWriter(sheet, { change }) {
   // As large as it fits.
   function fit() {
     const most = parseFloat(getComputedStyle(sheet).getPropertyValue('--most')) || 60;
-    const size = SIZES.map((part) => part * most).find((pixels) => {
+    const size = SIZES.slice(first).map((part) => part * most).find((pixels) => {
       if (pixels < LEAST) return true;
       sheet.style.setProperty('--size', `${pixels}px`);
       return fits();
@@ -106,6 +107,14 @@ export function createWriter(sheet, { change }) {
     const small = size === undefined || size < LEAST;
     sheet.style.setProperty('--size', `${small ? LEAST : size}px`);
     sheet.classList.toggle('long', small);
+    return small ? SIZES.length : SIZES.findIndex((part) => part * most === size);
+  }
+
+  // What is coming is measured before its first letter, or the words would shrink half way through one.
+  function roomFor(text) {
+    first = 0;
+    ink.replaceChildren(make('span', 'words', text));
+    first = fit();
   }
 
   function placeOf(index) {
@@ -123,7 +132,7 @@ export function createWriter(sheet, { change }) {
     return ink.getBoundingClientRect();
   }
 
-  box.addEventListener('input', ({ inputType }) => { writing += 1; sheet.classList.remove('alone'); move(); draw(); fit(); change({ erased: /^delete/.test(inputType), pasted: /^insertFrom/.test(inputType) }); });
+  box.addEventListener('input', ({ inputType }) => { writing += 1; first = 0; sheet.classList.remove('alone'); move(); draw(); fit(); change({ erased: /^delete/.test(inputType), pasted: /^insertFrom/.test(inputType) }); });
   // Marked words that are selected say so themselves: the browser paints its selection under them.
   document.addEventListener('selectionchange', () => {
     for (const { kind, from, to } of marks) {
@@ -161,10 +170,11 @@ export function createWriter(sheet, { change }) {
     placeOf,
     fit,
     mark(list) { marks = [...list].sort((a, b) => a.from - b.from); was = box.value.length; draw(box.value, sheet.classList.contains('alone') ? box.value.length : null); if (!sheet.classList.contains('long') && !fits()) fit(); },
-    set(text) { writing += 1; box.value = text; marks = []; draw(text, sheet.classList.contains('alone') ? text.length : null); fit(); },
-    stop() { writing += 1; },
+    set(text) { writing += 1; first = 0; box.value = text; marks = []; draw(text, sheet.classList.contains('alone') ? text.length : null); fit(); },
+    stop() { writing += 1; first = 0; },
     // Turns what is written into another text in front of you: rubs out what changes, writes what is new.
-    async turnInto(next, { pace = 24, step = () => {}, rub = () => {} } = {}) {
+    // `whole` is what it will be in the end, if this is only its beginning.
+    async turnInto(next, { pace = 24, step = () => {}, rub = () => {}, whole = next } = {}) {
       writing += 1;
       const mine = writing;
       const old = box.value;
@@ -175,6 +185,7 @@ export function createWriter(sheet, { change }) {
       const rest = old.slice(old.length - tail);
       const show = (text, caret) => { box.value = text; marks = marks.filter(({ from }) => from < caret).map((mark) => ({ ...mark, to: Math.min(mark.to, caret) })); draw(text, caret); fit(); };
       if (!still.matches) {
+        roomFor(whole);
         const gone = old.length - tail - head;
         const bite = Math.max(1, Math.ceil(gone / 34)); // never more than a second of rubbing out
         for (let end = old.length - tail; end > head; end = Math.max(head, end - bite)) {
@@ -193,6 +204,7 @@ export function createWriter(sheet, { change }) {
           if (mine !== writing) return false;
         }
       }
+      if (whole === next) first = 0;
       box.value = next;
       draw(next, sheet.classList.contains('alone') ? next.length : null);
       fit();

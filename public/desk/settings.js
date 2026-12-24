@@ -101,7 +101,7 @@ export function settings() {
         return name.focus();
       })),
       p('Every phone shows Espejo in English or Spanish, whatever its owner chose. Only your own page and messages stay in the language you write them in.', 'fine')),
-    ctx.sample ? null : ctx.space.alone ? section('Where it lives', p('In this browser, locked, and nowhere else: this copy of Espejo has no server. When you have one, open a space there and put a copy of this one in it.')) : section('Your key', p('Whoever has it can see and change everything here. Give it only to the people who run this with you.'), key,
+    ctx.sample ? null : ctx.space.alone ? section('Where it lives', p('In this browser, locked, and nowhere else. When you have the server that comes with Espejo, open a space there and put a copy of this one in it.')) : section('Your key', p('Whoever has it can see and change everything here. Give it only to the people who run this with you.'), key,
       actions(small('Show it', () => { key.value = keyLink(ctx.space.secret); }), copy('Copy it', () => keyLink(ctx.space.secret)), small('Print it', () => printKey(ctx.space.secret)))),
     ctx.space.alone ? null : anotherKey(),
     yourData(),

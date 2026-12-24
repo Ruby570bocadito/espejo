@@ -7,6 +7,8 @@
 .sheet:focus-within::after { content: ""; position: absolute; }
 .page textarea::selection { background: #0c2b2633; color: transparent; }
 .page textarea::placeholder { color: #45655e; opacity: 1; }
+/* where something is about to be written, what it asks for would only be seen for a moment */
+.sheet.alone textarea::placeholder { color: transparent; }
 .ink { isolation: isolate; pointer-events: none; }
 .page > .probe { position: absolute; visibility: hidden; width: auto; min-height: 0; height: 0; margin: 0; }
 .ink .asks { visibility: hidden; }

@@ -9,7 +9,7 @@ export const PUSH = {
   hurry: ['hurry', 'la prisa'],
   kindness: ['your kindness', 'tu buena voluntad'],
   boss: ['somebody important', 'alguien importante'],
-  routine: ['making it sound small', 'quitarle importancia'],
+  routine: ['making it look normal', 'que parezca lo de siempre'],
   tired: ['waiting until you were tired', 'esperar a que tuvieras sueño'],
 };
 

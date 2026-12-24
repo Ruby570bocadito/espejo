@@ -55,7 +55,7 @@ function draw() {
     nodes.unshift(make('p', 'sample', `A sample company. ${theirs ? 'Your rule came in the link; it was not sent to anybody.' : 'The page and the counting are real; the people and their numbers are invented.'} `,
       theirs ? plain('See its window', () => go('today')) : null, plain('Open your own', () => leave())));
   } else if (ctx.space.alone && !['rules', 'settings'].includes(view)) {
-    nodes.unshift(make('p', 'sample', 'This copy of Espejo has no server. Your space is locked in this browser, and nobody else’s phone can join it. ',
+    nodes.unshift(make('p', 'sample', 'Here your space stays locked in this browser, and other phones can’t join it. With the server that comes with Espejo, they can. ',
       Object.assign(make('a', '', 'See how one rings'), { href: '../app/#demo=staff' })));
   }
   $('main').replaceChildren(...keyNews(), ...nodes);
