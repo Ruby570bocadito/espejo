@@ -163,7 +163,9 @@ How everything fits together, and the five files to open first: [docs/ARCHITECTU
 ## Credits
 
 Everything here was made during ForgeHacks, December 2026. AI coding tools helped write the code, the marked rules and the texts.
-Dani was drawn in code for this project. Typeface:
+Two things come from somebody else's model, and neither of them is the reader. The sample company starts with answers that DeepSeek V4.1 Flash
+gave once, on 22 December 2026, and that are saved in the repository. And where a company writes down what its help desk does, the AI that some
+browsers carry inside can give the first answers about that page, on the same computer. Dani was drawn in code for this project. Typeface:
 [Geologica](https://github.com/googlefonts/geologica), under the [SIL Open Font License](public/fonts/OFL.txt). Technique numbers in the
 map of a help desk are from [MITRE ATT&CK](https://attack.mitre.org/). © 2026 The MITRE Corporation. This work is reproduced and distributed with
 the permission of The MITRE Corporation. Code under the [MIT License](LICENSE).
