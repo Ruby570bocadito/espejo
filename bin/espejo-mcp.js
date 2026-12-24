@@ -27,7 +27,7 @@ const answers = {
     if (typeof given?.text !== 'string' || given.text.length > 60000) return { isError: true, content: [{ type: 'text', text: 'Send the rules as text, up to 60,000 characters.' }] };
     if (!isEnglish(proseOf(given.text))) return { isError: true, content: [{ type: 'text', text: 'It reads English only, so it cannot say anything about this text.' }] };
     eye ??= loadEye();
-    const found = check(eye, given.text, { agent: given.for_an_agent === true }).map(({ line, words, name: kind, why, how, says, then, instead }) => ({ line, words, kind, why, an_attacker_would_say: says, ...(then && { then_the_rule_says: then }), ...(instead ? { write_instead: instead } : { suggestion: how }) }));
+    const found = check(eye, given.text, { agent: given.for_an_agent === true }).map(({ line, words, name: kind, why, how, says, then, instead, let_in: add }) => ({ line, words, kind, why, an_attacker_would_say: says, ...(then && { then_the_rule_says: then }), ...(instead ? { write_instead: instead } : { suggestion: how }), ...(add && { and_to_let_the_right_person_in: add }) }));
     return { content: [{ type: 'text', text: found.length ? JSON.stringify(found, null, 2) : 'No way round found. That does not prove there is none.' }], structuredContent: { found } };
   },
 };

@@ -2,7 +2,7 @@
 // close it. The console, the browser extension and the command all ask here.
 
 import { DOUBT, HELPS, HIDDEN, least, openness } from './eye.js';
-import { closing, nameOfWay, sentenceAt } from './fix.js';
+import { checkFor, closing, mayAsk, nameOfWay, sentenceAt } from './fix.js';
 import { isEnglish, isFine, proseOf } from './pages.js';
 import { SHAPE, sayIt } from './voice.js';
 
@@ -41,6 +41,17 @@ export function readsAs({ text, cut, gone }) {
   const { from } = sentenceAt(prose, cut.from);
   const { to } = sentenceAt(prose, Math.max(cut.from, cut.from + cut.put.length - 1));
   return clean(prose.slice(from, to));
+}
+
+// A rule that keeps everybody out isn't finished. What to add for whoever has a good reason, when a
+// repair only takes the exception out and nothing right after it says how they get in.
+export function wayIn(eye, way, who = 'people') {
+  if (way.kind !== 'out' || way.gone) return null;
+  const rule = readsAs(way);
+  const prose = forEye(way.text);
+  const { from } = sentenceAt(prose, way.cut.from);
+  const [near] = way.text.slice(from).split(/\n\s*(?:\n|(?:[-*•+]|\d{1,3}[.)])\s)/); // up to the next line of a list
+  return mayAsk(rule) && eye.read(prose.slice(from, from + near.length)).sound.length === 0 ? `${checkFor(who, rule).whole}.` : null;
 }
 
 // Everything a screen shows of a text, read once: the ways round it, what it is less sure of

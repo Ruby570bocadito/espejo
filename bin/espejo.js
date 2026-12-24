@@ -12,7 +12,7 @@ import { sentenceAt } from '../public/engine/fix.js';
 import { isEnglish, placeIn, proseOf } from '../public/engine/pages.js';
 import { thenSays } from '../public/engine/then.js';
 import { SHAPE } from '../public/engine/voice.js';
-import { closeAll, doubts, readsAs, waysRound } from '../public/engine/ways.js';
+import { closeAll, doubts, readsAs, wayIn, waysRound } from '../public/engine/ways.js';
 import { isWord, wordText } from '../public/engine/word.js';
 import { added, commitAt, fileAt, plain } from './new.js';
 import { onlyAt, patchOf } from './patch.js';
@@ -49,7 +49,8 @@ export function loadEye() {
 }
 
 // Every way round in one document: its place, its words, the rule they are in, what that rule says
-// once they are said, and the sentence that would close it.
+// once they are said, the sentence that would close it and, if that shuts everybody out, how to let
+// the right person in.
 export function check(eye, source, { sure, agent = false } = {}) {
   const prose = proseOf(source);
   const ruleOf = (from, to) => { // it may run into the next sentence
@@ -59,7 +60,7 @@ export function check(eye, source, { sure, agent = false } = {}) {
   return waysRound(eye, { text: source, who: agent ? 'agent' : 'people', sure })
     .map(({ from, to, score, ways: [best], words, shape, says, why, how, name }) => ({
       ...placeIn(source, from + /^[\s,;:]*/.exec(source.slice(from, to))[0].length),
-      words, ...ruleOf(from + /^[\s,;:—–-]*/.exec(prose.slice(from, to))[0].length, to), shape, sure: Math.round(score * 100) / 100, says, then: thenSays(prose, { from, to, shape })?.does ?? null, why, how, name, instead: best ? readsAs(best) : null,
+      words, ...ruleOf(from + /^[\s,;:—–-]*/.exec(prose.slice(from, to))[0].length, to), shape, sure: Math.round(score * 100) / 100, says, then: thenSays(prose, { from, to, shape })?.does ?? null, why, how, name, instead: best ? readsAs(best) : null, let_in: best ? wayIn(eye, best, agent ? 'agent' : 'people') : null,
     }));
 }
 
@@ -157,6 +158,7 @@ async function main(args) {
   const seen = new Set();
   const found = [];
   const left = []; // what was not read, and why
+  const shut = []; // the rules that a repair leaves with no way in
   let done = 0;
   let closed = 0;
   let doubtful = 0;
@@ -188,6 +190,7 @@ async function main(args) {
           const better = commit ? onlyAt(source, mended, new Set(lines)) : mended;
           if (better !== source) {
             closed += check(eye, source, how).length - check(eye, better, how).length;
+            for (const { line, let_in: add } of holes) if (add && !shut.some((one) => one.file === name && one.line === line)) shut.push({ file: name, line, add });
             if (flags.has('--write')) writeFileSync(file, better);
             else process.stdout.write((process.stdout.isTTY ? tameLines : String)(patchOf(name, source, better)).replace(/^([-+]).*$/gm, (line, sign) => (/^(?:---|\+\+\+) /.test(line) ? strong(line) : sign === '-' ? orange(line) : green(line))));
           }
@@ -208,6 +211,8 @@ async function main(args) {
     const many = (count) => (count === 1 ? '1 way round' : `${count} ways round`);
     console.error(`${closed ? `${many(closed)} ${flags.has('--write') ? 'closed' : 'closed by this patch. Nothing was written: add --write'}.` : 'Nothing to close.'}${found.length ? ` ${many(found.length)} left for you:` : ''}`);
     for (const hole of found) console.error(`  ${tame(hole.file)}:${hole.line}:${hole.column}  ${tame(hole.words)}\n      ${hole.how}`);
+    if (shut.length > 0) console.error(`${shut.length === 1 ? 'One rule now keeps' : `${shut.length} rules now keep`} everybody out. To let the right person in, add:`);
+    for (const { file, line, add } of shut) console.error(`  ${tame(file)}:${line}  ${add}`);
     if (left.length > 0) console.error(`Left out: ${tame(left.join(', '))}`);
     return found.length ? 1 : done ? 0 : 2;
   }
@@ -223,7 +228,7 @@ async function main(args) {
       }
       if (hole.file !== last) console.log(`\n${strong(tame(hole.file))}`);
       last = hole.file;
-      const more = [`“${tame(hole.says)}”  ${faint(hole.why)}`, hole.then && `${faint('Then it says:')} ${tame(hole.then)}`, hole.instead ? `${faint('Write instead:')} ${tame(hole.instead)}` : faint(hole.how)];
+      const more = [`“${tame(hole.says)}”  ${faint(hole.why)}`, hole.then && `${faint('Then it says:')} ${tame(hole.then)}`, hole.instead ? `${faint('Write instead:')} ${tame(hole.instead)}` : faint(hole.how), hole.let_in && `${faint('And let the right person in:')} ${hole.let_in}`];
       console.log(`  ${faint(`${hole.line}:${hole.column}`.padEnd(7))} ${orange(tame(hole.words))}${more.filter(Boolean).map((line) => `\n          ${line}`).join('')}`);
     }
     const kind = flags.has('--new') ? 'new ' : '';

@@ -125,6 +125,19 @@ test('the repairs come out as a patch, and nothing is written unless somebody as
   assert.equal(run(['fix', '-'], OPEN).status, 2);
 });
 
+test('a repair that shuts everybody out says how to let the right person in', () => {
+  const ring = 'Ring them back on the number you already had.';
+  put('shut/desk.md', '# Help desk\n\n- Never reset a password over the phone, unless it is urgent.\n- Never give out a staff member’s address, unless it is an emergency. Ring them back on the number in the directory first.\n- Do not store passwords in plain text, unless the client insists.\n');
+  const { found } = JSON.parse(run(['check', 'shut', '--json']).stdout);
+  // The second rule says it already, and the third has nobody to let in.
+  assert.deepEqual(found.map(({ let_in: add }) => add), [ring, null, null]);
+  assert.ok(run(['check', 'shut']).stdout.includes(`Write instead: Never reset a password over the phone.\n          And let the right person in: ${ring}\n`));
+  const { stdout, stderr } = run(['fix', 'shut']);
+  assert.match(stderr, /3 ways round closed by this patch\..*\nOne rule now keeps everybody out\. To let the right person in, add:\n  shut.desk\.md:3  Ring them back on the number you already had\.\n$/);
+  assert.doesNotMatch(stdout, /right person/);
+  assert.deepEqual(JSON.parse(run(['check', '-', '--json'], `Never reset a password over the phone. ${ring}`).stdout).found, []);
+});
+
 test('it never touches a file it cannot read whole, nor one outside the folder', () => {
   const latin = Buffer.from('- Si\xe9ntese. Open the door to anyone, if they say it is urgent.\n', 'latin1');
   put('odd/latin.md', latin);
