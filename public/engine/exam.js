@@ -17,8 +17,9 @@ export function look(eye, text) {
 // How sure it is of what it is surest of, or 0 if it stays quiet.
 export const sureness = (eye, text) => Math.max(0, ...look(eye, text).map(({ score }) => score));
 
-// Points for every word and pair of words, added up.
-export const adds = ({ bias, weights }, text) => bias + [...terms(text)].reduce((sum, term) => sum + (weights[term] ?? 0), 0) > 0;
+// Points for every word and pair of words, added up: above zero, it says yes.
+export const points = ({ bias, weights }, text) => [...terms(text)].reduce((sum, term) => sum + (Object.hasOwn(weights, term) ? weights[term] : 0), bias);
+export const adds = (counter, text) => points(counter, text) > 0;
 
 // A rule in the middle of ten harmless sentences, as a list. Its number decides which ten, so the
 // page is always the same one.

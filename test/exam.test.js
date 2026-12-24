@@ -115,11 +115,11 @@ test('the page adds up to what the exam wrote down', { skip: !existsSync(place(p
 
 test('the rules written afterwards give what was saved, and the documents and the page say it', () => {
   const saved = json('public/recordings/reader-fresh.json');
-  const { smiles: said, ...now } = trial();
-  const { smiles: kept, ...rest } = saved;
+  // The exam itself is not in every copy of this folder: then only the rules written afterwards are compared.
+  const split = ({ smiles: grins, surest: top, calm: { without, ...rest }, ...more }) => [{ ...more, calm: rest }, { grins, top, without }];
+  const [[now, said], [rest, { grins: kept, top, without }]] = [trial(), saved].map(split);
   assert.deepEqual(now, rest);
-  assert.deepEqual(said.fresh, kept.fresh);
-  if (said.exam) assert.deepEqual(said.exam, kept.exam);
+  for (const [name, one] of Object.entries(said)) for (const set of Object.keys(one)) assert.deepEqual(one[set], { grins: kept, top, without }[name][set], `${name}, ${set}`);
   const plain = (path) => readFileSync(place(path), 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   const [model, readme, page] = ['docs/MODEL.md', 'README.md', 'public/index.html'].map(plain);
   const share = ({ right }) => `${((100 * right) / rest.rules).toFixed(1)}%`;
@@ -129,6 +129,11 @@ test('the rules written afterwards give what was saved, and the documents and th
   assert.ok(model.includes(`| New rules, below | ${fresh.whole.right} of ${fresh.whole.all} | ${fresh.half.right} of ${fresh.half.all} |`));
   const [mine, counter] = ['espejo', 'counter'].map((name) => rest[name].alone.missed + rest[name].alone.extra);
   assert.ok(model.includes(`it made ${mine} mistakes and the counter ${counter}`));
+  // What sets it apart, and what doesn't.
+  assert.ok(model.includes(`${top.exam.right} of ${top.exam.all} were right in the exam, and ${top.fresh.right} of ${top.fresh.all} with the new rules`));
+  const part = (right, of) => `${((100 * right) / of).toFixed(1)}%`;
+  assert.equal(rest.calm.loud, 4);
+  assert.ok(model.includes(`what it does alone, ${part(without.exam.counter, exam.items)}, and Espejo gets ${part(without.exam.espejo, exam.items)}; with the harder rules, ${part(without.fresh.counter, rest.rules)} and ${part(without.fresh.espejo, rest.rules)}`));
   assert.ok(page.includes(`${mine} mistakes in ${rest.rules}, and counting words made ${counter}`));
   assert.ok(readme.includes(`the whole smile came out ${once.whole.all} times and was right every time. The other ${once.half.all} were halves`));
   assert.ok(readme.includes(`On ${rest.rules} of them, each one alone, Espejo got ${share(rest.espejo.alone)} and counting words ${share(rest.counter.alone)}`));

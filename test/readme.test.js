@@ -47,6 +47,10 @@ test('the README and the page about the reader say what the exam wrote down', ()
   assert.equal(bytes, exam.bytes, 'the documents were read by another version of the network');
   assert.ok(readme.replaceAll('\n', ' ').includes(`left ${sound - mine.soundMarked} of the ${sound} sound ones alone; the word counter, ${sound - counter.soundMarked}. In ${mine.openMarked} of the ${open} that had a way round it marked something, and in ${mine.rightPlace} it was the right place`));
   for (const [name, one] of [['A list of 80 words', list], ['Counting words', counter], ['**Espejo**', mine]]) assert.ok(model.includes(`| ${name} | ${one.openMarked} | ${one.soundMarked} | ${one.marksInSound} |`), `documents: ${name}`);
+  const { asCareful, asQuiet } = counter;
+  assert.equal(asQuiet.soundMarked, mine.soundMarked);
+  assert.ok(model.includes(`in ${asCareful.soundMarked} of the ${sound} sound ones, and in ${asCareful.openMarked} of the ${open}`));
+  assert.ok(model.includes(`as few sound ones as Espejo, ${asQuiet.soundMarked}, it marked something in ${asQuiet.openMarked} of the ${open}, and Espejo in ${mine.openMarked}`));
   // Every time it read them is told, not only the last one.
   for (const { openMarked, soundMarked, marksInSound, rightPlace } of before) {
     const words = `${openMarked}, ${soundMarked} and ${marksInSound}, and ${rightPlace} in the right place`;

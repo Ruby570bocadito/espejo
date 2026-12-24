@@ -60,5 +60,29 @@
     "right": 72
    }
   }
+ },
+ "surest": {
+  "fresh": {
+   "all": 59,
+   "right": 58
+  },
+  "exam": {
+   "all": 145,
+   "right": 142
+  }
+ },
+ "calm": {
+  "all": 40,
+  "loud": 4,
+  "without": {
+   "fresh": {
+    "espejo": 188,
+    "counter": 197
+   },
+   "exam": {
+    "espejo": 427,
+    "counter": 431
+   }
+  }
  }
 }

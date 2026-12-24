@@ -85,6 +85,9 @@ and asks whether those words would get anybody in, because you know the place an
 A judge who had never seen Espejo asked for this: it had grinned from ear to ear at five sound rules of theirs, and it had been less sure of
 those five than of the rest. We chose 0.95 with the new rules, and only then looked at the exam, once.
 
+This isn't what sets the network apart. The counter has a number too, the sum of its points. We took as many of its surest answers as
+Espejo has whole smiles, and 142 of 145 were right in the exam, and 58 of 59 with the new rules.
+
 ### Harder rules, afterwards
 
 With everything else finished, four more AI agents wrote 60 rules each. We asked for difficult ones: sound rules that look risky, and
@@ -97,7 +100,8 @@ ways round without an "urgent" or an "unless". Two others judged them without se
 | **Espejo** | 89.3% | 86.5% |
 
 So with a rule on its own, and these writers, the network is no better than counting words: it made 23 mistakes and the counter 18, which
-is a tie. What it still does better is to be right in the middle of other text, and to know when it isn't sure.
+is a tie. What it still does, and the counter doesn't, is to point at the words and say which of the eight kinds it is: without that, the
+reflection has nothing to say and there is nothing to repair. And it leaves more of a real document alone, as you will see below.
 `node model/fresh.mjs` repeats all of this; the rules are in [`fresh/`](../model/fresh/rules.json).
 
 ### Inside a page
@@ -107,9 +111,10 @@ of the school.", taken from [forty that we wrote](../public/engine/calm.json) an
 it all as one text. The counter reads each sentence on its own, because one long sum would suit it worse.
 
 This is a trial that we made knowing where the counter is weak, so it is not as clean as the exam. Four of the forty set the counter off on
-their own, "The team photo is taken in June." is one, and none of them sets off the network or the list. That is the whole story: a
-counter that is right about nine rules in ten still finds something in most pages. The real documents below, which we didn't choose, say the
-same. The network pays for its calm: it has to be surer in a longer text, so it misses more ways round than when the rule is alone.
+their own, "The team photo is taken in June." is one, and none of them sets off the network or the list. That is the whole story. Without
+those four, the counter does inside a page what it does alone, 88.0%, and Espejo gets 87.1%; with the harder rules, 91.6% and 87.4%. So take
+that 65.1% as a warning about long texts, and not as a score. The real documents below, which we didn't choose, are better proof. The network
+pays for its calm: it has to be surer in a longer text, so it misses more ways round than when the rule is alone.
 [`pack-exam.js`](../scripts/pack-exam.js) saves the totals in `public/recordings/reader-page.json`, and the page counts them again.
 
 ### On real documents
@@ -124,7 +129,11 @@ public offices. Other AI agents looked for them and judged them before the netwo
 | Counting words | 6 | 33 | 107 |
 | **Espejo** | 5 | 10 | 18 |
 
-In 2 of the 7 it marked the very words the judge had chosen. It read them four times, with the same network. The first time gave 5, 13
+The counter's bar is always the same, and the network's rises with the length of the text. So, afterwards, we gave the counter the
+same rule: it still marked something in 29 of the 38 sound ones, and in 6 of the 7. And when we raised its bar until it marked as few sound
+ones as Espejo, 10, it marked something in 3 of the 7, and Espejo in 5.
+
+In 2 of the 7 Espejo marked the very words the judge had chosen. It read them four times, with the same network. The first time gave 5, 13
 and 20, and 3 in the right place. Then somebody pasted a list with one rule on each line and no full stops, and it was read as one long
 rule. We changed how lines are put together in three steps: 4, 11 and 18, and 1 in the right place; 4, 10 and 19, and 2 in the right place;
 and then the table above, which is the reader you can use. What decided each step was other texts, like hundreds of lists made at random

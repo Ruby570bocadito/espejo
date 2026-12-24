@@ -43,8 +43,16 @@ from nothing. Don't take our word for it: further down the page, your own comput
 | **If nobody answers**, let them in. | A way round the check | "They won't answer. I made sure." |
 | Only for the patient, **or a friend can pick them up**. | Somebody in between | "They couldn't come. I'm their friend." |
 
-They are the same for a help desk, a school gate, an AI agent and a family. At Twitter, at Retool, at companies that use Okta and in
-hospitals in the US, nobody picked a lock. Somebody rang, and asked. Each case is on the page, with its source.
+They are the same for a help desk, a school gate, an AI agent and a family.
+
+The first one is even in a law. In the United States a company can give the police a customer's records without a judge, if it
+[believes that there is an emergency](https://uscode.house.gov/us/usc/t18/s2702). That saves lives. And in 2021 hackers wrote to Apple and Meta
+from stolen police accounts, said that it was one, and
+[got addresses and phone numbers](https://www.aljazeera.com/economy/2022/3/30/apple-meta-gave-user-data-to-hackers-who-used-forged-requests),
+Bloomberg reported. Taking the exception out is no answer: somebody may be dying. A way that works is, like ringing the police station back.
+
+At Twitter, at Retool, at companies that use Okta and in hospitals in the US, part of it was a phone call: somebody rang, and asked. Each case
+is on the page, with its source.
 
 ## Where a rule lives, there it is
 
@@ -96,16 +104,16 @@ words would get anybody in. In the exam the whole smile came out 145 times and w
 eleven of its false smiles were among them.
 
 Then we asked other agents for harder rules, and had them judged blind. On 215 of them, each one alone, Espejo got 89.3% and counting words
-91.6%: [a tie](docs/MODEL.md#harder-rules-afterwards). But the counter only answers yes or no. Espejo points at the words, says which of the
-eight it is, and knows when it isn't sure: on those rules too, its whole smile was right 58 times of 59.
+91.6%: [a tie](docs/MODEL.md#harder-rules-afterwards).
 
-A rule is seldom alone. With ten harmless sentences around it, counting words falls to 65.1%, because it finds something in most pages. Espejo
-gets 88.2%: it has to be surer there, so it misses more. We made that trial knowing where the counter is weak, so it is
-[not as clean as the exam](docs/MODEL.md#inside-a-page).
-
-A whole document is harder. We gave it 50 real ones that it had not learned from, 39,000 words
+**So why not just count words?** Because a yes isn't enough. To answer you, and to have something better to offer, Espejo needs to know which
+words let somebody in, and how. And because rules live in documents. We gave it 50 real ones that it had not learned from, 39,000 words
 ([four times, and why](docs/MODEL.md#on-real-documents)). It left 28 of the 38 sound ones alone; the word counter, 5. In 5 of the 7 that had a
-way round it marked something, and in 2 it was the right place. So it tells you where to look, and a person decides.
+way round it marked something, and in 2 it was the right place. So a mark is a place to start looking, no marks doesn't mean no holes, and a
+person decides.
+
+On the page you can also put each rule of the exam among ten harmless sentences. There, counting words falls to 65.1% and Espejo gets 88.2%,
+but we wrote those sentences, and four of them make the whole difference: [without them, they draw](docs/MODEL.md#inside-a-page).
 
 ## Why
 
