@@ -75,6 +75,8 @@ inside, and nothing was downloaded to make it.
 - **It doesn't write.** What the reflection says and what you could write instead are put together by code, from your own words, and
   read again before you see them.
 
+![The same rule with two endings, and how sure the network is, out of 100, that each word would let somebody in. In "unless it is urgent", the last four words get 99 each. In "even if it is urgent", all five get 2.](docs/word.png)
+
 490 new rules, about half of them with a way round. Other AI agents wrote them, each one playing different people, without seeing what
 it had learned from.
 

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { createEye } from '../public/engine/eye.js';
 import { smallestSets, waysIn } from '../public/engine/graph.js';
 import { cutPage, fewest, mergeReadings, stateOf } from '../public/engine/page.js';
+import { wayRound } from '../public/engine/sure.js';
+import { TWIN } from '../public/rules.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const games = read('docs/GAMES.md').replace(/\s+/g, ' ');
@@ -79,6 +82,15 @@ test('the README and the page about the reader say what the exam wrote down', ()
     assert.ok(model.includes(words), words);
   }
   assert.doesNotMatch(readme + model, /EXAM[A-Z]/, 'a number is still missing');
+});
+
+test('the picture of one rule with two endings has the numbers of the network', () => {
+  const file = readFileSync(new URL('../public/engine/eye.bin', import.meta.url));
+  const eye = createEye(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+  // The last words, without the full stop, and rounded against us as in the picture.
+  const last = (text, words, round) => eye.chances(text).slice(-1 - words, -1).map((labels) => round(100 * wayRound(labels)));
+  assert.deepEqual(last(TWIN.replace('even if', 'unless'), 4, Math.floor), [99, 99, 99, 99]);
+  assert.deepEqual(last(TWIN, 5, Math.ceil), [2, 2, 2, 2, 2]);
 });
 
 const inPage = 'public/recordings/reader-page.json';
