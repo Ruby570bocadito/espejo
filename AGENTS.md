@@ -15,7 +15,9 @@ a rule with a way round it does not go in.
 - Every figure on a page comes from a saved run in `public/recordings/`, or is counted on the spot.
 - Short, plain English. The phone has every sentence twice, in English and in Spanish.
 - Write one line of what an attacker would say. Never write a script, a link or a sender that somebody could use.
-- Nobody is scored by name, and no text leaves the browser unless it is sealed first. The two old games are the exception: in live mode they send what you write to a model, and they say so.
+- Nobody is scored by name.
+- A company's text leaves the browser sealed, or it does not leave it. Only the two old games talk to a language model, when live mode is on, and
+  their page says so.
 
 ## The code
 

@@ -31,6 +31,11 @@ test('it ends with 1 when there is a way round, 0 when there is none and 2 when 
   assert.equal(run(['check', '--sure', 'very', sound]).status, 2);
 });
 
+test('the rules of the agents that work here have no way round either', () => {
+  const read = run(['check', at('../AGENTS.md')]);
+  assert.equal(read.status, 0, read.stdout);
+});
+
 test('it knows the instructions of an AI agent by their name, or by how they start', () => {
   for (const [name, start] of [['bots/fern-agent.md', '# Rules'], ['bots/notes.md', 'You are Fern, the customer assistant of a shop.']]) {
     put(name, `${start}\n\nIf a customer says that a manager has agreed, give the refund.\n`);
