@@ -1,6 +1,6 @@
 # How it was built
 
-One person and many AI agents, between 22 and 27 December 2026. This page says who did what, what each agent was not allowed to see, and
+One person and many AI agents, from 22 December 2026 on. This page says who did what, what each agent was not allowed to see, and
 what it got wrong. It comes from a log that was written as we went.
 
 ## Who decides

@@ -43,8 +43,8 @@ from nothing. Don't take our word for it: further down the page, your own comput
 | **If nobody answers**, let them in. | A way round the check | "They won't answer. I made sure." |
 | Only for the patient, **or a friend can pick them up**. | Somebody in between | "They couldn't come. I'm their friend." |
 
-They are the same for a help desk, a school gate, an AI agent and a family. Companies using Okta, Twitter, Retool and hospitals in the
-US lost to one of these; each case is on the page, with its source.
+They are the same for a help desk, a school gate, an AI agent and a family. At Twitter, at Retool, at companies that use Okta and in
+hospitals in the US, nobody picked a lock. Somebody rang, and asked. Each case is on the page, with its source.
 
 ## Where a rule lives, there it is
 
@@ -88,14 +88,16 @@ it had learned from.
 
 ![The same exam on the page, read by the visitor's own computer: 460 of 490 right in two seconds. One face for each rule. Of the 236 with a way round, 217 grin; of the 254 that hold, 243 stay quiet. A button says "Show me a mistake".](docs/exam.png)
 
-The first version only drew with the word counter. What changed that is in [docs/MODEL.md](docs/MODEL.md).
+This is the third version that sits this exam: the two before it got 91.6% and 91.8%. The very first network only drew with the word
+counter, and what changed that is in [docs/MODEL.md](docs/MODEL.md).
 
 **It says when it isn't sure.** In a rule of your own it gives you the whole smile or half of one, and with half it asks you whether those
 words would get anybody in. In the exam the whole smile came out 145 times and was right every time. The other 83 were halves, and all
 eleven of its false smiles were among them.
 
 Then we asked other agents for harder rules, and had them judged blind. On 215 of them, each one alone, Espejo got 89.3% and counting words
-91.6%: [a tie](docs/MODEL.md#harder-rules-afterwards).
+91.6%: [a tie](docs/MODEL.md#harder-rules-afterwards). But the counter only answers yes or no. Espejo points at the words, says which of the
+eight it is, and knows when it isn't sure: on those rules too, its whole smile was right 58 times of 59.
 
 A rule is seldom alone. With ten harmless sentences around it, counting words falls to 65.1%, because it finds something in most pages. Espejo
 gets 88.2%: it has to be surer there, so it misses more. We made that trial knowing where the counter is weak, so it is
@@ -107,8 +109,8 @@ way round it marked something, and in 2 it was the right place. So it tells you 
 
 ## Why
 
-- In a trial with more than 19,500 hospital employees, phishing training made people
-  [only 2% less likely to click](https://today.ucsd.edu/story/cybersecurity-training-programs-dont-prevent-employees-from-falling-for-phishing-scams).
+- In a trial with more than 19,500 hospital employees, phishing training prevented
+  [fewer than two clicks in every hundred emails](https://sysnet.ucsd.edu/~voelker/pubs/phishtrain-oakland25.pdf).
   A rule can be fixed in a minute, for everybody.
 - Fake business emails cost the victims who told the FBI
   [$3.05 billion in 2025](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf).

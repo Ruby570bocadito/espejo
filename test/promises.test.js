@@ -178,7 +178,7 @@ test('the code knows nobody’s address but the sources that it links to', () =>
   assert.ok(files.length > 90);
   const texts = files.map(({ parentPath, name }) => readFileSync(join(parentPath, name), 'utf8'));
   const hosts = new Set(texts.flatMap((text) => [...text.matchAll(/\b(?:https?|wss?):\/\/([\w.-]+)/g)].map(([, host]) => host)));
-  const sources = ['pages.nist.gov', 'retool.com', 'sec.okta.com', 'today.ucsd.edu', 'www.aha.org', 'www.cisa.gov', 'www.dfs.ny.gov', 'www.ic3.gov', 'www.sec.gov'];
+  const sources = ['pages.nist.gov', 'retool.com', 'sec.okta.com', 'sysnet.ucsd.edu', 'www.aha.org', 'www.cisa.gov', 'www.dfs.ny.gov', 'www.ic3.gov', 'www.sec.gov'];
   const names = ['www.w3.org', 'json.schemastore.org', 'nodejs.org']; // two formats, and where to get a newer Node
   assert.deepEqual([...hosts].filter((host) => !['localhost', '127.0.0.1'].includes(host)).sort(), [...sources, ...names].sort());
 });
