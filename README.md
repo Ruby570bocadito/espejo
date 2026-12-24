@@ -2,6 +2,8 @@
 
 **Write a rule. Then wipe the smile off its face.**
 
+**[Try it in your browser](https://tryespejo.vercel.app/)**
+
 "Never reset a password over the phone, unless it is urgent." Whoever rings only needs the second half of that sentence. Espejo
 (Spanish for *mirror*) finds loopholes like that one while you write. As long as the rule holds, your reflection only copies you. The moment
 there is a way round it, it stops copying, grins, and says what it would say to you: *"Hi. It's urgent."*
@@ -15,7 +17,8 @@ It is for whoever writes the rules that other people, or AI agents, have to foll
 
 ## Try it
 
-With Node 22.13 or newer there is nothing to install: `npm start`, and open http://localhost:4180.
+Open [tryespejo.vercel.app](https://tryespejo.vercel.app/): there is nothing to install and nobody to sign in as. To run your own, with Node 22.13 or newer: `npm start`,
+and open http://localhost:4180.
 
 1. **Finish this:** "Never deploy on a Friday, unless…" It says your own excuse back to you.
 2. **Ask whether it is just the word "urgent".** The same words in another sentence, and it has nothing to do.
