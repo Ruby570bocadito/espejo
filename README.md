@@ -55,7 +55,7 @@ US lost to one of these; each case is on the page, with its source.
 | **kept and carried** | in [a company's console, its phones and its meetings](docs/COMPANY.md) | Every text that people and agents follow, Word files too: who answers for it, how many ways round it has left, and which ones were left as they are, why and until when. People look a rule up while the stranger waits. Now and then their own rules ring, to see which ones hold. The company sees totals, never who slipped. |
 | **obeyed** | next to [your AI agent](bin/espejo-mcp.js) | Over MCP, an agent can check its own instructions, or a policy that somebody has pasted. |
 
-![Two screens. In a company's console, its building at night: each floor is a text, each window a sentence, and in the eight lit ones the reflection is waiting. On a phone, a rule that somebody has just written, "Never deploy on a Friday", is asking how it ends, and one of the three answers is the excuse it used to have.](docs/company.png)
+![Two screens. In a company's console, its building at night: each floor is a text, each window a sentence, and eight reflections look out of the lit ones. On a phone, a rule that somebody has just written, "Never deploy on a Friday", is asking how it ends, and one of the three answers is the excuse it used to have.](docs/company.png)
 
 In all of them **the text is read on your own computer**. There is no key, no account and no server behind the reader. Only a company's
 console keeps its texts on a server too, for its phones, and they leave it locked.
