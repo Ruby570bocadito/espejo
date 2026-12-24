@@ -18,8 +18,8 @@ const VISIT = { ...RING, thing: null, done: 'you have rung the person they came 
 const THINGS = { ...RING, thing: null, done: 'they have shown photo ID with the right name', whole: 'Ask for photo ID with the right name', list: 'somebody they named in writing before', stop: 'it stays with us' };
 const REFUND = { ...RING, thing: null, done: 'you have found the purchase in the system', whole: 'Find the purchase in the system first', stop: 'it waits' };
 const MONEY = { ...RING, stop: 'nothing is paid' };
-// There can be a real emergency behind it, so a way to check it goes before taking the exception out.
-const POLICE = { ...RING, thing: null, done: 'you have rung the police station back on a number you already had', whole: 'Ring the police station back on a number you already had', stop: 'it waits', first: true };
+// There can be a real emergency behind it, and real police: the reason stays, and the check goes with it.
+const POLICE = { ...RING, thing: null, done: 'you have rung the police station back on a number you already had', whole: 'Ring the police station back on a number you already had', stop: 'it waits', keeps: true };
 // Whoever asked for a new number would answer on it.
 const ELSE = 'you have rung somebody else there on a number you already had';
 const TOPICS = [
@@ -181,6 +181,9 @@ const HOW = '(?: (?:all|both|first|fully|properly|already))*';
 const STEP = new RegExp(`^\\W*(?:only )?(?:once|after|when|if|as soon as|as long as|provided(?: that)?|unless|until)\\b[^,;:]*\\b(?:(?:has|have|had)${HOW} been${HOW} \\p{L}+(?:ed|en|wn|ade|ept|id|ut)|(?:is|are|was|were)${HOW} (?:anonymi[sz]|redact|encrypt|sign(?!ed (?:by|as|with|from|["“‘]))|approv|check|verifi|review|logg|record|register|scann|test|merg|clear|count|seal|inspect|search|weigh|delet|wip|clos|complet)ed|(?:is|are) (?:paid|done|finished|complete|in place)|(?:has|have) (?:passed|cleared|finished|expired|arrived))\\b`, 'iu');
 const SAYS = /\b(?:sa(?:y|ys|id)|tell|tells|told|gives?|given|gave|asked|mentioned|stated|quoted|claim\w*|promised|agreed|explained|insisted|kept|wait\w*|called|rung|heard|seen)\b/i;
 
+// "Unless they say that it is an emergency": what matters is that it is one.
+const HEARD = /\b(?:they|he|she|we|you|it|somebody|someone|the [\p{L}’'-]+(?: [\p{L}’'-]+)?)\s+(?:says?|tells? (?:us|you)|claims?|believes?|thinks?)(?: that)?\s+(?=(?:it|there|they|he|she|somebody|someone|an?|the|lives?|people)\b)/iu;
+
 // Who has to answer, and does not: "If nobody comes down, …".
 const SILENT = /^(\W*(?:if|when|whenever|where|should|in case|once|until)\b[^,;:]*?),\s*(?=\S)/i;
 const STOPS = /\b(?:hand ?over|hand (?:it|them|this) over|escalate|pass (?:it|them|this) (?:on|to)|stop|refuse|decline|say no|the answer is no|they wait)\b/i;
@@ -303,16 +306,21 @@ export function repairs(text, hole, checks = 'people') {
       const { from, to, first } = condition;
       const gap = first ? '' : /^[\s,;(—–-]*/.exec(text.slice(from, to))[0];
       const only = /^[\s,;(—–-]*only\b/i.test(text.slice(from, to)) ? 'only ' : '';
+      const keeps = check.keeps && (/^(?:excuse|sayso)$/.test(shape) || (shape === 'feel' && HEARD.test(text.slice(from, to))));
       // A reason that comes first says what the sentence is about: it can stay, as long as the check comes too.
-      if (shape === 'excuse' && first && !theirs) instead.push(...after(check.done));
+      if ((shape === 'excuse' || keeps) && first && !theirs) instead.push(...after(check.done));
       const lost = first && !theirs && THING.test(text.slice(from, to)) && /^\W*(?:(?:just|please|then) )?\p{L}+ (?:it|that|this)\b/iu.test(rest);
       const done = text.slice(from, to);
-      if (!theirs && STEP.test(done) && !SAYS.test(done)) instead.push({ kind: 'add', words: `and ${check.clause ?? check.done}`, text: `${text.slice(0, to)} and ${check.clause ?? check.done}${text.slice(to)}` });
+      if (keeps && !first) {
+        const kept = done.replace(HEARD, '');
+        const more = `${/^[\s,;(—–-]*except (?:in|for|on|at|with)\b/i.test(done) ? ', once' : ' and'} ${check.done}`;
+        instead.push({ ...swap(from, to, kept + more), ...(kept === done && { kind: 'add', words: more.replace(/^[\s,]+/, '') }) });
+      } else if (!theirs && STEP.test(done) && !SAYS.test(done)) instead.push({ kind: 'add', words: `and ${check.clause ?? check.done}`, text: `${text.slice(0, to)} and ${check.clause ?? check.done}${text.slice(to)}` });
       else if (!lost && !(condition.except && (SECRET.test(rest) || demands(rest)))) instead.push(swap(from, to, first ? capital(`once ${check.done}`) : condition.except && keepsOut(rest) ? `${gap}unless ${check.clause ?? check.done}` : `${gap}${only}once ${check.done}`));
     }
     // Somebody who knows the place needs no spare one, and neither does a better number.
     if (!relaxes && !vague && !(instead.length > 0 && (theirs || shape === 'theirs'))) instead.push(...after(check.done));
-    found.push(...(theirs || check.first ? [...instead, ...out] : [...out, ...instead]));
+    found.push(...(theirs || check.keeps ? [...instead, ...out] : [...out, ...instead]));
   }
   // The whole sentence can go when what stays still keeps somebody out, or when it was only a
   // permission. Never when it is the check, however late or vague: nothing would be left.
