@@ -176,11 +176,13 @@ test('the code knows nobody’s address but the sources that it links to', () =>
   const files = ['public', 'server', 'bin', 'extension'].flatMap((folder) => readdirSync(at(folder), { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile() && /\.(?:js|html|json|webmanifest)$/.test(entry.name) && !/[\\/]extension[\\/]build/.test(entry.parentPath));
   assert.ok(files.length > 90);
-  const texts = files.map(({ parentPath, name }) => readFileSync(join(parentPath, name), 'utf8'));
+  // Its own code can be linked once it is published, and so can its own address, for the picture that goes with a link.
+  const texts = files.map(({ parentPath, name }) => readFileSync(join(parentPath, name), 'utf8').replace(/https:\/\/github\.com\/[\w-]+\/espejo"/g, ''));
+  const [, own] = /<meta property="og:url" content="https:\/\/([\w.-]+)\/">/.exec(readFileSync(join(at('public'), 'index.html'), 'utf8')) ?? [];
   const hosts = new Set(texts.flatMap((text) => [...text.matchAll(/\b(?:https?|wss?):\/\/([\w.-]+)/g)].map(([, host]) => host)));
   const sources = ['pages.nist.gov', 'retool.com', 'sec.okta.com', 'sysnet.ucsd.edu', 'www.aha.org', 'www.aljazeera.com', 'www.cisa.gov', 'www.dfs.ny.gov', 'www.ic3.gov', 'www.sec.gov'];
   const names = ['www.w3.org', 'json.schemastore.org', 'nodejs.org']; // two formats, and where to get a newer Node
-  assert.deepEqual([...hosts].filter((host) => !['localhost', '127.0.0.1'].includes(host)).sort(), [...sources, ...names].sort());
+  assert.deepEqual([...hosts].filter((host) => !['localhost', '127.0.0.1', own].includes(host)).sort(), [...sources, ...names].sort());
 });
 
 test('no key is written anywhere in the project, and none is asked for', () => {
