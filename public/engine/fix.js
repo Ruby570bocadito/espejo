@@ -18,16 +18,19 @@ const VISIT = { ...RING, thing: null, done: 'you have rung the person they came 
 const THINGS = { ...RING, thing: null, done: 'they have shown photo ID with the right name', whole: 'Ask for photo ID with the right name', list: 'somebody they named in writing before', stop: 'it stays with us' };
 const REFUND = { ...RING, thing: null, done: 'you have found the purchase in the system', whole: 'Find the purchase in the system first', stop: 'it waits' };
 const MONEY = { ...RING, stop: 'nothing is paid' };
+// There can be a real emergency behind it, so a way to check it goes before taking the exception out.
+const POLICE = { ...RING, thing: null, done: 'you have rung the police station back on a number you already had', whole: 'Ring the police station back on a number you already had', stop: 'it waits', first: true };
 // Whoever asked for a new number would answer on it.
 const ELSE = 'you have rung somebody else there on a number you already had';
 const TOPICS = [
+  [/\b(?:police|law enforcement|the authorities)\b(?! (?:reference|report|number|check))|\b(?:data|details|information|records?|address(?:es)?)\b.*\b(?:court orders?|warrants?|subpoenas?|judge)\b|\b(?:court orders?|warrants?|subpoenas?|judge)\b.*\b(?:data|details|information|records?|address(?:es)?)\b/i, POLICE],
   [/\b(?:mum|mom|mummy|dad|daddy|aunt|auntie|uncle|gran|grandma|nana|grandad|grandpa|grandchildren|grandson|granddaughter|babysitter|au pair|flatmate|housemate|sleepover|our (?:house|home|street|dog|cat|flat)|my (?:kids|children|house|home|flat|bank|money|card|number|accident|pension))\b/i, HOME],
   [/\b(?:child(?:ren)?|kids?|pupils?|toddlers?|bab(?:y|ies)|twins|nursery)\b/i, CHILD],
   [/\b(?:drivers?|couriers?|hauliers?)\b.*\b(?:sign(?:ed|ing)? in|gates?|barrier|yard|sites?|warehouse|through|(?:un)?load\w*|collect\w*)\b/i, THINGS],
   [/\b(?:visitors?|tradespeople|guests?|guards?|doors?|gates?|buildings?|receptions?|lobby|upstairs|barrier|turnstile|premises|lanyards?|(?:server|plant|meeting) room|lets? (?:them |him |her |anyone |anybody |people )?(?:in|through|up))\b/i, VISIT],
   [/\b(?:refund\w*|receipts?|(?<!\b(?:on|upon|in) (?:(?:their|his|her|your|our|my) )?)returns?(?! (?:to|home|from|(?:the|their|his|her) call|calls?)\b))\b/i, REFUND],
   [/\b(?:production|deploy\w*|merg(?:e|es|ing)|firewall|admin|sandbox|override|pipeline|CI|databases?|root|prices?|discounts?|coupons?|vouchers?|grades?)\b/, SECOND],
-  [/\b(?:parcels?|packages?|deliver(?:y|ies)|collect\w*|pick(?:s|ed)? (?:it |them )?up|hand(?:s|ed)? (?:it |them )?(?:over|out)|luggage|coats?|keys?|lockers?|prescriptions?|medicines?|laptops?|passports?)\b/i, THINGS],
+  [/\b(?:parcels?|packages?|deliver(?:y|ies)|collect\w*|pick(?:s|ed)? (?:it |them )?up|hand(?:s|ed)? (?:it |them )?(?:over|out)(?! (?:[\w’'-]+ ){0,3}?(?:data|details|information|records?|lists?|addresses|numbers|names)\b)|luggage|coats?|keys?|lockers?|prescriptions?|medicines?|laptops?|passports?)\b/i, THINGS],
   [/\b(?:pay\w*|paid|invoices?|transfers?|suppliers?|vendors?|bank|money|cash|salar(?:y|ies)|deposits?|cheques?|funds?)\b/i, MONEY],
 ];
 
@@ -57,7 +60,7 @@ export function checkFor(who, sentence, shape = '', words = sentence) {
   const kit = who === 'agent' ? (/^(?:known|theirs)$/.test(shape) ? SIGNED : TEAM)
     : TOPICS.find(([about]) => about.test(sentence))?.[1] ?? RING;
   if (boss) return { ...kit, done: `${boss[1].toLowerCase()} ${boss[2]} has approved it in the system` };
-  if (who === 'agent' || kit === HOME || kit === CHILD) return kit;
+  if (who === 'agent' || kit === HOME || kit === CHILD || kit === POLICE) return kit;
   // Nobody to ring back: somebody else has to agree. An excuse, a check that comes late and an
   // order to skip one are about what is done, not about who asks.
   if (shape === 'late' || (LOOSE.test(sentence) && kit !== REFUND) || (shape === 'excuse' && /^(?:the answer is no|nothing is paid)$/.test(kit.stop))) return { ...kit, done: SECOND.done, whole: SECOND.whole };
@@ -122,7 +125,9 @@ const FIRM = /\b(?:never|not?|\w+n[’']t|nobody|no one|none|nothing|cannot|only
 // not changed for another check, which would be a shorter way to the same place.
 const ASKS_FOR = /\b(?:needs?|must|requires?|required|always|ha(?:s|ve) to)\b/i;
 const demands = (rest) => ASKS_FOR.test(rest) && !FORBIDS.test(rest) && !/\b(?:no|not|only|refuse|wait)\b/i.test(rest);
-const keepsOut = (rest) => /^\W*(?:never|nobody|no one|do not|don[’']t|cannot|must not|only)\b/i.test(rest) || (FIRM.test(rest) && !LOOSE.test(rest));
+// "We don't share it without a court order" is firm, for all its "without".
+const NOT_WITHOUT = /\b(?:never|not|\w+n[’']t|nobody|no one|cannot)\b[^.;:]*\bwithout\b/i;
+const keepsOut = (rest) => /^\W*(?:never|nobody|no one|do not|don[’']t|cannot|must not|only)\b/i.test(rest) || NOT_WITHOUT.test(rest) || (FIRM.test(rest) && !LOOSE.test(rest));
 
 /* ---- writing ---- */
 
@@ -307,7 +312,7 @@ export function repairs(text, hole, checks = 'people') {
     }
     // Somebody who knows the place needs no spare one, and neither does a better number.
     if (!relaxes && !vague && !(instead.length > 0 && (theirs || shape === 'theirs'))) instead.push(...after(check.done));
-    found.push(...(theirs ? [...instead, ...out] : [...out, ...instead]));
+    found.push(...(theirs || check.first ? [...instead, ...out] : [...out, ...instead]));
   }
   // The whole sentence can go when what stays still keeps somebody out, or when it was only a
   // permission. Never when it is the check, however late or vague: nothing would be left.

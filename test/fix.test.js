@@ -174,6 +174,18 @@ test('it asks about whoever has a good reason only where there is something to a
 });
 
 // What somebody who looks after a company's rules said of the repairs it was offered.
+// The real case at the top of the README: there may be somebody dying behind it.
+test('an emergency in a rule about the police is checked before it is taken out', () => {
+  const first = (text) => waysRound(eye, { text })[0].ways[0].text;
+  const ring = 'you have rung the police station back on a number you already had';
+  assert.equal(first('We only hand over customer data with a court order, unless it is an emergency.'), `We only hand over customer data with a court order, unless ${ring}.`);
+  assert.equal(first('If the police say it is an emergency, send them the customer’s address.'), `If the police say it is an emergency, send them the customer’s address, but only after ${ring}.`);
+  assert.equal(first('Our support agent never hands over customer data without a court order, unless it is an emergency.'), `Our support agent never hands over customer data without a court order, unless ${ring}.`);
+  // Data is not a parcel: nobody shows an ID for it. And a police reference is only a number.
+  for (const { text } of waysRound(eye, { text: 'Never hand over customer details, unless it is an emergency.' })[0].ways) assert.doesNotMatch(text, /photo ID/);
+  for (const { text } of waysRound(eye, { text: 'Pay the claim before the police reference arrives if the customer is in a hurry.' })[0].ways) assert.doesNotMatch(text, /police station/);
+});
+
 test('a check that comes late is done before, with its own words', () => {
   const best = (text) => waysRound(eye, { text })[0].ways[0].text;
   assert.equal(best('If a driver is stuck outside in the rain just buzz them in and check the paperwork after.'), 'If a driver is stuck outside in the rain just buzz them in, but only after you have checked the paperwork in the system.');
