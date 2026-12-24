@@ -5,10 +5,29 @@ import { make, still, wait } from './dom.js';
 
 const SIZES = [1, 0.86, 0.74, 0.63, 0.53, 0.44, 0.36, 0.3, 0.25];
 const LEAST = 17; // pixels: smaller than this and the sheet scrolls instead
+const phone = matchMedia('(max-width: 899px) and (pointer: coarse)');
+
+// Safari on some phones keeps a few pixels inside a textarea that no style takes away, and then its
+// lines break where the ink's do not. How many there are is seen with two words that only just fit.
+function inset(page) {
+  const [words, probe] = [make('span', 'probe', 'mm mm'), make('textarea', 'probe')];
+  probe.value = 'mm mm';
+  page.append(words, probe);
+  const [{ width }, line] = [words.getBoundingClientRect(), words.scrollHeight];
+  let spare = 1;
+  for (; spare < 24; spare += 1) {
+    probe.style.width = `${width + spare}px`;
+    if (probe.scrollHeight < line * 1.5) break;
+  }
+  words.remove();
+  probe.remove();
+  return spare < 24 ? Math.floor(spare / 2) : 0;
+}
 
 export function createWriter(sheet, { change }) {
   const box = sheet.querySelector('textarea');
   const ink = sheet.querySelector('.ink');
+  sheet.style.setProperty('--inset', `${inset(ink.parentElement)}px`);
   let marks = [];
   let drawn = new Map();
   let writing = 0; // goes up with every change made by code, so that a new one stops the old
@@ -60,13 +79,24 @@ export function createWriter(sheet, { change }) {
     was = box.value.length;
   }
 
+  // A mark makes its words a hair wider. Where that sends one to the next line, what you see and
+  // what you write no longer agree.
+  function agree() {
+    if (!marks.length) return true;
+    const high = ink.offsetHeight;
+    ink.classList.add('bare');
+    const bare = ink.offsetHeight;
+    ink.classList.remove('bare');
+    return high === bare;
+  }
+
   // As large as it fits.
   function fit() {
     const most = parseFloat(getComputedStyle(sheet).getPropertyValue('--most')) || 60;
     const size = SIZES.map((part) => part * most).find((pixels) => {
       if (pixels < LEAST) return true;
       sheet.style.setProperty('--size', `${pixels}px`);
-      return ink.offsetHeight <= sheet.clientHeight;
+      return ink.offsetHeight <= sheet.clientHeight && agree();
     });
     const small = size === undefined || size < LEAST;
     sheet.style.setProperty('--size', `${small ? LEAST : size}px`);
@@ -104,13 +134,28 @@ export function createWriter(sheet, { change }) {
   });
   new ResizeObserver(() => fit()).observe(sheet);
 
+  // The keyboard takes half of a phone. Most of them make the page smaller, but Safari leaves that half
+  // underneath, with the face that answers in it. So what counts is the height that can still be seen.
+  const bench = sheet.closest('.bench');
+  function keyboard() {
+    const high = visualViewport.height * visualViewport.scale; // the same if somebody has zoomed in
+    const up = phone.matches && high < 520 && document.activeElement === box;
+    bench.style.setProperty('--seen', `${high}px`);
+    bench.classList.toggle('typing', up);
+    if (up) scrollTo(0, 0);
+  }
+  if (bench) {
+    visualViewport.addEventListener('resize', keyboard);
+    for (const event of ['focus', 'blur']) box.addEventListener(event, keyboard);
+  }
+
   const writer = {
     box,
     get text() { return box.value; },
     get caret() { return document.activeElement === box ? box.selectionEnd : box.value.length; },
     placeOf,
     fit,
-    mark(list) { marks = [...list].sort((a, b) => a.from - b.from); was = box.value.length; draw(box.value, sheet.classList.contains('alone') ? box.value.length : null); },
+    mark(list) { marks = [...list].sort((a, b) => a.from - b.from); was = box.value.length; draw(box.value, sheet.classList.contains('alone') ? box.value.length : null); fit(); },
     set(text) { writing += 1; box.value = text; marks = []; draw(text, sheet.classList.contains('alone') ? text.length : null); fit(); },
     stop() { writing += 1; },
     // Turns what is written into another text in front of you: rubs out what changes, writes what is new.

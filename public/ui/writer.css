@@ -2,16 +2,18 @@
 
 .page { position: relative; display: grid; }
 .page > * { grid-area: 1 / 1; min-width: 0; margin: 0; padding: 0; border: 0; font: 800 1em/1.13 Geologica, "Segoe UI", system-ui, sans-serif; font-variation-settings: "SHRP" 0; letter-spacing: -0.034em; white-space: pre-wrap; overflow-wrap: break-word; }
-.page textarea { width: 100%; min-height: 1.13em; background: none; color: transparent; caret-color: var(--ink); overflow: hidden; resize: none; }
+.page textarea { width: calc(100% + 2 * var(--inset, 0px)); min-height: 1.13em; margin: 0 calc(-1 * var(--inset, 0px)); background: none; color: transparent; caret-color: var(--ink); overflow: hidden; resize: none; }
 .page textarea:focus-visible { outline: none; }
 .sheet:focus-within::after { content: ""; position: absolute; }
 .page textarea::selection { background: #0c2b2633; color: transparent; }
 .page textarea::placeholder { color: #45655e; opacity: 1; }
 .ink { isolation: isolate; pointer-events: none; }
+.page > .probe { position: absolute; visibility: hidden; width: auto; min-height: 0; height: 0; margin: 0; }
 .ink .asks { visibility: hidden; }
 
 /* under the letters of the line above, or it would cut the tail of a p */
 .ink mark { position: relative; z-index: -1; margin: 0 -0.05em; padding: 0 0.05em; border-radius: 0.1em; background: linear-gradient(var(--light), var(--light)) 0 0 / 0% 100% no-repeat; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; transition: background-size 380ms linear, opacity 200ms; }
+.ink.bare mark { margin: 0; padding: 0; }
 .ink mark.lit { background-size: 100% 100%; }
 .ink mark.near { background: linear-gradient(var(--light), var(--light)) 0 100% / 0% 0.09em no-repeat; }
 .ink mark.near.lit { background-size: 100% 0.09em; }

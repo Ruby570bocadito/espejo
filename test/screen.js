@@ -49,7 +49,7 @@ export async function openPage(script, address = '', server = () => { throw new 
     document: { documentElement: new Piece('html'), scrollingElement: new Piece('html'), getElementById: $, querySelector: $, querySelectorAll: (what) => [$(what)], createElement: (tag) => new Piece(tag), createElementNS: (_, tag) => new Piece(tag), createTreeWalker: () => ({ nextNode() {} }), addEventListener() {} },
     matchMedia: () => ({ matches: true, addEventListener() {} }), // less motion: nobody waits for any
     getComputedStyle: () => ({ getPropertyValue() {} }), NodeFilter: {}, ResizeObserver: Watch, IntersectionObserver: Watch,
-    requestAnimationFrame() {}, addEventListener() {}, scrollTo() {}, WebSocket: undefined, EventSource: undefined,
+    requestAnimationFrame() {}, addEventListener() {}, scrollTo() {}, visualViewport: { height: 800, scale: 1, addEventListener() {} }, WebSocket: undefined, EventSource: undefined,
     async fetch(url, options = {}) {
       const path = new URL(url, location).href.replace(root.href, '').replace(HOME, '');
       sent.push({ method: options.method ?? 'GET', path, body: options.body });

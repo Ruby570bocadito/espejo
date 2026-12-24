@@ -162,7 +162,7 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
 @media (max-width: 899px) {
   :root { --huge: min(8.4vw, 5.2svh); }
   /* one screen, and taller only if what you can do does not fit in it */
-  .bench { --below: max(36dvh, 210px); grid-template: minmax(min-content, 1fr) var(--below) / minmax(0, 1fr); height: auto; min-height: 100dvh; }
+  .bench { --vh: 1svh; --below: max(36dvh, 210px); grid-template: minmax(min-content, 1fr) var(--below) / minmax(0, 1fr); height: auto; min-height: 100dvh; }
   .bench .day { grid-template-rows: auto auto auto minmax(116px, 1fr) auto; padding: 8px 20px 0; }
   .sheet { contain: size; }
   .bench .day .who { display: none; }
@@ -177,7 +177,7 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
   .quiet .plain { font-size: 0.9rem; }
   .bench .night { --who-high: 34vw; padding: 0 20px; }
   .bench .night .bar { position: absolute; z-index: 3; right: 20px; bottom: 2px; display: none; }
-  .bench .night .who { right: 0; left: auto; width: min(52%, 30svh); transform-origin: 100% 100%; }
+  .bench .night .who { right: 0; left: auto; width: min(52%, 30 * var(--vh)); transform-origin: 100% 100%; }
   .bench .night .who::after { right: 100%; left: auto; width: 100vw; }
   .bench.smiling .night .who { transform: scale(1.18); }
   .bench::before { inset: auto 0 var(--below); width: auto; height: 5px; margin-bottom: -5px; transform: scaleY(0); }
@@ -186,7 +186,7 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
   .wash { display: none; }
   .all .wash { display: grid; top: 14px; padding: 0 10px; }
   .all .line { margin-top: 74px; }
-  .line { width: 56%; margin-top: 18px; font-size: min(6.9vw, 4.6svh); }
+  .line { width: 56%; margin-top: 18px; font-size: min(6.9vw, 4.6 * var(--vh)); }
   .then, .help .why { display: none; }
   .help .next { display: block; }
   .more { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 4px 20px; background: var(--night-2); }
@@ -198,11 +198,11 @@ s::after { content: ""; position: absolute; top: 52%; right: -0.08em; left: -0.0
   .faces { margin: 0 -4px; }
   .more a { font-size: 0.875rem; }
 }
-/* with the keyboard up there is only room for the rule and the face */
-@media (max-width: 899px) and (max-height: 520px) and (pointer: coarse) {
-  .bench:has(textarea:focus) { --below: 44%; height: 100dvh; min-height: 0; grid-template-rows: minmax(0, 1fr) var(--below); }
-  .bench:has(textarea:focus) .day { grid-template-rows: auto minmax(0, 1fr); }
-  .bench:has(textarea:focus) :is(.bar, h1, .help) { display: none; }
+/* with the keyboard up there is only room for the rule and the face: `keyboard` in writer.js says how much */
+@media (max-width: 899px) {
+  section.bench.typing { --vh: calc(var(--seen) / 100); --below: 44%; height: var(--seen); min-height: 0; grid-template-rows: minmax(0, 1fr) var(--below); }
+  section.bench.typing .day { grid-template-rows: auto minmax(0, 1fr); }
+  section.bench.typing :is(.bar, h1, .help) { display: none; }
 }
 
 /* ---- what you write, what it hears ---- */

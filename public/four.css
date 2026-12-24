@@ -54,7 +54,7 @@
 .help .score { font-size: var(--say); font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; }
 
 @media (max-width: 899px) {
-  .glass { --high: calc(min(52cqw, 30svh) * 1.1429); --left-of: calc(100cqw - var(--high) * 0.4375); }
+  .glass { --high: calc(min(52cqw, 30 * var(--vh)) * 1.1429); --left-of: calc(100cqw - var(--high) * 0.4375); }
   .bench [data-pieces="1"] .shard .who { transform: translate(calc(var(--high) * -0.0788), calc(var(--high) * -0.1087)) scale(1.18); }
   .bench.four::before { transform: scaleY(var(--open, 0)); }
   .bench.four::after { transform: scaleY(0.3); }
@@ -73,7 +73,7 @@
   .says:nth-child(4) { top: 54cqh; left: 52cqw; width: 20cqw; }
   [data-pieces="2"] .says { width: 42cqw; }
   .says.much:nth-child(n + 3) { top: auto; bottom: 8px; }
-  :is([data-pieces="0"], [data-pieces="1"]) .says:nth-child(1) { top: 18px; left: 20px; width: 56cqw; font-size: min(6.9vw, 4.6svh); }
+  :is([data-pieces="0"], [data-pieces="1"]) .says:nth-child(1) { top: 18px; left: 20px; width: 56cqw; font-size: min(6.9vw, 4.6 * var(--vh)); }
   .help .score { font-size: clamp(1.1875rem, 5.9vw, 1.75rem); }
   .bench.four .sheet { margin-top: 8px; }
 }
@@ -81,7 +81,9 @@
   :is([data-pieces="3"], [data-pieces="4"]) .shard:nth-child(3) { --x: 36; --big: 0.7; }
   .says:nth-child(3) { left: 10px; }
 }
-/* with the keyboard up */
+/* with the keyboard up, or lying down */
 @media (max-width: 899px) and (max-height: 520px) { .says { font-size: 0.8125rem; } .says.much { font-size: 0.6875rem; } }
+.typing .says { font-size: 0.8125rem; }
+.typing .says.much { font-size: 0.6875rem; }
 /* a small phone: the four of them are what there is to see */
 @media (max-width: 899px) and (max-height: 739px) { .bench.four h1 { height: 0; margin: 0; overflow: hidden; } }
