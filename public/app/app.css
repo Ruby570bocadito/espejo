@@ -90,7 +90,7 @@ body { min-height: 100%; background: var(--night); overscroll-behavior: none; }
 
 /* ---- it rings ---- */
 /* The two bursts of the ring: 380 ms each, at 0 and at 560 ms of every three seconds. */
-@keyframes shake { 0%, 12.7%, 18.7%, 31.4%, 100% { rotate: 0deg; } 2%, 6%, 10%, 20.7%, 24.7%, 28.7% { rotate: 7deg; } 4%, 8%, 22.7%, 26.7% { rotate: -7deg; } }
+@keyframes shake { 0%, 12.7%, 18.7%, 31.4%, 100% { transform: none; } 2%, 6%, 10%, 20.7%, 24.7%, 28.7% { transform: rotate(7deg); } 4%, 8%, 22.7%, 26.7% { transform: rotate(-7deg); } }
 .app[data-screen="ring"] { --tall: clamp(190px, 52dvh, 520px); }
 .app[data-screen="ring"] .face .phone { animation: shake 3s linear infinite; }
 .app[data-screen="ring"] .voice { text-align: center; }
