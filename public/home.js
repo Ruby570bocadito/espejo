@@ -545,6 +545,12 @@ function offerTheWords() {
   if (fresh && free && !touch.matches && at > 2 && at < CASES.length && !rules[at].three) byHand();
 }
 
+// A caret blinks on the sheet, so whoever just starts to type is writing there.
+addEventListener('keydown', ({ key, ctrlKey, metaKey, altKey }) => {
+  if (key.length !== 1 || key === ' ' || ctrlKey || metaKey || altKey || document.activeElement !== document.body) return;
+  if (bench.getBoundingClientRect().bottom > innerHeight / 2) writer.box.focus({ preventScroll: true });
+});
+
 // These buttons stay while somebody goes on writing, so what one of them does is worked out on
 // what is written now, and not on what it was when it came up.
 function repair(text, index) {
@@ -811,7 +817,9 @@ async function open(index, { slowly = false } = {}) {
       seen = now;
     },
   });
-  if (done && at === index) look();
+  if (!done || at !== index) return;
+  look();
+  if (!slowly) setTimeout(toBoth); // once what can be done about it is there
 }
 
 
