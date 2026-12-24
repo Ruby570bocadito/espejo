@@ -28,6 +28,7 @@ function measure() {
 export function createWriter(sheet, { change }) {
   const box = sheet.querySelector('textarea');
   const ink = sheet.querySelector('.ink');
+  sheet.setAttribute('translate', 'no'); // the ink lies on the letters you type, and in another language it would not
   inset ??= measure();
   sheet.style.setProperty('--inset', `${inset}px`);
   let marks = [];

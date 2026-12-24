@@ -18,7 +18,7 @@
   <main>
     <section class="bench room" id="bench" aria-label="All together, on one screen">
       <div class="day">
-        <div class="bar"><p class="brand">Espejo</p><p class="count" id="count"></p></div>
+        <div class="bar"><p class="brand" translate="no">Espejo</p><p class="count" id="count"></p></div>
         <h1 id="title"></h1>
         <label class="where" id="where" for="rule"></label>
         <div class="sheet" id="sheet" hidden>
@@ -28,7 +28,10 @@
             <ol class="numbers" id="numbers"></ol>
           </div>
         </div>
-        <div class="join" id="join"></div>
+        <div class="join" id="join">
+          <p class="wait">One moment. We are getting the room ready.</p>
+          <noscript><p>This page needs JavaScript. All of it comes from this site, and none from anybody else.</p></noscript>
+        </div>
         <div class="help" id="help" aria-live="polite" tabindex="-1"></div>
         <div class="who" id="dani"></div>
       </div>
