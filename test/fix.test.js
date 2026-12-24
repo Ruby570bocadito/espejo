@@ -204,6 +204,14 @@ test('a repair does not rest on the story of whoever is asking', () => {
   assert.match(offered('regular drivers dont need to sign in, we know them')[0], /shown photo ID/);
 });
 
+test('a sentence that only says how things are gets no check: nobody does anything there', () => {
+  for (const text of ['Cleaning staff know where the spare key is.', 'Delivery drivers know the code.', 'Regular customers have an account with us.', 'The code for the back door is on a note by the phone.']) {
+    for (const { ways } of waysRound(eye, { text })) assert.ok(ways.every(({ text: better }) => !better.includes('only after')), text);
+  }
+  // Here somebody opens, so there is a moment to check.
+  assert.match(waysRound(eye, { text: 'If they know the code, let them in.' })[0].ways[0].text, /shown|rung|agreed|app/);
+});
+
 test('what only says for how long gets no check', () => {
   for (const { ways } of waysRound(eye, { text: 'Visitors may use it for as long as they are on site.' })) assert.deepEqual(ways, []);
 });

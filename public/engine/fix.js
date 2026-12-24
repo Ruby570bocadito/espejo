@@ -180,6 +180,10 @@ const SAYS = /\b(?:sa(?:y|ys|id)|tell|tells|told|gives?|given|gave|asked|mention
 const SILENT = /^(\W*(?:if|when|whenever|where|should|in case|once|until)\b[^,;:]*?),\s*(?=\S)/i;
 const STOPS = /\b(?:hand ?over|hand (?:it|them|this) over|escalate|pass (?:it|them|this) (?:on|to)|stop|refuse|decline|say no|the answer is no|they wait)\b/i;
 const VAGUE = /\b(?:verif|confirm|authenticat|validat|establish|check|satisf|approv|authori[sz]|make sure)\w*\b/i;
+// "Cleaning staff know where the key is" says how things are: nobody does anything, so there is no moment to check them.
+const MOVES = /\b(?:can|could|may|might|must|should|will|shall|let|lets|allow|allowed|give|gives|open|opens|share|send|ask|tell|call|ring|help|trust|if|when|unless|once|whoever|who|that|which|without|enough|fine|okay|ok)\b/i;
+const IS = /\b(?:(?<!\bto )knows?|(?:have|has) (?:an? |the |their |our |its )?(?:own )?(?:keys?|codes?|accounts?|passwords?|badges?)|(?:keys?|codes?|passwords?|pins?)\b[^,;:]{0,40}? (?:is|are) (?:written |kept |taped )?(?:on|in|under|behind|inside|next to))\b/i;
+const TELLS_A_FACT = (line) => IS.test(line) && !MOVES.test(line) && !/[,;:]/.test(line);
 const CALLS = /\b(?:call|ring|phone|text|message)(?:s|ing)? (?:them|him|her|back|it|that|the)\b/i;
 const JUDGE = /^(?:see|have|use|trust|go|judge|decide|be|follow|take|think|listen|look|ask yourself|rely)\b/i;
 
@@ -206,7 +210,7 @@ export function repairs(text, hole, checks = 'people') {
   const after = (done) => {
     const end = sentence.from + /[.!…]*["”’)]*$/.exec(line).index;
     // "Never …, but only after …" would open what was closed.
-    if (/[:?]["”’)]*$/.test(line) || /\bonly (?:after|once)\b/i.test(line) || FORBIDS.test(line)) return [];
+    if (/[:?]["”’)]*$/.test(line) || /\bonly (?:after|once)\b/i.test(line) || FORBIDS.test(line) || TELLS_A_FACT(line)) return [];
     if (/^you have rung/.test(done) && CALLS.test(line)) return [];
     // It has a check already, for later: that one comes first, and nothing has to be added.
     const tail = TAIL.exec(text.slice(sentence.from, end));
