@@ -1,6 +1,5 @@
-// The whole of Espejo in one process: the pages in public/ and the company side, with
-// its one file of data. The security headers are the same ones the
-// static copy sends; they are read from vercel.json.
+// The whole of Espejo in one process: the pages in public/ and the company side, with its one
+// file of data. The security headers are the ones that the static copy sends, read from vercel.json.
 //
 //   node server/index.js             http://localhost:4180, data in ./data/espejo.db
 //   PORT, HOST, DATA_DIR             where it listens and where it keeps its file
