@@ -128,7 +128,8 @@ but we wrote those sentences, and four of them make the whole difference: [witho
 
 ## What it is not
 
-- **It misses things.** The table says how often. No smile means that it found nothing, not that there is nothing.
+- **It misses things.** The table says how often. It sees an emergency like the one in that law when somebody writes it in one plain line, and
+  finds nothing in the long sentence of the law itself. No smile means that it found nothing, not that there is nothing.
 - **It reads how a rule is written, not what two of them do together.** "Ring suppliers on the number in our records." "Suppliers can change
   that number online." Each one is fine, and together they open. The last round of a meeting is a pair like that, and the screen says that the
   AI walked right past it.
