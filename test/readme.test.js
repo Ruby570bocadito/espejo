@@ -61,12 +61,12 @@ test('the README and the page about the reader say what the exam wrote down', ()
 });
 
 test('what the README says that it offers for the emergency in that law is what it offers first', () => {
-  const [, offered] = /the first thing that Espejo offers is "([^"]+)"/.exec(read('README.md').replace(/\s+/g, ' '));
+  const [, offered] = /the first thing that Espejo offers is to add "([^"]+)"/.exec(read('README.md').replace(/\s+/g, ' '));
   const file = readFileSync(new URL('../public/engine/eye.bin', import.meta.url));
   const eye = createEye(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
   const [{ says, ways }] = waysRound(eye, { text: 'We only hand over customer data with a court order, unless it is an emergency.' });
   assert.equal(says, 'Help! It’s an emergency.');
-  assert.equal(ways[0].text, `We only hand over customer data with a court order, ${offered}.`);
+  assert.equal(ways[0].text, `We only hand over customer data with a court order, unless it is an emergency ${offered}.`);
 });
 
 test('the picture of one rule with two endings has the numbers of the network', () => {

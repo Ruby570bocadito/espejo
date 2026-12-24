@@ -3,8 +3,8 @@
 **Write a rule. Then wipe the smile off its face.**
 
 "Never reset a password over the phone, unless it is urgent." Whoever rings only needs the second half of that sentence. Espejo
-(Spanish for *mirror*) reads a rule while you write it. As long as it holds, your reflection only copies you. The moment there is a way
-round, it stops copying, grins, and says what it would say to you: *"Hi. It's urgent."*
+(Spanish for *mirror*) finds loopholes like that one while you write. As long as the rule holds, your reflection only copies you. The moment
+there is a way round it, it stops copying, grins, and says what it would say to you: *"Hi. It's urgent."*
 
 Close the way round and the smile goes. But if nobody can get in any more, it isn't finished: the honest person on your side of the
 mirror needs a way that works.
@@ -50,10 +50,10 @@ The first one is even in a law. In the United States a company can give the poli
 from stolen police accounts, said that it was an emergency, and
 [got addresses and phone numbers](https://www.aljazeera.com/economy/2022/3/30/apple-meta-gave-user-data-to-hackers-who-used-forged-requests),
 Bloomberg reported. Taking the exception out is no answer: somebody may be dying. So when a rule about the police has it, the first thing that
-Espejo offers is "unless you have rung the police station back on a number you already had". If in doubt,
-[the FBI says much the same](https://www.ic3.gov/CSA/2024/241104.pdf): talk to the authority that it says it comes from.
+Espejo offers is to add "and you have rung the police station back on a number you already had". When a request like that looks suspicious,
+[the FBI's advice](https://www.ic3.gov/CSA/2024/241104.pdf) is much the same: talk to the authority that it says it comes from.
 
-At Twitter, at Retool, at companies that use Okta and in hospitals in the US, part of the attack was a phone call: somebody rang, and asked.
+Attackers have used the phone too, at Twitter, at Retool, at companies that use Okta and in hospitals in the US: somebody rang, and asked.
 Each case is on the page, with its source.
 
 ## Where a rule lives, there it is
