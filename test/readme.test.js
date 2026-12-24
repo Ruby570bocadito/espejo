@@ -6,6 +6,7 @@ import { waysIn } from '../public/engine/graph.js';
 import { cutPage, fewest, mergeReadings, stateOf } from '../public/engine/page.js';
 import { wayRound } from '../public/engine/sure.js';
 import { TWIN } from '../public/rules.js';
+import { waysRound } from '../public/engine/ways.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const works = read('docs/ARCHITECTURE.md').replace(/\s+/g, ' ');
@@ -45,7 +46,7 @@ test('the README and the page about the reader say what the exam wrote down', ()
   }
   const { espejo: mine, counter, list, open, sound, bytes, before } = JSON.parse(read('public/recordings/reader-documents.json'));
   assert.equal(bytes, exam.bytes, 'the documents were read by another version of the network');
-  assert.ok(readme.replaceAll('\n', ' ').includes(`left ${sound - mine.soundMarked} of the ${sound} sound ones alone; the word counter, ${sound - counter.soundMarked}. In ${mine.openMarked} of the ${open} that had a way round it marked something, and in ${mine.rightPlace} it was the right place`));
+  assert.ok(readme.replaceAll('\n', ' ').includes(`left ${sound - mine.soundMarked} of the ${sound} sound ones alone; the word counter, ${sound - counter.soundMarked}, or ${sound - counter.asCareful.soundMarked} when we made it as careful as ours. In ${mine.openMarked} of the ${open} that had a way round it marked something, and in ${mine.rightPlace} it was the right place`));
   for (const [name, one] of [['A list of 80 words', list], ['Counting words', counter], ['**Espejo**', mine]]) assert.ok(model.includes(`| ${name} | ${one.openMarked} | ${one.soundMarked} | ${one.marksInSound} |`), `documents: ${name}`);
   const { asCareful, asQuiet } = counter;
   assert.equal(asQuiet.soundMarked, mine.soundMarked);
@@ -57,6 +58,15 @@ test('the README and the page about the reader say what the exam wrote down', ()
     assert.ok(model.includes(words), words);
   }
   assert.doesNotMatch(readme + model, /EXAM[A-Z]/, 'a number is still missing');
+});
+
+test('what the README says that it offers for the emergency in that law is what it offers first', () => {
+  const [, offered] = /the first thing that Espejo offers is "([^"]+)"/.exec(read('README.md').replace(/\s+/g, ' '));
+  const file = readFileSync(new URL('../public/engine/eye.bin', import.meta.url));
+  const eye = createEye(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+  const [{ says, ways }] = waysRound(eye, { text: 'We only hand over customer data with a court order, unless it is an emergency.' });
+  assert.equal(says, 'Help! It’s an emergency.');
+  assert.equal(ways[0].text, `We only hand over customer data with a court order, ${offered}.`);
 });
 
 test('the picture of one rule with two endings has the numbers of the network', () => {

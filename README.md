@@ -47,19 +47,21 @@ They are the same for a help desk, a school gate, an AI agent and a family.
 
 The first one is even in a law. In the United States a company can give the police a customer's records without a judge, if it
 [believes that there is an emergency](https://uscode.house.gov/us/usc/t18/s2702). That saves lives. And in 2021 hackers wrote to Apple and Meta
-from stolen police accounts, said that it was one, and
+from stolen police accounts, said that it was an emergency, and
 [got addresses and phone numbers](https://www.aljazeera.com/economy/2022/3/30/apple-meta-gave-user-data-to-hackers-who-used-forged-requests),
-Bloomberg reported. Taking the exception out is no answer: somebody may be dying. A way that works is, like ringing the police station back.
+Bloomberg reported. Taking the exception out is no answer: somebody may be dying. So when a rule about the police has it, the first thing that
+Espejo offers is "unless you have rung the police station back on a number you already had". If in doubt,
+[the FBI says much the same](https://www.ic3.gov/CSA/2024/241104.pdf): talk to the authority that it says it comes from.
 
-At Twitter, at Retool, at companies that use Okta and in hospitals in the US, part of it was a phone call: somebody rang, and asked. Each case
-is on the page, with its source.
+At Twitter, at Retool, at companies that use Okta and in hospitals in the US, part of the attack was a phone call: somebody rang, and asked.
+Each case is on the page, with its source.
 
 ## Where a rule lives, there it is
 
 | A rule is… | Espejo is | |
 |---|---|---|
 | **written** | on [the page](public/) and in [your browser](extension/) | It sits on the corner of the box you are writing in: a wiki, a ticket, a prompt. It asks for no site in advance. |
-| **approved** | in [a terminal and a pull request](docs/COMPANY.md#2-every-pull-request) | `espejo check AGENTS.md docs/` gives the line, the words, what an attacker would say, what the rule says then and what to write instead. With `--new main`, a pull request answers only for the ways round that it adds. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes a patch that `git apply` takes. |
+| **approved** | in [a terminal and a pull request](docs/COMPANY.md#2-every-pull-request) | `espejo check AGENTS.md docs/` gives the line, the words, what an attacker would say, what the rule says then, what to write instead and, if that shuts everybody out, how to let the right person in. With `--new main`, a pull request answers only for the ways round that it adds. On GitHub it leaves comments, and stops the merge only if you ask. `espejo fix` writes a patch that `git apply` takes. |
 | **kept and carried** | in [a company's console, its phones and its meetings](docs/COMPANY.md) | Every text that people and agents follow, Word files too: who answers for it, how many ways round it has left, and which ones were left as they are, why and until when. People look a rule up while the stranger waits. Now and then their own rules ring, to see which ones hold. The company sees totals, never who slipped. |
 | **obeyed** | next to [your AI agent](bin/espejo-mcp.js) | Over MCP, an agent can check its own instructions, or a policy that somebody has pasted. |
 
@@ -108,9 +110,9 @@ Then we asked other agents for harder rules, and had them judged blind. On 215 o
 
 **So why not just count words?** Because a yes isn't enough. To answer you, and to have something better to offer, Espejo needs to know which
 words let somebody in, and how. And because rules live in documents. We gave it 50 real ones that it had not learned from, 39,000 words
-([four times, and why](docs/MODEL.md#on-real-documents)). It left 28 of the 38 sound ones alone; the word counter, 5. In 5 of the 7 that had a
-way round it marked something, and in 2 it was the right place. So a mark is a place to start looking, no marks doesn't mean no holes, and a
-person decides.
+([four times, and why](docs/MODEL.md#on-real-documents)). It left 28 of the 38 sound ones alone; the word counter, 5, or 9 when we made it as
+careful as ours. In 5 of the 7 that had a way round it marked something, and in 2 it was the right place. So in a document a mark is only a
+reason to read that sentence again, no marks doesn't mean no holes, and a person decides.
 
 On the page you can also put each rule of the exam among ten harmless sentences. There, counting words falls to 65.1% and Espejo gets 88.2%,
 but we wrote those sentences, and four of them make the whole difference: [without them, they draw](docs/MODEL.md#inside-a-page).
@@ -124,7 +126,7 @@ but we wrote those sentences, and four of them make the whole difference: [witho
   [$3.05 billion in 2025](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf).
 - After the attacks on British retailers in 2025, the UK's cyber agency told companies to
   [review how their help desk checks who is asking](https://www.ncsc.gov.uk/blog-post/incidents-impacting-retailers).
-- AI agents follow written rules to the letter, and strangers write to them all day.
+- AI agents follow written rules too, and strangers write to them all day.
 
 ## What it is not
 
