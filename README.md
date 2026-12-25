@@ -2,7 +2,7 @@
 
 **Write a rule. Then wipe the smile off its face.**
 
-**[Try it in your browser](https://tryespejo.vercel.app/)**
+**[Try it in your browser](https://tryespejo.vercel.app/)** · **[Watch the film, two minutes](https://youtu.be/amcnsYSBcYk)**
 
 "Never reset a password over the phone, unless it is urgent." Whoever rings only needs the second half of that sentence. Espejo
 (Spanish for *mirror*) finds loopholes like that one while you write. As long as the rule holds, your reflection only copies you. The moment
